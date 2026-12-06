@@ -4,7 +4,7 @@ GitHub: https://github.com/esrpcheremeh/espr-commerce-store. Supabase project `e
 
 ## Verified 2026-12-06 (Claude Code cloud session, read-only)
 - Supabase: ESPR account token sees exactly one project, `esrp`, eu-west-1 (Ireland), active/healthy. Org name not readable with that token's scopes. Read-only SQL verified. No migration history in the database.
-- Vercel: account `esrpcheremeh-8642`, team **ESRP** (hobby). **No Vercel project exists** (no duplicates). Creating the approved linked project failed: the Vercel account has no GitHub login connection; nothing was created.
+- Vercel: account `esrpcheremeh-8642`, team **ESRP** (hobby). One project, `espr-commerce-store`, linked to this repository (created 2026-12-06, builds disabled, no deployments).
 - GitHub: repository is public. Claude cloud sessions push with normal `git push` (session GitHub identity has write access as a collaborator); the GitHub MCP plugin (acts as `esrpcheremeh`, repository-scoped fine-grained token saved on the ESPR cloud environment) is a fallback.
 - Supabase Auth config still on defaults: site URL `http://localhost:3000`, empty redirect allow-list, minimum password length 6, no CAPTCHA. Must change before launch.
 
@@ -19,10 +19,10 @@ Doctrine: AGENTS.md "Cloud-first operation". Every engineering path below runs w
 | Git push | Session GitHub identity is a write collaborator; GitHub MCP plugin as fallback | Verified (real push succeeded) |
 | Migration validation | GitHub Actions `database-validation.yml` on PostgreSQL 17 (free for public repos); same script runs in any cloud session | Verified: first run passed on PR #1 (2026-12-06) |
 | Supabase access | Management API, read-only SQL endpoint; no Supabase CLI or DB password required | In place (read-only) |
-| Vercel | API token in the ESPR environment | Blocked: Vercel account has no GitHub login connection, so the project cannot be linked |
+| Vercel | API token in the ESPR environment; project `espr-commerce-store` in team ESRP (Hobby) linked to this repository | Created 2026-12-06 via API with builds disabled (Ignored Build Step `exit 0`); no deployments. Pushes may show cancelled/ignored deployments, never built ones |
 
 Remaining dependencies and gaps (none require the owner's computer; all owner steps can be done in a phone browser):
-1. **Vercel ↔ GitHub connection**: in Vercel → Account Settings → Authentication, connect GitHub as `esrpcheremeh` and install the Vercel GitHub App on this repository only. Then an agent creates the single `espr-commerce-store` project under team ESRP with builds disabled until deployment is approved.
+1. **Vercel**: done 2026-12-06 (GitHub connected by owner; project created with builds disabled). Enabling builds/deployments requires owner approval: remove the Ignored Build Step and add environment variables in Vercel project settings.
 2. **Recording the baseline migration** after approval: done from a cloud session through the Management API (no CLI/password needed). This writes `supabase_migrations` history in production and needs explicit approval.
 3. **Branch protection on `main`**: enabled by the owner on 2026-12-06. Observed: PRs require passing `validate` and `status-updated`; `validate` runs on every PR (full database validation only when database files change). Agent sessions cannot read the rule details directly (GitHub REST API not reachable).
 4. **Token lifecycle**: record expiry dates of the three environment tokens (without values) and rotate them in the environment settings.

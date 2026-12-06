@@ -21,7 +21,7 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 | Migrations | On `main` (PR #1): baseline `20261206120000` (record-only), proposed `20261206120100`, `20261206120200`. Merging is not approval to apply: none applied to or recorded in production | PR #1 |
 | Migration validation | GitHub Actions, PostgreSQL 17: passed for commit 8acf0e5 (0 catalog differences, 18 assertions) | [run 47652822130](https://github.com/esrpcheremeh/espr-commerce-store/actions/runs/47652822130) |
 | Application code | None. Stack scaffolding not approved | FOLDER_STRUCTURE.md |
-| GitHub `main` | Protected (owner, 2026-12-06). Exact rules not readable from agent sessions (GitHub REST API not reachable); observed behaviour recorded below | this file |
+| GitHub `main` | Protected (owner, 2026-12-06). Exact rules not readable from agent sessions. Observed on PR #2 (docs only): `status-updated` passed, merge still `blocked` (see open question) | PR #2 |
 | Vercel | No project. Linking blocked: Vercel account has no GitHub login connection | DEPLOYMENT.md |
 | Deployments | None | — |
 | Implementation plan | ADR 0001 proposed | `docs/decisions/0001-database-reconciliation-plan.md` |
@@ -47,7 +47,9 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 | 2026-12-06 | Owner | Merged PR #1; enabled branch protection on `main` | merge `4dd455b` |
 
 ## Contradictions and open questions
-None recorded.
+- 2026-12-06, Claude Code: PR #2 (documentation only) stays `blocked` after `status-updated` passed. Likely causes, owner to confirm in GitHub → Settings → Branches:
+  1. `validate` is a required check, but it only runs when migrations, scripts or CI change, so a docs-only PR waits for it forever. Fix: make `validate` run on every PR and pass quickly when no database files changed (agent can do this), or don't require it.
+  2. A required approving review: agent PRs are opened through the GitHub plugin as `esrpcheremeh`, and GitHub does not let an author approve their own PR. Fix: set required approvals to 0 (checks still required), or allow administrators to bypass.
 
 ## Session logs
 Detailed, dated session records (append-only): `docs/handoffs/YYYY-MM-DD-<topic>.md`.

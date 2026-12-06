@@ -14,7 +14,7 @@ export function HeaderSubbar() {
     <>
       <div className="container-page space-y-2.5 pt-3 pb-1 lg:hidden" data-mobile-search>
         <DeliverTo variant="bar" />
-        <SearchBox size="lg" />
+        <SearchBox size="lg" withButton />
       </div>
       {home ? null : (
         <div className="hidden border-b border-line bg-surface lg:block">

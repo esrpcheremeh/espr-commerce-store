@@ -5,8 +5,8 @@ import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { getSupabasePublicEnv } from "@/lib/supabase/env";
 import { previewFixturesEnabled } from "@/server/config/flags";
-import { FIXTURE_CATEGORIES, FIXTURE_FEATURED_SLUGS, FIXTURE_PRODUCTS } from "../fixtures";
-import { applyProductQuery, groupCatalogRows, type CatalogRow } from "../query";
+import { FIXTURE_CATEGORIES, FIXTURE_PRODUCTS } from "../fixtures";
+import { applyProductQuery, groupCatalogRows, safeImageUrl, type CatalogRow } from "../query";
 import { isDeal, isInStock, type CatalogCategory, type CatalogProduct, type DataSource, type ProductPage, type ProductQuery } from "../types";
 
 /** Upper bound on catalogue rows read per request (published variants). Revisit with server-side pagination. */
@@ -28,7 +28,7 @@ const readLiveCatalog = unstable_cache(
     if (!env) return { products: [], categories: [], source: "live" };
     const supabase = createClient<Database>(env.url, env.publishableKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const [cats, rows] = await Promise.all([
-      supabase.from("categories").select("id,name,slug,description,parent_id").eq("is_active", true).order("sort_order").order("name"),
+      supabase.from("categories").select("id,name,slug,description,parent_id,image_path").eq("is_active", true).order("sort_order").order("name"),
       supabase
         .from("v_product_catalog")
         .select("product_id,name,slug,description,brand,category_name,variant_id,variant_name,sku,attributes,price_pesewas,compare_at_price_pesewas,in_stock,primary_image")
@@ -39,7 +39,7 @@ const readLiveCatalog = unstable_cache(
       throw new Error("The catalogue is temporarily unavailable.");
     }
     const categories: CatalogCategory[] = (cats.data ?? []).map((c) => ({
-      id: c.id, name: c.name, slug: c.slug, description: c.description, parentId: c.parent_id,
+      id: c.id, name: c.name, slug: c.slug, description: c.description, parentId: c.parent_id, imageUrl: safeImageUrl(c.image_path),
     }));
     const slugByName = new Map(categories.map((c) => [c.name, c.slug]));
     return { products: groupCatalogRows((rows.data ?? []) as unknown as CatalogRow[], slugByName), categories, source: "live" };
@@ -77,17 +77,28 @@ export async function getProductBySlug(slug: string): Promise<{ product: Catalog
   return { product: products.find((p) => p.slug === slug) ?? null, source };
 }
 
-export async function getFeaturedProducts(limit = 8): Promise<{ products: CatalogProduct[]; source: DataSource }> {
-  const { products, source } = await loadCatalog();
-  // No "featured" flag exists in the schema: in-stock products with photos first, then by name.
-  // Sample data follows the order of the design mockups.
-  const pinned = source === "preview-fixture" ? FIXTURE_FEATURED_SLUGS : [];
-  const rank = (p: CatalogProduct) => {
-    const i = pinned.indexOf(p.slug);
-    return i >= 0 ? i : pinned.length + (isInStock(p) ? 0 : 2) + (p.imageUrl ? 0 : 1);
-  };
-  const sorted = [...products].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
-  return { products: sorted.slice(0, limit), source };
+export type CategorySection = { category: CatalogCategory; products: CatalogProduct[] };
+
+/**
+ * Homepage sections: each category that has published products, with up to `perCategory` of them.
+ * No "featured" flag exists in the schema, so in-stock products with photos come first; ties keep
+ * catalogue order (live: by name; sample data: the order of the design mockup).
+ */
+export async function getCategorySections(perCategory = 4): Promise<{ sections: CategorySection[]; source: DataSource }> {
+  const { products, categories, source } = await loadCatalog();
+  const rank = (p: CatalogProduct) => (isInStock(p) ? 0 : 2) + (p.imageUrl ? 0 : 1);
+  const sections = categories
+    .map((category) => ({
+      category,
+      products: products
+        .filter((p) => p.categorySlug === category.slug)
+        .map((p, i) => ({ p, i }))
+        .sort((a, b) => rank(a.p) - rank(b.p) || a.i - b.i)
+        .slice(0, perCategory)
+        .map(({ p }) => p),
+    }))
+    .filter((s) => s.products.length > 0);
+  return { sections, source };
 }
 
 /** Products with a real compare-at price above the selling price, in-stock first. */

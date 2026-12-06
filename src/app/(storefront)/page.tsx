@@ -1,21 +1,22 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronRight, LayoutGrid, PackageSearch } from "lucide-react";
+import { ArrowRight, ChevronRight, Info, LayoutGrid, PackageSearch } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { AdminOnlyNotice } from "@/components/shared/admin-only-notice";
 import { CategoryIcon } from "@/features/catalog/components/category-icon";
-import { ProductGrid, ProductRail } from "@/features/catalog/components/product-card";
+import { ProductGrid } from "@/features/catalog/components/product-card";
 import { SearchBox } from "@/features/catalog/components/search-box";
-import { getDeals, getFeaturedProducts, listCategories } from "@/features/catalog/server/repository";
+import { getCategorySections, getDeals } from "@/features/catalog/server/repository";
 import { HeroCarousel } from "@/features/marketing/components/hero-carousel";
 import { TrustStrip } from "@/features/marketing/components/trust-strip";
 
-const viewAll = "inline-flex items-center gap-1 text-base font-semibold text-orange-700 hover:underline md:text-lg";
+const viewAll = "inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-orange-700 hover:underline md:text-base";
 
 export const revalidate = 60;
 
 export default async function HomePage() {
-  const [featured, deals, { categories }] = await Promise.all([getFeaturedProducts(6), getDeals(8), listCategories()]);
+  const [{ sections, source }, deals] = await Promise.all([getCategorySections(4), getDeals(1)]);
+  const categories = sections.map((s) => s.category);
   return (
     <>
       <Suspense fallback={null}><AdminOnlyNotice /></Suspense>
@@ -43,66 +44,88 @@ export default async function HomePage() {
         <div className="min-w-0 space-y-4">
           <div className="hidden lg:block"><SearchBox size="lg" withButton /></div>
           <HeroCarousel showDeals={deals.products.length > 0} />
-          <TrustStrip className="hidden md:grid" />
+          <TrustStrip />
         </div>
       </div>
 
+      {source === "preview-fixture" ? (
+        <p className="container-page mt-4 flex items-start gap-2 text-xs text-muted md:text-sm" data-demo-notice>
+          <Info aria-hidden className="mt-px size-4 shrink-0 text-navy" />
+          <span><strong className="font-semibold text-ink">Demo products and prices.</strong> Examples for reviewing the design, not ESPR stock.</span>
+        </p>
+      ) : null}
+
       {categories.length ? (
-        <section className="container-page pt-6 lg:hidden" aria-labelledby="cat-heading">
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 id="cat-heading" className="text-lg font-bold">Shop by Category</h2>
-            <Link href="/categories" className={viewAll}>View All <ArrowRight aria-hidden className="size-4" /></Link>
-          </div>
-          <ul className="grid grid-cols-5 gap-1.5 rounded-xl bg-canvas p-1.5 sm:gap-2">
-            {categories.slice(0, 4).map((c) => (
-              <li key={c.id} className="min-w-0">
-                <Link href={`/categories/${c.slug}`} className="flex h-full min-h-20 flex-col items-center justify-start gap-1.5 rounded-lg bg-surface px-1 py-2.5 text-center hover:bg-navy-50">
-                  <CategoryIcon slug={c.slug} className="size-7 text-navy" />
-                  <span className="line-clamp-2 text-[0.6875rem] leading-tight text-ink sm:text-xs">{c.name}</span>
+        <>
+          <section className="container-page pt-6 lg:pt-8" aria-labelledby="cat-heading">
+            <div className="mb-3 flex items-center justify-between gap-3 md:mb-4">
+              <h2 id="cat-heading" className="text-lg font-bold md:text-2xl">Shop by Category</h2>
+              <Link href="/categories" className={viewAll}>View All <ArrowRight aria-hidden className="size-4" /></Link>
+            </div>
+            <ul className="-mx-4 flex snap-x scroll-px-4 gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-5 sm:px-0 md:gap-4">
+              {categories.map((c) => (
+                <li key={c.id} className="w-[30%] max-w-32 min-w-24 shrink-0 snap-start sm:w-auto sm:max-w-none sm:min-w-0">
+                  <Link href={`/categories/${c.slug}`} className="group block overflow-hidden rounded-xl border border-line bg-surface shadow-card hover:shadow-raised">
+                    <span className="block aspect-square overflow-hidden bg-canvas">
+                      {c.imageUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- same images as product cards (see ProductImage)
+                        <img src={c.imageUrl} alt="" loading="lazy" className="size-full object-cover transition-transform group-hover:scale-105" />
+                      ) : (
+                        <span className="flex size-full items-center justify-center"><CategoryIcon slug={c.slug} className="size-10 text-navy" /></span>
+                      )}
+                    </span>
+                    <span className="block truncate px-2 py-2 text-center text-xs font-semibold text-ink md:text-sm">{c.name}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <nav className="container-page pt-6" aria-labelledby="featured-cats">
+            <h2 id="featured-cats" className="mb-3 text-lg font-bold md:text-2xl">Featured Categories</h2>
+            <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0">
+              {categories.map((c, i) => (
+                <li key={c.id} className="shrink-0">
+                  <a
+                    href={`#cat-${c.slug}`}
+                    className={
+                      i === 0
+                        ? "inline-flex h-10 items-center gap-2 rounded-full bg-navy px-4 text-sm font-semibold text-white hover:bg-navy-700"
+                        : "inline-flex h-10 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-medium text-ink hover:border-navy hover:text-navy"
+                    }
+                  >
+                    <CategoryIcon slug={c.slug} className="size-4" />
+                    {c.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          {sections.map(({ category: c, products }, i) => (
+            <section key={c.id} id={`cat-${c.slug}`} className="container-page scroll-mt-24 pt-8" aria-labelledby={`h-${c.slug}`}>
+              <div className="mb-3 flex items-center justify-between gap-3 md:mb-4">
+                <h2 id={`h-${c.slug}`} className="flex min-w-0 items-center gap-2 text-lg font-bold md:text-2xl">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-navy-50 md:size-9">
+                    <CategoryIcon slug={c.slug} className="size-4.5 text-navy md:size-5" />
+                  </span>
+                  <span className="truncate">{c.name}</span>
+                </h2>
+                <Link href={`/categories/${c.slug}`} className={viewAll} aria-label={`View all ${c.name}`}>
+                  View All <ArrowRight aria-hidden className="size-4" />
                 </Link>
-              </li>
-            ))}
-            <li className="min-w-0">
-              <Link href="/categories" className="flex h-full min-h-20 flex-col items-center justify-start gap-1.5 rounded-lg bg-surface px-1 py-2.5 text-center hover:bg-navy-50">
-                <LayoutGrid aria-hidden className="size-7 text-navy" strokeWidth={1.6} />
-                <span className="line-clamp-2 text-[0.6875rem] leading-tight text-ink sm:text-xs">All Categories</span>
-              </Link>
-            </li>
-          </ul>
-        </section>
-      ) : null}
-
-      {deals.products.length ? (
-        <section className="container-page pt-6 lg:hidden" aria-labelledby="deals-heading">
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <h2 id="deals-heading" className="text-lg font-bold">Deals for You</h2>
-            <Link href="/deals" className={viewAll}>View All <ArrowRight aria-hidden className="size-4" /></Link>
-          </div>
-          <ProductRail products={deals.products} label="Deals for you" />
-        </section>
-      ) : null}
-
-      <section className="container-page pt-6 lg:pt-8" aria-labelledby="featured-heading">
-        <div className="mb-3 flex items-center justify-between gap-3 md:mb-4">
-          <h2 id="featured-heading" className="text-lg font-bold md:text-2xl lg:text-[1.75rem]">Featured Products</h2>
-          {featured.products.length ? (
-            <Link href="/products" className={viewAll}>
-              <span>View All<span className="hidden sm:inline"> Products</span></span> <ArrowRight aria-hidden className="size-4" />
-            </Link>
-          ) : null}
-        </div>
-        {featured.products.length ? (
-          <ProductGrid products={featured.products} priorityCount={6} wide />
-        ) : (
+              </div>
+              <ProductGrid products={products} priorityCount={i === 0 ? 4 : 0} fourUp label={`${c.name} products`} />
+            </section>
+          ))}
+        </>
+      ) : (
+        <section className="container-page pt-8">
           <EmptyState icon={PackageSearch} title="Our catalogue is being prepared">
             Products will appear here as soon as they are published. Please check back soon.
           </EmptyState>
-        )}
-      </section>
-
-      <section className="container-page pt-8 md:hidden" aria-label="Why shop with ESPR">
-        <TrustStrip />
-      </section>
+        </section>
+      )}
     </>
   );
 }

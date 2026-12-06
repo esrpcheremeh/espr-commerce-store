@@ -6,13 +6,39 @@
 | Approved favicon | **In use** (owner supplied SVG, 2026-12-06) | `public/brand/espr-favicon.svg`, copied to `src/app/icon.svg` |
 | App icons (PNG) | Rendered from the approved favicon on white: Apple touch icon 180 px, PWA 192/512 px and maskable 512 px | `src/app/apple-icon.png`, `public/brand/icon-*.png` |
 | Home banner photography | **Interim** (2026-12-06): cut from the owner's approved mockups (desktop and mobile hero) | `public/preview/hero-desktop.webp`, `public/preview/hero-mobile.webp` |
-| Sample product photos | **Preview only** (2026-12-06): six product images cut from the owner's desktop mockup; used only by preview fixtures, never by live data | `public/preview/products/` |
+| Demo product photos | **Preview only** (2026-12-06): 20 genuine photographs from Unsplash (Unsplash License: free commercial use, no attribution required; credits below). Not AI-generated. Used only by the demo catalogue on preview deployments, never by live data | `public/preview/products/*.jpg` (800×800) |
 
 Approved designs (owner, 2026-12-06): mobile home (iPhone and Android variants) and desktop home. The storefront follows them: header with main navigation and "Deliver to", category sidebar, search with Search button, hero carousel, trust strip, product cards with save, discount/New badges and Add to Cart, and a mobile bottom tab bar (Home, Categories, Deals, Orders, Account).
 
 Owner decisions (2026-12-06):
 - Orange buttons and badges use **white text**, as in the designs. Contrast is 2.6:1, below WCAG AA for small text; accepted by the owner.
-- The "Preview: sample catalogue" banner is removed from the storefront. Sample products still use the brand "Sample brand" and `SAMPLE-` SKUs, and exist only on preview deployments.
+- The "Preview: sample catalogue" banner is removed from the storefront. Demo products use the brand "ESPR Demo", `DEMO-` SKUs and a "Demo" badge on every card, with one line on the home page: "Demo products and prices". They exist only on preview deployments.
 - Orange text links ("View All") use the darker `orange-700` (#c25700, 4.5:1).
 
-Real product photos come from the catalogue (`product_images`) once products are published.
+Real product photos come from the catalogue (`product_images`) once products are published; category photos from `categories.image_path`.
+
+## Demo photo credits (Unsplash)
+Some photos show small third-party brand marks (pressure cooker, body lotion, cleanser): demo only, replace with ESPR's own photos before any real listing.
+
+| File | Source |
+|---|---|
+| `wireless-headphones.jpg` | [photo-1505740420928-5e560c06d30e](https://images.unsplash.com/photo-1505740420928-5e560c06d30e) |
+| `smartphone.jpg` | [photo-1598327105666-5b89351aff97](https://images.unsplash.com/photo-1598327105666-5b89351aff97) |
+| `laptop.jpg` | [photo-1496181133206-80ce9b88a853](https://images.unsplash.com/photo-1496181133206-80ce9b88a853) |
+| `smart-watch.jpg` | [photo-1546868871-7041f2a55e12](https://images.unsplash.com/photo-1546868871-7041f2a55e12) |
+| `fabric-sofa.jpg` | [photo-1555041469-a586c61ea9bc](https://images.unsplash.com/photo-1555041469-a586c61ea9bc) |
+| `table-lamp.jpg` | [photo-1507473885765-e6ed057f782c](https://images.unsplash.com/photo-1507473885765-e6ed057f782c) |
+| `pressure-cooker.jpg` | [photo-1544233726-9f1d2b27be8b](https://images.unsplash.com/photo-1544233726-9f1d2b27be8b) |
+| `bedsheet-set.jpg` | [photo-1522771739844-6a9f6d5f14af](https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af) |
+| `chambray-shirt.jpg` | [photo-1596755094514-f87e34085b2c](https://images.unsplash.com/photo-1596755094514-f87e34085b2c) |
+| `print-dress.jpg` | [photo-1572804013309-59a88b7e92f1](https://images.unsplash.com/photo-1572804013309-59a88b7e92f1) |
+| `canvas-sneakers.jpg` | [photo-1525966222134-fcfa99b8ae77](https://images.unsplash.com/photo-1525966222134-fcfa99b8ae77) |
+| `canvas-backpack.jpg` | [photo-1553062407-98eeb64c6a62](https://images.unsplash.com/photo-1553062407-98eeb64c6a62) |
+| `lipstick.jpg` | [photo-1625093742435-6fa192b6fb10](https://images.unsplash.com/photo-1625093742435-6fa192b6fb10) |
+| `perfume.jpg` | [photo-1588405748880-12d1d2a59f75](https://images.unsplash.com/photo-1588405748880-12d1d2a59f75) |
+| `body-lotion.jpg` | [photo-1620916566398-39f1143ab7be](https://images.unsplash.com/photo-1620916566398-39f1143ab7be) |
+| `facial-cleanser.jpg` | [photo-1631729371254-42c2892f0e6e](https://images.unsplash.com/photo-1631729371254-42c2892f0e6e) |
+| `rice.jpg` | [photo-1586201375761-83865001e31c](https://images.unsplash.com/photo-1586201375761-83865001e31c) |
+| `olive-oil.jpg` | [photo-1474979266404-7eaacbcd87c5](https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5) |
+| `tomatoes.jpg` | [photo-1546094096-0df4bcaaa337](https://images.unsplash.com/photo-1546094096-0df4bcaaa337) |
+| `coffee.jpg` | [photo-1610889556528-9a770e32642f](https://images.unsplash.com/photo-1610889556528-9a770e32642f) |

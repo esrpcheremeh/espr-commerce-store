@@ -3,9 +3,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { House, LayoutGrid, Package, Tag, User } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { useAccount } from "@/features/auth/use-account";
 
 /** Mobile tab bar (hidden from lg). Pages reserve space for it via the shell's bottom padding. */
-export function StorefrontBottomNav({ signedIn }: { signedIn: boolean }) {
+export function StorefrontBottomNav() {
+  const { signedIn } = useAccount();
   const path = usePathname();
   const tabs = [
     { href: "/", label: "Home", Icon: House, match: (p: string) => p === "/" },

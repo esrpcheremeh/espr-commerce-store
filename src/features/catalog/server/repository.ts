@@ -1,6 +1,9 @@
 import "server-only";
 import { cache } from "react";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { unstable_cache } from "next/cache";
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/lib/supabase/database.types";
+import { getSupabasePublicEnv } from "@/lib/supabase/env";
 import { previewFixturesEnabled } from "@/server/config/flags";
 import { FIXTURE_CATEGORIES, FIXTURE_FEATURED_SLUGS, FIXTURE_PRODUCTS } from "../fixtures";
 import { applyProductQuery, groupCatalogRows, type CatalogRow } from "../query";
@@ -11,15 +14,19 @@ const CATALOG_ROW_LIMIT = 1000;
 
 type Catalog = { products: CatalogProduct[]; categories: CatalogCategory[]; source: DataSource };
 
+/** Seconds a cached catalogue may be served before it is refreshed in the background. */
+export const CATALOG_REVALIDATE_SECONDS = 60;
+
 /**
- * Loads the published catalogue through the RLS-protected `v_product_catalog` view and active
- * `categories` (anon-readable fields only). Falls back to labelled preview fixtures only when the
- * live catalogue is empty and fixtures are enabled for this (non-production) deployment.
+ * Reads the published catalogue through the RLS-protected `v_product_catalog` view and active
+ * `categories` as the anonymous role (publishable key, no cookies): it is the same for every
+ * visitor, so it is cached and shared across requests and revalidated every minute.
  */
-export const loadCatalog = cache(async (): Promise<Catalog> => {
-  const supabase = await createSupabaseServerClient();
-  let live: Catalog = { products: [], categories: [], source: "live" };
-  if (supabase) {
+const readLiveCatalog = unstable_cache(
+  async (): Promise<Catalog> => {
+    const env = getSupabasePublicEnv();
+    if (!env) return { products: [], categories: [], source: "live" };
+    const supabase = createClient<Database>(env.url, env.publishableKey, { auth: { persistSession: false, autoRefreshToken: false } });
     const [cats, rows] = await Promise.all([
       supabase.from("categories").select("id,name,slug,description,parent_id").eq("is_active", true).order("sort_order").order("name"),
       supabase
@@ -35,8 +42,18 @@ export const loadCatalog = cache(async (): Promise<Catalog> => {
       id: c.id, name: c.name, slug: c.slug, description: c.description, parentId: c.parent_id,
     }));
     const slugByName = new Map(categories.map((c) => [c.name, c.slug]));
-    live = { products: groupCatalogRows((rows.data ?? []) as unknown as CatalogRow[], slugByName), categories, source: "live" };
-  }
+    return { products: groupCatalogRows((rows.data ?? []) as unknown as CatalogRow[], slugByName), categories, source: "live" };
+  },
+  ["catalog-v1"],
+  { revalidate: CATALOG_REVALIDATE_SECONDS, tags: ["catalog"] },
+);
+
+/**
+ * Published catalogue. Falls back to preview fixtures only when the live catalogue is empty and
+ * fixtures are enabled for this (non-production) deployment.
+ */
+export const loadCatalog = cache(async (): Promise<Catalog> => {
+  const live = await readLiveCatalog();
   if (live.products.length === 0 && previewFixturesEnabled()) {
     return { products: FIXTURE_PRODUCTS, categories: FIXTURE_CATEGORIES, source: "preview-fixture" };
   }

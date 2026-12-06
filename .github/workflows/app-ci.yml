@@ -36,8 +36,8 @@ jobs:
         run: npm run typecheck
       - name: Unit tests
         run: npm test
-      - name: Production build
-        run: npm run build
+      - name: Production builds (preview with sample data, and production-like without)
+        run: npm run build:e2e
       - name: Install Chromium for Playwright
         run: npx playwright install --with-deps chromium
       - name: End-to-end tests

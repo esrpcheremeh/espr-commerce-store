@@ -2,17 +2,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { SITE } from "@/config/site";
 import { cn } from "@/lib/cn";
-import logo from "../../../public/brand/espr-logo-interim.png";
 
 /**
- * ESPR logo. Interim raster cut from the owner's approved design mockup (docs/design/brand-assets.md);
- * replace with the approved SVG in public/brand/ when supplied. This component is the single place to swap it.
- * `onDark` puts the logo on a white chip so the navy wordmark stays readable on navy backgrounds.
+ * Approved ESPR logo (public/brand/espr-logo.svg, supplied by the owner 2026-12-06). Used as-is:
+ * never redrawn, recoloured or stretched. `onDark` sets it on a white chip for navy backgrounds,
+ * because the wordmark is navy.
  */
 export function BrandMark({ className, href = "/", priority, onDark }: { className?: string; href?: string; priority?: boolean; onDark?: boolean }) {
   return (
-    <Link href={href} className={cn("inline-flex shrink-0 items-center", onDark && "rounded-md bg-white px-2 py-1", className)} aria-label={`${SITE.name} home`}>
-      <Image src={logo} alt={SITE.name} priority={priority} className="h-10 w-auto lg:h-14" sizes="(min-width: 1024px) 180px, 130px" />
+    <Link href={href} className={cn("inline-flex shrink-0 items-center", onDark && "rounded-md bg-white px-2.5 py-1.5", className)} aria-label={`${SITE.name} home`}>
+      <Image src="/brand/espr-logo.svg" alt={SITE.name} width={208} height={66} priority={priority} unoptimized className="h-10 w-auto lg:h-14" />
     </Link>
   );
 }

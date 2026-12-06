@@ -13,10 +13,10 @@ export type ListingParams = { q?: string; category?: string; sort?: string; stoc
 const SORTS: ProductSort[] = ["relevance", "price-asc", "price-desc", "name"];
 
 /** One listing used by /products and /categories/[slug] (no duplicate workflows). */
-export async function ProductListing({ params, basePath, fixedCategory, dealsOnly, emptyText }: { params: ListingParams; basePath: string; fixedCategory?: string; dealsOnly?: boolean; emptyText?: { title: string; body: string } }) {
+export async function ProductListing({ params, basePath, fixedCategory }: { params: ListingParams; basePath: string; fixedCategory?: string }) {
   const sort = SORTS.includes(params.sort as ProductSort) ? (params.sort as ProductSort) : undefined;
   const [page, { categories }]: [ProductPage, Awaited<ReturnType<typeof listCategories>>] = await Promise.all([
-    listProducts({ q: params.q, category: fixedCategory ?? params.category, sort, inStockOnly: params.stock === "in", dealsOnly, page: Number(params.page) || 1 }),
+    listProducts({ q: params.q, category: fixedCategory ?? params.category, sort, inStockOnly: params.stock === "in", page: Number(params.page) || 1 }),
     listCategories(),
   ]);
   const filtered = Boolean(params.q || params.category || params.stock);
@@ -34,10 +34,10 @@ export async function ProductListing({ params, basePath, fixedCategory, dealsOnl
       ) : (
         <EmptyState
           icon={PackageSearch}
-          title={filtered ? "No products match your search" : (emptyText?.title ?? "No products yet")}
+          title={filtered ? "No products match your search" : "No products yet"}
           action={filtered ? <Button asChild variant="outline"><Link href={basePath}>Clear search and filters</Link></Button> : undefined}
         >
-          {filtered ? "Try a different word, check the spelling or remove a filter." : (emptyText?.body ?? "Products will appear here as soon as they are published.")}
+          {filtered ? "Try a different word, check the spelling or remove a filter." : "Products will appear here as soon as they are published."}
         </EmptyState>
       )}
     </>

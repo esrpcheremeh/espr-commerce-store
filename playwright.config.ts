@@ -1,7 +1,8 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * E2E tests run against two production builds of the app:
+ * E2E tests run against two production builds of the app (`npm run build:e2e` first; shop pages are
+ * pre-rendered, so the fixtures setting must be present at build time, as on Vercel):
  *  - :3100 with preview fixtures on (sample catalogue, admin preview), no Supabase connection;
  *  - :3101 with fixtures off, to prove production-like access control (admin requires sign-in).
  * No test touches Supabase or any live system.
@@ -22,6 +23,6 @@ export default defineConfig({
   ],
   webServer: [
     { command: "npx next start -p 3100", url: `${fixtures}/robots.txt`, env: { ESPR_PREVIEW_FIXTURES: "1" }, reuseExistingServer: false, timeout: 60_000 },
-    { command: "npx next start -p 3101", url: `${strict}/robots.txt`, env: { ESPR_PREVIEW_FIXTURES: "0" }, reuseExistingServer: false, timeout: 60_000 },
+    { command: "npx next start -p 3101", url: `${strict}/robots.txt`, env: { ESPR_PREVIEW_FIXTURES: "0", NEXT_DIST_DIR: ".next-strict" }, reuseExistingServer: false, timeout: 60_000 },
   ],
 });

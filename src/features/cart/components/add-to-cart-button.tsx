@@ -20,7 +20,7 @@ export function AddToCartButton({ product, className }: { product: CatalogProduc
   }
   if (product.variants.length > 1) {
     return (
-      <Link href={`/products/${product.slug}`} className={cn(base, "bg-orange text-navy hover:bg-orange-600", className)} aria-label={`Choose options for ${product.name}`}>
+      <Link href={`/products/${product.slug}`} className={cn(base, "bg-orange text-white hover:bg-orange-600", className)} aria-label={`Choose options for ${product.name}`}>
         <ShoppingCart aria-hidden className="size-4" /> Choose options
       </Link>
     );
@@ -35,7 +35,7 @@ export function AddToCartButton({ product, className }: { product: CatalogProduc
         setAdded(true);
         setTimeout(() => setAdded(false), 1600);
       }}
-      className={cn(base, "bg-orange text-navy hover:bg-orange-600", className)}
+      className={cn(base, "bg-orange text-white hover:bg-orange-600", className)}
     >
       {added ? <><Check aria-hidden className="size-4" /> Added</> : <><ShoppingCart aria-hidden className="size-4" /> Add to Cart</>}
     </button>

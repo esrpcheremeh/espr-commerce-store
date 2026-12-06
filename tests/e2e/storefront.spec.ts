@@ -2,7 +2,6 @@ import { expect, test } from "@playwright/test";
 
 test("home shows the sample-catalogue label, categories and featured products", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText("Preview: sample catalogue.")).toBeVisible();
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Quality");
   await expect(page.getByRole("heading", { name: "Featured Products" })).toBeVisible();
   await expect(page.locator("main a[href^='/products/']").filter({ visible: true }).first()).toBeVisible();

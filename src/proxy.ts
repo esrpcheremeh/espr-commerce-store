@@ -6,6 +6,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip static assets; run on pages and API routes so auth cookies stay fresh.
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-icon.png|manifest.webmanifest|robots.txt|brand/).*)"],
+  // Only where the server reads the signed-in user. Shop pages are pre-rendered and public, so
+  // they skip this (it costs a round trip to Supabase Auth on every request).
+  matcher: ["/account/:path*", "/admin/:path*", "/login", "/auth/:path*"],
 };

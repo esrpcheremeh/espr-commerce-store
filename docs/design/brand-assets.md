@@ -2,16 +2,17 @@
 
 | Asset | Status | Location |
 |---|---|---|
-| Approved logo (navy/orange shopping bag with motion lines + wordmark) | **Interim raster in use** (2026-12-06): cut unchanged from the owner's approved desktop home-page mockup, white background made transparent. Not redrawn. Replace with the approved SVG when supplied | `public/brand/espr-logo-interim.png`, used only by `src/components/layout/brand-mark.tsx` |
-| Approved favicon | **Missing** | to be added under `public/brand/`; then replace `src/app/icon.svg` |
-| Temporary icon | In use since Phase 1: navy rounded square, white "E", orange dot | `src/app/icon.svg` |
+| Approved logo (navy/orange shopping bag with motion lines + wordmark) | **In use** (owner supplied SVG, 2026-12-06). Used as-is: never redrawn, recoloured or stretched | `public/brand/espr-logo.svg`, used only by `src/components/layout/brand-mark.tsx` |
+| Approved favicon | **In use** (owner supplied SVG, 2026-12-06) | `public/brand/espr-favicon.svg`, copied to `src/app/icon.svg` |
+| App icons (PNG) | Rendered from the approved favicon on white: Apple touch icon 180 px, PWA 192/512 px and maskable 512 px | `src/app/apple-icon.png`, `public/brand/icon-*.png` |
 | Home banner photography | **Interim** (2026-12-06): cut from the owner's approved mockups (desktop and mobile hero) | `public/preview/hero-desktop.webp`, `public/preview/hero-mobile.webp` |
-| Sample product photos | **Preview only** (2026-12-06): six product images cut from the owner's desktop mockup (badges and icons removed); used only by preview fixtures, never by live data | `public/preview/products/` |
+| Sample product photos | **Preview only** (2026-12-06): six product images cut from the owner's desktop mockup; used only by preview fixtures, never by live data | `public/preview/products/` |
 
 Approved designs (owner, 2026-12-06): mobile home (iPhone and Android variants) and desktop home. The storefront follows them: header with main navigation and "Deliver to", category sidebar, search with Search button, hero carousel, trust strip, product cards with save, discount/New badges and Add to Cart, and a mobile bottom tab bar (Home, Categories, Deals, Orders, Account).
 
-Deliberate differences from the mockups, for accessibility (WCAG 2.2 AA, DESIGN_SYSTEM.md):
-- Orange buttons use navy text (5.3:1) instead of white (2.6:1, fails AA).
+Owner decisions (2026-12-06):
+- Orange buttons and badges use **white text**, as in the designs. Contrast is 2.6:1, below WCAG AA for small text; accepted by the owner.
+- The "Preview: sample catalogue" banner is removed from the storefront. Sample products still use the brand "Sample brand" and `SAMPLE-` SKUs, and exist only on preview deployments.
 - Orange text links ("View All") use the darker `orange-700` (#c25700, 4.5:1).
 
-To finish branding, the owner uploads the approved SVG files (logo, favicon, optional white variant) to `public/brand/` (GitHub web upload works from a phone); the agent then swaps them into `BrandMark` and the icon in one small PR. Real product photos come from the catalogue (`product_images`) once products are published.
+Real product photos come from the catalogue (`product_images`) once products are published.

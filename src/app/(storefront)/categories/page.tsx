@@ -6,6 +6,7 @@ import { CategoryIcon } from "@/features/catalog/components/category-icon";
 import { listCategories, loadCatalog } from "@/features/catalog/server/repository";
 
 export const metadata: Metadata = { title: "All categories" };
+export const revalidate = 60;
 
 export default async function CategoriesPage() {
   const [{ categories }, { products }] = await Promise.all([listCategories(), loadCatalog()]);

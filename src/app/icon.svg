@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>ESPR (temporary icon)</title><rect width="64" height="64" rx="14" fill="#082d55"/><text x="31" y="45" font-family="Arial, Helvetica, sans-serif" font-size="38" font-weight="800" fill="#ffffff" text-anchor="middle">E</text><circle cx="49" cy="43" r="5" fill="#ff7900"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1248 1248" role="img" aria-label="ESPR shopping bag favicon">
+<defs><linearGradient id="orange" x1="0" y1="0" x2="0.7" y2="1"><stop stop-color="#ff8700"/><stop offset="1" stop-color="#ff5100"/></linearGradient><linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#07376b"/><stop offset="1" stop-color="#05244c"/></linearGradient></defs>
+<path fill="url(#navy)" d="M995 456 C1090 459 1158 516 1154 600 C1144 790 849 1014 558 1071 C365 1110 229 1077 211 983 C197 925 247 853 305 807 C273 863 253 913 277 952 C322 1035 481 1027 657 964 C868 889 1040 738 1059 597 C1067 542 1041 496 995 456Z"/>
+<path fill="url(#orange)" d="M509 375 L777 375 L871 375 L902 375 Q962 375 978 444 L1010 635 Q1014 655 997 682 C876 858 628 978 435 984 C340 989 280 948 302 872 L330 773 L475 770 Q493 769 492 753 Q492 738 473 738 L166 737 Q168 721 198 718 L458 699 Q478 698 476 682 Q475 667 456 667 L97 665 Q101 649 132 646 L413 625 Q433 624 431 609 Q430 594 411 594 L194 587 Q196 570 224 568 L365 556 L400 443 Q423 375 509 375Z"/>
+<path d="M553 437 C555 298 607 198 699 198 C791 198 833 294 821 437" fill="none" stroke="white" stroke-width="96" stroke-linecap="round"/>
+<path d="M553 437 C555 298 607 198 699 198 C791 198 833 294 821 437" fill="none" stroke="url(#navy)" stroke-width="64" stroke-linecap="round"/>
+<g fill="none" stroke="#fff" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"><path d="M443 537 H491 Q517 537 523 566 L556 772 Q558 784 574 784 H752 Q766 784 775 768 L846 611 Q851 599 835 599 H530"/><path d="M542 668 H815 M552 729 H790"/></g>
+<g fill="#fff"><circle cx="551" cy="852" r="39"/><circle cx="714" cy="852" r="40"/></g>
+</svg>

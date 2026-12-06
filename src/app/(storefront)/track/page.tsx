@@ -1,17 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { PackageSearch } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
-import { getViewer } from "@/server/auth/viewer";
 
 export const metadata: Metadata = { title: "Track an order" };
+// Static: signed-in customers are linked straight to /account/orders by the header, menu and tabs.
+export const dynamic = "force-static";
 
 /** Order tracking is for signed-in customers (guest tracking needs an approved secure design). */
-export default async function TrackPage() {
-  const viewer = await getViewer();
-  if (viewer) redirect("/account/orders");
+export default function TrackPage() {
   return (
     <div className="container-page py-10">
       <h1 className="mb-6 text-2xl font-bold md:text-3xl">Track an order</h1>

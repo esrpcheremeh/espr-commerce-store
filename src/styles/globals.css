@@ -4,7 +4,8 @@
  * ESPR design tokens (DESIGN_SYSTEM.md). Canonical values live here only; components use the
  * semantic utilities (bg-navy, text-ink, border-line, ...) and never raw hex values.
  * Contrast (WCAG 2.2 AA): navy on white 13.9:1, ink on white 15.0:1, muted on white 6.3:1,
- * navy on orange 5.5:1. Orange is never used for text on white (2.6:1); it is a fill with navy text.
+ * Orange fills carry white text (owner decision 2026-12-06, matching the approved designs; 2.6:1, below
+ * WCAG AA for small text). Orange text on white uses orange-700 (4.5:1).
  */
 @theme {
   --color-navy: #082d55;

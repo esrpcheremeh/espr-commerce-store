@@ -4,10 +4,12 @@ import Link from "next/link";
 import { ChevronRight, Flame, HelpCircle, LayoutDashboard, LayoutGrid, Menu, Package, ShoppingBag, User } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { CategoryIcon } from "@/features/catalog/components/category-icon";
+import { useAccount } from "@/features/auth/use-account";
 
 type NavCategory = { name: string; slug: string };
 
-export function MobileMenu({ categories, signedIn, isAdmin }: { categories: NavCategory[]; signedIn: boolean; isAdmin: boolean }) {
+export function MobileMenu({ categories }: { categories: NavCategory[] }) {
+  const { signedIn, isAdmin } = useAccount();
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const item = "flex min-h-12 items-center justify-between gap-3 px-4 text-sm font-medium text-navy hover:bg-canvas";

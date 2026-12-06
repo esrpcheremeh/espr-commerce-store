@@ -1,7 +1,8 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronRight, LayoutGrid, PackageSearch } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
-import { Notice } from "@/components/ui/notice";
+import { AdminOnlyNotice } from "@/components/shared/admin-only-notice";
 import { CategoryIcon } from "@/features/catalog/components/category-icon";
 import { ProductGrid, ProductRail } from "@/features/catalog/components/product-card";
 import { SearchBox } from "@/features/catalog/components/search-box";
@@ -11,13 +12,13 @@ import { TrustStrip } from "@/features/marketing/components/trust-strip";
 
 const viewAll = "inline-flex items-center gap-1 text-base font-semibold text-orange-700 hover:underline md:text-lg";
 
-export default async function HomePage({ searchParams }: { searchParams: Promise<{ notice?: string }> }) {
-  const [{ notice }, featured, deals, { categories }] = await Promise.all([searchParams, getFeaturedProducts(6), getDeals(8), listCategories()]);
+export const revalidate = 60;
+
+export default async function HomePage() {
+  const [featured, deals, { categories }] = await Promise.all([getFeaturedProducts(6), getDeals(8), listCategories()]);
   return (
     <>
-      {notice === "admin-only" ? (
-        <div className="container-page pt-4"><Notice tone="warning" role="alert" title="Admin access required">Your account does not have access to the admin workspace.</Notice></div>
-      ) : null}
+      <Suspense fallback={null}><AdminOnlyNotice /></Suspense>
 
       <div className="container-page grid gap-6 pt-3 lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:pt-6 xl:grid-cols-[17rem_minmax(0,1fr)]">
         {categories.length ? (

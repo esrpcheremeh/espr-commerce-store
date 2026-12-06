@@ -5,9 +5,17 @@ import { DeliveryInfo } from "@/components/shared/delivery-info";
 import { ProductImage } from "@/features/catalog/components/product-image";
 import { PurchasePanel } from "@/features/catalog/components/purchase-panel";
 import { ProductGrid } from "@/features/catalog/components/product-card";
-import { getProductBySlug, getRelatedProducts } from "@/features/catalog/server/repository";
+import { getProductBySlug, getRelatedProducts, loadCatalog } from "@/features/catalog/server/repository";
 
 type Props = { params: Promise<{ slug: string }> };
+
+// Pre-rendered and served from the CDN; refreshed in the background at most every minute.
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  const { products } = await loadCatalog().catch(() => ({ products: [] }));
+  return products.slice(0, 200).map((p) => ({ slug: p.slug }));
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;

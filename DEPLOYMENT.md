@@ -27,6 +27,8 @@ Legacy `anon`/`service_role` JWT keys are not used. **Before launch on a `*.verc
 - Pushes to `main` create production deployments that are cancelled by the Ignored Build Step until a production release is approved.
 - Previews use the production Supabase project through the publishable key only (RLS-limited reads). With the live catalogue empty, previews show labelled sample data.
 - Supabase Auth Site URL is still `http://localhost:3000` with an empty redirect allow-list: sign-in with password works, but confirmation emails link to localhost. Owner approval needed to set the Site URL/allow-list (and Turnstile CAPTCHA, approved provider) before relying on sign-up.
+- Performance (2026-12-06): functions run in Dublin (`dub1`, set in `vercel.json`; free on Hobby) next to the Supabase project (eu-west-1). Previously they ran in Washington (`iad1`), adding transatlantic round trips to every request. The public catalogue is read without cookies and cached for 60 seconds; home, categories, deals, help, cart, track and product pages are pre-rendered and served from the CDN; the auth session refresh (proxy) runs only on `/account`, `/admin`, `/login` and `/auth`.
+- Preview sample data is decided at build time for pre-rendered pages: `ESPR_PREVIEW_FIXTURES` must be set for the Preview environment (it is). CI builds twice (`npm run build:e2e`): with and without fixtures.
 - CI: `.github/workflows/app-ci.yml` (lint, type check, unit tests, build, Playwright E2E at 7 widths); `database-validation.yml` unchanged.
 
 ## Cloud-first infrastructure review — 2026-12-06

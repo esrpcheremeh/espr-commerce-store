@@ -8,7 +8,7 @@ import { GhanaFlag } from "./ghana-flag";
 import heroDesktop from "../../../../public/preview/hero-desktop.webp";
 import heroMobile from "../../../../public/preview/hero-mobile.webp";
 
-const cta = "inline-flex h-11 items-center gap-2 rounded-lg bg-orange px-5 text-base font-semibold text-navy shadow-card hover:bg-orange-600 md:h-12 md:px-6 md:text-lg";
+const cta = "inline-flex h-11 items-center gap-2 rounded-lg bg-orange px-5 text-base font-semibold text-white shadow-card hover:bg-orange-600 md:h-12 md:px-6 md:text-lg";
 
 /**
  * Home banner: swipeable slides with dot controls (no auto-advance, so nothing moves on its own).
@@ -74,7 +74,7 @@ export function HeroCarousel({ showDeals }: { showDeals: boolean }) {
           </div>
         ))}
       </div>
-      <div className="absolute inset-x-0 bottom-2 flex justify-center md:bottom-3">
+      <div className="absolute inset-x-0 bottom-2 z-20 flex justify-end pr-3 md:bottom-3 md:justify-center md:pr-0">
         {slides.map((_, i) => (
           <button key={i} type="button" onClick={() => goTo(i)} aria-label={`Show slide ${i + 1}`} aria-current={i === index ? "true" : undefined} className="group inline-flex size-6 items-center justify-center">
             <span className={cn("size-2 rounded-full transition-colors", i === index ? "bg-orange" : "bg-white ring-1 ring-navy/25 group-hover:bg-navy-50")} />

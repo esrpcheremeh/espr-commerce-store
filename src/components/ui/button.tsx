@@ -9,7 +9,7 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         // Orange fill with navy text (5.5:1), per DESIGN_SYSTEM.md.
-        primary: "bg-orange text-navy hover:bg-orange-600 active:bg-orange-600",
+        primary: "bg-orange text-white hover:bg-orange-600 active:bg-orange-600",
         secondary: "bg-navy text-white hover:bg-navy-700",
         outline: "border border-line bg-surface text-navy hover:bg-canvas",
         ghost: "text-navy hover:bg-navy-50",

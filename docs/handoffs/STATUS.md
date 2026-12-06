@@ -31,7 +31,7 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 
 ## Waiting on the owner
 1. Review the Phase 1 preview and PR; approve merge (production stays disabled until a release is approved).
-2. Upload approved logo/favicon SVGs to `public/brand/` (`docs/design/brand-assets.md`). An interim logo cut from your mockup is in use until then.
+2. Done 2026-12-06: approved logo and favicon SVGs supplied and in use (`docs/design/brand-assets.md`).
 3. Approve setting Supabase Auth Site URL + redirect allow-list to the Vercel domain (sign-up confirmation links currently point to localhost); create a free Cloudflare Turnstile site (approved) for CAPTCHA.
 4. To see live admin data: sign up on the preview, then approve granting your account the `owner` role (one row in `user_roles`).
 5. Paystack merchant account (owner, later): needed before payment keys can be configured (test keys first).
@@ -58,6 +58,7 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 | 2026-12-06 | Claude Code | Merged PR #2 on owner instruction | merge `462894d`; Vercel deployment for it CANCELED |
 | 2026-12-06 | Claude Code | Configured `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in Vercel (all targets, encrypted); verified by name/target and by hash against Supabase; no deployment triggered | DEPLOYMENT.md "Environment variables" |
 | 2026-12-06 | Owner | Tokens have no expiry; ADR 0001 §5 items 2–4 approved as proposed | ADR 0001 §5 |
+| 2026-12-06 | Claude Code | Approved logo and favicon in use; white text on orange buttons and storefront sample banner removed (owner decisions); speed: Vercel functions moved to Dublin (`dub1`, next to Supabase eu-west-1) via `vercel.json`, catalogue cached (60 s), shop pages pre-rendered on the CDN, auth session refresh limited to account/admin/login | `docs/design/brand-assets.md`, DEPLOYMENT.md |
 | 2026-12-06 | Claude Code | Storefront restyled to the owner's approved mobile and desktop home designs: header nav, Deliver to, category sidebar, hero carousel, trust strip, product cards (save, real discounts, Add to Cart), bottom tabs; new pages /deals, /categories, /help; prices shown as "GHS 1,650.00" | `docs/design/brand-assets.md` |
 | 2026-12-06 | Claude Code | Phase 1 application foundation (ADR 0002); Vercel preview builds enabled (production still cancelled); `ESPR_PREVIEW_FIXTURES` set for preview; app CI added | branch `claude/phase1-app-foundation` |
 | 2026-12-06 | Claude Code | Production: created `supabase_migrations.schema_migrations`, recorded baseline, applied `20261206120100` and `20261206120200` (owner-approved), each in its own transaction | DATABASE_REGISTRY.md |

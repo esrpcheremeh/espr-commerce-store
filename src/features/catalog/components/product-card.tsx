@@ -19,7 +19,7 @@ export function ProductCard({ product, priority, className }: { product: Catalog
         {discountPercent ? (
           <span className="absolute top-0 left-0 rounded-md bg-danger px-2 py-0.5 text-xs font-bold text-white">-{discountPercent}%</span>
         ) : product.isNew ? (
-          <span className="absolute top-0 left-0 rounded-md bg-orange px-2 py-0.5 text-xs font-bold text-navy">New</span>
+          <span className="absolute top-0 left-0 rounded-md bg-orange px-2 py-0.5 text-xs font-bold text-white">New</span>
         ) : null}
         <SaveButton slug={product.slug} name={product.name} className="absolute -top-1 -right-1" />
       </div>

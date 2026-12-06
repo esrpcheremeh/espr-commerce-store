@@ -463,6 +463,7 @@ export type Database = {
           delivery_fee_pesewas: number
           discount_pesewas: number
           id: string
+          is_simulated: boolean
           order_number: number
           status: string
           subtotal_pesewas: number
@@ -483,6 +484,7 @@ export type Database = {
           delivery_fee_pesewas?: number
           discount_pesewas?: number
           id?: string
+          is_simulated?: boolean
           order_number?: never
           status?: string
           subtotal_pesewas: number
@@ -502,6 +504,7 @@ export type Database = {
           delivery_fee_pesewas?: number
           discount_pesewas?: number
           id?: string
+          is_simulated?: boolean
           order_number?: never
           status?: string
           subtotal_pesewas?: number
@@ -778,6 +781,7 @@ export type Database = {
           created_at: string
           description: string | null
           id: string
+          is_starter: boolean
           name: string
           slug: string
           status: string
@@ -790,6 +794,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
+          is_starter?: boolean
           name: string
           slug: string
           status?: string
@@ -801,6 +806,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           id?: string
+          is_starter?: boolean
           name?: string
           slug?: string
           status?: string
@@ -1220,6 +1226,18 @@ export type Database = {
         }
         Returns: string
       }
+      cancel_my_order: { Args: { p_order_id: string }; Returns: undefined }
+      place_order: {
+        Args: {
+          p_address: Json
+          p_checkout_key: string
+          p_items: Json
+          p_payment_method: string
+        }
+        Returns: string
+      }
+      progress_my_orders: { Args: Record<PropertyKey, never>; Returns: number }
+      remove_starter_data: { Args: Record<PropertyKey, never>; Returns: Json }
     }
     Enums: {
       [_ in never]: never

@@ -22,7 +22,8 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
   const supabase = await createSupabaseServerClient();
   if (!supabase) return null;
   const { data, error } = await supabase.auth.getUser();
-  if (error || !data.user) return null;
+  // Guest checkout sessions (anonymous sign-in) are not accounts.
+  if (error || !data.user || data.user.is_anonymous) return null;
   const { data: roleRows } = await supabase.from("user_roles").select("role").eq("user_id", data.user.id);
   const roles = (roleRows ?? []).map((r: { role: string }) => r.role as Role);
   return {

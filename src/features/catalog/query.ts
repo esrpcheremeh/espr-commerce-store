@@ -114,6 +114,8 @@ export function groupCatalogRows(rows: CatalogRow[], categorySlugs: Map<string, 
 /** Only absolute https image URLs are rendered until the product-image storage design is approved. */
 export function safeImageUrl(path: string | null): string | null {
   if (!path) return null;
+  // Starter catalogue photos ship with the site.
+  if (/^\/preview\/products\/[a-z0-9-]+\.(?:jpg|png|webp)$/.test(path)) return path;
   try {
     const u = new URL(path);
     return u.protocol === "https:" ? u.toString() : null;

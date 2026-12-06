@@ -17,14 +17,16 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 | Claude Code | `claude/phase1-app-foundation` / [PR #5](https://github.com/esrpcheremeh/espr-commerce-store/pull/5) | Phase 1 application foundation: Next.js storefront + admin workspace, Supabase read integration (RLS), preview fixtures, CI, Vercel preview builds (owner-approved); storefront restyled to the owner's approved home-page designs (2026-12-06) | Approved by owner 2026-12-06 ("merge and make it live"): merged by Claude Code; first production release | 2026-12-06 |
 | Claude Code | `claude/home-category-sections` | Home page revamp to the owner's mockup: category photo shortcuts, Featured Categories chips, 5 category sections × 4 products (2 per row mobile, 4 desktop), 20 labelled demo products with Unsplash photos (preview only), mobile Search button, trust strip under the hero | Merged on owner approval ("Merge"), PR #7 | 2026-12-06 |
 | Claude Code | `claude/live-starter-catalogue` | Owner: show the 20 starter products on the live site, no "demo"/"sample" wording anywhere in the storefront; checkout stays locked | Merged on owner instruction, PR #8 | 2026-12-06 |
-| Claude Code | `claude/checkout-o2c` | Owner: three branded photos replaced; order-to-cash journey (one-page checkout, Deliver to carried into checkout, Ghana address autocomplete, simulated MoMo/card/pay-on-delivery, confirmation, live tracking, receipt, cancel/refund) unified under `/track`; orders kept on the device, no database writes | Open for owner approval | 2026-12-06 |
+| Claude Code | `claude/checkout-o2c` | Owner: three branded photos replaced; order-to-cash journey (one-page checkout, Deliver to carried into checkout, Ghana address autocomplete, simulated MoMo/card/pay-on-delivery, confirmation, live tracking, receipt, cancel/refund) unified under `/track`; orders kept on the device, no database writes | Merged, PR #9 | 2026-12-06 |
+| Claude Code | `claude/footer-policies` / [PR #10](https://github.com/esrpcheremeh/espr-commerce-store/pull/10) | Footer + Privacy, Terms, Shipping, Returns, About, Contact pages | Awaiting owner review | 2026-12-06 |
+| Claude Code | `claude/database-o2c` | Owner: "approve database plan": migration `20261206180000` (starter catalogue seeded in the database, orders/payments/tracking stored in the database with simulated payments, guest checkout via anonymous sign-in, admin "Remove starter products" button); applied to production 2026-12-06 | Merging on green (standing approval) | 2026-12-06 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 
 ## Current state of the system
 | Area | State | Evidence / detail |
 |---|---|---|
-| Production database (`esrp`) | 15 tables, 15 views, 3 private functions + `public.adjust_inventory` live; migration history recorded; security advisor 0 findings; no business data | `docs/handoffs/2026-12-06-database-audit.md`, DATABASE_REGISTRY.md |
+| Production database (`esrp`) | 15 tables, 15 views; RPCs `adjust_inventory`, `place_order`, `progress_my_orders`, `cancel_my_order`, `remove_starter_data`; starter catalogue (20 products, 5 categories, 23 options) seeded; anonymous sign-ins on (guest checkout); security advisor: only the expected guest-session warnings and leaked-password protection (needs a paid plan) | `docs/handoffs/2026-12-06-database-audit.md`, DATABASE_REGISTRY.md |
 | Migrations | Production history (2026-12-06): `20261206120000` recorded (not executed), `20261206120100` and `20261206120200` applied. Pre-check 0 catalog differences; post-check differs only by the intended grants and new function | PR #4 |
 | Migration validation | GitHub Actions, PostgreSQL 17, check `validate` on every PR (full validation only when database files change): passed for commit 8acf0e5 (0 catalog differences, 18 assertions) | [run 47652822130](https://github.com/esrpcheremeh/espr-commerce-store/actions/runs/47652822130) |
 | Application code | Phase 1 foundation on branch `claude/phase1-app-foundation` (not merged): storefront, customer account, admin workspace (read-only), labelled preview fixtures. No mutations enabled | ADR 0002 |
@@ -43,11 +45,11 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 7. Approve the next database migration batch when drafted (checkout, reservations with `pg_cron`, `audit_events`, Paystack webhook/payment events, receipt numbers) per ADR 0001.
 8. Approve adding `SUPABASE_SECRET_KEY` to Vercel only when server code needs it (not needed now).
 9. 2FA on Vercel, Supabase and GitHub: owner will enable later (sole account holder). Recommended because tokens do not expire.
-11. Order to cash is simulated on the device (no payments, no database writes). Real orders need the orders/payments migration batch (item 7) and Paystack (item 5). Delivery fees in `src/config/delivery.ts` are interim (Greater Accra GHS 25, south GHS 45, north GHS 65, free from GHS 1,000): confirm or change. Address suggestions use OpenStreetMap Photon (free, no key) plus a built-in list of Ghana places.
+11. Orders are stored in the database since 2026-12-06 with simulated payments (no money moves); they advance placed → delivered in 6 minutes. Admin → Products has "Remove starter products", which also deletes these test orders. Real orders need the orders/payments migration batch (item 7) and Paystack (item 5). Delivery fees in `src/config/delivery.ts` are interim (Greater Accra GHS 25, south GHS 45, north GHS 65, free from GHS 1,000): confirm or change. Address suggestions use OpenStreetMap Photon (free, no key) plus a built-in list of Ghana places.
 10. Confirm the store promises shown on the home page before launch, especially "Easy Returns: hassle-free within 7 days" (a returns policy must be published) and "Fast Delivery across Ghana".
 
 ## Do not touch without owner approval
-- Production database: no DDL, no data changes, no migration-history writes. Never run `supabase db push`.
+- Production database: no DDL, no data changes, no migration-history writes (except owner-approved batches, last: `20261206180000`). Never run `supabase db push`.
 - Merging to `main` (each PR needs owner approval), paid features, Supabase GitHub integration/branching. Production deploys automatically from `main` since 2026-12-06 (owner-approved).
 - Applied or recorded migrations: never edit; fix forward.
 

@@ -20,6 +20,8 @@ export type CatalogProduct = {
   categoryName: string;
   categorySlug: string | null;
   imageUrl: string | null;
+  /** Shows a "New" badge. Live data sets this only once the catalogue exposes a publish date. */
+  isNew?: boolean;
   variants: CatalogVariant[];
 };
 
@@ -38,6 +40,8 @@ export type ProductQuery = {
   category?: string;
   sort?: ProductSort;
   inStockOnly?: boolean;
+  /** Only products with a real compare-at price above the selling price. */
+  dealsOnly?: boolean;
   page?: number;
   pageSize?: number;
 };
@@ -59,4 +63,19 @@ export function lowestPrice(product: CatalogProduct): string {
 
 export function isInStock(product: CatalogProduct): boolean {
   return product.variants.some((v) => v.inStock);
+}
+
+/** Price shown on cards: the lowest-priced variant, with its compare-at price when that is higher. */
+export function cardPrice(product: CatalogProduct): { pricePesewas: string; comparePesewas: string | null; discountPercent: number | null } {
+  const v = product.variants.reduce<CatalogVariant | undefined>((min, x) => (!min || BigInt(x.pricePesewas) < BigInt(min.pricePesewas) ? x : min), undefined);
+  if (!v) return { pricePesewas: "0", comparePesewas: null, discountPercent: null };
+  const price = BigInt(v.pricePesewas);
+  const compare = v.compareAtPesewas === null ? null : BigInt(v.compareAtPesewas);
+  if (compare === null || compare <= price) return { pricePesewas: v.pricePesewas, comparePesewas: null, discountPercent: null };
+  const pct = Number(((compare - price) * 100n) / compare);
+  return { pricePesewas: v.pricePesewas, comparePesewas: v.compareAtPesewas, discountPercent: pct >= 1 ? pct : null };
+}
+
+export function isDeal(product: CatalogProduct): boolean {
+  return product.variants.some((v) => v.compareAtPesewas !== null && BigInt(v.compareAtPesewas) > BigInt(v.pricePesewas));
 }

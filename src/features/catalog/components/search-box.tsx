@@ -11,7 +11,7 @@ type Suggestion = { slug: string; name: string; categoryName: string; pricePesew
  * Smart search: debounced, cancellable server suggestions (name, brand, category, SKU), keyboard
  * navigation (ARIA combobox) and Enter to see all results. Navigation is client-side.
  */
-export function SearchBox({ defaultValue = "", className, autoFocus }: { defaultValue?: string; className?: string; autoFocus?: boolean }) {
+export function SearchBox({ defaultValue = "", className, autoFocus, size = "md", withButton = false }: { defaultValue?: string; className?: string; autoFocus?: boolean; size?: "md" | "lg"; withButton?: boolean }) {
   const router = useRouter();
   const listId = useId();
   const [q, setQ] = useState(defaultValue);
@@ -67,7 +67,7 @@ export function SearchBox({ defaultValue = "", className, autoFocus }: { default
       }}
     >
       <label htmlFor={`${listId}-input`} className="sr-only">Search products</label>
-      <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
+      <Search aria-hidden className={cn("pointer-events-none absolute top-1/2 -translate-y-1/2 text-navy", size === "lg" ? "left-4 size-5" : "left-3 size-4 text-muted")} />
       <input
         id={`${listId}-input`}
         type="search"
@@ -75,13 +75,17 @@ export function SearchBox({ defaultValue = "", className, autoFocus }: { default
         autoFocus={autoFocus}
         autoComplete="off"
         enterKeyHint="search"
-        placeholder="Search products and brands"
+        placeholder={withButton ? "Search for products, brands and more…" : "Search products, brands…"}
         role="combobox"
         aria-expanded={showList}
         aria-controls={listId}
         aria-autocomplete="list"
         aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
-        className="h-11 w-full rounded-md border border-line bg-surface pr-10 pl-9 text-base text-ink placeholder:text-muted/80 md:text-sm"
+        className={cn(
+          "w-full border border-line bg-surface text-base text-ink placeholder:text-muted md:text-sm",
+          size === "lg" ? "h-12 rounded-xl pl-12 shadow-card" : "h-11 rounded-md pl-9",
+          withButton ? "pr-28 md:text-base" : "pr-10",
+        )}
         onChange={(e) => {
           setQ(e.target.value);
           if (e.target.value.trim().length < 2) setItems([]);
@@ -95,7 +99,10 @@ export function SearchBox({ defaultValue = "", className, autoFocus }: { default
           else if (e.key === "Escape") { setOpen(false); }
         }}
       />
-      {loading ? <Loader2 aria-hidden className="absolute top-1/2 right-3 size-4 -translate-y-1/2 animate-spin text-muted" /> : null}
+      {loading ? <Loader2 aria-hidden className={cn("absolute top-1/2 size-4 -translate-y-1/2 animate-spin text-muted", withButton ? "right-28" : "right-3")} /> : null}
+      {withButton ? (
+        <button type="submit" className="absolute inset-y-1 right-1 rounded-lg bg-orange px-6 text-base font-semibold text-navy hover:bg-orange-600">Search</button>
+      ) : null}
       {showList ? (
         <ul id={listId} role="listbox" aria-label="Product suggestions" className="absolute inset-x-0 top-full z-40 mt-1 max-h-80 overflow-y-auto rounded-md border border-line bg-surface py-1 shadow-raised">
           {items.length === 0 && !loading ? (

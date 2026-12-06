@@ -1,0 +1,29 @@
+import { RefreshCw, ShieldCheck, Smartphone, Truck } from "lucide-react";
+import { cn } from "@/lib/cn";
+
+/**
+ * Store promises from the approved home-page design. The returns window is a business policy:
+ * the owner must confirm it (and publish the policy) before launch. See docs/handoffs/STATUS.md.
+ */
+const PROMISES = [
+  { Icon: Truck, title: "Fast Delivery", text: "Across Ghana" },
+  { Icon: Smartphone, title: "Secure Payments", text: "Mobile Money, Card & More" },
+  { Icon: ShieldCheck, title: "Trusted Store", text: "Shop with confidence" },
+  { Icon: RefreshCw, title: "Easy Returns", text: "Hassle-free within 7 days" },
+];
+
+export function TrustStrip({ className }: { className?: string }) {
+  return (
+    <ul className={cn("grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-4", className)}>
+      {PROMISES.map(({ Icon, title, text }) => (
+        <li key={title} className="flex min-w-0 items-center gap-3 bg-surface px-3 py-3 md:px-4">
+          <Icon aria-hidden className="size-7 shrink-0 text-orange-600 md:size-8" strokeWidth={1.6} />
+          <span className="min-w-0">
+            <span className="block text-sm font-semibold text-navy">{title}</span>
+            <span className="block text-xs text-muted">{text}</span>
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
+}

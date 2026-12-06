@@ -13,7 +13,7 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 | Claude Code | `claude/status-after-pr1` / [PR #2](https://github.com/esrpcheremeh/espr-commerce-store/pull/2) | Update STATUS.md after PR #1 merge; branch protection check; make `validate` run on every PR; record Vercel project | Merged by Claude Code on owner instruction (2026-12-06, `462894d`) | 2026-12-06 |
 | Claude Code | `claude/vercel-env-config` / [PR #3](https://github.com/esrpcheremeh/espr-commerce-store/pull/3) | Vercel public Supabase env vars; `.env.example`, DEPLOYMENT.md; record owner decisions (ADR §5, tokens) | Merged by Claude Code on owner instruction (2026-12-06, `bcf4b15`) | 2026-12-06 |
 | Claude Code | `claude/apply-baseline-migrations` / [PR #4](https://github.com/esrpcheremeh/espr-commerce-store/pull/4) | Record baseline + apply `20261206120100`, `20261206120200` in production (owner-approved); docs; Paystack + domain decisions | Merged by Claude Code on owner instruction (2026-12-06, `2124297`) | 2026-12-06 |
-| Claude Code | `claude/phase1-app-foundation` / [PR #5](https://github.com/esrpcheremeh/espr-commerce-store/pull/5) | Phase 1 application foundation: Next.js storefront + admin workspace, Supabase read integration (RLS), preview fixtures, CI, Vercel preview builds (owner-approved) | awaiting owner review (not merged; preview only) | 2026-12-06 |
+| Claude Code | `claude/phase1-app-foundation` / [PR #5](https://github.com/esrpcheremeh/espr-commerce-store/pull/5) | Phase 1 application foundation: Next.js storefront + admin workspace, Supabase read integration (RLS), preview fixtures, CI, Vercel preview builds (owner-approved); storefront restyled to the owner's approved home-page designs (2026-12-06) | awaiting owner review (not merged; preview only) | 2026-12-06 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 
@@ -31,7 +31,7 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 
 ## Waiting on the owner
 1. Review the Phase 1 preview and PR; approve merge (production stays disabled until a release is approved).
-2. Upload approved logo/favicon SVGs to `public/brand/` (`docs/design/brand-assets.md`).
+2. Upload approved logo/favicon SVGs to `public/brand/` (`docs/design/brand-assets.md`). An interim logo cut from your mockup is in use until then.
 3. Approve setting Supabase Auth Site URL + redirect allow-list to the Vercel domain (sign-up confirmation links currently point to localhost); create a free Cloudflare Turnstile site (approved) for CAPTCHA.
 4. To see live admin data: sign up on the preview, then approve granting your account the `owner` role (one row in `user_roles`).
 5. Paystack merchant account (owner, later): needed before payment keys can be configured (test keys first).
@@ -39,6 +39,7 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 7. Approve the next database migration batch when drafted (checkout, reservations with `pg_cron`, `audit_events`, Paystack webhook/payment events, receipt numbers) per ADR 0001.
 8. Approve adding `SUPABASE_SECRET_KEY` to Vercel only when server code needs it (not needed now).
 9. 2FA on Vercel, Supabase and GitHub: owner will enable later (sole account holder). Recommended because tokens do not expire.
+10. Confirm the store promises shown on the home page before launch, especially "Easy Returns: hassle-free within 7 days" (a returns policy must be published) and "Fast Delivery across Ghana".
 
 ## Do not touch without owner approval
 - Production database: no DDL, no data changes, no migration-history writes. Never run `supabase db push`.
@@ -57,6 +58,7 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 | 2026-12-06 | Claude Code | Merged PR #2 on owner instruction | merge `462894d`; Vercel deployment for it CANCELED |
 | 2026-12-06 | Claude Code | Configured `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in Vercel (all targets, encrypted); verified by name/target and by hash against Supabase; no deployment triggered | DEPLOYMENT.md "Environment variables" |
 | 2026-12-06 | Owner | Tokens have no expiry; ADR 0001 §5 items 2–4 approved as proposed | ADR 0001 §5 |
+| 2026-12-06 | Claude Code | Storefront restyled to the owner's approved mobile and desktop home designs: header nav, Deliver to, category sidebar, hero carousel, trust strip, product cards (save, real discounts, Add to Cart), bottom tabs; new pages /deals, /categories, /help; prices shown as "GHS 1,650.00" | `docs/design/brand-assets.md` |
 | 2026-12-06 | Claude Code | Phase 1 application foundation (ADR 0002); Vercel preview builds enabled (production still cancelled); `ESPR_PREVIEW_FIXTURES` set for preview; app CI added | branch `claude/phase1-app-foundation` |
 | 2026-12-06 | Claude Code | Production: created `supabase_migrations.schema_migrations`, recorded baseline, applied `20261206120100` and `20261206120200` (owner-approved), each in its own transaction | DATABASE_REGISTRY.md |
 | 2026-12-06 | Owner | Payment provider Paystack; domain deferred (`*.vercel.app` meanwhile) | ADR 0001 §5 |

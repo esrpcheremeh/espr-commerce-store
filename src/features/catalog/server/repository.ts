@@ -2,9 +2,9 @@ import "server-only";
 import { cache } from "react";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { previewFixturesEnabled } from "@/server/config/flags";
-import { FIXTURE_CATEGORIES, FIXTURE_PRODUCTS } from "../fixtures";
+import { FIXTURE_CATEGORIES, FIXTURE_FEATURED_SLUGS, FIXTURE_PRODUCTS } from "../fixtures";
 import { applyProductQuery, groupCatalogRows, type CatalogRow } from "../query";
-import type { CatalogCategory, CatalogProduct, DataSource, ProductPage, ProductQuery } from "../types";
+import { isDeal, isInStock, type CatalogCategory, type CatalogProduct, type DataSource, type ProductPage, type ProductQuery } from "../types";
 
 /** Upper bound on catalogue rows read per request (published variants). Revisit with server-side pagination. */
 const CATALOG_ROW_LIMIT = 1000;
@@ -62,9 +62,22 @@ export async function getProductBySlug(slug: string): Promise<{ product: Catalog
 
 export async function getFeaturedProducts(limit = 8): Promise<{ products: CatalogProduct[]; source: DataSource }> {
   const { products, source } = await loadCatalog();
-  // No "featured" flag exists in the schema: show in-stock products first, in name order.
-  const sorted = [...products].sort((a, b) => Number(b.variants.some((v) => v.inStock)) - Number(a.variants.some((v) => v.inStock)) || a.name.localeCompare(b.name));
+  // No "featured" flag exists in the schema: in-stock products with photos first, then by name.
+  // Sample data follows the order of the design mockups.
+  const pinned = source === "preview-fixture" ? FIXTURE_FEATURED_SLUGS : [];
+  const rank = (p: CatalogProduct) => {
+    const i = pinned.indexOf(p.slug);
+    return i >= 0 ? i : pinned.length + (isInStock(p) ? 0 : 2) + (p.imageUrl ? 0 : 1);
+  };
+  const sorted = [...products].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
   return { products: sorted.slice(0, limit), source };
+}
+
+/** Products with a real compare-at price above the selling price, in-stock first. */
+export async function getDeals(limit = 8): Promise<{ products: CatalogProduct[]; source: DataSource }> {
+  const { products, source } = await loadCatalog();
+  const deals = products.filter(isDeal).sort((a, b) => Number(isInStock(b)) - Number(isInStock(a)));
+  return { products: deals.slice(0, limit), source };
 }
 
 export async function getRelatedProducts(product: CatalogProduct, limit = 4): Promise<CatalogProduct[]> {

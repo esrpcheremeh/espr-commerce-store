@@ -20,12 +20,12 @@ export function toPesewas(value: Pesewas): bigint {
 const formatter = new Intl.NumberFormat(LOCALE, {
   style: "currency",
   currency: CURRENCY,
-  currencyDisplay: "symbol",
+  currencyDisplay: "code",
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,
 });
 
-/** Format pesewas as Ghana cedis, e.g. 125050 -> "GH₵1,250.50". */
+/** Format pesewas as Ghana cedis, e.g. 125050 -> "GHS 1,250.50" (code display, as in the approved designs). */
 export function formatGhs(value: Pesewas): string {
   const p = toPesewas(value);
   const negative = p < 0n;

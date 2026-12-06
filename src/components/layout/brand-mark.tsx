@@ -1,19 +1,18 @@
+import Image from "next/image";
 import Link from "next/link";
 import { SITE } from "@/config/site";
 import { cn } from "@/lib/cn";
+import logo from "../../../public/brand/espr-logo-interim.png";
 
 /**
- * Temporary text wordmark. DESIGN_SYSTEM.md forbids redrawing the approved navy/orange bag logo;
- * the approved SVGs are not yet in the repository (docs/design/brand-assets.md). When they are
- * added under public/brand/, this component is the single place to swap them in.
+ * ESPR logo. Interim raster cut from the owner's approved design mockup (docs/design/brand-assets.md);
+ * replace with the approved SVG in public/brand/ when supplied. This component is the single place to swap it.
+ * `onDark` puts the logo on a white chip so the navy wordmark stays readable on navy backgrounds.
  */
-export function BrandMark({ className, tagline = false, href = "/" }: { className?: string; tagline?: boolean; href?: string }) {
+export function BrandMark({ className, href = "/", priority, onDark }: { className?: string; href?: string; priority?: boolean; onDark?: boolean }) {
   return (
-    <Link href={href} className={cn("inline-flex flex-col leading-none text-navy", className)} aria-label={`${SITE.name} home`}>
-      <span className="text-xl font-extrabold tracking-tight md:text-2xl">
-        ESPR<span className="text-orange" aria-hidden>.</span>
-      </span>
-      {tagline ? <span className="mt-1 text-[0.625rem] font-semibold tracking-[0.18em] text-muted">{SITE.tagline}</span> : null}
+    <Link href={href} className={cn("inline-flex shrink-0 items-center", onDark && "rounded-md bg-white px-2 py-1", className)} aria-label={`${SITE.name} home`}>
+      <Image src={logo} alt={SITE.name} priority={priority} className="h-10 w-auto lg:h-14" sizes="(min-width: 1024px) 180px, 130px" />
     </Link>
   );
 }

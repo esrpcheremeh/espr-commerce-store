@@ -1,5 +1,5 @@
 import type { CatalogProduct, ProductPage, ProductQuery, DataSource } from "./types";
-import { isInStock, lowestPrice } from "./types";
+import { isDeal, isInStock, lowestPrice } from "./types";
 
 export const DEFAULT_PAGE_SIZE = 12;
 export const MAX_QUERY_LENGTH = 80;
@@ -36,6 +36,7 @@ export function applyProductQuery(products: CatalogProduct[], query: ProductQuer
   let items = products
     .filter((p) => !query.category || p.categorySlug === query.category)
     .filter((p) => !query.inStockOnly || isInStock(p))
+    .filter((p) => !query.dealsOnly || isDeal(p))
     .map((p) => ({ p, s: scoreProduct(p, q) }))
     .filter(({ s }) => s > 0);
 

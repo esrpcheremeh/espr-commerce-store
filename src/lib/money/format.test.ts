@@ -10,7 +10,7 @@ describe("money", () => {
     expect(formatGhs(-250)).toMatch(/^-.*2\.50$/);
   });
   it("uses the cedi currency", () => {
-    expect(formatGhs(100)).toMatch(/GH₵|GHS/);
+    expect(formatGhs(100)).toMatch(/GHS/);
   });
   it("rejects fractional or malformed pesewas", () => {
     expect(() => toPesewas(1.5)).toThrow();

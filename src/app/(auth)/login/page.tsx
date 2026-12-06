@@ -15,7 +15,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   if (await getViewer()) redirect(next);
   return (
     <main id="main" className="flex min-h-dvh flex-col bg-canvas">
-      <div className="container-page flex h-16 items-center"><BrandMark tagline /></div>
+      <div className="container-page flex h-16 items-center"><BrandMark priority /></div>
       <div className="container-page flex flex-1 items-start justify-center py-6 md:items-center">
         <div className="w-full max-w-md rounded-lg border border-line bg-surface p-5 shadow-card md:p-8">
           <h1 className="mb-1 text-2xl font-bold">Welcome</h1>

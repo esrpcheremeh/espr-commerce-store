@@ -1,0 +1,27 @@
+import { defineConfig, devices } from "@playwright/test";
+
+/**
+ * E2E tests run against two production builds of the app:
+ *  - :3100 with preview fixtures on (sample catalogue, admin preview), no Supabase connection;
+ *  - :3101 with fixtures off, to prove production-like access control (admin requires sign-in).
+ * No test touches Supabase or any live system.
+ */
+const fixtures = "http://127.0.0.1:3100";
+const strict = "http://127.0.0.1:3101";
+
+export default defineConfig({
+  testDir: "tests/e2e",
+  fullyParallel: true,
+  retries: process.env.CI ? 1 : 0,
+  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
+  use: { trace: "off", screenshot: "only-on-failure" },
+  projects: [
+    { name: "desktop", testIgnore: /access-control/, use: { ...devices["Desktop Chrome"], baseURL: fixtures } },
+    { name: "mobile", testIgnore: /access-control|layout/, use: { ...devices["Pixel 7"], baseURL: fixtures } },
+    { name: "access-control", testMatch: /access-control/, use: { ...devices["Desktop Chrome"], baseURL: strict } },
+  ],
+  webServer: [
+    { command: "npx next start -p 3100", url: `${fixtures}/robots.txt`, env: { ESPR_PREVIEW_FIXTURES: "1" }, reuseExistingServer: false, timeout: 60_000 },
+    { command: "npx next start -p 3101", url: `${strict}/robots.txt`, env: { ESPR_PREVIEW_FIXTURES: "0" }, reuseExistingServer: false, timeout: 60_000 },
+  ],
+});

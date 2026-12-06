@@ -1,0 +1,130 @@
+"use client";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { Loader2, Search } from "lucide-react";
+import { formatGhs } from "@/lib/money/format";
+import { cn } from "@/lib/cn";
+
+type Suggestion = { slug: string; name: string; categoryName: string; pricePesewas: string };
+
+/**
+ * Smart search: debounced, cancellable server suggestions (name, brand, category, SKU), keyboard
+ * navigation (ARIA combobox) and Enter to see all results. Navigation is client-side.
+ */
+export function SearchBox({ defaultValue = "", className, autoFocus }: { defaultValue?: string; className?: string; autoFocus?: boolean }) {
+  const router = useRouter();
+  const listId = useId();
+  const [q, setQ] = useState(defaultValue);
+  const [items, setItems] = useState<Suggestion[]>([]);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(-1);
+  const [loading, setLoading] = useState(false);
+  const [, startTransition] = useTransition();
+  const abortRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    const term = q.trim();
+    if (term.length < 2) {
+      abortRef.current?.abort();
+      return;
+    }
+    const timer = setTimeout(async () => {
+      abortRef.current?.abort();
+      const ctrl = new AbortController();
+      abortRef.current = ctrl;
+      setLoading(true);
+      try {
+        const res = await fetch(`/api/catalog/search?q=${encodeURIComponent(term)}`, { signal: ctrl.signal });
+        if (!res.ok) throw new Error(String(res.status));
+        const data = (await res.json()) as { items: Suggestion[] };
+        setItems(data.items);
+        setActive(-1);
+        setOpen(true);
+      } catch (e) {
+        if ((e as Error).name !== "AbortError") setItems([]);
+      } finally {
+        if (!ctrl.signal.aborted) setLoading(false);
+      }
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [q]);
+
+  const go = (href: string) => {
+    setOpen(false);
+    startTransition(() => router.push(href));
+  };
+
+  const showList = open && q.trim().length >= 2;
+
+  return (
+    <form
+      role="search"
+      className={cn("relative w-full", className)}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const item = active >= 0 ? items[active] : undefined;
+        go(item ? `/products/${item.slug}` : `/products?q=${encodeURIComponent(q.trim())}`);
+      }}
+    >
+      <label htmlFor={`${listId}-input`} className="sr-only">Search products</label>
+      <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
+      <input
+        id={`${listId}-input`}
+        type="search"
+        value={q}
+        autoFocus={autoFocus}
+        autoComplete="off"
+        enterKeyHint="search"
+        placeholder="Search products and brands"
+        role="combobox"
+        aria-expanded={showList}
+        aria-controls={listId}
+        aria-autocomplete="list"
+        aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
+        className="h-11 w-full rounded-md border border-line bg-surface pr-10 pl-9 text-base text-ink placeholder:text-muted/80 md:text-sm"
+        onChange={(e) => {
+          setQ(e.target.value);
+          if (e.target.value.trim().length < 2) setItems([]);
+        }}
+        onFocus={() => items.length && setOpen(true)}
+        onBlur={() => setTimeout(() => setOpen(false), 120)}
+        onKeyDown={(e) => {
+          if (!showList) return;
+          if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(a + 1, items.length - 1)); }
+          else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(a - 1, -1)); }
+          else if (e.key === "Escape") { setOpen(false); }
+        }}
+      />
+      {loading ? <Loader2 aria-hidden className="absolute top-1/2 right-3 size-4 -translate-y-1/2 animate-spin text-muted" /> : null}
+      {showList ? (
+        <ul id={listId} role="listbox" aria-label="Product suggestions" className="absolute inset-x-0 top-full z-40 mt-1 max-h-80 overflow-y-auto rounded-md border border-line bg-surface py-1 shadow-raised">
+          {items.length === 0 && !loading ? (
+            <li className="px-3 py-2.5 text-sm text-muted" role="option" aria-selected={false} aria-disabled>No matching products</li>
+          ) : (
+            items.map((item, i) => (
+              <li
+                key={item.slug}
+                id={`${listId}-${i}`}
+                role="option"
+                aria-selected={i === active}
+                className={cn("flex cursor-pointer items-center justify-between gap-3 px-3 py-2.5 text-sm", i === active ? "bg-navy-50" : "hover:bg-canvas")}
+                onMouseDown={(e) => { e.preventDefault(); go(`/products/${item.slug}`); }}
+              >
+                <span className="min-w-0">
+                  <span className="block truncate font-medium text-navy">{item.name}</span>
+                  <span className="block truncate text-xs text-muted">{item.categoryName}</span>
+                </span>
+                <span className="shrink-0 font-semibold text-ink">{formatGhs(item.pricePesewas)}</span>
+              </li>
+            ))
+          )}
+          {items.length > 0 ? (
+            <li role="option" aria-selected={false} className="border-t border-line px-3 py-2.5 text-sm font-semibold text-navy hover:bg-canvas" onMouseDown={(e) => { e.preventDefault(); go(`/products?q=${encodeURIComponent(q.trim())}`); }}>
+              See all results for “{q.trim()}”
+            </li>
+          ) : null}
+        </ul>
+      ) : null}
+    </form>
+  );
+}

@@ -17,6 +17,8 @@ import { formatLocation, normaliseDigitalAddress } from "@/features/delivery/loc
 import { useDeliveryLocation } from "@/features/delivery/use-delivery-location";
 import { createOrder, formatGhanaPhone, momoNetwork, normaliseGhanaPhone, orderTotals, type PaymentMethod } from "@/features/orders/local-orders";
 import { useLocalOrders } from "@/features/orders/use-local-orders";
+import { ordersClient, placeDbOrder } from "@/features/orders/db-orders";
+import { useOrders } from "@/features/orders/use-orders";
 
 const METHODS: { id: PaymentMethod; label: string; hint: string; Icon: typeof Smartphone }[] = [
   { id: "momo", label: "Mobile Money", hint: "MTN, Telecel or AirtelTigo", Icon: Smartphone },
@@ -52,7 +54,8 @@ export function CheckoutForm() {
   const router = useRouter();
   const { hydrated, check, payable, lines, clear } = useCartCheck();
   const { location, setLocation } = useDeliveryLocation();
-  const { orders, add } = useLocalOrders();
+  const { add } = useLocalOrders();
+  const { orders, ready: ordersReady } = useOrders(600_000);
   const last = orders[0];
 
   const [editingPlace, setEditingPlace] = useState(false);
@@ -66,11 +69,13 @@ export function CheckoutForm() {
   const [errors, setErrors] = useState<Errors>({});
   const [stage, setStage] = useState<Stage>("form");
   const [payStep, setPayStep] = useState(0);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const prefilled = useRef(false);
+  const checkoutKey = useRef<string | null>(null);
 
   // Prefill once from the saved location and the last order on this device.
   useEffect(() => {
-    if (!hydrated || prefilled.current) return;
+    if (!hydrated || !ordersReady || prefilled.current) return;
     prefilled.current = true;
     /* eslint-disable react-hooks/set-state-in-effect -- one-time prefill from browser storage */
     setDetails(location.details ?? "");
@@ -81,7 +86,7 @@ export function CheckoutForm() {
       setMethod(last.payment.method);
     }
     /* eslint-enable react-hooks/set-state-in-effect */
-  }, [hydrated, last, location]);
+  }, [hydrated, ordersReady, last, location]);
 
   const zone = zoneForRegion(location.region);
   const { subtotal, delivery, total } = orderTotals(payable, location.region);
@@ -123,8 +128,29 @@ export function CheckoutForm() {
     }
     if (check !== "ok") return;
     const where = { ...location, details: details.trim(), digitalAddress: normaliseDigitalAddress(gps) ?? undefined };
+    setSubmitError(null);
     setStage("paying");
     setPayStep(0);
+    const sb = ordersClient();
+    if (sb) {
+      // Stored online: the database prices the order, takes the stock and records the payment.
+      checkoutKey.current ??= crypto.randomUUID();
+      try {
+        const [id] = await Promise.all([
+          placeDbOrder(sb, { checkoutKey: checkoutKey.current, name, phone: phoneE164!, location: where, lines: payable, method }),
+          method !== "cod" ? sleep(1200).then(() => setPayStep(1)).then(() => sleep(1600)) : Promise.resolve(),
+        ]);
+        setPayStep(2);
+        setLocation(where);
+        clear();
+        await sleep(500);
+        router.replace(`/track?order=${id}&new=1`);
+      } catch (err) {
+        setStage("form");
+        setSubmitError(err instanceof Error ? err.message : "We couldn't place your order. Try again.");
+      }
+      return;
+    }
     if (method !== "cod") {
       await sleep(1200);
       setPayStep(1);
@@ -151,6 +177,7 @@ export function CheckoutForm() {
   return (
     <form onSubmit={submit} noValidate className="grid gap-4 pb-24 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-6 lg:pb-0">
       <div className="min-w-0 space-y-4">
+        {submitError ? <Notice tone="warning" role="alert" title={"Your order wasn't placed"}>{submitError} You haven&apos;t been charged.</Notice> : null}
         {check === "error" ? <Notice tone="warning" role="alert" title="We couldn't check current prices">Check your connection, then try again.</Notice> : null}
         {dropped.length ? <Notice tone="warning" role="status" title="Some items can't be ordered">{dropped.map((l) => l.productName).join(", ")}: out of stock or unavailable, not included.</Notice> : null}
 

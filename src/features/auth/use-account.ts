@@ -29,14 +29,17 @@ async function refresh(userId: string | null) {
   set({ signedIn: true, isAdmin: roles.includes("owner") || roles.includes("admin") });
 }
 
+/** Guest checkout sessions (anonymous sign-in) are shown as signed out. */
+const accountId = (u?: { id: string; is_anonymous?: boolean } | null) => (u && !u.is_anonymous ? u.id : null);
+
 function start() {
   if (started) return;
   started = true;
   const supabase = getSupabaseBrowserClient();
   if (!supabase) return;
   // getSession reads the local cookie (no network); fine for choosing labels.
-  void supabase.auth.getSession().then(({ data }) => refresh(data.session?.user.id ?? null));
-  supabase.auth.onAuthStateChange((_event, session) => void refresh(session?.user.id ?? null));
+  void supabase.auth.getSession().then(({ data }) => refresh(accountId(data.session?.user)));
+  supabase.auth.onAuthStateChange((_event, session) => void refresh(accountId(session?.user)));
 }
 
 function subscribe(l: () => void) {

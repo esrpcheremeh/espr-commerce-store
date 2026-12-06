@@ -6,6 +6,11 @@ import { ORDER_STATUSES, type OrderStatus } from "../status";
 export type AdminOrderRow = { id: string; orderNumber: number; customer: string; place: string; status: OrderStatus; totalPesewas: string; createdAt: string };
 const PAGE_SIZE = 20;
 
+function recipient(addr: unknown): string {
+  const a = (addr ?? {}) as Record<string, unknown>;
+  return typeof a.recipient_name === "string" ? a.recipient_name : "";
+}
+
 function placeOf(addr: unknown): string {
   const a = (addr ?? {}) as Record<string, string>;
   return [a.city, a.region].filter(Boolean).join(", ");
@@ -19,12 +24,13 @@ export async function listAdminOrders(ctx: AdminContext, opts: { status?: string
     const rows: AdminOrderRow[] = all.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE).map((o) => ({ id: o.id, orderNumber: o.orderNumber, customer: o.customer, place: `${o.city}, ${o.region}`, status: o.status, totalPesewas: o.totalPesewas, createdAt: o.createdAt }));
     return { rows, total: all.length, page, pageCount: Math.max(1, Math.ceil(all.length / PAGE_SIZE)) };
   }
+  await ctx.supabase.rpc("progress_my_orders"); // advances test orders (payments are simulated)
   let q = ctx.supabase.from("orders").select("id,order_number,user_id,status,total_pesewas,delivery_address,created_at", { count: "exact" }).order("created_at", { ascending: false }).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   if (status) q = q.eq("status", status);
   const { data, count, error } = await q;
   if (error) throw new Error("Orders are temporarily unavailable.");
   const names = await profileNames(ctx, (data ?? []).map((o) => o.user_id));
-  const rows: AdminOrderRow[] = (data ?? []).map((o) => ({ id: o.id, orderNumber: o.order_number, customer: names.get(o.user_id) || "Customer", place: placeOf(o.delivery_address), status: o.status as OrderStatus, totalPesewas: String(o.total_pesewas), createdAt: o.created_at }));
+  const rows: AdminOrderRow[] = (data ?? []).map((o) => ({ id: o.id, orderNumber: o.order_number, customer: names.get(o.user_id) || recipient(o.delivery_address) || "Customer", place: placeOf(o.delivery_address), status: o.status as OrderStatus, totalPesewas: String(o.total_pesewas), createdAt: o.created_at }));
   return { rows, total: count ?? rows.length, page, pageCount: Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE)) };
 }
 
@@ -57,6 +63,7 @@ export async function getAdminOrder(ctx: AdminContext, id: string): Promise<Admi
     };
   }
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  await ctx.supabase.rpc("progress_my_orders");
   const [order, items, events, payments] = await Promise.all([
     ctx.supabase.from("orders").select("*").eq("id", id).maybeSingle(),
     ctx.supabase.from("order_items").select("product_name,variant_name,sku,quantity,unit_price_pesewas,line_total_pesewas").eq("order_id", id),
@@ -68,7 +75,7 @@ export async function getAdminOrder(ctx: AdminContext, id: string): Promise<Admi
   if (!o) return null;
   const names = await profileNames(ctx, [o.user_id]);
   return {
-    id: o.id, orderNumber: o.order_number, customer: names.get(o.user_id) || "Customer", status: o.status as OrderStatus, createdAt: o.created_at,
+    id: o.id, orderNumber: o.order_number, customer: names.get(o.user_id) || recipient(o.delivery_address) || "Customer", status: o.status as OrderStatus, createdAt: o.created_at,
     address: (o.delivery_address ?? {}) as Record<string, string>,
     subtotalPesewas: String(o.subtotal_pesewas), deliveryPesewas: String(o.delivery_fee_pesewas), discountPesewas: String(o.discount_pesewas), totalPesewas: String(o.total_pesewas), trackingNumber: o.tracking_number,
     items: (items.data ?? []).map((i) => ({ name: i.product_name, variant: i.variant_name, sku: i.sku, qty: i.quantity, unitPesewas: String(i.unit_price_pesewas), linePesewas: String(i.line_total_pesewas) })),

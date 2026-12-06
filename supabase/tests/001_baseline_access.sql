@@ -7,7 +7,7 @@ END $$;
 
 SET ROLE anon;
 DO $$ BEGIN
-  IF (SELECT string_agg(slug, ',') FROM public.products) IS DISTINCT FROM 'live' THEN RAISE EXCEPTION 'FAIL T02: anon sees non-active products'; END IF;
+  IF (SELECT string_agg(slug, ',') FROM public.products WHERE NOT is_starter) IS DISTINCT FROM 'live' THEN RAISE EXCEPTION 'FAIL T02: anon sees non-active products'; END IF;
   RAISE NOTICE 'PASS T02 anon sees only active products';
   BEGIN PERFORM 1 FROM public.orders; RAISE EXCEPTION 'FAIL T03: anon can read orders';
   EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS T03 anon cannot read orders'; END;

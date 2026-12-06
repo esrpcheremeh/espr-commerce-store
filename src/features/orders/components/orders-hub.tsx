@@ -14,14 +14,15 @@ import { formatAccraDate } from "@/lib/time/format";
 import { useHydrated } from "@/features/cart/use-cart";
 import { formatLocation } from "@/features/delivery/location";
 import { CUSTOMER_STATUS_LABEL } from "../status";
-import { formatGhanaPhone, orderProgress, PAYMENT_LABEL, type LocalOrder } from "../local-orders";
-import { useLocalOrders, useNow } from "../use-local-orders";
+import { formatGhanaPhone, orderKey, orderProgress, PAYMENT_LABEL, type LocalOrder } from "../local-orders";
+import { useNow } from "../use-local-orders";
+import { useOrders } from "../use-orders";
 import { OrderStatusBadge } from "./order-status-badge";
 
 const time = (d: Date) => d.toLocaleTimeString("en-GH", { hour: "numeric", minute: "2-digit", timeZone: "Africa/Accra" });
 const day = (d: Date) => d.toLocaleDateString("en-GH", { weekday: "short", day: "numeric", month: "short", timeZone: "Africa/Accra" });
 
-/** Orders placed on this device: list, find by number, and one order's progress and receipt. */
+/** The shopper's orders: list, find by number, and one order's progress and receipt. */
 export function OrdersHub() {
   const hydrated = useHydrated();
   const params = useSearchParams();
@@ -31,7 +32,7 @@ export function OrdersHub() {
 }
 
 export function OrderList({ empty }: { empty?: React.ReactNode }) {
-  const { orders } = useLocalOrders();
+  const { orders, ready } = useOrders();
   const now = useNow(15000);
   const router = useRouter();
   const [q, setQ] = useState("");
@@ -40,10 +41,12 @@ export function OrderList({ empty }: { empty?: React.ReactNode }) {
   function find(e: React.FormEvent) {
     e.preventDefault();
     const n = q.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
-    if (orders.some((o) => o.number === n)) router.push(`/track?order=${n}`);
+    const hit = orders.find((o) => o.number === n);
+    if (hit) router.push(`/track?order=${orderKey(hit)}`);
     else setNotFound(true);
   }
 
+  if (!ready) return <div aria-busy className="space-y-3"><Skeleton className="h-20 w-full" /><Skeleton className="h-20 w-full" /></div>;
   if (!orders.length) {
     return empty ?? (
       <EmptyState icon={Package} title="No orders yet" action={<Button asChild><Link href="/products">Start shopping</Link></Button>}>
@@ -60,14 +63,14 @@ export function OrderList({ empty }: { empty?: React.ReactNode }) {
         </div>
         <Button type="submit" variant="secondary" aria-label="Find order"><Search aria-hidden /></Button>
       </form>
-      {notFound ? <p role="status" className="text-sm text-danger">We can&apos;t find that order on this device. Check the number on your receipt.</p> : null}
+      {notFound ? <p role="status" className="text-sm text-danger">We can&apos;t find that order. Check the number on your receipt.</p> : null}
       <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
         {orders.map((o) => {
           const p = now ? orderProgress(o, now) : null;
           const items = o.lines.reduce((n, l) => n + l.quantity, 0);
           return (
-            <li key={o.number}>
-              <Link href={`/track?order=${o.number}`} className="flex items-center gap-3 p-4 hover:bg-canvas">
+            <li key={orderKey(o)}>
+              <Link href={`/track?order=${orderKey(o)}`} className="flex items-center gap-3 p-4 hover:bg-canvas">
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-navy">Order #{o.number}</p>
                   <p className="truncate text-sm text-muted">{formatAccraDate(o.createdAt)} · {items} item{items === 1 ? "" : "s"} · {o.location.place}</p>
@@ -87,15 +90,25 @@ export function OrderList({ empty }: { empty?: React.ReactNode }) {
 }
 
 function OrderDetail({ number, isNew }: { number: string; isNew: boolean }) {
-  const { orders, cancel } = useLocalOrders();
+  const { orders, ready, cancel, mode } = useOrders(10000);
   const now = useNow(5000);
-  const order = orders.find((o) => o.number === number);
+  const [cancelError, setCancelError] = useState<string | null>(null);
+  const [cancelling, setCancelling] = useState(false);
+  const order = orders.find((o) => orderKey(o) === number || o.number === number);
+  if (!ready) return <Skeleton className="h-96 w-full" />;
   if (!order) {
     return (
-      <EmptyState icon={Package} title="Order not found on this device" action={<Button asChild variant="outline"><Link href="/track">All orders</Link></Button>}>
-        Orders can be followed on the phone or computer they were placed on.
+      <EmptyState icon={Package} title="We can't find this order" action={<Button asChild variant="outline"><Link href="/track">All orders</Link></Button>}>
+        {mode === "online" ? "Orders can be followed on the phone or computer they were placed on, or in your account when you're signed in." : "Orders can be followed on the phone or computer they were placed on."}
       </EmptyState>
     );
+  }
+  async function onCancel(o: LocalOrder) {
+    if (!window.confirm("Cancel this order?")) return;
+    setCancelError(null);
+    setCancelling(true);
+    try { await cancel(o); } catch (e) { setCancelError(e instanceof Error ? e.message : "We couldn't cancel this order. Try again."); }
+    setCancelling(false);
   }
   if (!now) return <Skeleton className="h-96 w-full" />;
   const p = orderProgress(order, now);
@@ -144,8 +157,9 @@ function OrderDetail({ number, isNew }: { number: string; isNew: boolean }) {
           </ol>
 
           {p.canCancel ? (
-            <Button variant="outline" className="mt-5 print:hidden" onClick={() => { if (window.confirm("Cancel this order?")) cancel(order.number); }}>Cancel order</Button>
+            <Button variant="outline" className="mt-5 print:hidden" disabled={cancelling} onClick={() => void onCancel(order)}>Cancel order</Button>
           ) : null}
+          {cancelError ? <p role="alert" className="mt-2 text-sm text-danger">{cancelError}</p> : null}
         </section>
 
         <div className="space-y-4">
@@ -180,7 +194,7 @@ function Receipt({ order, paymentState }: { order: LocalOrder; paymentState: Ret
       <ul className="divide-y divide-line">
         {order.lines.map((l) => (
           <li key={l.variantId} className="flex justify-between gap-3 py-2">
-            <span className="min-w-0"><Link href={`/products/${l.productSlug}`} className="block truncate font-medium text-ink hover:underline">{l.productName}</Link><span className="text-muted">{l.variantName} × {l.quantity}</span></span>
+            <span className="min-w-0">{l.productSlug ? <Link href={`/products/${l.productSlug}`} className="block truncate font-medium text-ink hover:underline">{l.productName}</Link> : <span className="block truncate font-medium text-ink">{l.productName}</span>}<span className="text-muted">{l.variantName} × {l.quantity}</span></span>
             <span className="shrink-0">{formatGhs(lineTotal(l.pricePesewas, l.quantity))}</span>
           </li>
         ))}
@@ -191,7 +205,7 @@ function Receipt({ order, paymentState }: { order: LocalOrder; paymentState: Ret
         <div className="flex justify-between text-base font-bold"><dt>Total</dt><dd>{formatGhs(order.totalPesewas)}</dd></div>
         <div className="flex justify-between border-t border-line pt-1.5"><dt>Payment</dt><dd className="text-right">{PAYMENT_LABEL[order.payment.method]}{order.payment.network ? ` · ${order.payment.network}` : ""}</dd></div>
         <div className="flex justify-between"><dt>Status</dt><dd className="font-semibold">{paid}</dd></div>
-        <div className="flex justify-between text-xs text-muted"><dt>Reference</dt><dd>{order.payment.reference}</dd></div>
+        {order.payment.reference ? <div className="flex justify-between text-xs text-muted"><dt>Reference</dt><dd>{order.payment.reference}</dd></div> : null}
         <div className="flex justify-between text-xs text-muted"><dt>Placed</dt><dd>{formatAccraDate(order.createdAt, true)}</dd></div>
       </dl>
     </section>

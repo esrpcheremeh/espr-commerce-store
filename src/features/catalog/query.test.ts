@@ -46,6 +46,8 @@ describe("catalog query", () => {
 
   it("renders only https image URLs", () => {
     expect(safeImageUrl("products/a.jpg")).toBeNull();
+    expect(safeImageUrl("/preview/products/rice.jpg")).toBe("/preview/products/rice.jpg");
+    expect(safeImageUrl("/preview/products/../x.jpg")).toBeNull();
     expect(safeImageUrl("javascript:alert(1)")).toBeNull();
     expect(safeImageUrl("https://example.com/a.jpg")).toBe("https://example.com/a.jpg");
   });

@@ -5,17 +5,20 @@ import type { CartLine } from "@/features/cart/cart-model";
 import type { OrderStatus } from "./status";
 
 /**
- * Order to cash, simulated on this device (pure model).
+ * Order to cash with simulated payments (pure model).
  *
- * Payments are not switched on and orders are not yet written to the database (that needs an
- * approved migration), so an order is kept in the browser and moves through the same states a
- * real order will: placed → paid → being prepared → out for delivery → delivered. Steps advance
- * on a fast clock so the whole journey can be followed in a few minutes. No money moves.
+ * Payments are not switched on yet. Orders move through the same states a real order will:
+ * placed → paid → being prepared → out for delivery → delivered, on a fast clock so the whole
+ * journey can be followed in a few minutes. No money moves. When the site is connected to the
+ * database the order is stored there (see db-orders.ts, public.place_order, which advances on the
+ * same schedule); otherwise it is kept on this device.
  */
 export type PaymentMethod = "momo" | "card" | "cod";
 export type MomoNetwork = "MTN" | "Telecel" | "AirtelTigo";
 
 export type LocalOrder = {
+  /** Database id when the order is stored online; device-only orders have none. */
+  id?: string;
   number: string;
   createdAt: string;
   name: string;
@@ -140,6 +143,9 @@ export function orderProgress(order: LocalOrder, now = new Date()): Progress {
     status === "cancelled" ? (prepaid ? "refunded" : "not-charged") : prepaid || status === "delivered" ? "paid" : "due";
   return { status, steps, payment, canCancel: status === "confirmed" || status === "processing", eta };
 }
+
+/** Route key for an order: database id, or the order number for device-only orders. */
+export const orderKey = (o: Pick<LocalOrder, "id" | "number">) => o.id ?? o.number;
 
 /** Parse untrusted stored orders; anything malformed is dropped. */
 export function parseOrders(raw: string | null): LocalOrder[] {

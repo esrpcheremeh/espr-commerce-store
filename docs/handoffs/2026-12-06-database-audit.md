@@ -75,5 +75,17 @@ Not in architecture: no Storage buckets/policies; no security/admin audit table 
    d. Performance: FK indexes on `performed_by` columns; consolidate permissive SELECT policies.
 5. Re-run advisors after each migration; update registry lifecycle with evidence and date.
 
+## Baseline and migration validation (2026-12-06)
+Isolated environment: throwaway local PostgreSQL 16 cluster in the Claude cloud container, with a minimal Supabase stub (roles `anon`/`authenticated`/`service_role`, `auth.users`, `auth.uid()`, Supabase default privileges). Nothing ran against `esrp` except read-only catalog queries.
+
+- `20261206120000_baseline_live_schema.sql` was generated from the live catalog and applied cleanly in one transaction. Re-running it fails at the first existing object, so it cannot silently overwrite.
+- Catalog comparison of the rebuilt database against live: 0 differences across sequences (1), tables (15), columns (234, incl. column grants), constraints (79), indexes (18), views (15), functions (4), triggers (1), event trigger (1), RLS policies (39) and object grants.
+- The comparison caught and fixed one generator bug before commit: `GRANT INSERT, UPDATE (col)` grants table-wide INSERT; each privilege now carries its own column list.
+- Version caveat: production is PostgreSQL 17.12. The local server is 16, which has no `MAINTAIN` privilege, so the 30 `MAINTAIN` grants (postgres/service_role only) were stripped from the test copy. Running PostgreSQL 17 locally was not permitted in this session. Re-validate on a 17 database (Supabase branch or local Supabase CLI) before recording the baseline.
+- Behaviour smoke tests on the baseline: signup trigger creates profile + customer role; anon sees only active products and cannot read orders; a customer cannot see another customer's orders; customer INSERT into orders, UPDATE of stock and INSERT into user_roles are refused; customer cannot execute `private.espr_adjust_inventory`.
+- `20261206120100` (rls_auto_enable): after the revoke, a table created by a non-superuser still gets RLS enabled automatically; `authenticated` gets permission denied; direct calls are impossible even for superusers.
+- `20261206120200` (inventory RPC): anon denied; customer rejected ("Unauthorized inventory operation"); admin restock succeeds; replay with the same key returns the same movement id; same key with different values raises; manual `sale` type rejected; overdraw rejected; stock and ledger agree (1 row, actor = admin).
+- Not included in the baseline (data, not schema): the 4 `store_settings` rows (store_name, currency, country_code, timezone).
+
 ## Access notes
-- Plain `git push` from the Claude cloud session is refused for its linked GitHub identity; this branch was published through the GitHub MCP plugin (acting as `esrpcheremeh` with a repository-scoped fine-grained token stored on the ESPR cloud environment).
+- Branch pushed with normal `git push` once the session's GitHub identity received write access; the GitHub MCP plugin (acting as `esrpcheremeh`) remains available as a fallback.

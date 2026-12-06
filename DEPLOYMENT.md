@@ -5,7 +5,7 @@ GitHub: https://github.com/esrpcheremeh/espr-commerce-store. Supabase project `e
 ## Verified 2026-12-06 (Claude Code cloud session, read-only)
 - Supabase: ESPR account token sees exactly one project, `esrp`, eu-west-1 (Ireland), active/healthy. Org name not readable with that token's scopes. Read-only SQL verified. No migration history in the database.
 - Vercel: account `esrpcheremeh-8642`, team **ESRP** (hobby). **No Vercel project exists** in personal or team scope, so no GitHub link yet and no duplicates.
-- GitHub: repository is public; anonymous clone works. Plain `git push` from the Claude cloud session is refused for its linked GitHub identity. Writes go through the GitHub MCP plugin (acts as `esrpcheremeh`, fine-grained token scoped to this repository, saved on the ESPR cloud environment).
+- GitHub: repository is public. Claude cloud sessions push with normal `git push` (session GitHub identity has write access as a collaborator); the GitHub MCP plugin (acts as `esrpcheremeh`, repository-scoped fine-grained token saved on the ESPR cloud environment) is a fallback.
 - Supabase Auth config still on defaults: site URL `http://localhost:3000`, empty redirect allow-list, minimum password length 6, no CAPTCHA. Must change before launch.
 
 ## Setup sequence

@@ -30,3 +30,6 @@ Default deny; enable RLS on every exposed table and explicitly grant only requir
 
 ## Verification and migration gates
 Read DATABASE_REGISTRY.md before any database change. Inspect actual objects, grants and migration history; develop and test in isolation; review SQL, run security advisors, commit migrations, approve before production. Test anonymous and two unrelated customers, every staff role, revoked staff, cross-user access, column leakage, concurrent checkout, duplicate webhook, expiry, late payment, refunds and reconciliation. No manual production DDL or invented migration history. Existing deployed objects must never be renamed/dropped just to match this proposal. No application tables or views have been created by this document.
+
+## Implementation status
+This document is the target contract and is not relaxed to match the live database. Current status of each capability (implemented, verified, proposed, planned, pending) is kept in DATABASE_REGISTRY.md; the reconciliation plan is `docs/decisions/0001-database-reconciliation-plan.md`.

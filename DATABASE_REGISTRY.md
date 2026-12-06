@@ -44,18 +44,41 @@ No executable objects approved by name yet. Register each object when its migrat
 Before adding an object, inspect actual schema and this registry, search existing tables/views/functions and explain why reuse is insufficient. Document proposed contract, data integrity, access, indexes, migration, compatibility, rollback/forward fix and tests. Obtain approval for new business tables, security changes and production changes. Update registry and architecture in same PR. Do not create placeholder future modules. Candidate extensions: stock_reservations, payment_events, audit_events, receipts, shipments, inventory_locations/balances, promotions, expenses, multi-category mapping, only when justified. POS and wholesale reuse existing commerce records where semantics fit. AI uses approved views first. Security and accounting requirements override table-count targets.
 
 ## Live inventory observation — 2026-12-06 (read-only audit)
-Evidence: `docs/handoffs/2026-12-06-database-audit.md`. Environment: Supabase project `esrp` (Ireland). Status of every object below: **live, unreviewed** — present in the database but applied without versioned migrations (`supabase_migrations` history absent), not tested, not verified. Not a lifecycle promotion.
-- All 15 registered tables exist with RLS enabled; several differ from DATABASE_ARCHITECTURE.md contracts (see audit "contract gaps").
-- All 15 registered views exist with `security_invoker=true`.
-- Unregistered live executable objects (pending registration with baseline migration ID):
+Evidence: `docs/handoffs/2026-12-06-database-audit.md`. Environment: Supabase project `esrp` (Ireland). All objects below exist live but were applied without versioned migrations. Baseline migration `20261206120000_baseline_live_schema` reproduces them exactly (validated in isolation); it is **not yet recorded** in the production migration history (pending owner approval).
+- All 15 registered tables and all 15 registered views exist (views `security_invoker=true`). Table contracts differ from DATABASE_ARCHITECTURE.md in places; see ADR 0001.
 
-| Object | Kind | Security mode | Execute grants | Notes |
-|---|---|---|---|---|
-| `private.espr_is_admin()` | function | INVOKER, `search_path=''` | authenticated | used by admin RLS policies |
-| `private.espr_handle_new_user()` | trigger function | DEFINER, `search_path=''` | postgres only | owner-approved definer exception |
-| `auth.users` → `espr_on_auth_user_created` | trigger | — | — | calls `espr_handle_new_user` |
-| `private.espr_adjust_inventory(uuid,text,integer,text,text)` | function | DEFINER, `search_path=''` | postgres only (not service_role) | owner-approved definer exception; caller grant undecided |
-| `public.rls_auto_enable()` / event trigger `ensure_rls` | event trigger function | DEFINER, `search_path=pg_catalog` | PUBLIC, anon, authenticated | advisor WARN; revoke proposed |
+### Executable objects
+| Object | Kind | Security mode | Execute grants | Migration | Status |
+|---|---|---|---|---|---|
+| `private.espr_is_admin()` | function | INVOKER, `search_path=''` | authenticated | 20261206120000 | Live, baseline drafted |
+| `private.espr_handle_new_user()` | trigger function | DEFINER, `search_path=''` | owner only | 20261206120000 | Live, baseline drafted (owner-approved definer exception) |
+| `auth.users` → `espr_on_auth_user_created` | trigger | — | — | 20261206120000 | Live, baseline drafted |
+| `private.espr_adjust_inventory(uuid,text,integer,text,text)` | function | DEFINER, `search_path=''` | owner only (live); + authenticated (proposed) | 20261206120000, 20261206120200 | Live; caller path proposed |
+| `public.adjust_inventory(uuid,text,integer,text,text)` | RPC wrapper | INVOKER, `search_path=''` | authenticated | 20261206120200 | Proposed, validated in isolation |
+| `public.rls_auto_enable()` / event trigger `ensure_rls` | event trigger function | DEFINER, `search_path=pg_catalog` | PUBLIC, anon, authenticated, service_role (live); owner only (proposed) | 20261206120000, 20261206120100 | Live; restriction proposed |
+
+## Capability status
+Definitions: **Implemented** = exists live; **Verified** = live and covered by recorded tests against a named environment; **Proposed** = migration drafted and validated in isolation, not applied; **Planned** = designed in ADR 0001, no migration yet; **Pending** = needs an owner decision first.
+
+| Capability | Status | Reference |
+|---|---|---|
+| Catalog read for anonymous users (active products/categories/variants only) | Implemented (isolated smoke test passed; not verified in production) | baseline |
+| Customer-owned profiles, addresses, carts, orders via RLS | Implemented (isolated smoke test passed) | baseline |
+| Signup creates profile + `customer` role | Implemented (isolated smoke test passed) | baseline |
+| Manual stock adjustment with actor, role check, idempotency, ledger | Implemented (function); caller path Proposed | 20261206120200 |
+| Restrict `rls_auto_enable` execution | Proposed | 20261206120100 |
+| Migration history / baseline | Proposed (record-as-applied pending approval) | 20261206120000 |
+| Atomic checkout and order creation | Planned | ADR 0001 §3.1 |
+| Stock reservation and expiry | Planned (needs `pg_cron` approval) | §3.2 |
+| Order / payment / fulfillment state separation | Planned | §3.3 |
+| Payment webhook verification and dedup | Pending (provider choice) | §3.4 |
+| Receipt integrity | Planned (receipts-table decision pending) | §3.5 |
+| Cancellation and refunds | Planned | §3.6 |
+| Inventory reconciliation | Planned | §3.7 |
+| Auth hardening (redirects, password policy, CAPTCHA, staff MFA, role revocation) | Planned (production config change) | §3.8 |
+| Catalog image storage | Planned | §3.9 |
+| Missing FK indexes, merged policies, default-privilege hardening | Planned | §3.10 |
+| Security/admin audit trail (`audit_events`) | Pending (new table approval) | §3.11 |
 
 ## Lifecycle
-Planned → migration reviewed → isolated tests passed → applied to named environment → verified. Record evidence and date; never infer deployment from documentation. No actual database inventory has been verified yet.
+Planned → migration reviewed → isolated tests passed → applied to named environment → verified. Record evidence and date; never infer deployment from documentation. Live inventory was observed on 2026-12-06 (see above); no object has reached Verified yet.

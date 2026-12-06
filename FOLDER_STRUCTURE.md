@@ -1,5 +1,5 @@
 # ESPR — Repository Architecture and File Organization Constitution
-Version 1.1 | Proposed structural baseline | Ghana commerce platform
+Version 1.2 | Proposed structural baseline | Ghana commerce platform
 
 ## 1. Authority and scope
 This document is mandatory for all contributors and agents, regardless of tool. Read it with AGENTS.md, SYSTEM_DOCTRINE.md and the relevant domain documents before editing. The approved repository is `esrpcheremeh/espr-commerce-store`. This is a proposed target layout, not a claim about existing files. Inspect the actual repository first. The application stack remains pending approval; the concrete tree below assumes a TypeScript modular web application using Next.js App Router, Supabase and Vercel. If another framework is approved, record an equivalent mapping in an architecture decision before scaffolding. Never create two competing layouts.
@@ -15,6 +15,7 @@ espr-commerce-store/
 ├── DESIGN_SYSTEM.md
 ├── SYSTEM_DOCTRINE.md
 ├── DATABASE_ARCHITECTURE.md
+├── DATABASE_REGISTRY.md
 ├── PRODUCT_REQUIREMENTS.md
 ├── UX_NAVIGATION_DOCTRINE.md
 ├── AI_INTELLIGENCE.md
@@ -139,3 +140,6 @@ Before any task: verify repo, branch, git status and tracked tree (`git ls-files
 
 ## 8. Verification and enforcement
 Before merge, inspect `git diff --stat`, `git diff --name-status` and full relevant diff. Report all additions, deletions and moves; check for duplicate modules, broken imports, route collisions, server/client leakage and unexpected top-level paths. Run lint, typecheck, relevant unit/integration/E2E and build checks; run database tests for schema changes. Once tooling is approved, add a CI architecture check for allowed root paths and dependency boundaries; do not claim it exists until verified. CI exceptions require an approved ADR, not a disabled check. Record any intentional tree changes in this document in the same PR. If blocked, leave a handoff with branch, commit, affected files and pending checks. Never claim implementation or deployment based on this document alone.
+
+## Lean database authority (v1.2)
+Read `DATABASE_REGISTRY.md` and `DATABASE_ARCHITECTURE.md` before database work. The 15-table baseline supersedes the earlier proposed list. Reuse existing authoritative objects and secure reference views first; justify and obtain approval for additional business tables. Preserve security, financial integrity and audit evidence over numeric targets. Register all approved changes in the same migration PR; inspect live schema before any DDL.

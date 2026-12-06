@@ -1,5 +1,5 @@
 # ESPR Commerce Store — Engineering Constitution
-Version 1.1 | Proposed baseline | 2026-12-06
+Version 1.2 | Proposed baseline | 2026-12-06
 
 This repository documentation governs the Ghana storefront, business administration and future AI capabilities. It is independent of coding agent and hosting vendor interfaces. Read AGENTS.md first, then SYSTEM_DOCTRINE.md and the domain documents relevant to the task. PRODUCT_REQUIREMENTS defines scope; DESIGN_SYSTEM and UX_NAVIGATION_DOCTRINE define presentation; DATABASE_ARCHITECTURE defines data contracts; DEPLOYMENT defines operational boundaries; AI_INTELLIGENCE defines future AI controls. CLAUDE.md is an adapter, not a competing constitution.
 
@@ -14,3 +14,6 @@ Dedicated Google identity and GitHub, Supabase and Vercel accounts exist per own
 
 ## Repository structure authority
 Read `FOLDER_STRUCTURE.md` before any file creation, move, rename or deletion. Its canonical ownership, dependency boundaries and structural approval rules are mandatory. Do not scaffold the proposed stack until approved, or rearrange existing files to match the target tree without explicit approval. Record approved structural changes in the same pull request.
+
+## Lean database authority (v1.2)
+Read `DATABASE_REGISTRY.md` and `DATABASE_ARCHITECTURE.md` before database work. The 15-table baseline supersedes the earlier proposed list. Reuse existing authoritative objects and secure reference views first; justify and obtain approval for additional business tables. Preserve security, financial integrity and audit evidence over numeric targets. Register all approved changes in the same migration PR; inspect live schema before any DDL.

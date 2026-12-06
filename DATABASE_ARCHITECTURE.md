@@ -1,36 +1,32 @@
-# Database architecture — proposed logical model
-This is a design proposal, not a live schema or a fixed table quota. Confirm requirements and inspect existing schema before migrations. Supabase Auth owns identities; do not duplicate passwords. Use UUID identifiers, timestamptz UTC, foreign keys, explicit nullability and constraints. Display business dates in Africa/Accra. GHS amounts use integer pesewas or exact numeric with a consistent convention.
+# ESPR database architecture — lean baseline v1.2
+Approved direction: 15 initial business tables, not a hard quota. This supersedes the earlier proposed table list; no live schema is certified. Ghana only, GHS integer pesewas (bigint), UTC timestamptz, Africa/Accra business dates. Supabase Auth owns identities. UUID primary keys, explicit foreign keys, nullability, unique constraints and indexed access paths. All schema changes require versioned migrations and verification.
 
-| Domain / proposed tables | Purpose and key relationships |
+## Canonical table contracts
+| Table | Ownership and minimum logical fields |
 |---|---|
-| profiles, staff_memberships | auth user FK; staff role and active status; server-controlled membership |
-| categories, products, product_variants, product_media | category hierarchy; product variants/SKU unique; media metadata; publish status |
-| inventory_balances, inventory_movements, stock_reservations | variant/location stock; immutable movement ledger; reservation expiry and order FK |
-| locations | stock/fulfillment locations if needed; start with one approved location |
-| customer_addresses | owner-scoped delivery addresses |
-| carts, cart_items | customer or securely scoped guest cart; unique variant per cart |
-| orders, order_items, order_status_events | order owner; immutable price/name snapshots; auditable state changes |
-| payments, payment_events, refunds | order FK; provider reference unique; event deduplication; refund audit |
-| shipments, shipment_events | order FK; tracking reference and fulfillment timeline |
-| receipts | order/payment FK; unique receipt number; immutable issued totals |
-| promotions | optional approved discounts with validity and eligibility |
-| audit_events | actor, action, target, timestamp, redacted metadata |
-| expenses | optional approved expense tracking for meaningful profit reporting |
+| profiles | auth user ID, display name, contact details; no authorization fields editable by customer |
+| user_roles | user ID, role, active/revoked status, granted_by, timestamps; unique user/role; controlled role vocabulary |
+| customer_addresses | owner ID, recipient, phone, Ghana region/city/address, optional digital address |
+| categories | parent category FK, name, slug, publication status; prevent cycles |
+| products | category FK, name, slug, description, brand text, publication status, archived_at |
+| product_variants | product FK, unique SKU, attributes, price_minor, optional cost_minor, on_hand, reserved, reorder_threshold; nonnegative and reserved <= on_hand |
+| product_images | product FK, optional variant FK, storage path, alt text, sort order; validate variant belongs to product |
+| inventory_movements | variant FK, optional order FK, actor, signed on-hand and reserved deltas, reason, unique operation key, timestamp; append-only |
+| carts | owner ID, status, timestamps; one active cart per customer; guest persistence requires approved secure token design |
+| cart_items | cart FK, variant FK, positive quantity; unique cart/variant |
+| orders | customer FK, unique order number and checkout idempotency key, separate order/payment/fulfillment states, immutable address and money snapshots, reservation state and expiry, tracking reference, receipt number and issued timestamp |
+| order_items | order FK, variant FK, immutable SKU/name/price/quantity/tax/discount snapshots, optional cost snapshot; positive quantity |
+| payment_transactions | order FK, kind (payment/refund), parent transaction FK for refunds, provider, provider reference, amount_minor, currency, status, idempotency key, timestamps; no card data |
+| order_events | order FK, event kind, previous/new state, actor, provider event identifier where applicable, timestamp, redacted metadata; append-only |
+| store_settings | typed or validated configuration keys, values and revision; no credentials; public settings only through safe projection |
 
-Use views for reporting instead of duplicating totals; security_invoker views where exposed. Do not create AI tables until AI scope approved. Avoid hard deletion of referenced financial records; archive products. Index foreign keys and common filters; use unique constraints on SKU, payment provider event and idempotency key. Validate positive quantities, nonnegative amounts, valid transitions and currency consistency. Inventory balance must reconcile to movement ledger; define one atomic mutation path. Reservation expiry releases stock exactly once; payment arriving after expiry requires explicit exception handling, not silent oversell.
+## Integrity and scope boundaries
+Single stock location, single category per product and single shipment per order initially; multiple locations, categories or split shipments require reviewed extensions. Stock counters are the operational balance; movement ledger is the reconciliation history. All stock mutations lock variants in deterministic order and update counters and ledger atomically. Reserve at checkout, release once on expiry/cancellation, convert reservation into stock deduction once at approved fulfillment transition. Order-level reservation state plus immutable order items define reservation quantities; no partial reservation or split fulfillment initially. Late payment after expiry enters explicit exception handling. No direct client writes to stock, financial records, roles or lifecycle states.
 
-## RLS matrix
-| Resource | Anonymous | Customer | Staff |
-|---|---|---|---|
-| Published catalog | read public fields | same | authorized catalog manager writes |
-| Profiles/addresses | none | own rows only | limited support access when needed |
-| Cart | secure guest mechanism only | own cart | no routine access |
-| Orders/receipts | none | own records | assigned role read/write via controlled operations |
-| Inventory | public availability projection only | same | inventory role |
-| Payments/refunds | none | own safe status projection | finance role; verified server events write |
-| Audit/roles | none | none | restricted owner/security role |
+Checkout validates server prices, stock and totals, creates order and lines and reserves stock in one transaction; unique idempotency key scoped to customer and request fingerprint. Payment confirmation requires verified provider signature, amount, currency, reference and legal state transition. Deduplicate provider events using unique provider/event identity in order_events and atomically update transaction and order state. If provider requires independent event ingestion, replay or unmatched events, introduce dedicated payment_events before enabling it. Refunds are separate linked transactions, cannot exceed settled amount, and never implicitly restock. Receipts use immutable issuance fields and snapshots; if multiple documents, credit notes or legal retention require independent records, introduce receipts before launch. Security/admin audit beyond order and inventory events needs an approved append-only audit table or verified equivalent before production. Never compress unrelated records into JSON merely to avoid tables.
 
-RLS policies use explicit TO roles and ownership/permission predicates, UPDATE USING plus WITH CHECK, appropriate SELECT policy and explicit grants. Never use editable user_metadata for authorization. Storage: public catalog media only after approval; private receipts and documents use short-lived authorized links; upload policies restrict path, type and size. Do not expose internal costs or provider payloads. Test anonymous, two distinct customers, each staff role, revoked staff and cross-user access. Test concurrent checkout, duplicate webhooks, reservation expiry and refund reconciliation.
+## RLS and grants
+Default deny; enable RLS on every exposed table and explicitly grant only required operations. Anonymous users read safe published catalog fields only. Customers read own profiles, addresses, carts, orders and safe payment/tracking/receipt projections; ownership enforced through FK joins. Staff access based on active server-controlled user_roles and least privilege. No customer role assignment or direct financial/status/stock mutation. UPDATE requires SELECT and USING plus WITH CHECK. Never authorize via editable user_metadata. RLS does not hide columns: internal cost, provider payload and private settings require restricted column grants or protected server projections. Exposed views use security_invoker and underlying grants/RLS; privileged aggregation stays server-only unless explicitly reviewed. Storage policies restrict ownership/path/type/size; private receipts use authorized short-lived links. No secret keys in clients. Privileged routines require explicit authorization, narrow execute grants, safe search_path and security review.
 
-## Migration workflow
-Version SQL in GitHub; inspect existing schema first. Develop against isolated database, review SQL and rollback/forward-fix strategy, run security advisors and tests, approve before production. Never silently edit applied migration history. No schema has been created by this document.
+## Verification and migration gates
+Read DATABASE_REGISTRY.md before any database change. Inspect actual objects, grants and migration history; develop and test in isolation; review SQL, run security advisors, commit migrations, approve before production. Test anonymous and two unrelated customers, every staff role, revoked staff, cross-user access, column leakage, concurrent checkout, duplicate webhook, expiry, late payment, refunds and reconciliation. No manual production DDL or invented migration history. Existing deployed objects must never be renamed/dropped just to match this proposal. No application tables or views have been created by this document.

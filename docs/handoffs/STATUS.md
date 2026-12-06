@@ -11,7 +11,7 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 |---|---|---|---|---|
 | Claude Code | `claude/espr-setup-audit` / [PR #1](https://github.com/esrpcheremeh/espr-commerce-store/pull/1) | Database audit, baseline + proposed migrations, CI validation, ADR 0001, cloud-first doctrine, coordination protocol | Merged by owner 2026-12-06 13:49 UTC (`4dd455b`) | 2026-12-06 |
 | Claude Code | `claude/status-after-pr1` / [PR #2](https://github.com/esrpcheremeh/espr-commerce-store/pull/2) | Update STATUS.md after PR #1 merge; branch protection check; make `validate` run on every PR; record Vercel project | Merged by Claude Code on owner instruction (2026-12-06, `462894d`) | 2026-12-06 |
-| Claude Code | `claude/vercel-env-config` / PR #3 | Vercel public Supabase env vars; `.env.example`, DEPLOYMENT.md; record owner decisions (ADR §5, tokens) | awaiting owner review | 2026-12-06 |
+| Claude Code | `claude/vercel-env-config` / [PR #3](https://github.com/esrpcheremeh/espr-commerce-store/pull/3) | Vercel public Supabase env vars; `.env.example`, DEPLOYMENT.md; record owner decisions (ADR §5, tokens) | Merged by Claude Code on owner instruction (2026-12-06) | 2026-12-06 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 
@@ -31,7 +31,7 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 1. Approved in principle 2026-12-06: record the baseline in production migration history and apply `20261206120100` and `20261206120200`. **Not executed**: the same instruction said "do not modify the database". Needs an explicit go-ahead to execute (production write).
 2. ADR 0001 §5 still open: payment provider; production domains and CAPTCHA provider. (`audit_events`, `pg_cron` 30-minute window, receipt number on order: approved.)
 3. Approve adding `SUPABASE_SECRET_KEY` to Vercel only when server code needs it (not needed now).
-4. Recommended: enable 2FA on the Vercel, Supabase and GitHub accounts (tokens do not expire).
+4. 2FA on Vercel, Supabase and GitHub: owner will enable later (sole account holder). Recommended because tokens do not expire.
 
 ## Do not touch without owner approval
 - Production database: no DDL, no data changes, no migration-history writes. Never run `supabase db push`.

@@ -24,7 +24,7 @@ Doctrine: AGENTS.md "Cloud-first operation". Every engineering path below runs w
 Remaining dependencies and gaps (none require the owner's computer; all owner steps can be done in a phone browser):
 1. **Vercel ↔ GitHub connection**: in Vercel → Account Settings → Authentication, connect GitHub as `esrpcheremeh` and install the Vercel GitHub App on this repository only. Then an agent creates the single `espr-commerce-store` project under team ESRP with builds disabled until deployment is approved.
 2. **Recording the baseline migration** after approval: done from a cloud session through the Management API (no CLI/password needed). This writes `supabase_migrations` history in production and needs explicit approval.
-3. **Branch protection on `main`** (free for public repositories): require PR + passing "Database migration validation". Owner setting in GitHub → Settings → Branches.
+3. **Branch protection on `main`** (free for public repositories): require PR + passing `validate` and `status-updated` checks. Owner setting in GitHub → Settings → Branches.
 4. **Token lifecycle**: record expiry dates of the three environment tokens (without values) and rotate them in the environment settings.
 5. **Supabase GitHub integration / branching**: not enabled and not needed; preview branches are a paid feature. Do not enable without approval.
 6. **Starting sessions**: the environment has no setup script; none is needed (validation runs in CI). Select the repository when starting a session.

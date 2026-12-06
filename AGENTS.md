@@ -9,10 +9,19 @@ Applies to Codex, Claude Code, Kimi, Lovable, Cursor and every human or automate
 ## During work
 Use small coherent changes, typed interfaces, existing patterns and pinned dependencies. Never fabricate data, test results, screenshots, deployments or credentials. Do not expose secrets in logs, prompts, commits or frontend bundles. Do not bypass RLS. Do not create a new table, function or dependency without explaining why existing mechanisms cannot meet the requirement. Use separate branches for concurrent agents; do not force-push or overwrite another agent's work. Do not commit or deploy without authorization appropriate to the task.
 
+## Coordination and handover
+`docs/handoffs/STATUS.md` is the single source of current project state. It is how agents (Claude, Codex, Kimi, Cursor, Lovable, humans) avoid working from stale information or contradicting each other.
+1. **Before work:** pull the latest `main` and read STATUS.md, the open pull requests and the newest session log in `docs/handoffs/`. Confirm they agree with the repository and, where relevant, the live systems.
+2. **Claim:** add or update your row under "Active work" (agent, branch/PR, claimed scope, state, date) and push it before starting. Do not work inside scope another agent has claimed; coordinate through the owner instead.
+3. **During and after:** update STATUS.md in the same commit or PR as the work: claim state, "Current state of the system", "Waiting on the owner" and "Recently completed" with evidence links. The completion report below goes into STATUS.md (and, for long sessions, a dated session log), not only into chat. The `status-updated` CI check enforces this for PRs that change work files.
+4. **Contradictions:** if STATUS.md, documents, open PRs, the repository or live systems disagree, stop the affected work, record the mismatch under "Contradictions and open questions" and ask the owner. Never resolve it by guessing or silently overwriting.
+5. **Stale claims:** a claim not updated for 3 days may be flagged for the owner to release; never take it over silently.
+6. **Ending or blocked:** leave the claim in an accurate state (`blocked`, `awaiting owner review`, …) with branch, commit, pending actions and safe restart instructions.
+
 ## Completion gate
 Run relevant lint, typecheck, unit, integration and security tests; inspect responsive states for UI work. Report exact commands and outcomes, including skipped tests and reasons. Review diff for unrelated changes and secrets. Report: scope; root cause or rationale; files/migrations changed; verification evidence; risks/blockers; deployment status; next action. Distinguish proposed, implemented, tested, merged and deployed. Never call a feature complete merely because code exists.
 
-If blocked by usage, permissions or unavailable services, leave a concise handoff with branch, commit, pending actions and safe restart instructions. Do not repeat completed verified work.
+If blocked by usage, permissions or unavailable services, leave a concise handoff in `docs/handoffs/STATUS.md` with branch, commit, pending actions and safe restart instructions. Do not repeat completed verified work.
 
 ## Cloud-first operation (mandatory)
 ESPR is developed entirely in the cloud. The owner works from a phone with the laptop switched off; no work may depend on the owner's computer.

@@ -87,11 +87,8 @@ Reproducible in the cloud: `scripts/validate-migrations.sh` (run by `.github/wor
 - `20261206120200` (inventory RPC): anon denied; customer rejected ("Unauthorized inventory operation"); admin restock succeeds; replay with the same key returns the same movement id; same key with different values raises; manual `sale` type rejected; overdraw rejected; stock and ledger agree (1 row, actor = admin).
 - Not included in the baseline (data, not schema): the 4 `store_settings` rows (store_name, currency, country_code, timezone).
 
-## Resume here (agent handover)
-- Branch `claude/espr-setup-audit`, PR https://github.com/esrpcheremeh/espr-commerce-store/pull/1 (open, not merged).
-- Done: read-only audit; baseline + 2 proposed migrations; cloud validation (script + CI, 18 assertions, 0 catalog differences); ADR 0001 plan; registry status; cloud-first doctrine in AGENTS/CLAUDE/SYSTEM_DOCTRINE/DEPLOYMENT.
-- Waiting on owner: approve baseline recording; approve/reject migrations 20261206120100 and 20261206120200; Vercel ↔ GitHub login connection, then create the single linked project with builds disabled; ADR 0001 §5 decisions; branch protection on `main`.
-- Do not: run `supabase db push`, mutate production, merge, deploy, or enable paid features without approval.
+## Resume here
+Current state, claims and owner actions are maintained in `docs/handoffs/STATUS.md`. This file is the dated log of the 2026-12-06 session.
 
 ## Access notes
 - Branch pushed with normal `git push` once the session's GitHub identity received write access; the GitHub MCP plugin (acting as `esrpcheremeh`) remains available as a fallback.

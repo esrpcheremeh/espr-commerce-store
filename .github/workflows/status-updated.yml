@@ -1,0 +1,38 @@
+name: Status updated
+
+# Coordination rule (AGENTS.md "Coordination and handover"): a pull request that changes
+# migrations, tests, scripts, CI, application code or configuration must also update
+# docs/handoffs/STATUS.md, so the next agent reads the current state from GitHub.
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  status-updated:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Require docs/handoffs/STATUS.md when work files change
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          changed="$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")"
+          echo "$changed"
+          work="$(echo "$changed" | grep -E '^(supabase/|src/|scripts/|tests/|public/|\.github/|package(-lock)?\.json$|tsconfig\.json$|next\.config\.|eslint\.config\.|vercel\.json$)' || true)"
+          if [ -z "$work" ]; then
+            echo "No work files changed; STATUS.md update not required."
+            exit 0
+          fi
+          if echo "$changed" | grep -qx 'docs/handoffs/STATUS.md'; then
+            echo "STATUS.md updated."
+          else
+            echo "::error::This PR changes work files but not docs/handoffs/STATUS.md. Update it (AGENTS.md, Coordination and handover)."
+            exit 1
+          fi

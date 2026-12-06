@@ -57,6 +57,9 @@ Evidence: `docs/handoffs/2026-12-06-database-audit.md`. Environment: Supabase pr
 | `public.adjust_inventory(uuid,text,integer,text,text)` | RPC wrapper | INVOKER, `search_path=''` | authenticated | 20261206120200 | Live (applied 2026-12-06) |
 | `public.rls_auto_enable()` / event trigger `ensure_rls` | event trigger function | DEFINER, `search_path=pg_catalog` | owner only (applied 2026-12-06) | 20261206120000, 20261206120100 | Live; event trigger unchanged |
 
+## Application consumers (Phase 1, ADR 0002)
+Read-only, publishable key + user session (RLS applies): `v_product_catalog`, `categories` (storefront); `v_customer_history`, `v_order_receipt`, `v_order_tracking`, `profiles`, `customer_addresses`, `user_roles` own rows (customer account); `v_business_overview`, `v_daily_sales`, `v_monthly_sales`, `v_top_selling_products`, `v_sales_by_category`, `v_customer_insights`, `products`, `product_variants`, `categories`, `orders`, `order_items`, `order_events`, `payment_transactions`, `inventory_movements`, `profiles`, `store_settings` (admin). No writes from the application yet; `public.adjust_inventory` is not called yet. Generated types: `src/lib/supabase/database.types.ts`.
+
 ## Capability status
 Definitions: **Implemented** = exists live; **Verified** = live and covered by recorded tests against a named environment; **Proposed** = migration drafted and validated in isolation, not applied; **Planned** = designed in ADR 0001, no migration yet; **Pending** = needs an owner decision first.
 

@@ -4,7 +4,7 @@ GitHub: https://github.com/esrpcheremeh/espr-commerce-store. Supabase project `e
 
 ## Verified 2026-12-06 (Claude Code cloud session, read-only)
 - Supabase: ESPR account token sees exactly one project, `esrp`, eu-west-1 (Ireland), active/healthy. Org name not readable with that token's scopes. Read-only SQL verified. No migration history in the database.
-- Vercel: account `esrpcheremeh-8642`, team **ESRP** (hobby). One project, `espr-commerce-store`, linked to this repository (created 2026-12-06, builds disabled, no built deployments). Environment variables: see below.
+- Vercel: account `esrpcheremeh-8642`, team **ESRP** (hobby). One project, `espr-commerce-store`, linked to this repository (created 2026-12-06). **Preview builds enabled 2026-12-06 (owner-approved, Phase 1); production builds still cancelled** by the Ignored Build Step `if [ "$VERCEL_ENV" = "production" ]; then exit 0; else exit 1; fi`. Framework `nextjs`, Node 22.x. Environment variables: see below.
 - GitHub: repository is public. Claude cloud sessions push with normal `git push` (session GitHub identity has write access as a collaborator); the GitHub MCP plugin (acts as `esrpcheremeh`, repository-scoped fine-grained token saved on the ESPR cloud environment) is a fallback.
 - Supabase Auth config still on defaults: site URL `http://localhost:3000`, empty redirect allow-list, minimum password length 6, no CAPTCHA. Must change before launch.
 
@@ -15,11 +15,21 @@ Names follow `.env.example`. Values are set only in Vercel; never in GitHub, cha
 |---|---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Configured 2026-12-06 (encrypted) | production, preview, development | Supabase project `esrp` API URL. Public by design |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Configured 2026-12-06 (encrypted) | production, preview, development | Supabase publishable key (`sb_publishable_…`). Public by design; RLS and grants enforce access |
+| `ESPR_PREVIEW_FIXTURES` | Configured 2026-12-06 (plain, value `1`) | preview, development | Shows labelled sample catalogue/admin data while the live catalogue is empty (ADR 0002). Never set for production; the app also ignores it when `VERCEL_ENV=production` |
 | `NEXT_PUBLIC_SITE_URL` | Not configured | — | Owner deferred the domain (2026-12-06); free domains `esprstore.vercel.app` and `espr-commerce-store.vercel.app` are assigned. Set when the first release is approved |
 | `SUPABASE_SECRET_KEY` | Not configured | — | Privileged, bypasses RLS. Add only when server code needs it and the owner approves; server-only, type `sensitive`, production (and preview only with isolated data) |
 | `PAYMENT_PROVIDER`, `PAYMENT_SECRET_KEY`, `PAYMENT_WEBHOOK_SECRET` | Not configured | — | Provider: Paystack (approved 2026-12-06). Needs the owner's Paystack merchant account; secret key server-only, type `sensitive`. Use test keys for preview |
 
 Legacy `anon`/`service_role` JWT keys are not used. **Before launch on a `*.vercel.app` domain:** team Deployment Protection is `all_except_custom_domains`, so `*.vercel.app` production URLs require a Vercel login; production must be made public (or a custom domain added) at release time. Preview deployments currently share the production database's public keys; before previews run real code, decide whether previews may read production (RLS-limited) or need isolated data. Adding variables does not trigger a deployment; builds remain disabled.
+
+## Application deployments (Phase 1)
+- Every push to a non-`main` branch builds a Vercel **preview**. Previews are behind Vercel Deployment Protection: open them while signed in to the ESPR Vercel account.
+- Production (owner-approved 2026-12-06): pushes to `main` build and deploy production at `esprstore.vercel.app` (alias `espr-commerce-store.vercel.app`). The Ignored Build Step was removed. Deployment Protection is `preview` only: production is public, previews need a Vercel login. Production never shows sample data (`ESPR_PREVIEW_FIXTURES` is not set for production and the app ignores it there).
+- Previews use the production Supabase project through the publishable key only (RLS-limited reads). With the live catalogue empty, previews show labelled sample data.
+- Supabase Auth Site URL is still `http://localhost:3000` with an empty redirect allow-list: sign-in with password works, but confirmation emails link to localhost. Owner approval needed to set the Site URL/allow-list (and Turnstile CAPTCHA, approved provider) before relying on sign-up.
+- Performance (2026-12-06): functions run in Dublin (`dub1`, set in `vercel.json`; free on Hobby) next to the Supabase project (eu-west-1). Previously they ran in Washington (`iad1`), adding transatlantic round trips to every request. The public catalogue is read without cookies and cached for 60 seconds; home, categories, deals, help, cart, track and product pages are pre-rendered and served from the CDN; the auth session refresh (proxy) runs only on `/account`, `/admin`, `/login` and `/auth`.
+- Preview sample data is decided at build time for pre-rendered pages: `ESPR_PREVIEW_FIXTURES` must be set for the Preview environment (it is). CI builds twice (`npm run build:e2e`): with and without fixtures.
+- CI: `.github/workflows/app-ci.yml` (lint, type check, unit tests, build, Playwright E2E at 7 widths); `database-validation.yml` unchanged.
 
 ## Cloud-first infrastructure review — 2026-12-06
 Doctrine: AGENTS.md "Cloud-first operation". Every engineering path below runs without the owner's computer.

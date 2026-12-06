@@ -1,4 +1,4 @@
--- PROPOSED — NOT EXECUTED. Requires owner approval before any environment.
+-- APPROVED by owner 2026-12-06; applied to production from a cloud session.
 -- Secure invocation path for private.espr_adjust_inventory without a service_role grant.
 --
 -- Design:

@@ -1,4 +1,4 @@
--- PROPOSED — NOT EXECUTED. Requires owner approval before any environment.
+-- APPROVED by owner 2026-12-06; applied to production from a cloud session.
 -- Restrict EXECUTE on public.rls_auto_enable() (advisor: anon/authenticated_security_definer_function_executable).
 --
 -- Dependencies (verified 2026-12-06): the only dependent object is event trigger `ensure_rls`

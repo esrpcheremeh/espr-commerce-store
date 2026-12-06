@@ -15,11 +15,11 @@ Names follow `.env.example`. Values are set only in Vercel; never in GitHub, cha
 |---|---|---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Configured 2026-12-06 (encrypted) | production, preview, development | Supabase project `esrp` API URL. Public by design |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Configured 2026-12-06 (encrypted) | production, preview, development | Supabase publishable key (`sb_publishable_…`). Public by design; RLS and grants enforce access |
-| `NEXT_PUBLIC_SITE_URL` | Not configured | — | Waits for the production domain decision (ADR 0001 §5) |
+| `NEXT_PUBLIC_SITE_URL` | Not configured | — | Owner deferred the domain (2026-12-06); free domains `esprstore.vercel.app` and `espr-commerce-store.vercel.app` are assigned. Set when the first release is approved |
 | `SUPABASE_SECRET_KEY` | Not configured | — | Privileged, bypasses RLS. Add only when server code needs it and the owner approves; server-only, type `sensitive`, production (and preview only with isolated data) |
-| `PAYMENT_PROVIDER`, `PAYMENT_SECRET_KEY`, `PAYMENT_WEBHOOK_SECRET` | Not configured | — | Provider not chosen |
+| `PAYMENT_PROVIDER`, `PAYMENT_SECRET_KEY`, `PAYMENT_WEBHOOK_SECRET` | Not configured | — | Provider: Paystack (approved 2026-12-06). Needs the owner's Paystack merchant account; secret key server-only, type `sensitive`. Use test keys for preview |
 
-Legacy `anon`/`service_role` JWT keys are not used. Preview deployments currently share the production database's public keys; before previews run real code, decide whether previews may read production (RLS-limited) or need isolated data. Adding variables does not trigger a deployment; builds remain disabled.
+Legacy `anon`/`service_role` JWT keys are not used. **Before launch on a `*.vercel.app` domain:** team Deployment Protection is `all_except_custom_domains`, so `*.vercel.app` production URLs require a Vercel login; production must be made public (or a custom domain added) at release time. Preview deployments currently share the production database's public keys; before previews run real code, decide whether previews may read production (RLS-limited) or need isolated data. Adding variables does not trigger a deployment; builds remain disabled.
 
 ## Cloud-first infrastructure review — 2026-12-06
 Doctrine: AGENTS.md "Cloud-first operation". Every engineering path below runs without the owner's computer.

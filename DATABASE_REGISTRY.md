@@ -44,7 +44,7 @@ No executable objects approved by name yet. Register each object when its migrat
 Before adding an object, inspect actual schema and this registry, search existing tables/views/functions and explain why reuse is insufficient. Document proposed contract, data integrity, access, indexes, migration, compatibility, rollback/forward fix and tests. Obtain approval for new business tables, security changes and production changes. Update registry and architecture in same PR. Do not create placeholder future modules. Candidate extensions: stock_reservations, payment_events, audit_events, receipts, shipments, inventory_locations/balances, promotions, expenses, multi-category mapping, only when justified. POS and wholesale reuse existing commerce records where semantics fit. AI uses approved views first. Security and accounting requirements override table-count targets.
 
 ## Live inventory observation — 2026-12-06 (read-only audit)
-Evidence: `docs/handoffs/2026-12-06-database-audit.md`. Environment: Supabase project `esrp` (Ireland). All objects below exist live but were applied without versioned migrations. Baseline migration `20261206120000_baseline_live_schema` reproduces them exactly (validated in isolation); it is **not yet recorded** in the production migration history (pending owner approval).
+Evidence: `docs/handoffs/2026-12-06-database-audit.md`. Environment: Supabase project `esrp` (Ireland). All objects below exist live but were applied without versioned migrations. Baseline migration `20261206120000_baseline_live_schema` reproduces them exactly (validated in isolation); it was **recorded as applied** in production migration history on 2026-12-06 (owner-approved; never executed in production; live catalog re-checked with 0 differences immediately before recording).
 - All 15 registered tables and all 15 registered views exist (views `security_invoker=true`). Table contracts differ from DATABASE_ARCHITECTURE.md in places; see ADR 0001.
 
 ### Executable objects
@@ -53,9 +53,9 @@ Evidence: `docs/handoffs/2026-12-06-database-audit.md`. Environment: Supabase pr
 | `private.espr_is_admin()` | function | INVOKER, `search_path=''` | authenticated | 20261206120000 | Live, baseline drafted |
 | `private.espr_handle_new_user()` | trigger function | DEFINER, `search_path=''` | owner only | 20261206120000 | Live, baseline drafted (owner-approved definer exception) |
 | `auth.users` → `espr_on_auth_user_created` | trigger | — | — | 20261206120000 | Live, baseline drafted |
-| `private.espr_adjust_inventory(uuid,text,integer,text,text)` | function | DEFINER, `search_path=''` | owner only (live); + authenticated (proposed) | 20261206120000, 20261206120200 | Live; caller path proposed |
-| `public.adjust_inventory(uuid,text,integer,text,text)` | RPC wrapper | INVOKER, `search_path=''` | authenticated | 20261206120200 | Proposed, validated in isolation |
-| `public.rls_auto_enable()` / event trigger `ensure_rls` | event trigger function | DEFINER, `search_path=pg_catalog` | PUBLIC, anon, authenticated, service_role (live); owner only (proposed) | 20261206120000, 20261206120100 | Live; restriction proposed |
+| `private.espr_adjust_inventory(uuid,text,integer,text,text)` | function | DEFINER, `search_path=''` | owner, authenticated (role checked inside) | 20261206120000, 20261206120200 | Live; caller path applied 2026-12-06 |
+| `public.adjust_inventory(uuid,text,integer,text,text)` | RPC wrapper | INVOKER, `search_path=''` | authenticated | 20261206120200 | Live (applied 2026-12-06) |
+| `public.rls_auto_enable()` / event trigger `ensure_rls` | event trigger function | DEFINER, `search_path=pg_catalog` | owner only (applied 2026-12-06) | 20261206120000, 20261206120100 | Live; event trigger unchanged |
 
 ## Capability status
 Definitions: **Implemented** = exists live; **Verified** = live and covered by recorded tests against a named environment; **Proposed** = migration drafted and validated in isolation, not applied; **Planned** = designed in ADR 0001, no migration yet; **Pending** = needs an owner decision first.
@@ -65,9 +65,9 @@ Definitions: **Implemented** = exists live; **Verified** = live and covered by r
 | Catalog read for anonymous users (active products/categories/variants only) | Implemented (isolated smoke test passed; not verified in production) | baseline |
 | Customer-owned profiles, addresses, carts, orders via RLS | Implemented (isolated smoke test passed) | baseline |
 | Signup creates profile + `customer` role | Implemented (isolated smoke test passed) | baseline |
-| Manual stock adjustment with actor, role check, idempotency, ledger | Implemented (function); caller path Proposed | 20261206120200 |
-| Restrict `rls_auto_enable` execution | Proposed | 20261206120100 |
-| Migration history / baseline | Proposed (record-as-applied pending approval) | 20261206120000 |
+| Manual stock adjustment with actor, role check, idempotency, ledger | Implemented (function + `public.adjust_inventory` entry point, applied 2026-12-06; isolated tests passed) | 20261206120200 |
+| Restrict `rls_auto_enable` execution | Implemented (applied 2026-12-06; security advisor: 0 findings) | 20261206120100 |
+| Migration history / baseline | Implemented (`supabase_migrations.schema_migrations`: 20261206120000 recorded, 20261206120100 and 20261206120200 applied, 2026-12-06) | 20261206120000 |
 | Atomic checkout and order creation | Planned | ADR 0001 §3.1 |
 | Stock reservation and expiry | Planned (needs `pg_cron` approval) | §3.2 |
 | Order / payment / fulfillment state separation | Planned | §3.3 |

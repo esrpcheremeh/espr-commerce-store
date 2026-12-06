@@ -2,7 +2,7 @@
 
 Every agent reads this file before starting work and updates it in the same commit/PR as the work (rules: AGENTS.md "Coordination and handover"). Dates are UTC. If this file disagrees with the repository, open PRs or the live systems, stop and record the mismatch under "Contradictions" instead of guessing.
 
-Last updated: 2026-12-06 by Claude Code (cloud session, branch `claude/vercel-env-config`)
+Last updated: 2026-12-06 by Claude Code (cloud session, branch `claude/apply-baseline-migrations`)
 
 ## Active work (claims)
 One row per agent task. Claim scope here and push **before** starting. Do not work inside another agent's claimed scope. A claim not updated for 3 days is stale: flag it under "Contradictions" for the owner to release; never take it over silently.
@@ -11,15 +11,16 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 |---|---|---|---|---|
 | Claude Code | `claude/espr-setup-audit` / [PR #1](https://github.com/esrpcheremeh/espr-commerce-store/pull/1) | Database audit, baseline + proposed migrations, CI validation, ADR 0001, cloud-first doctrine, coordination protocol | Merged by owner 2026-12-06 13:49 UTC (`4dd455b`) | 2026-12-06 |
 | Claude Code | `claude/status-after-pr1` / [PR #2](https://github.com/esrpcheremeh/espr-commerce-store/pull/2) | Update STATUS.md after PR #1 merge; branch protection check; make `validate` run on every PR; record Vercel project | Merged by Claude Code on owner instruction (2026-12-06, `462894d`) | 2026-12-06 |
-| Claude Code | `claude/vercel-env-config` / [PR #3](https://github.com/esrpcheremeh/espr-commerce-store/pull/3) | Vercel public Supabase env vars; `.env.example`, DEPLOYMENT.md; record owner decisions (ADR §5, tokens) | Merged by Claude Code on owner instruction (2026-12-06) | 2026-12-06 |
+| Claude Code | `claude/vercel-env-config` / [PR #3](https://github.com/esrpcheremeh/espr-commerce-store/pull/3) | Vercel public Supabase env vars; `.env.example`, DEPLOYMENT.md; record owner decisions (ADR §5, tokens) | Merged by Claude Code on owner instruction (2026-12-06, `bcf4b15`) | 2026-12-06 |
+| Claude Code | `claude/apply-baseline-migrations` / PR #4 | Record baseline + apply `20261206120100`, `20261206120200` in production (owner-approved); docs; Paystack + domain decisions | awaiting owner review (production changes already applied) | 2026-12-06 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 
 ## Current state of the system
 | Area | State | Evidence / detail |
 |---|---|---|
-| Production database (`esrp`) | 15 tables, 15 views, 3 private functions live; no migration history recorded; no business data | `docs/handoffs/2026-12-06-database-audit.md`, DATABASE_REGISTRY.md |
-| Migrations | On `main` (PR #1): baseline `20261206120000` (record-only), proposed `20261206120100`, `20261206120200`. Merging is not approval to apply: none applied to or recorded in production | PR #1 |
+| Production database (`esrp`) | 15 tables, 15 views, 3 private functions + `public.adjust_inventory` live; migration history recorded; security advisor 0 findings; no business data | `docs/handoffs/2026-12-06-database-audit.md`, DATABASE_REGISTRY.md |
+| Migrations | Production history (2026-12-06): `20261206120000` recorded (not executed), `20261206120100` and `20261206120200` applied. Pre-check 0 catalog differences; post-check differs only by the intended grants and new function | PR #4 |
 | Migration validation | GitHub Actions, PostgreSQL 17, check `validate` on every PR (full validation only when database files change): passed for commit 8acf0e5 (0 catalog differences, 18 assertions) | [run 47652822130](https://github.com/esrpcheremeh/espr-commerce-store/actions/runs/47652822130) |
 | Application code | None. Stack scaffolding not approved | FOLDER_STRUCTURE.md |
 | GitHub `main` | Protected (owner, 2026-12-06). Exact rules not readable from agent sessions. Observed: `validate` and `status-updated` are required; PRs become mergeable once both pass (no approving review required) | PR #2 |
@@ -28,10 +29,11 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 | Implementation plan | ADR 0001 proposed | `docs/decisions/0001-database-reconciliation-plan.md` |
 
 ## Waiting on the owner
-1. Approved in principle 2026-12-06: record the baseline in production migration history and apply `20261206120100` and `20261206120200`. **Not executed**: the same instruction said "do not modify the database". Needs an explicit go-ahead to execute (production write).
-2. ADR 0001 §5 still open: payment provider; production domains and CAPTCHA provider. (`audit_events`, `pg_cron` 30-minute window, receipt number on order: approved.)
-3. Approve adding `SUPABASE_SECRET_KEY` to Vercel only when server code needs it (not needed now).
-4. 2FA on Vercel, Supabase and GitHub: owner will enable later (sole account holder). Recommended because tokens do not expire.
+1. Paystack merchant account (owner): needed before payment keys can be configured (test keys first).
+2. CAPTCHA provider (open). Domain deferred until purchased; `*.vercel.app` in use.
+3. Approve the next database migration batch when drafted (checkout, reservations with `pg_cron`, `audit_events`, Paystack webhook/payment events, receipt numbers) per ADR 0001.
+4. Approve adding `SUPABASE_SECRET_KEY` to Vercel only when server code needs it (not needed now).
+5. 2FA on Vercel, Supabase and GitHub: owner will enable later (sole account holder). Recommended because tokens do not expire.
 
 ## Do not touch without owner approval
 - Production database: no DDL, no data changes, no migration-history writes. Never run `supabase db push`.
@@ -50,6 +52,8 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 | 2026-12-06 | Claude Code | Merged PR #2 on owner instruction | merge `462894d`; Vercel deployment for it CANCELED |
 | 2026-12-06 | Claude Code | Configured `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in Vercel (all targets, encrypted); verified by name/target and by hash against Supabase; no deployment triggered | DEPLOYMENT.md "Environment variables" |
 | 2026-12-06 | Owner | Tokens have no expiry; ADR 0001 §5 items 2–4 approved as proposed | ADR 0001 §5 |
+| 2026-12-06 | Claude Code | Production: created `supabase_migrations.schema_migrations`, recorded baseline, applied `20261206120100` and `20261206120200` (owner-approved), each in its own transaction | DATABASE_REGISTRY.md |
+| 2026-12-06 | Owner | Payment provider Paystack; domain deferred (`*.vercel.app` meanwhile) | ADR 0001 §5 |
 | 2026-12-06 | Claude Code | Deleted duplicate Vercel project `espr-commerce-store-wggt` and its 2 READY deployments (owner-approved); Vercel CLI 68.6.0 verified in session via environment token | this file |
 
 ## Contradictions and open questions

@@ -92,7 +92,6 @@ export function CartView() {
         </dl>
         <Button size="lg" className="mt-5 w-full" disabled aria-describedby="checkout-note"><Lock aria-hidden /> Checkout</Button>
         <p id="checkout-note" className="mt-2 text-xs text-muted">
-          {check.sample ? "These are sample products and cannot be ordered. " : ""}
           Online checkout opens once secure payments are switched on. Your cart is saved on this device.
         </p>
       </aside>

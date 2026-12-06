@@ -22,8 +22,6 @@ export type CatalogProduct = {
   imageUrl: string | null;
   /** Shows a "New" badge. Live data sets this only once the catalogue exposes a publish date. */
   isNew?: boolean;
-  /** Demonstration product (preview sample data): shown with a "Demo" badge, never real stock. */
-  isDemo?: boolean;
   variants: CatalogVariant[];
 };
 

@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
-  const { product, source } = await getProductBySlug(slug);
+  const { product } = await getProductBySlug(slug);
   if (!product) notFound();
   const related = await getRelatedProducts(product);
   return (
@@ -40,7 +40,7 @@ export default async function ProductPage({ params }: Props) {
         <div className="min-w-0">
           {product.brand ? <p className="text-sm font-medium text-muted">{product.brand}</p> : null}
           <h1 className="mt-1 text-2xl font-bold md:text-3xl">{product.name}</h1>
-          <div className="mt-5"><PurchasePanel product={product} sample={source === "preview-fixture"} /></div>
+          <div className="mt-5"><PurchasePanel product={product} /></div>
           {product.description ? (
             <section className="mt-8" aria-labelledby="desc">
               <h2 id="desc" className="mb-2 text-base font-semibold">Description</h2>

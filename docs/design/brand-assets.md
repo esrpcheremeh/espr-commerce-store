@@ -6,19 +6,19 @@
 | Approved favicon | **In use** (owner supplied SVG, 2026-12-06) | `public/brand/espr-favicon.svg`, copied to `src/app/icon.svg` |
 | App icons (PNG) | Rendered from the approved favicon on white: Apple touch icon 180 px, PWA 192/512 px and maskable 512 px | `src/app/apple-icon.png`, `public/brand/icon-*.png` |
 | Home banner photography | **Interim** (2026-12-06): cut from the owner's approved mockups (desktop and mobile hero) | `public/preview/hero-desktop.webp`, `public/preview/hero-mobile.webp` |
-| Demo product photos | **Preview only** (2026-12-06): 20 genuine photographs from Unsplash (Unsplash License: free commercial use, no attribution required; credits below). Not AI-generated. Used only by the demo catalogue on preview deployments, never by live data | `public/preview/products/*.jpg` (800×800) |
+| Starter product photos | **In use** (2026-12-06): 20 genuine photographs from Unsplash (Unsplash License: free commercial use, no attribution required; credits below). Not AI-generated. Used by the starter catalogue (production included) until real products are published | `public/preview/products/*.jpg` (800×800) |
 
 Approved designs (owner, 2026-12-06): mobile home (iPhone and Android variants) and desktop home. The storefront follows them: header with main navigation and "Deliver to", category sidebar, search with Search button, hero carousel, trust strip, product cards with save, discount/New badges and Add to Cart, and a mobile bottom tab bar (Home, Categories, Deals, Orders, Account).
 
 Owner decisions (2026-12-06):
 - Orange buttons and badges use **white text**, as in the designs. Contrast is 2.6:1, below WCAG AA for small text; accepted by the owner.
-- The "Preview: sample catalogue" banner is removed from the storefront. Demo products use the brand "ESPR Demo", `DEMO-` SKUs and a "Demo" badge on every card, with one line on the home page: "Demo products and prices". They exist only on preview deployments.
+- The "Preview: sample catalogue" banner is removed from the storefront. Starter products (owner decision, 2026-12-06) show on the live site without any "demo" or "sample" label, `ESPR-` SKUs, no brand. Checkout stays locked until payments are on. They disappear once real products are published.
 - Orange text links ("View All") use the darker `orange-700` (#c25700, 4.5:1).
 
 Real product photos come from the catalogue (`product_images`) once products are published; category photos from `categories.image_path`.
 
-## Demo photo credits (Unsplash)
-Some photos show small third-party brand marks (pressure cooker, body lotion, cleanser): demo only, replace with ESPR's own photos before any real listing.
+## Starter photo credits (Unsplash)
+Three photos show small third-party brand marks (pressure cooker, body lotion, cleanser): replace with ESPR's own photos before selling.
 
 | File | Source |
 |---|---|

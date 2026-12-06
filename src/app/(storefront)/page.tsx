@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ArrowRight, ChevronRight, Info, LayoutGrid, PackageSearch } from "lucide-react";
+import { ArrowRight, ChevronRight, LayoutGrid, PackageSearch } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { AdminOnlyNotice } from "@/components/shared/admin-only-notice";
 import { CategoryIcon } from "@/features/catalog/components/category-icon";
@@ -15,7 +15,7 @@ const viewAll = "inline-flex shrink-0 items-center gap-1 text-sm font-semibold t
 export const revalidate = 60;
 
 export default async function HomePage() {
-  const [{ sections, source }, deals] = await Promise.all([getCategorySections(4), getDeals(1)]);
+  const [{ sections }, deals] = await Promise.all([getCategorySections(4), getDeals(1)]);
   const categories = sections.map((s) => s.category);
   return (
     <>
@@ -47,13 +47,6 @@ export default async function HomePage() {
           <TrustStrip />
         </div>
       </div>
-
-      {source === "preview-fixture" ? (
-        <p className="container-page mt-4 flex items-start gap-2 text-xs text-muted md:text-sm" data-demo-notice>
-          <Info aria-hidden className="mt-px size-4 shrink-0 text-navy" />
-          <span><strong className="font-semibold text-ink">Demo products and prices.</strong> Examples for reviewing the design, not ESPR stock.</span>
-        </p>
-      ) : null}
 
       {categories.length ? (
         <>

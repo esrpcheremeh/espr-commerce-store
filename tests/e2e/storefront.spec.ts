@@ -156,3 +156,22 @@ test("order to cash: deliver-to carries into checkout, pay, follow the order to 
   await expect(page.getByRole("link", { name: /Order #ES\d{10}/ })).toBeVisible();
   await expect(page.getByRole("button", { name: /Deliver to East Legon, Accra/ }).filter({ visible: true }).first()).toBeVisible();
 });
+
+test("footer: shortcuts, links, policy pages and the designer credit", async ({ page }) => {
+  await page.goto("/");
+  const footer = page.getByRole("contentinfo");
+  for (const name of ["Track Order", "Get Help", "My Account", "About Us", "Shop", "Categories", "Contact"]) {
+    await expect(footer.getByRole("link", { name, exact: true })).toBeVisible();
+  }
+  await expect(footer.getByText(`© ${new Date().getFullYear()} ESPR Commerce Store. All rights reserved.`)).toBeVisible();
+  const credit = footer.getByRole("link", { name: /Nicholas Kioko/ });
+  await expect(credit).toHaveAttribute("href", /^https:\/\/wa\.me\/254727939626\?text=Hello%20Nicholas%2C/);
+  await expect(credit).toHaveAttribute("target", "_blank");
+  await expect(footer.getByRole("link", { name: /WhatsApp/ })).toHaveCount(1); // only the name links to WhatsApp
+  for (const [name, path] of [["Privacy Policy", "/privacy"], ["Terms & Conditions", "/terms"], ["Shipping & Delivery", "/shipping"], ["Returns & Refunds", "/returns"]] as const) {
+    await footer.getByRole("link", { name }).click();
+    await expect(page).toHaveURL(new RegExp(`${path}$`));
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "On this page" })).toBeVisible();
+  }
+});

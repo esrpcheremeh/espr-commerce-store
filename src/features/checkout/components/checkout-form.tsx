@@ -257,7 +257,7 @@ export function CheckoutForm() {
           {delivery > 0n ? <p className="text-xs text-muted">Free delivery on orders from {formatGhs(FREE_DELIVERY_FROM_PESEWAS)}.</p> : null}
           <div className="flex justify-between border-t border-line pt-2 text-base font-bold"><dt>Total</dt><dd data-testid="checkout-total">{formatGhs(total)}</dd></div>
         </dl>
-        <p className="mt-4 text-xs text-muted">Store opening soon: payments are not switched on yet, so no money is taken and orders are not dispatched. You can follow every step of your order.</p>
+        <p className="mt-4 text-xs text-muted">We&apos;re opening soon. You won&apos;t be charged for this order, and you can follow it step by step.</p>
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-raised lg:static lg:mt-4 lg:border-0 lg:p-0 lg:shadow-none">
           <Button type="submit" size="lg" className="w-full" disabled={check !== "ok" || stage !== "form"}>
             <Lock aria-hidden /> {payLabel}
@@ -270,10 +270,10 @@ export function CheckoutForm() {
           <div className="w-full max-w-sm rounded-xl bg-surface p-6 text-center shadow-raised">
             {payStep < 2 ? <Loader2 aria-hidden className="mx-auto size-10 animate-spin text-navy" /> : <Check aria-hidden className="mx-auto size-10 rounded-full bg-success p-2 text-white" />}
             <h2 id="paying-title" className="mt-4 text-lg font-bold" aria-live="polite">
-              {payStep === 2 ? (method === "cod" ? "Order placed" : "Payment received") : method === "momo" ? (payStep === 0 ? "Sending payment prompt…" : "Approve on your phone") : "Confirming with your bank…"}
+              {payStep === 2 ? (method === "cod" ? "Order placed" : "Payment received") : method === "momo" ? "Confirming your Mobile Money payment…" : "Confirming your card payment…"}
             </h2>
             <p className="mt-1 text-sm text-muted">
-              {payStep === 2 ? "Opening your order…" : method === "momo" ? `Check ${momoE164 ? formatGhanaPhone(momoE164) : "your phone"} and enter your MoMo PIN to approve ${formatGhs(total)}.` : "This takes a few seconds."}
+              {payStep === 2 ? "Opening your order…" : "This takes a few seconds."}
             </p>
           </div>
         </div>

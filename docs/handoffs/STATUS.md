@@ -21,7 +21,7 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 | Migrations | On `main` (PR #1): baseline `20261206120000` (record-only), proposed `20261206120100`, `20261206120200`. Merging is not approval to apply: none applied to or recorded in production | PR #1 |
 | Migration validation | GitHub Actions, PostgreSQL 17, check `validate` on every PR (full validation only when database files change): passed for commit 8acf0e5 (0 catalog differences, 18 assertions) | [run 47652822130](https://github.com/esrpcheremeh/espr-commerce-store/actions/runs/47652822130) |
 | Application code | None. Stack scaffolding not approved | FOLDER_STRUCTURE.md |
-| GitHub `main` | Protected (owner, 2026-12-06). Exact rules not readable from agent sessions. Observed on PR #2 (docs only): `status-updated` passed, merge still `blocked` (see open question) | PR #2 |
+| GitHub `main` | Protected (owner, 2026-12-06). Exact rules not readable from agent sessions. Observed: `validate` and `status-updated` are required; PRs become mergeable once both pass (no approving review required) | PR #2 |
 | Vercel | No project. Linking blocked: Vercel account has no GitHub login connection | DEPLOYMENT.md |
 | Deployments | None | — |
 | Implementation plan | ADR 0001 proposed | `docs/decisions/0001-database-reconciliation-plan.md` |
@@ -47,9 +47,8 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 | 2026-12-06 | Owner | Merged PR #1; enabled branch protection on `main` | merge `4dd455b` |
 
 ## Contradictions and open questions
-- 2026-12-06, Claude Code: PR #2 (documentation only) stays `blocked` after `status-updated` passed. Likely causes, owner to confirm in GitHub → Settings → Branches:
-  1. `validate` is a required check, but it only ran when migrations, scripts or CI changed, so a docs-only PR waited for it forever. **Addressed in PR #2** (owner-approved): `validate` now runs on every PR and passes without validating when no database-related files changed.
-  2. A required approving review: agent PRs are opened through the GitHub plugin as `esrpcheremeh`, and GitHub does not let an author approve their own PR. Fix: set required approvals to 0 (checks still required), or allow administrators to bypass.
+None open.
+- Resolved 2026-12-06: PR #2 (docs only) was `blocked` after `status-updated` passed because the required `validate` check never ran on docs-only PRs. After `validate` was changed to run on every PR, PR #2 became `clean` (both checks passed), so no approving review is required by the current rules.
 
 ## Session logs
 Detailed, dated session records (append-only): `docs/handoffs/YYYY-MM-DD-<topic>.md`.

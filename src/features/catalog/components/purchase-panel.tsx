@@ -9,7 +9,7 @@ import { useCart } from "@/features/cart/use-cart";
 import type { CatalogProduct } from "../types";
 import { StockBadge } from "./stock-badge";
 
-export function PurchasePanel({ product, sample }: { product: CatalogProduct; sample: boolean }) {
+export function PurchasePanel({ product }: { product: CatalogProduct }) {
   const { add } = useCart();
   const firstAvailable = product.variants.find((v) => v.inStock) ?? product.variants[0]!;
   const [variantId, setVariantId] = useState(firstAvailable.id);
@@ -66,7 +66,6 @@ export function PurchasePanel({ product, sample }: { product: CatalogProduct; sa
           <span className="text-muted"> or keep shopping.</span>
         </p>
       ) : null}
-      {sample ? <p className="text-xs text-muted">Sample product: you can try the cart, but it cannot be ordered.</p> : null}
       <p className="text-xs text-muted">SKU {variant.sku}</p>
     </div>
   );

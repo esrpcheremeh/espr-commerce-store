@@ -4,7 +4,7 @@ import { unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { getSupabasePublicEnv } from "@/lib/supabase/env";
-import { previewFixturesEnabled } from "@/server/config/flags";
+import { starterCatalogEnabled } from "@/server/config/flags";
 import { FIXTURE_CATEGORIES, FIXTURE_PRODUCTS } from "../fixtures";
 import { applyProductQuery, groupCatalogRows, safeImageUrl, type CatalogRow } from "../query";
 import { isDeal, isInStock, type CatalogCategory, type CatalogProduct, type DataSource, type ProductPage, type ProductQuery } from "../types";
@@ -49,12 +49,11 @@ const readLiveCatalog = unstable_cache(
 );
 
 /**
- * Published catalogue. Falls back to preview fixtures only when the live catalogue is empty and
- * fixtures are enabled for this (non-production) deployment.
+ * Published catalogue. Falls back to the starter catalogue while the live catalogue is empty.
  */
 export const loadCatalog = cache(async (): Promise<Catalog> => {
   const live = await readLiveCatalog();
-  if (live.products.length === 0 && previewFixturesEnabled()) {
+  if (live.products.length === 0 && starterCatalogEnabled()) {
     return { products: FIXTURE_PRODUCTS, categories: FIXTURE_CATEGORIES, source: "preview-fixture" };
   }
   return live;

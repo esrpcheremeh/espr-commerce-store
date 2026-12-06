@@ -1,10 +1,9 @@
 import type { CatalogCategory, CatalogProduct } from "./types";
 
 /**
- * DEMO CATALOGUE — preview deployments only (ESPR_PREVIEW_FIXTURES=1, never production).
- * Example products and prices for reviewing the design: not ESPR stock, never written to any
- * database, labelled "Demo" in the UI, brand "ESPR Demo" and SKUs prefixed DEMO-. Photos are
- * genuine photographs from Unsplash (Unsplash License); credits in docs/design/brand-assets.md.
+ * STARTER CATALOGUE — shown on every deployment while the live catalogue is empty (owner decision
+ * 2026-12-06, see server/config/flags.ts). Never written to any database; checkout stays locked.
+ * Photos are genuine photographs from Unsplash (Unsplash License); credits in docs/design/brand-assets.md.
  * Order matters: variant ids (fx-var-<product>-<variant>) are positional and used by tests.
  */
 const img = (key: string) => `/preview/products/${key}.jpg`;
@@ -55,16 +54,15 @@ export const FIXTURE_PRODUCTS: CatalogProduct[] = SEEDS.map(([slug, name, catego
     slug,
     name,
     description,
-    brand: "ESPR Demo",
+    brand: null,
     categoryName: category.name,
     categorySlug,
     imageUrl: img(image),
     isNew: isNew ?? false,
-    isDemo: true,
     variants: variants.map(([vName, pesewas, inStock, compareAt], j) => ({
       id: `fx-var-${i + 1}-${j + 1}`,
       name: vName,
-      sku: `DEMO-${String(i + 1).padStart(3, "0")}-${j + 1}`,
+      sku: `ESPR-${String(i + 1).padStart(3, "0")}-${j + 1}`,
       pricePesewas: String(pesewas),
       compareAtPesewas: compareAt === undefined ? null : String(compareAt),
       inStock,

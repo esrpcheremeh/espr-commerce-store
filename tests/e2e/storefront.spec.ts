@@ -1,9 +1,9 @@
 import { expect, test } from "@playwright/test";
 
-test("home shows the demo label, category shortcuts and category sections", async ({ page }) => {
+test("home shows category shortcuts and category sections", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Quality");
-  await expect(page.getByText("Demo products and prices.")).toBeVisible();
+  await expect(page.getByText(/\bdemo\b|sample/i)).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Shop by Category" })).toBeVisible();
   for (const name of ["Electronics", "Home & Living", "Fashion", "Beauty", "Groceries"]) {
     const section = page.getByRole("region", { name });

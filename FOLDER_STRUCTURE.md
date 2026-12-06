@@ -1,0 +1,141 @@
+# ESPR — Repository Architecture and File Organization Constitution
+Version 1.1 | Proposed structural baseline | Ghana commerce platform
+
+## 1. Authority and scope
+This document is mandatory for all contributors and agents, regardless of tool. Read it with AGENTS.md, SYSTEM_DOCTRINE.md and the relevant domain documents before editing. The approved repository is `esrpcheremeh/espr-commerce-store`. This is a proposed target layout, not a claim about existing files. Inspect the actual repository first. The application stack remains pending approval; the concrete tree below assumes a TypeScript modular web application using Next.js App Router, Supabase and Vercel. If another framework is approved, record an equivalent mapping in an architecture decision before scaffolding. Never create two competing layouts.
+
+## 2. Canonical target tree
+Legend: root constitution files are required now; application folders are created only when their approved functionality is implemented. Future modules are reserved names, not instructions to scaffold empty directories. Bracketed route segments and parenthesized route groups are Next.js conventions. File names shown are examples of ownership, not mandatory empty files.
+
+```text
+espr-commerce-store/
+├── AGENTS.md
+├── CLAUDE.md
+├── README.md
+├── DESIGN_SYSTEM.md
+├── SYSTEM_DOCTRINE.md
+├── DATABASE_ARCHITECTURE.md
+├── PRODUCT_REQUIREMENTS.md
+├── UX_NAVIGATION_DOCTRINE.md
+├── AI_INTELLIGENCE.md
+├── DEPLOYMENT.md
+├── FOLDER_STRUCTURE.md
+├── .gitignore
+├── .env.example
+├── package.json
+├── package-lock.json                 # if npm approved; exactly one lockfile
+├── tsconfig.json
+├── next.config.ts                    # framework-dependent
+├── eslint.config.mjs
+├── .github/
+│   └── workflows/                    # CI, approved release gates
+├── docs/
+│   ├── decisions/                    # numbered architecture decisions (ADRs)
+│   ├── contracts/                    # API, webhook and domain contracts
+│   ├── runbooks/                     # operations, incidents, recovery
+│   ├── handoffs/                     # agent continuation records when needed
+│   └── design/                       # approved references, asset provenance
+├── public/
+│   ├── brand/                        # approved SVG logos and favicons
+│   ├── icons/                        # static public icons
+│   └── images/                       # approved static marketing images only
+├── src/
+│   ├── app/
+│   │   ├── layout.tsx
+│   │   ├── (storefront)/
+│   │   │   ├── page.tsx
+│   │   │   ├── products/[slug]/page.tsx
+│   │   │   ├── categories/[slug]/page.tsx
+│   │   │   ├── search/page.tsx
+│   │   │   ├── cart/page.tsx
+│   │   │   ├── checkout/page.tsx
+│   │   │   └── track/page.tsx
+│   │   ├── (auth)/login/page.tsx
+│   │   ├── account/
+│   │   │   ├── orders/[id]/page.tsx
+│   │   │   ├── addresses/page.tsx
+│   │   │   └── profile/page.tsx
+│   │   ├── admin/
+│   │   │   ├── layout.tsx
+│   │   │   ├── page.tsx              # overview
+│   │   │   ├── products/
+│   │   │   │   ├── page.tsx
+│   │   │   │   ├── new/page.tsx
+│   │   │   │   └── [id]/edit/page.tsx
+│   │   │   ├── inventory/page.tsx
+│   │   │   ├── orders/[id]/page.tsx
+│   │   │   ├── orders/page.tsx
+│   │   │   ├── customers/page.tsx
+│   │   │   ├── reports/page.tsx
+│   │   │   ├── deliveries/page.tsx
+│   │   │   ├── team/page.tsx
+│   │   │   ├── settings/page.tsx
+│   │   │   └── ai-insights/page.tsx  # future, approval required
+│   │   └── api/
+│   │       ├── webhooks/payments/[provider]/route.ts
+│   │       └── receipts/[id]/route.ts
+│   ├── features/
+│   │   ├── auth/
+│   │   ├── catalog/
+│   │   ├── inventory/
+│   │   ├── cart/
+│   │   ├── checkout/
+│   │   ├── orders/
+│   │   ├── payments/
+│   │   ├── fulfillment/
+│   │   ├── receipts/
+│   │   ├── customers/
+│   │   ├── team/
+│   │   ├── reporting/
+│   │   ├── settings/
+│   │   ├── promotions/              # future
+│   │   ├── expenses/                # future
+│   │   └── ai-insights/             # future
+│   ├── components/
+│   │   ├── ui/                      # shared accessible primitives
+│   │   ├── layout/                  # navigation, shell, footer
+│   │   └── shared/                  # genuinely cross-domain compositions
+│   ├── lib/
+│   │   ├── supabase/                # browser/server clients; generated DB types
+│   │   ├── money/                   # exact GHS arithmetic and formatting
+│   │   ├── time/                    # UTC storage, Africa/Accra presentation
+│   │   ├── validation/              # shared validation primitives
+│   │   └── observability/           # redacted logs, correlation IDs
+│   ├── server/
+│   │   ├── auth/                    # centralized authorization enforcement
+│   │   ├── integrations/            # external provider adapters, server-only
+│   │   └── config/                  # validated server environment variables
+│   ├── config/                      # public non-secret application settings
+│   └── styles/                      # global CSS and canonical design tokens
+├── supabase/
+│   ├── config.toml
+│   ├── migrations/                  # versioned SQL, canonical schema history
+│   ├── functions/                   # approved Edge Functions only
+│   │   └── _shared/                  # edge-runtime-only reusable code
+│   ├── tests/                       # RLS, SQL and transaction tests
+│   └── seed.sql                     # synthetic local/test data only
+├── tests/
+│   ├── integration/                 # cross-domain and adapter tests
+│   ├── e2e/                         # browser and workflow tests
+│   ├── fixtures/                    # synthetic test data
+│   └── support/                     # test harnesses
+└── scripts/                         # approved repeatable engineering tasks
+```
+
+## 3. Module anatomy and ownership
+Each feature owns its business vocabulary, validation, UI and domain operations. Example: `src/features/catalog/{components,hooks,schemas,server,types}` plus `index.ts` as its public client-safe interface where useful. Within `server/`, use `service.ts` for orchestration and `repository.ts` for persistence only when needed. Add `*.test.ts` beside unit-tested code. Do not manufacture layers or empty files for trivial features. Keep server exports separate from browser entry points; mark server-only modules using framework-supported guards. A route renders or delegates; it does not own stock, pricing, payment or authorization logic. Shared components do not contain domain-specific queries. Provider adapters translate external protocols; feature services own business decisions. Supabase SQL owns atomic database invariants. One authoritative mutation path per operation; never implement competing checkout or webhook paths in both Vercel and Edge Functions. Choose runtime based on requirements and record the decision.
+
+## 4. Dependency boundaries
+Routes → feature public interfaces → domain services → repositories/adapters → database. Shared UI and pure utilities must not import features or routes. Cross-feature collaboration uses explicit public contracts, not deep imports into private internals. Avoid circular dependencies. Client code cannot import server-only services, credentials or privileged clients. Enforce with lint/import rules and build checks after stack approval. Use a single configured alias (proposed `@/` for `src/`). Keep framework-specific routing conventions intact. Admin routes are not security boundaries by themselves; enforce permissions on server and database. Guest tracking must use a secure scoped verification mechanism, never expose order records by guessable identifier.
+
+## 5. Naming and placement
+Directories and ordinary source files: kebab-case; React components: PascalCase exports; functions and variables: camelCase; SQL identifiers: snake_case. Respect framework-reserved filenames. Use meaningful domain names, not `misc`, `new`, `old`, `final`, `v2`, `helpers2` or duplicated generic folders. Keep one lockfile and one canonical configuration per concern. Generated database types have one canonical location; regenerate from verified schema, do not hand-edit. Product uploads and customer receipts belong in appropriately secured Supabase Storage, not Git or public assets. Never commit `.env` secrets, database dumps, real customer data, build output, dependency directories or agent credential caches. Commit only safe placeholders and approved assets. Do not add agent-specific copies of shared doctrine.
+
+## 6. Expansion protocol
+Add a feature under `src/features/<domain>` and expose only required routes. Add migrations only when existing tables/views/contracts cannot meet approved needs. Reuse existing auth, design tokens, money, inventory and audit services. Future AI, promotions, expenses, multi-location stock, POS, wholesale or native apps are not automatically approved. POS/wholesale may become new features if approved; a separate native app or monorepo requires an ADR covering package boundaries, shared contracts, CI and deployment. Do not pre-create `apps/`, `packages/` or duplicate backends. Add external integrations under the canonical adapter location. Keep Ghana/GHS/Accra defaults centralized; internationalization is a future scope decision, not a reason to hardcode country logic across files. Expansion should be additive and backwards compatible where possible.
+
+## 7. Structural change control (mandatory)
+Before any task: verify repo, branch, git status and tracked tree (`git ls-files`); read this document; locate existing routes, services, tables and tests. Reuse existing canonical owners. Routine additions inside approved folders are allowed within task scope. New top-level directories, moving/renaming/deleting established files, changing public routes, splitting modules, switching frameworks or introducing a new runtime require explicit approval and a dated ADR. Include current and proposed tree, rationale, alternatives, affected imports/routes/tests/migrations/deploy settings, compatibility and rollback plan. Do not use bulk formatting, mass renames, `git clean`, destructive resets or broad reorganizations as incidental work. Preserve unrelated changes and other agents' branches. For an approved move use tracked moves where practical, update references atomically, and verify case-sensitive paths on Linux. Never rewrite applied migrations. If actual repository differs, report the discrepancy; do not silently normalize it. Security fixes still require appropriate authorization and verification.
+
+## 8. Verification and enforcement
+Before merge, inspect `git diff --stat`, `git diff --name-status` and full relevant diff. Report all additions, deletions and moves; check for duplicate modules, broken imports, route collisions, server/client leakage and unexpected top-level paths. Run lint, typecheck, relevant unit/integration/E2E and build checks; run database tests for schema changes. Once tooling is approved, add a CI architecture check for allowed root paths and dependency boundaries; do not claim it exists until verified. CI exceptions require an approved ADR, not a disabled check. Record any intentional tree changes in this document in the same PR. If blocked, leave a handoff with branch, commit, affected files and pending checks. Never claim implementation or deployment based on this document alone.

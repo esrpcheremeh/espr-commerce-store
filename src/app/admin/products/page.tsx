@@ -8,7 +8,8 @@ import { FilterTabs } from "@/components/shared/filter-tabs";
 import { Pagination } from "@/components/shared/pagination";
 import { formatGhs } from "@/lib/money/format";
 import { AdminSearch } from "@/components/shared/admin-search";
-import { listAdminProducts } from "@/features/catalog/server/admin-catalog";
+import { listAdminProducts, countStarterProducts } from "@/features/catalog/server/admin-catalog";
+import { RemoveStarterData } from "@/features/catalog/components/remove-starter-data";
 import { getAdminContext } from "@/server/auth/viewer";
 
 export const metadata = { title: "Products" };
@@ -18,12 +19,16 @@ const STATUS_TONE = { active: "success", draft: "neutral", archived: "warning" }
 export default async function AdminProductsPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; page?: string }> }) {
   const sp = await searchParams;
   const ctx = await getAdminContext();
-  const { rows, total, page, pageCount } = await listAdminProducts(ctx, { q: sp.q, status: sp.status, page: Number(sp.page) || 1 });
+  const [{ rows, total, page, pageCount }, starter] = await Promise.all([
+    listAdminProducts(ctx, { q: sp.q, status: sp.status, page: Number(sp.page) || 1 }),
+    countStarterProducts(ctx),
+  ]);
   const active = ["draft", "active", "archived"].includes(sp.status ?? "") ? sp.status! : "all";
   const qs = (status?: string) => { const p = new URLSearchParams(); if (sp.q) p.set("q", sp.q); if (status) p.set("status", status); const s = p.toString(); return s ? `/admin/products?${s}` : "/admin/products"; };
   return (
     <>
       <AdminPageHeader title="Products" description={`${total} product${total === 1 ? "" : "s"}`} sample={ctx.mode === "preview"} actions={<Button asChild><Link href="/admin/products/new"><Plus aria-hidden /> Add product</Link></Button>} />
+      {starter > 0 ? <RemoveStarterData count={starter} /> : null}
       <div className="mb-3"><AdminSearch placeholder="Search products by name" /></div>
       <FilterTabs label="Filter products by status" active={active} items={[{ value: "all", label: "All", href: qs() }, { value: "active", label: "Active", href: qs("active") }, { value: "draft", label: "Draft", href: qs("draft") }, { value: "archived", label: "Archived", href: qs("archived") }]} />
       {rows.length === 0 ? (

@@ -55,10 +55,16 @@ Evidence: `docs/handoffs/2026-12-06-database-audit.md`. Environment: Supabase pr
 | `auth.users` → `espr_on_auth_user_created` | trigger | — | — | 20261206120000 | Live, baseline drafted |
 | `private.espr_adjust_inventory(uuid,text,integer,text,text)` | function | DEFINER, `search_path=''` | owner, authenticated (role checked inside) | 20261206120000, 20261206120200 | Live; caller path applied 2026-12-06 |
 | `public.adjust_inventory(uuid,text,integer,text,text)` | RPC wrapper | INVOKER, `search_path=''` | authenticated | 20261206120200 | Live (applied 2026-12-06) |
+| `private.espr_place_order` / `public.place_order(text,jsonb,jsonb,text)` | checkout | DEFINER / INVOKER wrapper, `search_path=''` | authenticated (incl. guest sessions) | 20261206180000 | Live (applied 2026-12-06) |
+| `private.espr_progress_orders` / `public.progress_my_orders()` | simulated fulfilment clock (own orders; admins all) | DEFINER / INVOKER | authenticated | 20261206180000 | Live |
+| `private.espr_cancel_order` / `public.cancel_my_order(uuid)` | cancel + restock + refund/void | DEFINER / INVOKER | authenticated (owner or admin checked) | 20261206180000 | Live |
+| `private.espr_remove_starter_data` / `public.remove_starter_data()` | removes starter catalogue + simulated orders | DEFINER / INVOKER | authenticated (admin checked) | 20261206180000 | Live |
+| `private.espr_delivery_fee(text,bigint)` | delivery fee (mirrors `src/config/delivery.ts`) | IMMUTABLE | none | 20261206180000 | Live |
+| `products.is_starter`, `orders.is_simulated` columns; policy `payment_transactions_read_own` | columns / RLS | — | — | 20261206180000 | Live |
 | `public.rls_auto_enable()` / event trigger `ensure_rls` | event trigger function | DEFINER, `search_path=pg_catalog` | owner only (applied 2026-12-06) | 20261206120000, 20261206120100 | Live; event trigger unchanged |
 
 ## Application consumers (Phase 1, ADR 0002)
-Read-only, publishable key + user session (RLS applies): `v_product_catalog`, `categories` (storefront); `v_customer_history`, `v_order_receipt`, `v_order_tracking`, `profiles`, `customer_addresses`, `user_roles` own rows (customer account); `v_business_overview`, `v_daily_sales`, `v_monthly_sales`, `v_top_selling_products`, `v_sales_by_category`, `v_customer_insights`, `products`, `product_variants`, `categories`, `orders`, `order_items`, `order_events`, `payment_transactions`, `inventory_movements`, `profiles`, `store_settings` (admin). No writes from the application yet; `public.adjust_inventory` is not called yet. Generated types: `src/lib/supabase/database.types.ts`.
+Read-only, publishable key + user session (RLS applies): `v_product_catalog`, `categories` (storefront); `v_customer_history`, `v_order_receipt`, `v_order_tracking`, `profiles`, `customer_addresses`, `user_roles` own rows (customer account); `v_business_overview`, `v_daily_sales`, `v_monthly_sales`, `v_top_selling_products`, `v_sales_by_category`, `v_customer_insights`, `products`, `product_variants`, `categories`, `orders`, `order_items`, `order_events`, `payment_transactions`, `inventory_movements`, `profiles`, `store_settings` (admin). Writes only through RPCs: `place_order`, `progress_my_orders`, `cancel_my_order` (storefront, guest sessions via anonymous sign-in) and `remove_starter_data` (admin); `public.adjust_inventory` is not called yet. Generated types: `src/lib/supabase/database.types.ts`.
 
 ## Capability status
 Definitions: **Implemented** = exists live; **Verified** = live and covered by recorded tests against a named environment; **Proposed** = migration drafted and validated in isolation, not applied; **Planned** = designed in ADR 0001, no migration yet; **Pending** = needs an owner decision first.
@@ -70,8 +76,9 @@ Definitions: **Implemented** = exists live; **Verified** = live and covered by r
 | Signup creates profile + `customer` role | Implemented (isolated smoke test passed) | baseline |
 | Manual stock adjustment with actor, role check, idempotency, ledger | Implemented (function + `public.adjust_inventory` entry point, applied 2026-12-06; isolated tests passed) | 20261206120200 |
 | Restrict `rls_auto_enable` execution | Implemented (applied 2026-12-06; security advisor: 0 findings) | 20261206120100 |
-| Migration history / baseline | Implemented (`supabase_migrations.schema_migrations`: 20261206120000 recorded, 20261206120100 and 20261206120200 applied, 2026-12-06) | 20261206120000 |
-| Atomic checkout and order creation | Planned | ADR 0001 §3.1 |
+| Migration history / baseline | Implemented (`supabase_migrations.schema_migrations`: 20261206120000 recorded, 20261206120100, 20261206120200 and 20261206180000 applied, 2026-12-06) | 20261206120000 |
+| Atomic checkout and order creation (DB-priced, idempotent, stock-locked; payments simulated until Paystack) | Implemented (applied 2026-12-06; isolated tests T20–T36 passed; rolled-back production smoke test passed) | 20261206180000 |
+| Starter catalogue (20 products, 5 categories) + admin removal | Implemented (seeded 2026-12-06, owner-approved) | 20261206180000 |
 | Stock reservation and expiry | Planned (needs `pg_cron` approval) | §3.2 |
 | Order / payment / fulfillment state separation | Planned | §3.3 |
 | Payment webhook verification and dedup | Pending (provider choice) | §3.4 |

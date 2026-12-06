@@ -8,6 +8,13 @@ export type AdminCategoryRow = { id: string; name: string; slug: string; parent:
 const PAGE_SIZE = 20;
 
 /** Admin catalogue (all statuses, admin RLS). */
+/** Starter products still in the live catalogue (0 in preview mode, where nothing can be removed). */
+export async function countStarterProducts(ctx: AdminContext): Promise<number> {
+  if (ctx.mode === "preview") return 0;
+  const { count } = await ctx.supabase.from("products").select("id", { count: "exact", head: true }).eq("is_starter", true);
+  return count ?? 0;
+}
+
 export async function listAdminProducts(ctx: AdminContext, opts: { q?: string; status?: string; page?: number }) {
   const page = Math.max(1, opts.page ?? 1);
   const status = ["draft", "active", "archived"].includes(opts.status ?? "") ? opts.status : undefined;

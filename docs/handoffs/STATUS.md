@@ -10,7 +10,7 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 | Agent | Branch / PR | Claimed scope | State | Last updated |
 |---|---|---|---|---|
 | Claude Code | `claude/espr-setup-audit` / [PR #1](https://github.com/esrpcheremeh/espr-commerce-store/pull/1) | Database audit, baseline + proposed migrations, CI validation, ADR 0001, cloud-first doctrine, coordination protocol | Merged by owner 2026-12-06 13:49 UTC (`4dd455b`) | 2026-12-06 |
-| Claude Code | `claude/status-after-pr1` | Update STATUS.md after PR #1 merge; branch protection check | In progress | 2026-12-06 |
+| Claude Code | `claude/status-after-pr1` / [PR #2](https://github.com/esrpcheremeh/espr-commerce-store/pull/2) | Update STATUS.md after PR #1 merge; branch protection check; make `validate` run on every PR | Awaiting owner review | 2026-12-06 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 
@@ -19,7 +19,7 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 |---|---|---|
 | Production database (`esrp`) | 15 tables, 15 views, 3 private functions live; no migration history recorded; no business data | `docs/handoffs/2026-12-06-database-audit.md`, DATABASE_REGISTRY.md |
 | Migrations | On `main` (PR #1): baseline `20261206120000` (record-only), proposed `20261206120100`, `20261206120200`. Merging is not approval to apply: none applied to or recorded in production | PR #1 |
-| Migration validation | GitHub Actions, PostgreSQL 17: passed for commit 8acf0e5 (0 catalog differences, 18 assertions) | [run 47652822130](https://github.com/esrpcheremeh/espr-commerce-store/actions/runs/47652822130) |
+| Migration validation | GitHub Actions, PostgreSQL 17, check `validate` on every PR (full validation only when database files change): passed for commit 8acf0e5 (0 catalog differences, 18 assertions) | [run 47652822130](https://github.com/esrpcheremeh/espr-commerce-store/actions/runs/47652822130) |
 | Application code | None. Stack scaffolding not approved | FOLDER_STRUCTURE.md |
 | GitHub `main` | Protected (owner, 2026-12-06). Exact rules not readable from agent sessions. Observed on PR #2 (docs only): `status-updated` passed, merge still `blocked` (see open question) | PR #2 |
 | Vercel | No project. Linking blocked: Vercel account has no GitHub login connection | DEPLOYMENT.md |
@@ -48,7 +48,7 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 
 ## Contradictions and open questions
 - 2026-12-06, Claude Code: PR #2 (documentation only) stays `blocked` after `status-updated` passed. Likely causes, owner to confirm in GitHub → Settings → Branches:
-  1. `validate` is a required check, but it only runs when migrations, scripts or CI change, so a docs-only PR waits for it forever. Fix: make `validate` run on every PR and pass quickly when no database files changed (agent can do this), or don't require it.
+  1. `validate` is a required check, but it only ran when migrations, scripts or CI changed, so a docs-only PR waited for it forever. **Addressed in PR #2** (owner-approved): `validate` now runs on every PR and passes without validating when no database-related files changed.
   2. A required approving review: agent PRs are opened through the GitHub plugin as `esrpcheremeh`, and GitHub does not let an author approve their own PR. Fix: set required approvals to 0 (checks still required), or allow administrators to bypass.
 
 ## Session logs

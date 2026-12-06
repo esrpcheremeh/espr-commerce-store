@@ -17,7 +17,7 @@ Doctrine: AGENTS.md "Cloud-first operation". Every engineering path below runs w
 | Agent workspace | Claude Code cloud sessions on the **ESPR Commerce Store** environment (personal, ESPR-only). Allowed hosts: `api.supabase.com`, `api.vercel.com`, `api.githubcopilot.com`; package registries allowed | In place |
 | Secrets | Environment network secrets injected by the proxy: Supabase access token, Vercel token, GitHub fine-grained token (this repository only). None in the repository | In place; tokens need rotation before expiry |
 | Git push | Session GitHub identity is a write collaborator; GitHub MCP plugin as fallback | Verified (real push succeeded) |
-| Migration validation | GitHub Actions `database-validation.yml` on PostgreSQL 17 (free for public repos); same script runs in any cloud session | Added on PR #1; first CI run is the PG17 evidence |
+| Migration validation | GitHub Actions `database-validation.yml` on PostgreSQL 17 (free for public repos); same script runs in any cloud session | Verified: first run passed on PR #1 (2026-12-06) |
 | Supabase access | Management API, read-only SQL endpoint; no Supabase CLI or DB password required | In place (read-only) |
 | Vercel | API token in the ESPR environment | Blocked: Vercel account has no GitHub login connection, so the project cannot be linked |
 

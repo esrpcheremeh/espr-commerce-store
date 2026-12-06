@@ -47,7 +47,7 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 | 2026-12-06 | Owner + Claude Code | Vercel connected to GitHub (owner); single project created via API with builds disabled, no deployment (Claude) | Vercel project `espr-commerce-store` |
 
 ## Contradictions and open questions
-None open.
+- 2026-12-06, Claude Code: **duplicate Vercel project with a live deployment.** Besides `espr-commerce-store` (`prj_EXOj4zoiSNwXqacHz2VKNdAfITeR`, builds disabled), team ESRP has `espr-commerce-store-wggt` (`prj_OdZZQosyFr4u76prfO4ahU2MTZ2J`), created 5 minutes later from the Vercel import page, with builds enabled and a READY production deployment of `main` @ `4dd455b` (repository docs only, no app, no env vars) at `espr-commerce-store-wggt.vercel.app`. Team protection is Vercel Authentication `all_except_custom_domains`. Owner decision needed: delete the duplicate (recommended; removes its deployment) or keep it and delete the other. Agents must not touch either until decided.
 - Resolved 2026-12-06: PR #2 (docs only) was `blocked` after `status-updated` passed because the required `validate` check never ran on docs-only PRs. After `validate` was changed to run on every PR, PR #2 became `clean` (both checks passed), so no approving review is required by the current rules.
 
 ## Session logs

@@ -6,8 +6,8 @@ export const metadata: Metadata = {
   title: { default: `${SITE.name} | Shop online in Ghana`, template: `%s | ${SITE.shortName}` },
   description: SITE.description,
   applicationName: SITE.name,
-  // Not indexed until launch is approved.
-  robots: { index: false, follow: false },
+  // Public launch approved 2026-12-06: indexed in production only, never on previews.
+  robots: process.env.VERCEL_ENV === "production" ? { index: true, follow: true } : { index: false, follow: false },
   appleWebApp: { capable: true, title: SITE.shortName, statusBarStyle: "default" },
   formatDetection: { telephone: false },
 };

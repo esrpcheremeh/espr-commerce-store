@@ -1,6 +1,9 @@
 import type { MetadataRoute } from "next";
 
-/** Disallow indexing until a public launch is approved. */
+const isProduction = process.env.VERCEL_ENV === "production";
+
+/** Public launch approved 2026-12-06: production is indexable (except private areas); previews never are. */
 export default function robots(): MetadataRoute.Robots {
-  return { rules: [{ userAgent: "*", disallow: "/" }] };
+  if (!isProduction) return { rules: [{ userAgent: "*", disallow: "/" }] };
+  return { rules: [{ userAgent: "*", allow: "/", disallow: ["/admin", "/account", "/api", "/auth", "/cart"] }] };
 }

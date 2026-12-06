@@ -9,9 +9,9 @@ describe("catalog query", () => {
   });
 
   it("ranks name prefix matches first and requires every term", () => {
-    const lotion = FIXTURE_PRODUCTS.find((p) => p.slug === "body-lotion-200ml")!;
-    expect(scoreProduct(lotion, "moisturising")).toBeGreaterThan(scoreProduct(lotion, "lotion"));
-    expect(scoreProduct(lotion, "lotion zebra")).toBe(0);
+    const lotion = FIXTURE_PRODUCTS.find((p) => p.slug === "moisturising-body-cream-250ml")!;
+    expect(scoreProduct(lotion, "moisturising")).toBeGreaterThan(scoreProduct(lotion, "cream"));
+    expect(scoreProduct(lotion, "cream zebra")).toBe(0);
     const page = applyProductQuery(FIXTURE_PRODUCTS, { q: "coffee" }, "preview-fixture");
     expect(page.items[0]?.slug).toBe("ground-coffee-250g");
   });

@@ -16,7 +16,8 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 | Claude Code | `claude/public-launch` | Public launch: allow search indexing in production; record auth URL change | Merged by Claude Code on owner instruction ("Launch publicly now") | 2026-12-06 |
 | Claude Code | `claude/phase1-app-foundation` / [PR #5](https://github.com/esrpcheremeh/espr-commerce-store/pull/5) | Phase 1 application foundation: Next.js storefront + admin workspace, Supabase read integration (RLS), preview fixtures, CI, Vercel preview builds (owner-approved); storefront restyled to the owner's approved home-page designs (2026-12-06) | Approved by owner 2026-12-06 ("merge and make it live"): merged by Claude Code; first production release | 2026-12-06 |
 | Claude Code | `claude/home-category-sections` | Home page revamp to the owner's mockup: category photo shortcuts, Featured Categories chips, 5 category sections × 4 products (2 per row mobile, 4 desktop), 20 labelled demo products with Unsplash photos (preview only), mobile Search button, trust strip under the hero | Merged on owner approval ("Merge"), PR #7 | 2026-12-06 |
-| Claude Code | `claude/live-starter-catalogue` | Owner: show the 20 starter products on the live site, no "demo"/"sample" wording anywhere in the storefront; checkout stays locked | Owner-requested; merge on green checks | 2026-12-06 |
+| Claude Code | `claude/live-starter-catalogue` | Owner: show the 20 starter products on the live site, no "demo"/"sample" wording anywhere in the storefront; checkout stays locked | Merged on owner instruction, PR #8 | 2026-12-06 |
+| Claude Code | `claude/checkout-o2c` | Owner: three branded photos replaced; order-to-cash journey (one-page checkout, Deliver to carried into checkout, Ghana address autocomplete, simulated MoMo/card/pay-on-delivery, confirmation, live tracking, receipt, cancel/refund) unified under `/track`; orders kept on the device, no database writes | Open for owner approval | 2026-12-06 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 
@@ -42,6 +43,7 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 7. Approve the next database migration batch when drafted (checkout, reservations with `pg_cron`, `audit_events`, Paystack webhook/payment events, receipt numbers) per ADR 0001.
 8. Approve adding `SUPABASE_SECRET_KEY` to Vercel only when server code needs it (not needed now).
 9. 2FA on Vercel, Supabase and GitHub: owner will enable later (sole account holder). Recommended because tokens do not expire.
+11. Order to cash is simulated on the device (no payments, no database writes). Real orders need the orders/payments migration batch (item 7) and Paystack (item 5). Delivery fees in `src/config/delivery.ts` are interim (Greater Accra GHS 25, south GHS 45, north GHS 65, free from GHS 1,000): confirm or change. Address suggestions use OpenStreetMap Photon (free, no key) plus a built-in list of Ghana places.
 10. Confirm the store promises shown on the home page before launch, especially "Easy Returns: hassle-free within 7 days" (a returns policy must be published) and "Fast Delivery across Ghana".
 
 ## Do not touch without owner approval

@@ -27,17 +27,16 @@ export function StorefrontFooter() {
           <h2 className="mb-3 text-sm font-semibold text-white">Your account</h2>
           <ul className={col}>
             <li><Link className={link} href="/login">Sign in or create account</Link></li>
-            <li><Link className={link} href="/account/orders">My orders</Link></li>
-            <li><Link className={link} href="/track">Track an order</Link></li>
+            <li><Link className={link} href="/track">My orders and tracking</Link></li>
             <li><Link className={link} href="/help">Help</Link></li>
           </ul>
         </div>
         <div>
           <h2 className="mb-3 text-sm font-semibold text-white">Delivery across Ghana</h2>
           <p className="text-sm text-white/75">
-            We plan to deliver to all {GHANA_REGIONS.length} regions, from Greater Accra and Ashanti to the Upper West. Delivery fees and times will be shown at checkout.
+            We deliver to all {GHANA_REGIONS.length} regions, from Greater Accra and Ashanti to the Upper West. Your delivery fee and arrival date are shown before you pay.
           </p>
-          <p className="mt-3 text-sm text-white/75">Payments: Mobile Money and cards (coming soon).</p>
+          <p className="mt-3 text-sm text-white/75">Pay with Mobile Money, card or on delivery.</p>
         </div>
       </div>
       <div className="border-t border-white/15">

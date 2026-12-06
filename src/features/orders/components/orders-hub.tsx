@@ -1,0 +1,199 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { ArrowLeft, CheckCircle2, ChevronRight, Circle, MapPin, Package, Printer, Search, XCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input, Label } from "@/components/ui/input";
+import { Notice } from "@/components/ui/notice";
+import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/shared/empty-state";
+import { cn } from "@/lib/cn";
+import { formatGhs, lineTotal } from "@/lib/money/format";
+import { formatAccraDate } from "@/lib/time/format";
+import { useHydrated } from "@/features/cart/use-cart";
+import { formatLocation } from "@/features/delivery/location";
+import { CUSTOMER_STATUS_LABEL } from "../status";
+import { formatGhanaPhone, orderProgress, PAYMENT_LABEL, type LocalOrder } from "../local-orders";
+import { useLocalOrders, useNow } from "../use-local-orders";
+import { OrderStatusBadge } from "./order-status-badge";
+
+const time = (d: Date) => d.toLocaleTimeString("en-GH", { hour: "numeric", minute: "2-digit", timeZone: "Africa/Accra" });
+const day = (d: Date) => d.toLocaleDateString("en-GH", { weekday: "short", day: "numeric", month: "short", timeZone: "Africa/Accra" });
+
+/** Orders placed on this device: list, find by number, and one order's progress and receipt. */
+export function OrdersHub() {
+  const hydrated = useHydrated();
+  const params = useSearchParams();
+  const number = params.get("order");
+  if (!hydrated) return <div aria-busy className="space-y-3"><Skeleton className="h-28 w-full" /><Skeleton className="h-28 w-full" /></div>;
+  return number ? <OrderDetail number={number} isNew={params.get("new") === "1"} /> : <OrderList />;
+}
+
+export function OrderList({ empty }: { empty?: React.ReactNode }) {
+  const { orders } = useLocalOrders();
+  const now = useNow(15000);
+  const router = useRouter();
+  const [q, setQ] = useState("");
+  const [notFound, setNotFound] = useState(false);
+
+  function find(e: React.FormEvent) {
+    e.preventDefault();
+    const n = q.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (orders.some((o) => o.number === n)) router.push(`/track?order=${n}`);
+    else setNotFound(true);
+  }
+
+  if (!orders.length) {
+    return empty ?? (
+      <EmptyState icon={Package} title="No orders yet" action={<Button asChild><Link href="/products">Start shopping</Link></Button>}>
+        When you place an order, you can follow every step of it here.
+      </EmptyState>
+    );
+  }
+  return (
+    <div className="space-y-5">
+      <form onSubmit={find} className="flex items-end gap-2">
+        <div className="min-w-0 flex-1">
+          <Label htmlFor="find-order">Find an order</Label>
+          <Input id="find-order" value={q} onChange={(e) => { setQ(e.target.value); setNotFound(false); }} placeholder="Order number, e.g. ES2612061234" />
+        </div>
+        <Button type="submit" variant="secondary" aria-label="Find order"><Search aria-hidden /></Button>
+      </form>
+      {notFound ? <p role="status" className="text-sm text-danger">We can&apos;t find that order on this device. Check the number on your receipt.</p> : null}
+      <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
+        {orders.map((o) => {
+          const p = now ? orderProgress(o, now) : null;
+          const items = o.lines.reduce((n, l) => n + l.quantity, 0);
+          return (
+            <li key={o.number}>
+              <Link href={`/track?order=${o.number}`} className="flex items-center gap-3 p-4 hover:bg-canvas">
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold text-navy">Order #{o.number}</p>
+                  <p className="truncate text-sm text-muted">{formatAccraDate(o.createdAt)} · {items} item{items === 1 ? "" : "s"} · {o.location.place}</p>
+                </div>
+                <div className="flex flex-col items-end gap-1">
+                  {p ? <OrderStatusBadge status={p.status} /> : null}
+                  <span className="text-sm font-bold">{formatGhs(o.totalPesewas)}</span>
+                </div>
+                <ChevronRight aria-hidden className="size-4 shrink-0 text-muted" />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+function OrderDetail({ number, isNew }: { number: string; isNew: boolean }) {
+  const { orders, cancel } = useLocalOrders();
+  const now = useNow(5000);
+  const order = orders.find((o) => o.number === number);
+  if (!order) {
+    return (
+      <EmptyState icon={Package} title="Order not found on this device" action={<Button asChild variant="outline"><Link href="/track">All orders</Link></Button>}>
+        Orders can be followed on the phone or computer they were placed on.
+      </EmptyState>
+    );
+  }
+  if (!now) return <Skeleton className="h-96 w-full" />;
+  const p = orderProgress(order, now);
+  const first = order.name.split(" ")[0];
+
+  return (
+    <div className="space-y-4">
+      <Link href="/track" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-navy hover:underline print:hidden"><ArrowLeft aria-hidden className="size-4" /> All orders</Link>
+      {isNew && p.status !== "cancelled" ? (
+        <Notice tone="success" role="status" title={`Thank you, ${first}! Your order is confirmed.`}>
+          Order #{order.number}. {order.payment.method === "cod" ? `Pay ${formatGhs(order.totalPesewas)} when it arrives.` : `${formatGhs(order.totalPesewas)} paid by ${PAYMENT_LABEL[order.payment.method]}.`} Follow each step below.
+        </Notice>
+      ) : null}
+
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
+        <section aria-labelledby="progress" className="rounded-xl border border-line bg-surface p-4 shadow-card md:p-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-sm text-muted">Order #{order.number}</p>
+              <h2 id="progress" className="text-xl font-bold md:text-2xl">{CUSTOMER_STATUS_LABEL[p.status]}</h2>
+              {p.status === "cancelled" ? (
+                <p className="text-sm text-muted">{p.payment === "refunded" ? `Refund of ${formatGhs(order.totalPesewas)} issued to your ${PAYMENT_LABEL[order.payment.method]}.` : "Nothing was charged."}</p>
+              ) : p.status === "delivered" ? (
+                <p className="text-sm text-muted">Delivered to {order.location.place}. Enjoy!</p>
+              ) : (
+                <p className="text-sm text-muted">Arrives {day(p.eta[0])} – {day(p.eta[1])}</p>
+              )}
+            </div>
+          </div>
+
+          <ol className="mt-5 space-y-0" aria-label="Order progress">
+            {p.steps.map((s, i) => {
+              const last = i === p.steps.length - 1;
+              const cancelledHere = p.status === "cancelled" && !s.done && (i === 0 || p.steps[i - 1]!.done);
+              return (
+                <li key={s.key} className="relative flex gap-3 pb-5 last:pb-0">
+                  {!last ? <span aria-hidden className={cn("absolute top-6 bottom-0 left-[0.6875rem] w-0.5", s.done && p.steps[i + 1]!.done ? "bg-success" : "bg-line")} /> : null}
+                  {cancelledHere ? <XCircle aria-hidden className="relative size-6 shrink-0 text-danger" /> : s.done ? <CheckCircle2 aria-hidden className="relative size-6 shrink-0 fill-success text-white" /> : <Circle aria-hidden className="relative size-6 shrink-0 text-line" />}
+                  <div className="min-w-0">
+                    <p className={cn("text-sm font-semibold", s.done ? "text-ink" : "text-muted")}>{cancelledHere ? "Cancelled" : s.label}<span className="sr-only">{s.done ? " (done)" : " (pending)"}</span></p>
+                    {s.at ? <p className="text-xs text-muted">{day(s.at)}, {time(s.at)}</p> : null}
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+
+          {p.canCancel ? (
+            <Button variant="outline" className="mt-5 print:hidden" onClick={() => { if (window.confirm("Cancel this order?")) cancel(order.number); }}>Cancel order</Button>
+          ) : null}
+        </section>
+
+        <div className="space-y-4">
+          <section aria-labelledby="delivery-h" className="rounded-xl border border-line bg-surface p-4 text-sm shadow-card">
+            <h2 id="delivery-h" className="mb-2 flex items-center gap-2 font-bold"><MapPin aria-hidden className="size-4 text-navy" /> Delivery</h2>
+            <address className="not-italic">
+              <span className="block font-semibold text-navy">{order.name}</span>
+              <span className="block">{order.location.details}</span>
+              <span className="block">{formatLocation(order.location)}</span>
+              {order.location.digitalAddress ? <span className="block">GhanaPost GPS: {order.location.digitalAddress}</span> : null}
+              <span className="block">{formatGhanaPhone(order.phone)}</span>
+            </address>
+          </section>
+          <Receipt order={order} paymentState={p.payment} />
+        </div>
+      </div>
+      <div className="flex flex-wrap gap-2 print:hidden">
+        <Button asChild><Link href="/products">Continue shopping</Link></Button>
+      </div>
+    </div>
+  );
+}
+
+function Receipt({ order, paymentState }: { order: LocalOrder; paymentState: ReturnType<typeof orderProgress>["payment"] }) {
+  const paid = { paid: "Paid", due: "Due on delivery", refunded: "Refunded", "not-charged": "Not charged" }[paymentState];
+  return (
+    <section aria-labelledby="receipt-h" className="rounded-xl border border-line bg-surface p-4 text-sm shadow-card">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h2 id="receipt-h" className="font-bold">Receipt</h2>
+        <button type="button" onClick={() => window.print()} className="inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold text-navy hover:underline print:hidden"><Printer aria-hidden className="size-4" /> Print</button>
+      </div>
+      <ul className="divide-y divide-line">
+        {order.lines.map((l) => (
+          <li key={l.variantId} className="flex justify-between gap-3 py-2">
+            <span className="min-w-0"><Link href={`/products/${l.productSlug}`} className="block truncate font-medium text-ink hover:underline">{l.productName}</Link><span className="text-muted">{l.variantName} × {l.quantity}</span></span>
+            <span className="shrink-0">{formatGhs(lineTotal(l.pricePesewas, l.quantity))}</span>
+          </li>
+        ))}
+      </ul>
+      <dl className="mt-2 space-y-1.5 border-t border-line pt-2">
+        <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatGhs(order.subtotalPesewas)}</dd></div>
+        <div className="flex justify-between"><dt>Delivery</dt><dd>{order.deliveryPesewas === "0" ? "Free" : formatGhs(order.deliveryPesewas)}</dd></div>
+        <div className="flex justify-between text-base font-bold"><dt>Total</dt><dd>{formatGhs(order.totalPesewas)}</dd></div>
+        <div className="flex justify-between border-t border-line pt-1.5"><dt>Payment</dt><dd className="text-right">{PAYMENT_LABEL[order.payment.method]}{order.payment.network ? ` · ${order.payment.network}` : ""}</dd></div>
+        <div className="flex justify-between"><dt>Status</dt><dd className="font-semibold">{paid}</dd></div>
+        <div className="flex justify-between text-xs text-muted"><dt>Reference</dt><dd>{order.payment.reference}</dd></div>
+        <div className="flex justify-between text-xs text-muted"><dt>Placed</dt><dd>{formatAccraDate(order.createdAt, true)}</dd></div>
+      </dl>
+    </section>
+  );
+}

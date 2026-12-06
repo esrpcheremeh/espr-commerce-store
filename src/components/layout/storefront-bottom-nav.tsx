@@ -5,7 +5,7 @@ import { House, LayoutGrid, Package, Tag, User } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useAccount } from "@/features/auth/use-account";
 
-/** Mobile tab bar (hidden from lg). Pages reserve space for it via the shell's bottom padding. */
+/** Mobile tab bar (hidden from lg and on checkout). Pages reserve space for it via the shell's bottom padding. */
 export function StorefrontBottomNav() {
   const { signedIn } = useAccount();
   const path = usePathname();
@@ -13,9 +13,11 @@ export function StorefrontBottomNav() {
     { href: "/", label: "Home", Icon: House, match: (p: string) => p === "/" },
     { href: "/categories", label: "Categories", Icon: LayoutGrid, match: (p: string) => p.startsWith("/categories") },
     { href: "/deals", label: "Deals", Icon: Tag, match: (p: string) => p.startsWith("/deals") },
-    { href: signedIn ? "/account/orders" : "/track", label: "Orders", Icon: Package, match: (p: string) => p.startsWith("/account/orders") || p.startsWith("/track") },
+    { href: "/track", label: "Orders", Icon: Package, match: (p: string) => p.startsWith("/account/orders") || p.startsWith("/track") },
     { href: signedIn ? "/account/profile" : "/login", label: "Account", Icon: User, match: (p: string) => p.startsWith("/login") || (p.startsWith("/account") && !p.startsWith("/account/orders")) },
   ];
+  // Checkout is a focused flow with its own sticky pay bar.
+  if (path.startsWith("/checkout")) return null;
   return (
     <nav aria-label="Shortcuts" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-safe shadow-[0_-4px_16px_rgb(8_45_85/0.06)] lg:hidden">
       <ul className="grid grid-cols-5">

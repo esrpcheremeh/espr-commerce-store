@@ -22,6 +22,8 @@ export type CatalogProduct = {
   imageUrl: string | null;
   /** Shows a "New" badge. Live data sets this only once the catalogue exposes a publish date. */
   isNew?: boolean;
+  /** Demonstration product (preview sample data): shown with a "Demo" badge, never real stock. */
+  isDemo?: boolean;
   variants: CatalogVariant[];
 };
 
@@ -31,6 +33,8 @@ export type CatalogCategory = {
   slug: string;
   description: string | null;
   parentId: string | null;
+  /** Category photo for shortcut cards; null falls back to the category icon. */
+  imageUrl?: string | null;
 };
 
 export type ProductSort = "relevance" | "price-asc" | "price-desc" | "name";

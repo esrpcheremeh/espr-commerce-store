@@ -1,9 +1,15 @@
 import { expect, test } from "@playwright/test";
 
-test("home shows the sample-catalogue label, categories and featured products", async ({ page }) => {
+test("home shows the demo label, category shortcuts and category sections", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Quality");
-  await expect(page.getByRole("heading", { name: "Featured Products" })).toBeVisible();
+  await expect(page.getByText("Demo products and prices.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Shop by Category" })).toBeVisible();
+  for (const name of ["Electronics", "Home & Living", "Fashion", "Beauty", "Groceries"]) {
+    const section = page.getByRole("region", { name });
+    await expect(section.locator("article")).toHaveCount(4);
+    await expect(section.getByRole("link", { name: `View all ${name}` })).toBeVisible();
+  }
   await expect(page.locator("main a[href^='/products/']").filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByText(/GHS\s\d/).filter({ visible: true }).first()).toBeVisible();
 });
@@ -12,45 +18,45 @@ test("smart search suggests products and opens the product page", async ({ page 
   await page.goto("/");
   const box = page.getByRole("combobox", { name: "Search products" }).filter({ visible: true }).first();
   await box.fill("rice");
-  const option = page.getByRole("option", { name: /Rice Cooker/ });
+  const option = page.getByRole("option", { name: /Jasmine Rice/ });
   await expect(option).toBeVisible();
   await option.click();
-  await expect(page).toHaveURL(/\/products\/rice-cooker-1-8l$/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Rice Cooker 1.8 L");
+  await expect(page).toHaveURL(/\/products\/jasmine-rice-5kg$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Jasmine Rice 5 kg");
 });
 
 test("search results page, filters and empty state", async ({ page }) => {
-  await page.goto("/products?q=flask");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("flask");
+  await page.goto("/products?q=lotion");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("lotion");
   await expect(page.getByText("1 product")).toBeVisible();
   await page.goto("/products?q=zzzz-nothing");
   await expect(page.getByText("No products match your search")).toBeVisible();
-  await page.goto("/products?category=electronics&stock=in&sort=price-asc");
-  await expect(page.locator("main li a[href^='/products/']").first()).toHaveAttribute("href", "/products/usb-c-fast-charger-25w");
+  await page.goto("/products?category=home-living&stock=in&sort=price-asc");
+  await expect(page.locator("main li a[href^='/products/']").first()).toHaveAttribute("href", "/products/bedside-table-lamp");
 });
 
 test("add to cart, change quantity, totals revalidated, checkout locked", async ({ page }) => {
-  await page.goto("/products/usb-c-fast-charger-25w");
-  await page.locator("label").filter({ hasText: "With 1m cable" }).click();
-  await expect(page.getByRole("radio", { name: /With 1m cable/ })).toBeChecked();
+  await page.goto("/products/smart-watch-fitness-calls");
+  await page.locator("label").filter({ hasText: "Metal strap" }).click();
+  await expect(page.getByRole("radio", { name: /Metal strap/ })).toBeChecked();
   await page.getByRole("button", { name: "Increase quantity" }).click();
   await page.getByRole("button", { name: "Add to cart" }).click();
   await expect(page.getByRole("link", { name: "Cart, 2 items" })).toBeVisible();
   await page.getByRole("link", { name: "View cart" }).click();
   await expect(page).toHaveURL(/\/cart$/);
-  await expect(page.getByText("USB-C Fast Charger 25W")).toBeVisible();
-  await expect(page.getByRole("complementary").getByText(/240\.00/)).toBeVisible();
+  await expect(page.getByText("Smart Watch (Fitness & Calls)")).toBeVisible();
+  await expect(page.getByRole("complementary").getByText(/1,440\.00/)).toBeVisible();
   await page.getByRole("button", { name: "Increase quantity" }).click();
-  await expect(page.getByRole("complementary").getByText(/360\.00/)).toBeVisible();
+  await expect(page.getByRole("complementary").getByText(/2,160\.00/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Checkout" })).toBeDisabled();
   await page.reload();
-  await expect(page.getByText("USB-C Fast Charger 25W")).toBeVisible(); // persisted across refresh
-  await page.getByRole("button", { name: /Remove USB-C/ }).click();
+  await expect(page.getByText("Smart Watch (Fitness & Calls)")).toBeVisible(); // persisted across refresh
+  await page.getByRole("button", { name: /Remove Smart Watch/ }).click();
   await expect(page.getByText("Your cart is empty")).toBeVisible();
 });
 
 test("out-of-stock options cannot be added", async ({ page }) => {
-  await page.goto("/products/power-bank-20000mah");
+  await page.goto("/products/cotton-bedsheet-set-double");
   await expect(page.getByRole("button", { name: "Out of stock" })).toBeDisabled();
 });
 
@@ -76,24 +82,24 @@ test("unknown pages show a helpful not-found page and are not indexed", async ({
 test("catalogue API validates input", async ({ request }) => {
   expect((await request.post("/api/catalog/variants", { data: { ids: "x" } })).status()).toBe(400);
   const ok = await request.post("/api/catalog/variants", { data: { ids: ["fx-var-1-1"] } });
-  expect((await ok.json()).variants[0].pricePesewas).toBe("18500");
+  expect((await ok.json()).variants[0].pricePesewas).toBe("45000");
 });
 
 test("product cards add to cart, save items and show real discounts", async ({ page }) => {
   await page.goto("/");
-  const featured = page.getByRole("region", { name: "Featured Products" }).or(page.locator("section[aria-labelledby='featured-heading']"));
+  const featured = page.getByRole("region", { name: "Electronics" });
   await featured.getByRole("button", { name: "Add Wireless Headphones (Bluetooth) to cart" }).click();
   await expect(page.getByRole("link", { name: "Cart, 1 item" })).toBeVisible();
   await expect(featured.getByText("-10%")).toBeVisible(); // GHS 500.00 -> GHS 450.00 compare-at price
-  const save = featured.getByRole("button", { name: "Save Air Fryer – 5.5L" });
+  const save = featured.getByRole("button", { name: "Save Smart Watch (Fitness & Calls)" });
   await save.click();
-  await expect(featured.getByRole("button", { name: "Remove Air Fryer – 5.5L from saved items" })).toHaveAttribute("aria-pressed", "true");
+  await expect(featured.getByRole("button", { name: "Remove Smart Watch (Fitness & Calls) from saved items" })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("deals, categories and help pages", async ({ page }) => {
   await page.goto("/deals");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Deals");
-  await expect(page.getByText("2 products")).toBeVisible();
+  await expect(page.getByText("5 products")).toBeVisible();
   await page.goto("/categories");
   await expect(page.getByRole("link", { name: /Groceries/ })).toBeVisible();
   await page.goto("/help");

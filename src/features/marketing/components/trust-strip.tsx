@@ -14,13 +14,13 @@ const PROMISES = [
 
 export function TrustStrip({ className }: { className?: string }) {
   return (
-    <ul className={cn("grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-4", className)}>
+    <ul className={cn("grid grid-cols-4 gap-px overflow-hidden rounded-xl border border-line bg-line", className)}>
       {PROMISES.map(({ Icon, title, text }) => (
-        <li key={title} className="flex min-w-0 items-center gap-3 bg-surface px-3 py-3 md:px-4">
-          <Icon aria-hidden className="size-7 shrink-0 text-orange-600 md:size-8" strokeWidth={1.6} />
+        <li key={title} className="flex min-w-0 flex-col items-center gap-1 bg-surface px-1 py-2.5 text-center md:flex-row md:gap-3 md:px-4 md:py-3 md:text-left">
+          <Icon aria-hidden className="size-6 shrink-0 text-orange-600 md:size-8" strokeWidth={1.6} />
           <span className="min-w-0">
-            <span className="block text-sm font-semibold text-navy">{title}</span>
-            <span className="block text-xs text-muted">{text}</span>
+            <span className="block text-[0.6875rem] leading-tight font-semibold text-navy sm:text-xs md:text-sm">{title}</span>
+            <span className="hidden text-xs text-muted sm:block">{text}</span>
           </span>
         </li>
       ))}

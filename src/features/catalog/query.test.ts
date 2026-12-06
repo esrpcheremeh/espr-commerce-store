@@ -9,18 +9,18 @@ describe("catalog query", () => {
   });
 
   it("ranks name prefix matches first and requires every term", () => {
-    const flask = FIXTURE_PRODUCTS.find((p) => p.slug === "insulated-water-flask-1l")!;
-    expect(scoreProduct(flask, "insulated")).toBeGreaterThan(scoreProduct(flask, "flask"));
-    expect(scoreProduct(flask, "flask zebra")).toBe(0);
-    const page = applyProductQuery(FIXTURE_PRODUCTS, { q: "charger" }, "preview-fixture");
-    expect(page.items[0]?.slug).toBe("usb-c-fast-charger-25w");
+    const lotion = FIXTURE_PRODUCTS.find((p) => p.slug === "body-lotion-200ml")!;
+    expect(scoreProduct(lotion, "moisturising")).toBeGreaterThan(scoreProduct(lotion, "lotion"));
+    expect(scoreProduct(lotion, "lotion zebra")).toBe(0);
+    const page = applyProductQuery(FIXTURE_PRODUCTS, { q: "coffee" }, "preview-fixture");
+    expect(page.items[0]?.slug).toBe("ground-coffee-250g");
   });
 
   it("filters by category and stock, and sorts by exact price", () => {
-    const page = applyProductQuery(FIXTURE_PRODUCTS, { category: "electronics", inStockOnly: true, sort: "price-asc" }, "preview-fixture");
-    expect(page.items.every((p) => p.categorySlug === "electronics")).toBe(true);
-    expect(page.items.map((p) => p.slug)).not.toContain("power-bank-20000mah");
-    expect(page.items[0]?.slug).toBe("usb-c-fast-charger-25w");
+    const page = applyProductQuery(FIXTURE_PRODUCTS, { category: "home-living", inStockOnly: true, sort: "price-asc" }, "preview-fixture");
+    expect(page.items.every((p) => p.categorySlug === "home-living")).toBe(true);
+    expect(page.items.map((p) => p.slug)).not.toContain("cotton-bedsheet-set-double");
+    expect(page.items[0]?.slug).toBe("bedside-table-lamp");
   });
 
   it("paginates and clamps the page number", () => {

@@ -15,6 +15,7 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 | Claude Code | `claude/apply-baseline-migrations` / [PR #4](https://github.com/esrpcheremeh/espr-commerce-store/pull/4) | Record baseline + apply `20261206120100`, `20261206120200` in production (owner-approved); docs; Paystack + domain decisions | Merged by Claude Code on owner instruction (2026-12-06, `2124297`) | 2026-12-06 |
 | Claude Code | `claude/public-launch` | Public launch: allow search indexing in production; record auth URL change | Merged by Claude Code on owner instruction ("Launch publicly now") | 2026-12-06 |
 | Claude Code | `claude/phase1-app-foundation` / [PR #5](https://github.com/esrpcheremeh/espr-commerce-store/pull/5) | Phase 1 application foundation: Next.js storefront + admin workspace, Supabase read integration (RLS), preview fixtures, CI, Vercel preview builds (owner-approved); storefront restyled to the owner's approved home-page designs (2026-12-06) | Approved by owner 2026-12-06 ("merge and make it live"): merged by Claude Code; first production release | 2026-12-06 |
+| Claude Code | `claude/home-category-sections` | Home page revamp to the owner's mockup: category photo shortcuts, Featured Categories chips, 5 category sections × 4 products (2 per row mobile, 4 desktop), 20 labelled demo products with Unsplash photos (preview only), mobile Search button, trust strip under the hero | Open for owner review on the Vercel preview; not merged | 2026-12-06 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 
@@ -33,8 +34,8 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 ## Waiting on the owner
 1. Done 2026-12-06: owner approved merging PR #5 and the first production release.
 2. Done 2026-12-06: approved logo and favicon SVGs supplied and in use (`docs/design/brand-assets.md`).
-3. Done 2026-12-06: Supabase Auth Site URL `https://esprstore.vercel.app`, redirect allow-list (production + `*-esrp.vercel.app` previews). Still open: Turnstile CAPTCHA needs a Cloudflare site key/secret from the owner's Cloudflare account.
-4. Admin accounts approved (2026-12-06): esrpcheremeh@gmail.com and nicsdavid@gmail.com get the `owner` role once each has signed up on the live site (no accounts existed yet). Shared simple passwords declined for security.
+3. Done 2026-12-06: Supabase Auth Site URL `https://esprstore.vercel.app`, redirect allow-list (production + `*-esrp.vercel.app` previews). Turnstile CAPTCHA deferred by the owner ("later"); it needs a Cloudflare site key/secret from the owner's Cloudflare account.
+4. Done 2026-12-06: esrpcheremeh@gmail.com and nicsdavid@gmail.com signed up and hold the `owner` role. Shared simple passwords declined for security.
 5. Paystack merchant account (owner, later): needed before payment keys can be configured (test keys first).
 6. Domain deferred until purchased; `*.vercel.app` in use. CAPTCHA: Cloudflare Turnstile approved.
 7. Approve the next database migration batch when drafted (checkout, reservations with `pg_cron`, `audit_events`, Paystack webhook/payment events, receipt numbers) per ADR 0001.

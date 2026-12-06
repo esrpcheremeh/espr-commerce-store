@@ -12,9 +12,9 @@ export default function HelpPage() {
     { href: "/account/orders", Icon: User, title: "Your orders and account", text: "See past orders, addresses and profile details." },
   ];
   const topics = [
-    { Icon: Truck, title: "Delivery", text: `We plan to deliver to all ${GHANA_REGIONS.length} regions of Ghana. Delivery fees and times are shown at checkout.` },
-    { Icon: CreditCard, title: "Payments", text: "Pay with Mobile Money or card through Paystack. Online payment is being set up and is not available yet." },
-    { Icon: RefreshCw, title: "Returns", text: "Our returns policy will be published here before the store opens." },
+    { Icon: Truck, title: "Delivery", text: `We deliver to all ${GHANA_REGIONS.length} regions of Ghana. Your delivery fee and arrival date are shown before you pay.` },
+    { Icon: CreditCard, title: "Payments", text: "Pay with Mobile Money (MTN, Telecel, AirtelTigo), card, or cash on delivery." },
+    { Icon: RefreshCw, title: "Returns", text: "Changed your mind? Most items can be returned within 7 days of delivery." },
   ];
   return (
     <div className="container-page py-6 md:py-8">

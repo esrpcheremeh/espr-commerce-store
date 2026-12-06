@@ -18,7 +18,7 @@ Owner decisions (2026-12-06):
 Real product photos come from the catalogue (`product_images`) once products are published; category photos from `categories.image_path`.
 
 ## Starter photo credits (Unsplash)
-Three photos show small third-party brand marks (pressure cooker, body lotion, cleanser): replace with ESPR's own photos before selling.
+No third-party brand marks are visible in the starter photos.
 
 | File | Source |
 |---|---|
@@ -28,7 +28,7 @@ Three photos show small third-party brand marks (pressure cooker, body lotion, c
 | `smart-watch.jpg` | [photo-1546868871-7041f2a55e12](https://images.unsplash.com/photo-1546868871-7041f2a55e12) |
 | `fabric-sofa.jpg` | [photo-1555041469-a586c61ea9bc](https://images.unsplash.com/photo-1555041469-a586c61ea9bc) |
 | `table-lamp.jpg` | [photo-1507473885765-e6ed057f782c](https://images.unsplash.com/photo-1507473885765-e6ed057f782c) |
-| `pressure-cooker.jpg` | [photo-1544233726-9f1d2b27be8b](https://images.unsplash.com/photo-1544233726-9f1d2b27be8b) |
+| `casserole-pot.jpg` | [photo-1590794056226-79ef3a8147e1](https://images.unsplash.com/photo-1590794056226-79ef3a8147e1) |
 | `bedsheet-set.jpg` | [photo-1522771739844-6a9f6d5f14af](https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af) |
 | `chambray-shirt.jpg` | [photo-1596755094514-f87e34085b2c](https://images.unsplash.com/photo-1596755094514-f87e34085b2c) |
 | `print-dress.jpg` | [photo-1572804013309-59a88b7e92f1](https://images.unsplash.com/photo-1572804013309-59a88b7e92f1) |
@@ -36,8 +36,8 @@ Three photos show small third-party brand marks (pressure cooker, body lotion, c
 | `canvas-backpack.jpg` | [photo-1553062407-98eeb64c6a62](https://images.unsplash.com/photo-1553062407-98eeb64c6a62) |
 | `lipstick.jpg` | [photo-1625093742435-6fa192b6fb10](https://images.unsplash.com/photo-1625093742435-6fa192b6fb10) |
 | `perfume.jpg` | [photo-1588405748880-12d1d2a59f75](https://images.unsplash.com/photo-1588405748880-12d1d2a59f75) |
-| `body-lotion.jpg` | [photo-1620916566398-39f1143ab7be](https://images.unsplash.com/photo-1620916566398-39f1143ab7be) |
-| `facial-cleanser.jpg` | [photo-1631729371254-42c2892f0e6e](https://images.unsplash.com/photo-1631729371254-42c2892f0e6e) |
+| `body-cream.jpg` | [photo-1619451334792-150fd785ee74](https://images.unsplash.com/photo-1619451334792-150fd785ee74) |
+| `face-serum.jpg` | [photo-1608571423902-eed4a5ad8108](https://images.unsplash.com/photo-1608571423902-eed4a5ad8108) |
 | `rice.jpg` | [photo-1586201375761-83865001e31c](https://images.unsplash.com/photo-1586201375761-83865001e31c) |
 | `olive-oil.jpg` | [photo-1474979266404-7eaacbcd87c5](https://images.unsplash.com/photo-1474979266404-7eaacbcd87c5) |
 | `tomatoes.jpg` | [photo-1546094096-0df4bcaaa337](https://images.unsplash.com/photo-1546094096-0df4bcaaa337) |

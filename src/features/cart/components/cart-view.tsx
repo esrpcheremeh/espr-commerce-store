@@ -1,43 +1,22 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Loader2, Lock, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { ArrowRight, Loader2, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
 import { formatGhs, lineTotal } from "@/lib/money/format";
-import { MAX_LINE_QUANTITY, reconcile, type ServerVariant } from "../cart-model";
-import { useCart, useHydrated } from "../use-cart";
-
-type Check = { key: string; state: "ok" | "error"; variants: ServerVariant[]; sample: boolean };
+import { deliveryFee, zoneForRegion } from "@/config/delivery";
+import { shortLocation } from "@/features/delivery/location";
+import { useDeliveryLocation } from "@/features/delivery/use-delivery-location";
+import { MAX_LINE_QUANTITY } from "../cart-model";
+import { useCartCheck } from "../use-cart-check";
 
 export function CartView() {
-  const hydrated = useHydrated();
-  const { state, setQuantity, remove } = useCart();
-  const [result, setResult] = useState<Check | null>(null);
-  const idsKey = state.lines.map((l) => l.variantId).sort().join(",");
-  // A result is only valid for the exact set of variants it was fetched for.
-  const check = useMemo(
-    () => (result && result.key === idsKey ? result : { key: idsKey, state: idsKey ? ("loading" as const) : ("ok" as const), variants: [] as ServerVariant[], sample: false }),
-    [result, idsKey],
-  );
-
-  // Revalidate prices and stock with the server whenever the set of variants changes.
-  useEffect(() => {
-    if (!hydrated || !idsKey) return;
-    const ctrl = new AbortController();
-    fetch("/api/catalog/variants", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ids: idsKey.split(",") }), signal: ctrl.signal })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
-      .then((d: { variants: ServerVariant[]; source: string }) => setResult({ key: idsKey, state: "ok", variants: d.variants, sample: d.source === "preview-fixture" }))
-      .catch((e: Error) => e.name !== "AbortError" && setResult({ key: idsKey, state: "error", variants: [], sample: false }));
-    return () => ctrl.abort();
-  }, [hydrated, idsKey]);
-
-  const lines = useMemo(() => (check.state === "ok" ? reconcile(state, check.variants) : state.lines.map((l) => ({ ...l, status: "ok" as const }))), [state, check]);
-  const payable = lines.filter((l) => l.status === "ok" || l.status === "price-changed");
-  const subtotal = payable.reduce((sum, l) => sum + lineTotal(l.pricePesewas, l.quantity), 0n);
-  const changed = lines.some((l) => l.status !== "ok");
+  const { hydrated, setQuantity, remove, state, check, lines, payable, subtotal, changed } = useCartCheck();
+  const { location } = useDeliveryLocation();
+  const zone = zoneForRegion(location.region);
+  const fee = payable.length ? deliveryFee(location.region, subtotal) : 0n;
 
   if (!hydrated) {
     return <div aria-busy className="space-y-3"><Skeleton className="h-24 w-full" /><Skeleton className="h-24 w-full" /></div>;
@@ -54,10 +33,10 @@ export function CartView() {
     <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
       <section aria-labelledby="cart-items">
         <h2 id="cart-items" className="sr-only">Items</h2>
-        {check.state === "error" ? (
+        {check === "error" ? (
           <Notice tone="warning" role="alert" title="We couldn't check current prices" className="mb-4">Prices and stock are shown as saved. Check your connection; we will recheck before you pay.</Notice>
         ) : null}
-        {check.state === "ok" && changed ? (
+        {check === "ok" && changed ? (
           <Notice tone="warning" role="status" title="Some items changed since you added them" className="mb-4">Prices are updated to today&apos;s price. Unavailable items are not included in the total.</Notice>
         ) : null}
         <ul className="divide-y divide-line rounded-lg border border-line">
@@ -87,13 +66,16 @@ export function CartView() {
       <aside aria-labelledby="summary" className="rounded-lg border border-line bg-canvas p-5 lg:sticky lg:top-24">
         <h2 id="summary" className="text-lg font-bold">Order summary</h2>
         <dl className="mt-4 space-y-2 text-sm">
-          <div className="flex justify-between"><dt>Subtotal</dt><dd className="font-semibold">{check.state === "loading" ? <Loader2 aria-label="Checking prices" className="size-4 animate-spin" /> : formatGhs(subtotal)}</dd></div>
-          <div className="flex justify-between text-muted"><dt>Delivery</dt><dd>Calculated at checkout</dd></div>
+          <div className="flex justify-between"><dt>Subtotal</dt><dd className="font-semibold">{check === "loading" ? <Loader2 aria-label="Checking prices" className="size-4 animate-spin" /> : formatGhs(subtotal)}</dd></div>
+          <div className="flex justify-between"><dt>Delivery to {shortLocation(location)}</dt><dd className="font-semibold">{fee === 0n ? "Free" : formatGhs(fee)}</dd></div>
+          <div className="flex justify-between border-t border-line pt-2 text-base"><dt className="font-bold">Total</dt><dd className="font-bold">{formatGhs(subtotal + fee)}</dd></div>
         </dl>
-        <Button size="lg" className="mt-5 w-full" disabled aria-describedby="checkout-note"><Lock aria-hidden /> Checkout</Button>
-        <p id="checkout-note" className="mt-2 text-xs text-muted">
-          Online checkout opens once secure payments are switched on. Your cart is saved on this device.
-        </p>
+        <p className="mt-2 text-xs text-muted">Arrives in {zone.days[0]}–{zone.days[1]} days. You can change the address at checkout.</p>
+        {payable.length && check !== "loading" ? (
+          <Button asChild size="lg" className="mt-5 w-full"><Link href="/checkout">Checkout <ArrowRight aria-hidden /></Link></Button>
+        ) : (
+          <Button size="lg" className="mt-5 w-full" disabled>Checkout</Button>
+        )}
       </aside>
     </div>
   );

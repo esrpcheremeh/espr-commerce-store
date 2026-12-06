@@ -1,15 +1,13 @@
 import { MapPin, Truck, Wallet } from "lucide-react";
-import { GHANA_CITIES } from "@/config/locale";
+import { DELIVERY_ZONES, FREE_DELIVERY_FROM_PESEWAS } from "@/config/delivery";
+import { formatGhs } from "@/lib/money/format";
 
-/**
- * Delivery information. Fees, partners and times are not yet confirmed by the owner
- * (PRODUCT_REQUIREMENTS.md), so nothing here promises a price or a delivery date.
- */
+/** Delivery information, from the same zones and fees checkout uses (src/config/delivery.ts). */
 export function DeliveryInfo({ compact = false }: { compact?: boolean }) {
   const rows = [
-    { Icon: MapPin, title: "Delivery across Ghana", text: `Planned for all regions, including ${GHANA_CITIES.slice(0, 6).join(", ")} and more.` },
-    { Icon: Truck, title: "Fees shown before you pay", text: "Your delivery fee and estimated time are confirmed at checkout for your address." },
-    { Icon: Wallet, title: "Mobile Money and cards", text: "Pay securely with MTN MoMo, Telecel Cash, AirtelTigo Money or card (coming soon)." },
+    { Icon: MapPin, title: "Delivery across Ghana", text: Object.values(DELIVERY_ZONES).map((z) => `${z.label} ${formatGhs(z.feePesewas)} (${z.days[0]}–${z.days[1]} days)`).join(" · ") },
+    { Icon: Truck, title: `Free delivery from ${formatGhs(FREE_DELIVERY_FROM_PESEWAS)}`, text: "Your exact fee and arrival date are shown before you pay." },
+    { Icon: Wallet, title: "Mobile Money, card or pay on delivery", text: "MTN MoMo, Telecel Cash, AirtelTigo Money, Visa and Mastercard." },
   ];
   return (
     <ul className={compact ? "space-y-3" : "grid gap-4 md:grid-cols-3"}>

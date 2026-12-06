@@ -6,6 +6,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { formatGhs } from "@/lib/money/format";
 import { formatAccraDate } from "@/lib/time/format";
 import { OrderStatusBadge } from "@/features/orders/components/order-status-badge";
+import { OrderList } from "@/features/orders/components/orders-hub";
 import { listMyOrders } from "@/features/orders/server/customer-orders";
 import { requireViewer } from "@/server/auth/viewer";
 
@@ -15,10 +16,15 @@ export default async function MyOrdersPage() {
   const { supabase } = await requireViewer("/account/orders");
   const orders = await listMyOrders(supabase);
   if (!orders.length) {
+    // Orders placed on this device (checkout before payments are switched on).
     return (
-      <EmptyState icon={Package} title="No orders yet" action={<Button asChild><Link href="/products">Start shopping</Link></Button>}>
-        When you place an order, you can follow its status and delivery here.
-      </EmptyState>
+      <OrderList
+        empty={
+          <EmptyState icon={Package} title="No orders yet" action={<Button asChild><Link href="/products">Start shopping</Link></Button>}>
+            When you place an order, you can follow its status and delivery here.
+          </EmptyState>
+        }
+      />
     );
   }
   return (

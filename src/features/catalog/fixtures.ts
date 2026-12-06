@@ -28,7 +28,7 @@ const SEEDS: Seed[] = [
   // Home & Living
   ["three-seater-fabric-sofa", "3-Seater Fabric Sofa", "home-living", "Comfortable three-seater sofa with durable fabric and solid wooden legs.", [["Green", 580000, true]], "fabric-sofa"],
   ["bedside-table-lamp", "Bedside Table Lamp", "home-living", "Table lamp with a fabric shade and warm light for bedrooms and living rooms.", [["Standard", 28000, true]], "table-lamp"],
-  ["electric-pressure-cooker-6l", "Electric Pressure Cooker 6 L", "home-living", "Multi-function electric pressure cooker for rice, stews and soups.", [["6 L", 75000, true, 89000]], "pressure-cooker"],
+  ["cast-iron-casserole-pot-4l", "Enamelled Cast Iron Casserole Pot 4 L", "home-living", "Heavy enamelled cast iron pot with lid for stews, soups and jollof. Works on gas and electric stoves.", [["Orange", 75000, true, 89000]], "casserole-pot"],
   ["cotton-bedsheet-set-double", "Cotton Bedsheet Set (Double)", "home-living", "Soft cotton bedsheet set with two pillowcases.", [["Double", 32000, false]], "bedsheet-set"],
   // Fashion
   ["mens-chambray-shirt", "Men's Chambray Shirt", "fashion", "Light cotton chambray shirt for work and weekends.", [["M", 18000, true], ["L", 18000, true], ["XL", 18000, false]], "chambray-shirt"],
@@ -38,8 +38,8 @@ const SEEDS: Seed[] = [
   // Beauty
   ["matte-lipstick", "Matte Lipstick", "beauty", "Long-lasting matte lipstick in a soft nude-pink shade.", [["Nude pink", 8500, true]], "lipstick"],
   ["eau-de-parfum-100ml", "Eau de Parfum 100 ml", "beauty", "Warm amber fragrance in a 100 ml glass bottle.", [["100 ml", 65000, true]], "perfume"],
-  ["body-lotion-200ml", "Moisturising Body Lotion 200 ml", "beauty", "Light, fast-absorbing body lotion for everyday use.", [["200 ml", 6500, true]], "body-lotion"],
-  ["gentle-facial-cleanser-200ml", "Gentle Facial Cleanser 200 ml", "beauty", "Daily cleanser for all skin types.", [["200 ml", 12000, true]], "facial-cleanser"],
+  ["moisturising-body-cream-250ml", "Moisturising Body Cream 250 ml", "beauty", "Rich, fast-absorbing body cream for soft, hydrated skin.", [["250 ml", 6500, true]], "body-cream"],
+  ["vitamin-c-face-serum-30ml", "Vitamin C Face Serum 30 ml", "beauty", "Brightening face serum in an amber glass dropper bottle.", [["30 ml", 12000, true]], "face-serum"],
   // Groceries
   ["jasmine-rice-5kg", "Jasmine Rice 5 kg", "groceries", "Fragrant long-grain jasmine rice in a resealable bag.", [["5 kg", 16500, true]], "rice"],
   ["extra-virgin-olive-oil-1l", "Extra Virgin Olive Oil 1 L", "groceries", "Cold-pressed olive oil for cooking and salads.", [["1 L", 14500, true]], "olive-oil"],

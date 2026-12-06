@@ -33,7 +33,7 @@ export function MobileMenu({ categories }: { categories: NavCategory[] }) {
           {categories.length ? row("/categories", <LayoutGrid aria-hidden className="size-5" />, "All categories") : null}
           <div className="mt-4 border-t border-line pt-2">
             {row(signedIn ? "/account/orders" : "/login", <User aria-hidden className="size-5" />, signedIn ? "My account" : "Sign in or register")}
-            {row("/track", <Package aria-hidden className="size-5" />, "Track order")}
+            {row("/track", <Package aria-hidden className="size-5" />, "My orders and tracking")}
             {row("/help", <HelpCircle aria-hidden className="size-5" />, "Help")}
             {isAdmin ? row("/admin", <LayoutDashboard aria-hidden className="size-5" />, "Admin workspace") : null}
           </div>

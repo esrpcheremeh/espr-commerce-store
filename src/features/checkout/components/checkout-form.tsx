@@ -1,0 +1,283 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Banknote, Check, CreditCard, Loader2, Lock, MapPin, Pencil, ShoppingBag, Smartphone } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { FieldError, FieldHint, Input, Label } from "@/components/ui/input";
+import { Notice } from "@/components/ui/notice";
+import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/shared/empty-state";
+import { FREE_DELIVERY_FROM_PESEWAS, zoneForRegion } from "@/config/delivery";
+import { cn } from "@/lib/cn";
+import { formatGhs, lineTotal } from "@/lib/money/format";
+import { useCartCheck } from "@/features/cart/use-cart-check";
+import { LocationSearch } from "@/features/delivery/components/location-search";
+import { formatLocation, normaliseDigitalAddress } from "@/features/delivery/location";
+import { useDeliveryLocation } from "@/features/delivery/use-delivery-location";
+import { createOrder, formatGhanaPhone, momoNetwork, normaliseGhanaPhone, orderTotals, type PaymentMethod } from "@/features/orders/local-orders";
+import { useLocalOrders } from "@/features/orders/use-local-orders";
+
+const METHODS: { id: PaymentMethod; label: string; hint: string; Icon: typeof Smartphone }[] = [
+  { id: "momo", label: "Mobile Money", hint: "MTN, Telecel or AirtelTigo", Icon: Smartphone },
+  { id: "card", label: "Card", hint: "Visa or Mastercard", Icon: CreditCard },
+  { id: "cod", label: "Pay on delivery", hint: "Cash or MoMo when it arrives", Icon: Banknote },
+];
+
+type Errors = Partial<Record<"name" | "phone" | "details" | "gps" | "momo", string>>;
+type Stage = "form" | "paying";
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+function Section({ n, title, children, aside }: { n: number; title: string; children: React.ReactNode; aside?: React.ReactNode }) {
+  return (
+    <section aria-labelledby={`step-${n}`} className="rounded-xl border border-line bg-surface p-4 shadow-card md:p-5">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h2 id={`step-${n}`} className="flex items-center gap-2.5 text-base font-bold md:text-lg">
+          <span aria-hidden className="flex size-7 items-center justify-center rounded-full bg-navy text-sm text-white">{n}</span>
+          {title}
+        </h2>
+        {aside}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/**
+ * One-page checkout: deliver to (carried over from "Deliver to"), contact, payment. Returning
+ * customers find everything filled in from their last order on this device.
+ */
+export function CheckoutForm() {
+  const router = useRouter();
+  const { hydrated, check, payable, lines, clear } = useCartCheck();
+  const { location, setLocation } = useDeliveryLocation();
+  const { orders, add } = useLocalOrders();
+  const last = orders[0];
+
+  const [editingPlace, setEditingPlace] = useState(false);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [details, setDetails] = useState("");
+  const [gps, setGps] = useState("");
+  const [method, setMethod] = useState<PaymentMethod>("momo");
+  const [otherMomo, setOtherMomo] = useState(false);
+  const [momo, setMomo] = useState("");
+  const [errors, setErrors] = useState<Errors>({});
+  const [stage, setStage] = useState<Stage>("form");
+  const [payStep, setPayStep] = useState(0);
+  const prefilled = useRef(false);
+
+  // Prefill once from the saved location and the last order on this device.
+  useEffect(() => {
+    if (!hydrated || prefilled.current) return;
+    prefilled.current = true;
+    /* eslint-disable react-hooks/set-state-in-effect -- one-time prefill from browser storage */
+    setDetails(location.details ?? "");
+    setGps(location.digitalAddress ?? "");
+    if (last) {
+      setName(last.name);
+      setPhone(formatGhanaPhone(last.phone));
+      setMethod(last.payment.method);
+    }
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, [hydrated, last, location]);
+
+  const zone = zoneForRegion(location.region);
+  const { subtotal, delivery, total } = orderTotals(payable, location.region);
+  const phoneE164 = normaliseGhanaPhone(phone);
+  const momoE164 = otherMomo ? normaliseGhanaPhone(momo) : phoneE164;
+  const network = momoE164 ? momoNetwork(momoE164) : null;
+  const dropped = lines.filter((l) => l.status === "out-of-stock" || l.status === "unavailable");
+
+  if (!hydrated || (check === "loading" && payable.length === 0 && lines.length > 0)) {
+    return <div aria-busy className="grid gap-4 lg:grid-cols-[1fr_24rem]"><Skeleton className="h-96 w-full" /><Skeleton className="h-72 w-full" /></div>;
+  }
+  if (stage === "form" && !payable.length) {
+    return (
+      <EmptyState icon={ShoppingBag} title={lines.length ? "Nothing in your cart can be ordered" : "Your cart is empty"} action={<Button asChild><Link href={lines.length ? "/cart" : "/products"}>{lines.length ? "Review cart" : "Start shopping"}</Link></Button>}>
+        {lines.length ? "The items in your cart are out of stock or no longer available." : "Add products to your cart to check out."}
+      </EmptyState>
+    );
+  }
+
+  function validate(): Errors {
+    const e: Errors = {};
+    if (name.trim().length < 2) e.name = "Enter the name of the person receiving the order";
+    if (!phoneE164) e.phone = "Enter a Ghana mobile number, e.g. 024 123 4567";
+    if (details.trim().length < 3) e.details = "Add a house number, street or landmark so the rider can find you";
+    if (gps.trim() && !normaliseDigitalAddress(gps)) e.gps = "Use the GhanaPost format, e.g. GA-183-8164, or leave it empty";
+    if (method === "momo" && otherMomo && !normaliseGhanaPhone(momo)) e.momo = "Enter the Mobile Money number to charge";
+    if (method === "momo" && momoE164 && !momoNetwork(momoE164)) e.momo = "This number is not on a Mobile Money network";
+    return e;
+  }
+
+  async function submit(ev: React.FormEvent) {
+    ev.preventDefault();
+    const e = validate();
+    setErrors(e);
+    if (Object.keys(e).length) {
+      const first = document.querySelector<HTMLElement>("[aria-invalid=true]");
+      first?.focus();
+      return;
+    }
+    if (check !== "ok") return;
+    const where = { ...location, details: details.trim(), digitalAddress: normaliseDigitalAddress(gps) ?? undefined };
+    setStage("paying");
+    setPayStep(0);
+    if (method !== "cod") {
+      await sleep(1200);
+      setPayStep(1);
+      await sleep(1600);
+    }
+    setPayStep(2);
+    const order = createOrder({
+      name,
+      phone: phoneE164!,
+      location: where,
+      lines: payable.map(({ variantId, productSlug, productName, variantName, pricePesewas, quantity }) => ({ variantId, productSlug, productName, variantName, pricePesewas, quantity })),
+      payment: { method, ...(method === "momo" && momoE164 ? { network: momoNetwork(momoE164) ?? undefined, account: formatGhanaPhone(momoE164) } : {}) },
+    });
+    add(order);
+    setLocation(where);
+    clear();
+    await sleep(500);
+    router.replace(`/track?order=${order.number}&new=1`);
+  }
+
+  const payLabel = method === "cod" ? "Place order" : `Pay ${formatGhs(total)}`;
+  const invalid = (k: keyof Errors) => (errors[k] ? { "aria-invalid": true as const, "aria-describedby": `err-${k}` } : {});
+
+  return (
+    <form onSubmit={submit} noValidate className="grid gap-4 pb-24 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-6 lg:pb-0">
+      <div className="min-w-0 space-y-4">
+        {check === "error" ? <Notice tone="warning" role="alert" title="We couldn't check current prices">Check your connection, then try again.</Notice> : null}
+        {dropped.length ? <Notice tone="warning" role="status" title="Some items can't be ordered">{dropped.map((l) => l.productName).join(", ")}: out of stock or unavailable, not included.</Notice> : null}
+
+        <Section n={1} title="Deliver to" aside={!editingPlace ? <button type="button" onClick={() => setEditingPlace(true)} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-orange-700 hover:underline"><Pencil aria-hidden className="size-4" /> Change</button> : null}>
+          {editingPlace ? (
+            <div className="mb-4">
+              <LocationSearch autoFocus onSelect={(l) => { setLocation({ ...l, details: undefined, digitalAddress: undefined }); if (l.details) setDetails(l.details); setEditingPlace(false); }} />
+              <button type="button" onClick={() => setEditingPlace(false)} className="mt-1 text-sm text-muted hover:underline">Keep {location.place}</button>
+            </div>
+          ) : (
+            <div className="mb-4 flex items-start gap-3 rounded-lg bg-canvas p-3" data-testid="deliver-to-summary">
+              <MapPin aria-hidden className="mt-0.5 size-5 shrink-0 text-navy" />
+              <div className="min-w-0 text-sm">
+                <p className="font-semibold text-navy">{formatLocation(location)}</p>
+                <p className="text-muted">
+                  {delivery === 0n ? "Free delivery" : `Delivery ${formatGhs(delivery)}`} · arrives in {zone.days[0]}–{zone.days[1]} days
+                </p>
+              </div>
+            </div>
+          )}
+          <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_11rem]">
+            <div>
+              <Label htmlFor="details">House number, street or landmark</Label>
+              <Input id="details" value={details} onChange={(e) => setDetails(e.target.value)} autoComplete="street-address" placeholder="e.g. 12 Lagos Avenue, near Shell" maxLength={200} {...invalid("details")} />
+              {errors.details ? <FieldError id="err-details">{errors.details}</FieldError> : null}
+            </div>
+            <div>
+              <Label htmlFor="gps">GhanaPost GPS <span className="font-normal text-muted">(optional)</span></Label>
+              <Input id="gps" value={gps} onChange={(e) => setGps(e.target.value)} onBlur={() => { const n = normaliseDigitalAddress(gps); if (n) setGps(n); }} placeholder="GA-183-8164" autoCapitalize="characters" maxLength={14} {...invalid("gps")} />
+              {errors.gps ? <FieldError id="err-gps">{errors.gps}</FieldError> : null}
+            </div>
+          </div>
+        </Section>
+
+        <Section n={2} title="Your details">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <Label htmlFor="name">Full name</Label>
+              <Input id="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={80} {...invalid("name")} />
+              {errors.name ? <FieldError id="err-name">{errors.name}</FieldError> : null}
+            </div>
+            <div>
+              <Label htmlFor="phone">Phone number</Label>
+              <div className="relative">
+                <span aria-hidden className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-muted">+233</span>
+                <Input id="phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} onBlur={() => { if (phoneE164) setPhone(formatGhanaPhone(phoneE164)); }} autoComplete="tel-national" placeholder="024 123 4567" className="pl-14" maxLength={16} {...invalid("phone")} />
+              </div>
+              {errors.phone ? <FieldError id="err-phone">{errors.phone}</FieldError> : <FieldHint>The rider calls this number on delivery.</FieldHint>}
+            </div>
+          </div>
+        </Section>
+
+        <Section n={3} title="Payment">
+          <fieldset>
+            <legend className="sr-only">Payment method</legend>
+            <div className="grid gap-2 sm:grid-cols-3">
+              {METHODS.map(({ id, label, hint, Icon }) => (
+                <label key={id} className={cn("flex min-h-16 cursor-pointer items-center gap-3 rounded-lg border p-3 has-focus-visible:ring-2 has-focus-visible:ring-navy", method === id ? "border-navy bg-navy-50" : "border-line hover:border-navy/50")}>
+                  <input type="radio" name="method" value={id} checked={method === id} onChange={() => setMethod(id)} className="sr-only" />
+                  <Icon aria-hidden className="size-6 shrink-0 text-navy" strokeWidth={1.6} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold text-navy">{label}</span>
+                    <span className="block text-xs text-muted">{hint}</span>
+                  </span>
+                  {method === id ? <Check aria-hidden className="size-4 shrink-0 text-orange-600" /> : null}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          {method === "momo" ? (
+            <div className="mt-4 rounded-lg bg-canvas p-3 text-sm">
+              {otherMomo ? (
+                <div>
+                  <Label htmlFor="momo">Mobile Money number</Label>
+                  <Input id="momo" type="tel" inputMode="tel" value={momo} onChange={(e) => setMomo(e.target.value)} autoComplete="off" placeholder="024 123 4567" maxLength={16} {...invalid("momo")} />
+                </div>
+              ) : (
+                <p>We&apos;ll send a payment prompt to <strong className="text-navy">{phoneE164 ? formatGhanaPhone(phoneE164) : "your phone number"}</strong>{network ? <> ({network} MoMo)</> : null}.</p>
+              )}
+              {errors.momo ? <FieldError id="err-momo">{errors.momo}</FieldError> : null}
+              <button type="button" className="mt-1 min-h-9 text-sm font-semibold text-navy underline" onClick={() => setOtherMomo((v) => !v)}>{otherMomo ? "Use my phone number" : "Use a different number"}</button>
+            </div>
+          ) : method === "card" ? (
+            <p className="mt-4 rounded-lg bg-canvas p-3 text-sm">You&apos;ll confirm the payment on your bank&apos;s secure page. ESPR never sees your card number.</p>
+          ) : (
+            <p className="mt-4 rounded-lg bg-canvas p-3 text-sm">Pay {formatGhs(total)} in cash or Mobile Money when the rider arrives.</p>
+          )}
+        </Section>
+      </div>
+
+      <aside aria-labelledby="summary" className="rounded-xl border border-line bg-surface p-4 shadow-card md:p-5 lg:sticky lg:top-24">
+        <h2 id="summary" className="text-lg font-bold">Order summary</h2>
+        <ul className="mt-3 divide-y divide-line text-sm">
+          {payable.map((l) => (
+            <li key={l.variantId} className="flex justify-between gap-3 py-2">
+              <span className="min-w-0"><span className="block truncate font-medium text-ink">{l.productName}</span><span className="text-muted">{l.variantName} × {l.quantity}</span></span>
+              <span className="shrink-0 font-semibold">{formatGhs(lineTotal(l.pricePesewas, l.quantity))}</span>
+            </li>
+          ))}
+        </ul>
+        <dl className="mt-3 space-y-2 border-t border-line pt-3 text-sm">
+          <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatGhs(subtotal)}</dd></div>
+          <div className="flex justify-between"><dt>Delivery</dt><dd>{delivery === 0n ? "Free" : formatGhs(delivery)}</dd></div>
+          {delivery > 0n ? <p className="text-xs text-muted">Free delivery on orders from {formatGhs(FREE_DELIVERY_FROM_PESEWAS)}.</p> : null}
+          <div className="flex justify-between border-t border-line pt-2 text-base font-bold"><dt>Total</dt><dd data-testid="checkout-total">{formatGhs(total)}</dd></div>
+        </dl>
+        <p className="mt-4 text-xs text-muted">Store opening soon: payments are not switched on yet, so no money is taken and orders are not dispatched. You can follow every step of your order.</p>
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-raised lg:static lg:mt-4 lg:border-0 lg:p-0 lg:shadow-none">
+          <Button type="submit" size="lg" className="w-full" disabled={check !== "ok" || stage !== "form"}>
+            <Lock aria-hidden /> {payLabel}
+          </Button>
+        </div>
+      </aside>
+
+      {stage === "paying" ? (
+        <div role="dialog" aria-modal="true" aria-labelledby="paying-title" className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4">
+          <div className="w-full max-w-sm rounded-xl bg-surface p-6 text-center shadow-raised">
+            {payStep < 2 ? <Loader2 aria-hidden className="mx-auto size-10 animate-spin text-navy" /> : <Check aria-hidden className="mx-auto size-10 rounded-full bg-success p-2 text-white" />}
+            <h2 id="paying-title" className="mt-4 text-lg font-bold" aria-live="polite">
+              {payStep === 2 ? (method === "cod" ? "Order placed" : "Payment received") : method === "momo" ? (payStep === 0 ? "Sending payment prompt…" : "Approve on your phone") : "Confirming with your bank…"}
+            </h2>
+            <p className="mt-1 text-sm text-muted">
+              {payStep === 2 ? "Opening your order…" : method === "momo" ? `Check ${momoE164 ? formatGhanaPhone(momoE164) : "your phone"} and enter your MoMo PIN to approve ${formatGhs(total)}.` : "This takes a few seconds."}
+            </p>
+          </div>
+        </div>
+      ) : null}
+    </form>
+  );
+}

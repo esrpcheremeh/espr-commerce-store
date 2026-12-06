@@ -26,8 +26,8 @@ test("smart search suggests products and opens the product page", async ({ page 
 });
 
 test("search results page, filters and empty state", async ({ page }) => {
-  await page.goto("/products?q=lotion");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("lotion");
+  await page.goto("/products?q=serum");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("serum");
   await expect(page.getByText("1 product")).toBeVisible();
   await page.goto("/products?q=zzzz-nothing");
   await expect(page.getByText("No products match your search")).toBeVisible();
@@ -45,10 +45,10 @@ test("add to cart, change quantity, totals revalidated, checkout locked", async 
   await page.getByRole("link", { name: "View cart" }).click();
   await expect(page).toHaveURL(/\/cart$/);
   await expect(page.getByText("Smart Watch (Fitness & Calls)")).toBeVisible();
-  await expect(page.getByRole("complementary").getByText(/1,440\.00/)).toBeVisible();
+  await expect(page.getByRole("complementary").getByText(/1,440\.00/).first()).toBeVisible();
   await page.getByRole("button", { name: "Increase quantity" }).click();
-  await expect(page.getByRole("complementary").getByText(/2,160\.00/)).toBeVisible();
-  await expect(page.getByRole("button", { name: "Checkout" })).toBeDisabled();
+  await expect(page.getByRole("complementary").getByText(/2,160\.00/).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Checkout" })).toBeVisible();
   await page.reload();
   await expect(page.getByText("Smart Watch (Fitness & Calls)")).toBeVisible(); // persisted across refresh
   await page.getByRole("button", { name: /Remove Smart Watch/ }).click();
@@ -111,9 +111,48 @@ test("phones get the deliver-to picker and bottom tabs", async ({ page, isMobile
   await page.goto("/");
   const tabs = page.getByRole("navigation", { name: "Shortcuts" });
   await expect(tabs.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
-  await page.getByRole("button", { name: /Deliver to Accra, Ghana/ }).click();
-  await page.getByRole("button", { name: "Kumasi" }).click();
-  await expect(page.getByRole("button", { name: /Deliver to Kumasi, Ghana/ })).toBeVisible();
+  await page.getByRole("button", { name: /Deliver to Accra\./ }).click();
+  await page.getByRole("button", { name: /^Kumasi/ }).click();
+  await expect(page.getByRole("button", { name: /Deliver to Kumasi\./ })).toBeVisible();
   await tabs.getByRole("link", { name: "Deals" }).click();
   await expect(page).toHaveURL(/\/deals$/);
+});
+
+test("order to cash: deliver-to carries into checkout, pay, follow the order to delivery", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/products/wireless-headphones-bluetooth");
+  await page.getByRole("button", { name: "Add to cart" }).click();
+  await expect(page.getByRole("link", { name: "Cart, 1 item" })).toBeVisible();
+  await page.goto("/checkout");
+  const summary = page.getByTestId("deliver-to-summary");
+  await expect(summary).toContainText("Accra, Greater Accra");
+  await expect(summary).toContainText("Delivery GHS");
+
+  // Validation asks only for what is missing.
+  await page.getByRole("button", { name: /Pay GHS/ }).click();
+  await expect(page.getByText("Enter the name of the person receiving the order")).toBeVisible();
+
+  await page.getByRole("button", { name: "Change", exact: true }).click();
+  await page.getByRole("combobox", { name: /Search for your area/ }).fill("east le");
+  await page.getByRole("option", { name: /East Legon/ }).first().click();
+  await expect(summary).toContainText("East Legon, Accra, Greater Accra");
+  await page.getByLabel("House number, street or landmark").fill("12 Lagos Avenue");
+  await page.getByLabel("Full name").fill("Ama Mensah");
+  await page.getByLabel("Phone number").fill("024 123 4567");
+  await expect(page.getByText("(MTN MoMo)")).toBeVisible();
+  await expect(page.getByTestId("checkout-total")).toHaveText(/475\.00/); // 450.00 + 25.00 delivery
+  await page.getByRole("button", { name: /Pay GHS/ }).click();
+
+  await expect(page).toHaveURL(/\/track\?order=ES\d{10}&new=1$/, { timeout: 15_000 });
+  await expect(page.getByText("Thank you, Ama! Your order is confirmed.")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Order confirmed" })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Order progress" }).getByText("Paid by Mobile Money")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Cart, empty" })).toBeVisible();
+
+  await page.clock.fastForward("07:00");
+  await expect(page.getByRole("heading", { level: 2, name: "Delivered" })).toBeVisible({ timeout: 10_000 });
+
+  await page.goto("/track");
+  await expect(page.getByRole("link", { name: /Order #ES\d{10}/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /Deliver to East Legon, Accra/ }).filter({ visible: true }).first()).toBeVisible();
 });

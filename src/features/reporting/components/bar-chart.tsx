@@ -48,11 +48,14 @@ export function BarChart({ data, title, valueLabel, height = 180 }: { data: BarD
         </div>
       ) : null}
       {allZero ? <p className="absolute inset-0 flex items-center justify-center text-sm text-muted">No sales recorded in this period</p> : null}
-      <table className="sr-only">
-        <caption>{title}</caption>
-        <thead><tr><th scope="col">Date</th><th scope="col">{valueLabel}</th></tr></thead>
-        <tbody>{data.map((d) => <tr key={d.key}><td>{d.label}</td><td>{d.display}</td></tr>)}</tbody>
-      </table>
+      {/* sr-only on a wrapper: a <table> ignores the 1px width and can widen the page. */}
+      <div className="sr-only">
+        <table>
+          <caption>{title}</caption>
+          <thead><tr><th scope="col">Date</th><th scope="col">{valueLabel}</th></tr></thead>
+          <tbody>{data.map((d) => <tr key={d.key}><td>{d.label}</td><td>{d.display}</td></tr>)}</tbody>
+        </table>
+      </div>
     </figure>
   );
 }

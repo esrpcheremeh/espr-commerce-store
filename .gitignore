@@ -1,0 +1,54 @@
+# Secrets and local environment (commit .env.example only)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies
+node_modules/
+.pnp
+.pnp.*
+
+# Build output
+.next/
+out/
+dist/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Vercel
+.vercel/
+
+# Supabase local state (migrations, config.toml, seed.sql and tests are committed)
+supabase/.branches/
+supabase/.temp/
+supabase/.env
+
+# Database dumps and real data
+*.dump
+*.backup
+*.sql.gz
+dumps/
+
+# Test and coverage output
+coverage/
+playwright-report/
+test-results/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Agent local state and credential caches
+.claude/settings.local.json
+.codex/
+.cursor/

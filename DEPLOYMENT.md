@@ -2,6 +2,12 @@
 ## Existing infrastructure (reported / screenshot)
 GitHub: https://github.com/esrpcheremeh/espr-commerce-store. Supabase project `esrp` in organization `esrpcheremeh`, Ireland region, free plan. Vercel account created, project linkage unverified. Dedicated Google identity for ESPR. Preserve existing resources; do not create duplicates. Repository visibility and actual permissions require verification.
 
+## Verified 2026-12-06 (Claude Code cloud session, read-only)
+- Supabase: ESPR account token sees exactly one project, `esrp`, eu-west-1 (Ireland), active/healthy. Org name not readable with that token's scopes. Read-only SQL verified. No migration history in the database.
+- Vercel: account `esrpcheremeh-8642`, team **ESRP** (hobby). **No Vercel project exists** in personal or team scope, so no GitHub link yet and no duplicates.
+- GitHub: repository is public; anonymous clone works. Plain `git push` from the Claude cloud session is refused for its linked GitHub identity. Writes go through the GitHub MCP plugin (acts as `esrpcheremeh`, fine-grained token scoped to this repository, saved on the ESPR cloud environment).
+- Supabase Auth config still on defaults: site URL `http://localhost:3000`, empty redirect allow-list, minimum password length 6, no CAPTCHA. Must change before launch.
+
 ## Setup sequence
 1. Verify GitHub identity, repository, remote and permissions without changing global credentials. Use official agent GitHub authorization scoped to ESPR. Verify cloud checkout independently for each agent.
 2. Configure Supabase project-scoped MCP initially read-only, limited to needed features; authenticate through official OAuth. Confirm project reference from dashboard and verify read-only query. Local MCP config does not establish cloud availability. Enable write tools only after explicit approval, preferably against isolated development data.

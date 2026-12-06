@@ -43,5 +43,19 @@ No executable objects approved by name yet. Register each object when its migrat
 ## Expansion protocol
 Before adding an object, inspect actual schema and this registry, search existing tables/views/functions and explain why reuse is insufficient. Document proposed contract, data integrity, access, indexes, migration, compatibility, rollback/forward fix and tests. Obtain approval for new business tables, security changes and production changes. Update registry and architecture in same PR. Do not create placeholder future modules. Candidate extensions: stock_reservations, payment_events, audit_events, receipts, shipments, inventory_locations/balances, promotions, expenses, multi-category mapping, only when justified. POS and wholesale reuse existing commerce records where semantics fit. AI uses approved views first. Security and accounting requirements override table-count targets.
 
+## Live inventory observation — 2026-12-06 (read-only audit)
+Evidence: `docs/handoffs/2026-12-06-database-audit.md`. Environment: Supabase project `esrp` (Ireland). Status of every object below: **live, unreviewed** — present in the database but applied without versioned migrations (`supabase_migrations` history absent), not tested, not verified. Not a lifecycle promotion.
+- All 15 registered tables exist with RLS enabled; several differ from DATABASE_ARCHITECTURE.md contracts (see audit "contract gaps").
+- All 15 registered views exist with `security_invoker=true`.
+- Unregistered live executable objects (pending registration with baseline migration ID):
+
+| Object | Kind | Security mode | Execute grants | Notes |
+|---|---|---|---|---|
+| `private.espr_is_admin()` | function | INVOKER, `search_path=''` | authenticated | used by admin RLS policies |
+| `private.espr_handle_new_user()` | trigger function | DEFINER, `search_path=''` | postgres only | owner-approved definer exception |
+| `auth.users` → `espr_on_auth_user_created` | trigger | — | — | calls `espr_handle_new_user` |
+| `private.espr_adjust_inventory(uuid,text,integer,text,text)` | function | DEFINER, `search_path=''` | postgres only (not service_role) | owner-approved definer exception; caller grant undecided |
+| `public.rls_auto_enable()` / event trigger `ensure_rls` | event trigger function | DEFINER, `search_path=pg_catalog` | PUBLIC, anon, authenticated | advisor WARN; revoke proposed |
+
 ## Lifecycle
 Planned → migration reviewed → isolated tests passed → applied to named environment → verified. Record evidence and date; never infer deployment from documentation. No actual database inventory has been verified yet.

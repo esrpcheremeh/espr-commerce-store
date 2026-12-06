@@ -13,7 +13,7 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 | Claude Code | `claude/status-after-pr1` / [PR #2](https://github.com/esrpcheremeh/espr-commerce-store/pull/2) | Update STATUS.md after PR #1 merge; branch protection check; make `validate` run on every PR; record Vercel project | Merged by Claude Code on owner instruction (2026-12-06, `462894d`) | 2026-12-06 |
 | Claude Code | `claude/vercel-env-config` / [PR #3](https://github.com/esrpcheremeh/espr-commerce-store/pull/3) | Vercel public Supabase env vars; `.env.example`, DEPLOYMENT.md; record owner decisions (ADR §5, tokens) | Merged by Claude Code on owner instruction (2026-12-06, `bcf4b15`) | 2026-12-06 |
 | Claude Code | `claude/apply-baseline-migrations` / [PR #4](https://github.com/esrpcheremeh/espr-commerce-store/pull/4) | Record baseline + apply `20261206120100`, `20261206120200` in production (owner-approved); docs; Paystack + domain decisions | Merged by Claude Code on owner instruction (2026-12-06, `2124297`) | 2026-12-06 |
-| Claude Code | `claude/phase1-app-foundation` / [PR #5](https://github.com/esrpcheremeh/espr-commerce-store/pull/5) | Phase 1 application foundation: Next.js storefront + admin workspace, Supabase read integration (RLS), preview fixtures, CI, Vercel preview builds (owner-approved); storefront restyled to the owner's approved home-page designs (2026-12-06) | awaiting owner review (not merged; preview only) | 2026-12-06 |
+| Claude Code | `claude/phase1-app-foundation` / [PR #5](https://github.com/esrpcheremeh/espr-commerce-store/pull/5) | Phase 1 application foundation: Next.js storefront + admin workspace, Supabase read integration (RLS), preview fixtures, CI, Vercel preview builds (owner-approved); storefront restyled to the owner's approved home-page designs (2026-12-06) | Approved by owner 2026-12-06 ("merge and make it live"): merged by Claude Code; first production release | 2026-12-06 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 
@@ -26,11 +26,11 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 | Application code | Phase 1 foundation on branch `claude/phase1-app-foundation` (not merged): storefront, customer account, admin workspace (read-only), labelled preview fixtures. No mutations enabled | ADR 0002 |
 | GitHub `main` | Protected (owner, 2026-12-06). Exact rules not readable from agent sessions. Observed: `validate` and `status-updated` are required; PRs become mergeable once both pass (no approving review required) | PR #2 |
 | Vercel | Project `espr-commerce-store` (`prj_EXOj4zoiSNwXqacHz2VKNdAfITeR`) in team ESRP (Hobby), linked to this repo, production branch `main`. Preview builds enabled (owner-approved Phase 1); production builds cancelled by Ignored Build Step. Env vars: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (all targets), `ESPR_PREVIEW_FIXTURES=1` (preview, development); no secret keys | DEPLOYMENT.md |
-| Deployments | Production: none. Preview: Phase 1 branch builds (behind Vercel login) | DEPLOYMENT.md |
+| Deployments | Production: enabled 2026-12-06 (owner-approved) at `esprstore.vercel.app`, public; shows the live (empty) catalogue, no sample data. Preview: branch builds, behind Vercel login | DEPLOYMENT.md |
 | Implementation plan | ADR 0001 accepted in part; ADR 0002 application foundation | `docs/decisions/0001-database-reconciliation-plan.md` |
 
 ## Waiting on the owner
-1. Review the Phase 1 preview and PR; approve merge (production stays disabled until a release is approved).
+1. Done 2026-12-06: owner approved merging PR #5 and the first production release.
 2. Done 2026-12-06: approved logo and favicon SVGs supplied and in use (`docs/design/brand-assets.md`).
 3. Approve setting Supabase Auth Site URL + redirect allow-list to the Vercel domain (sign-up confirmation links currently point to localhost); create a free Cloudflare Turnstile site (approved) for CAPTCHA.
 4. To see live admin data: sign up on the preview, then approve granting your account the `owner` role (one row in `user_roles`).
@@ -43,7 +43,7 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 
 ## Do not touch without owner approval
 - Production database: no DDL, no data changes, no migration-history writes. Never run `supabase db push`.
-- Merging to `main`, deployments, Vercel builds, paid features, Supabase GitHub integration/branching.
+- Merging to `main` (each PR needs owner approval), paid features, Supabase GitHub integration/branching. Production deploys automatically from `main` since 2026-12-06 (owner-approved).
 - Applied or recorded migrations: never edit; fix forward.
 
 ## Recently completed
@@ -58,6 +58,7 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 | 2026-12-06 | Claude Code | Merged PR #2 on owner instruction | merge `462894d`; Vercel deployment for it CANCELED |
 | 2026-12-06 | Claude Code | Configured `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in Vercel (all targets, encrypted); verified by name/target and by hash against Supabase; no deployment triggered | DEPLOYMENT.md "Environment variables" |
 | 2026-12-06 | Owner | Tokens have no expiry; ADR 0001 §5 items 2–4 approved as proposed | ADR 0001 §5 |
+| 2026-12-06 | Owner + Claude Code | Owner approved merge and go-live; Ignored Build Step removed (production builds on), Deployment Protection set to previews only (production public); PR #5 merged | DEPLOYMENT.md |
 | 2026-12-06 | Claude Code | Approved logo and favicon in use; white text on orange buttons and storefront sample banner removed (owner decisions); speed: Vercel functions moved to Dublin (`dub1`, next to Supabase eu-west-1) via `vercel.json`, catalogue cached (60 s), shop pages pre-rendered on the CDN, auth session refresh limited to account/admin/login | `docs/design/brand-assets.md`, DEPLOYMENT.md |
 | 2026-12-06 | Claude Code | Storefront restyled to the owner's approved mobile and desktop home designs: header nav, Deliver to, category sidebar, hero carousel, trust strip, product cards (save, real discounts, Add to Cart), bottom tabs; new pages /deals, /categories, /help; prices shown as "GHS 1,650.00" | `docs/design/brand-assets.md` |
 | 2026-12-06 | Claude Code | Phase 1 application foundation (ADR 0002); Vercel preview builds enabled (production still cancelled); `ESPR_PREVIEW_FIXTURES` set for preview; app CI added | branch `claude/phase1-app-foundation` |

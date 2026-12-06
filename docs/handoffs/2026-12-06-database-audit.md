@@ -65,7 +65,7 @@ Live vs `DATABASE_ARCHITECTURE.md` v1.2 contract gaps:
 Not in architecture: no Storage buckets/policies; no security/admin audit table (architecture requires one or a verified equivalent before production).
 
 ## Proposed schema-to-migrations sync plan (not executed)
-1. **Baseline capture (no DB change):** `supabase db dump --schema public,private` (plus the `auth.users` trigger and event trigger) into `supabase/migrations/<timestamp>_baseline_live_schema.sql`. Review the SQL, confirm it reproduces the live schema in a local/branch database, then record it as applied with `supabase migration repair --status applied <timestamp>` (this only writes the `supabase_migrations` history table — needs owner approval).
+1. **Baseline capture (done, no DB change):** `supabase/migrations/20261206120000_baseline_live_schema.sql`, generated from the live catalog through the read-only Management API. After owner approval it is recorded as applied in `supabase_migrations.schema_migrations` from a cloud session (Management API); it is never executed in production.
 2. **Register live objects** in `DATABASE_REGISTRY.md` with the baseline migration ID, status "applied, not yet tested".
 3. **Tests before any change:** RLS tests in `supabase/tests/` for anon, two unrelated customers, admin, revoked staff, column leakage (per architecture gates).
 4. **Forward migrations, one concern each, each approved separately:**
@@ -76,16 +76,22 @@ Not in architecture: no Storage buckets/policies; no security/admin audit table 
 5. Re-run advisors after each migration; update registry lifecycle with evidence and date.
 
 ## Baseline and migration validation (2026-12-06)
-Isolated environment: throwaway local PostgreSQL 16 cluster in the Claude cloud container, with a minimal Supabase stub (roles `anon`/`authenticated`/`service_role`, `auth.users`, `auth.uid()`, Supabase default privileges). Nothing ran against `esrp` except read-only catalog queries.
+Reproducible in the cloud: `scripts/validate-migrations.sh` (run by `.github/workflows/database-validation.yml` on PostgreSQL 17 for every PR touching migrations). First run: throwaway PostgreSQL 16 cluster in the Claude cloud container, with a minimal Supabase stub (roles `anon`/`authenticated`/`service_role`, `auth.users`, `auth.uid()`, Supabase default privileges). Nothing ran against `esrp` except read-only catalog queries.
 
 - `20261206120000_baseline_live_schema.sql` was generated from the live catalog and applied cleanly in one transaction. Re-running it fails at the first existing object, so it cannot silently overwrite.
 - Catalog comparison of the rebuilt database against live: 0 differences across sequences (1), tables (15), columns (234, incl. column grants), constraints (79), indexes (18), views (15), functions (4), triggers (1), event trigger (1), RLS policies (39) and object grants.
 - The comparison caught and fixed one generator bug before commit: `GRANT INSERT, UPDATE (col)` grants table-wide INSERT; each privilege now carries its own column list.
-- Version caveat: production is PostgreSQL 17.12. The local server is 16, which has no `MAINTAIN` privilege, so the 30 `MAINTAIN` grants (postgres/service_role only) were stripped from the test copy. Running PostgreSQL 17 locally was not permitted in this session. Re-validate on a 17 database (Supabase branch or local Supabase CLI) before recording the baseline.
+- Version caveat: production is PostgreSQL 17.12. The local server is 16, which has no `MAINTAIN` privilege, so the 30 `MAINTAIN` grants (postgres/service_role only) were stripped from the test copy. Running PostgreSQL 17 locally was not permitted in this session. The GitHub Actions run on PostgreSQL 17 closes this gap; its result on PR #1 is the evidence.
 - Behaviour smoke tests on the baseline: signup trigger creates profile + customer role; anon sees only active products and cannot read orders; a customer cannot see another customer's orders; customer INSERT into orders, UPDATE of stock and INSERT into user_roles are refused; customer cannot execute `private.espr_adjust_inventory`.
 - `20261206120100` (rls_auto_enable): after the revoke, a table created by a non-superuser still gets RLS enabled automatically; `authenticated` gets permission denied; direct calls are impossible even for superusers.
 - `20261206120200` (inventory RPC): anon denied; customer rejected ("Unauthorized inventory operation"); admin restock succeeds; replay with the same key returns the same movement id; same key with different values raises; manual `sale` type rejected; overdraw rejected; stock and ledger agree (1 row, actor = admin).
 - Not included in the baseline (data, not schema): the 4 `store_settings` rows (store_name, currency, country_code, timezone).
+
+## Resume here (agent handover)
+- Branch `claude/espr-setup-audit`, PR https://github.com/esrpcheremeh/espr-commerce-store/pull/1 (open, not merged).
+- Done: read-only audit; baseline + 2 proposed migrations; cloud validation (script + CI, 18 assertions, 0 catalog differences); ADR 0001 plan; registry status; cloud-first doctrine in AGENTS/CLAUDE/SYSTEM_DOCTRINE/DEPLOYMENT.
+- Waiting on owner: approve baseline recording; approve/reject migrations 20261206120100 and 20261206120200; Vercel ↔ GitHub login connection, then create the single linked project with builds disabled; ADR 0001 §5 decisions; branch protection on `main`.
+- Do not: run `supabase db push`, mutate production, merge, deploy, or enable paid features without approval.
 
 ## Access notes
 - Branch pushed with normal `git push` once the session's GitHub identity received write access; the GitHub MCP plugin (acting as `esrpcheremeh`) remains available as a fallback.

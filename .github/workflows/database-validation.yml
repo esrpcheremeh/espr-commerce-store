@@ -1,0 +1,54 @@
+name: Database migration validation
+
+# Applies every migration in supabase/migrations to a disposable PostgreSQL 17 service container,
+# compares the rebuilt baseline with the committed live catalog snapshot and runs the
+# supabase/tests assertions. It never connects to Supabase and uses no secrets.
+
+on:
+  pull_request:
+    paths:
+      - "supabase/**"
+      - "scripts/validate-migrations.sh"
+      - "scripts/db_catalog.py"
+      - ".github/workflows/database-validation.yml"
+  push:
+    branches: [main]
+    paths:
+      - "supabase/**"
+      - "scripts/validate-migrations.sh"
+      - "scripts/db_catalog.py"
+      - ".github/workflows/database-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: database-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: validation-only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: "5432"
+      PGUSER: postgres
+      PGPASSWORD: validation-only
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate migrations and run database assertions
+        run: ./scripts/validate-migrations.sh

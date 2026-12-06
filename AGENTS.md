@@ -14,6 +14,16 @@ Run relevant lint, typecheck, unit, integration and security tests; inspect resp
 
 If blocked by usage, permissions or unavailable services, leave a concise handoff with branch, commit, pending actions and safe restart instructions. Do not repeat completed verified work.
 
+## Cloud-first operation (mandatory)
+ESPR is developed entirely in the cloud. The owner works from a phone with the laptop switched off; no work may depend on the owner's computer.
+- GitHub (`esrpcheremeh/espr-commerce-store`) is the permanent source of truth for code, documentation, migrations, tests, configuration and implementation status. Cloud working directories are temporary: commit and push all valuable work before ending a turn; never leave finished work only in a session.
+- Run development, builds, tests and database validation in cloud environments (agent cloud sessions, GitHub Actions, Vercel). Never require the owner to install Docker, Node.js, Git, Supabase CLI or other tools, and never depend on the owner's filesystem, localhost, SSH or local processes.
+- Validate migrations in an isolated cloud database (`.github/workflows/database-validation.yml`, `scripts/validate-migrations.sh`); never against Supabase projects.
+- Keep persistent, project-specific integrations with GitHub, Supabase and Vercel. Store secrets only in secure cloud configuration (agent cloud environment secrets, Vercel/Supabase settings); never in the repository, commits, logs or chat.
+- Use cloud CI/CD and automated tests within free tiers; never enable paid services without owner approval.
+- Keep implementation status and handover information in the existing documents (DATABASE_REGISTRY.md, DEPLOYMENT.md, `docs/handoffs/`, `docs/decisions/`) so any agent can resume from GitHub without chat history.
+- Keep ESPR isolated from the owner's other projects: use only ESPR accounts, tokens, connectors and cloud environments. The repository stays public for now.
+
 ## Repository structure authority
 Read `FOLDER_STRUCTURE.md` before any file creation, move, rename or deletion. Its canonical ownership, dependency boundaries and structural approval rules are mandatory. Do not scaffold the proposed stack until approved, or rearrange existing files to match the target tree without explicit approval. Record approved structural changes in the same pull request.
 

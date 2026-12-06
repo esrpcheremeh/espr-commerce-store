@@ -9,10 +9,29 @@ Applies to Codex, Claude Code, Kimi, Lovable, Cursor and every human or automate
 ## During work
 Use small coherent changes, typed interfaces, existing patterns and pinned dependencies. Never fabricate data, test results, screenshots, deployments or credentials. Do not expose secrets in logs, prompts, commits or frontend bundles. Do not bypass RLS. Do not create a new table, function or dependency without explaining why existing mechanisms cannot meet the requirement. Use separate branches for concurrent agents; do not force-push or overwrite another agent's work. Do not commit or deploy without authorization appropriate to the task.
 
+## Coordination and handover
+`docs/handoffs/STATUS.md` is the single source of current project state. It is how agents (Claude, Codex, Kimi, Cursor, Lovable, humans) avoid working from stale information or contradicting each other.
+1. **Before work:** pull the latest `main` and read STATUS.md, the open pull requests and the newest session log in `docs/handoffs/`. Confirm they agree with the repository and, where relevant, the live systems.
+2. **Claim:** add or update your row under "Active work" (agent, branch/PR, claimed scope, state, date) and push it before starting. Do not work inside scope another agent has claimed; coordinate through the owner instead.
+3. **During and after:** update STATUS.md in the same commit or PR as the work: claim state, "Current state of the system", "Waiting on the owner" and "Recently completed" with evidence links. The completion report below goes into STATUS.md (and, for long sessions, a dated session log), not only into chat. The `status-updated` CI check enforces this for PRs that change work files.
+4. **Contradictions:** if STATUS.md, documents, open PRs, the repository or live systems disagree, stop the affected work, record the mismatch under "Contradictions and open questions" and ask the owner. Never resolve it by guessing or silently overwriting.
+5. **Stale claims:** a claim not updated for 3 days may be flagged for the owner to release; never take it over silently.
+6. **Ending or blocked:** leave the claim in an accurate state (`blocked`, `awaiting owner review`, …) with branch, commit, pending actions and safe restart instructions.
+
 ## Completion gate
 Run relevant lint, typecheck, unit, integration and security tests; inspect responsive states for UI work. Report exact commands and outcomes, including skipped tests and reasons. Review diff for unrelated changes and secrets. Report: scope; root cause or rationale; files/migrations changed; verification evidence; risks/blockers; deployment status; next action. Distinguish proposed, implemented, tested, merged and deployed. Never call a feature complete merely because code exists.
 
-If blocked by usage, permissions or unavailable services, leave a concise handoff with branch, commit, pending actions and safe restart instructions. Do not repeat completed verified work.
+If blocked by usage, permissions or unavailable services, leave a concise handoff in `docs/handoffs/STATUS.md` with branch, commit, pending actions and safe restart instructions. Do not repeat completed verified work.
+
+## Cloud-first operation (mandatory)
+ESPR is developed entirely in the cloud. The owner works from a phone with the laptop switched off; no work may depend on the owner's computer.
+- GitHub (`esrpcheremeh/espr-commerce-store`) is the permanent source of truth for code, documentation, migrations, tests, configuration and implementation status. Cloud working directories are temporary: commit and push all valuable work before ending a turn; never leave finished work only in a session.
+- Run development, builds, tests and database validation in cloud environments (agent cloud sessions, GitHub Actions, Vercel). Never require the owner to install Docker, Node.js, Git, Supabase CLI or other tools, and never depend on the owner's filesystem, localhost, SSH or local processes.
+- Validate migrations in an isolated cloud database (`.github/workflows/database-validation.yml`, `scripts/validate-migrations.sh`); never against Supabase projects.
+- Keep persistent, project-specific integrations with GitHub, Supabase and Vercel. Store secrets only in secure cloud configuration (agent cloud environment secrets, Vercel/Supabase settings); never in the repository, commits, logs or chat.
+- Use cloud CI/CD and automated tests within free tiers; never enable paid services without owner approval.
+- Keep implementation status and handover information in the existing documents (DATABASE_REGISTRY.md, DEPLOYMENT.md, `docs/handoffs/`, `docs/decisions/`) so any agent can resume from GitHub without chat history.
+- Keep ESPR isolated from the owner's other projects: use only ESPR accounts, tokens, connectors and cloud environments. The repository stays public for now.
 
 ## Repository structure authority
 Read `FOLDER_STRUCTURE.md` before any file creation, move, rename or deletion. Its canonical ownership, dependency boundaries and structural approval rules are mandatory. Do not scaffold the proposed stack until approved, or rearrange existing files to match the target tree without explicit approval. Record approved structural changes in the same pull request.

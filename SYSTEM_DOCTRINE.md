@@ -11,6 +11,9 @@ Use integer minor units or exact numeric money, never floating point. Store curr
 ## Quality and operations
 No full-page reloads for routine mutations. Invalidate targeted caches and reconcile with server; do not claim success before confirmation. Handle offline, retries, duplicate clicks, slow networks and concurrent updates. Prefer server pagination, indexed search, bounded queries and measurable performance. Aim for responsive feedback within 1s where feasible, not a guaranteed network SLA. Log correlation IDs, structured errors and critical audit events without secrets. Use versioned migrations, staging or isolated test environments, backup/restore planning and rollback strategies. Never test destructive behavior in production. Review dependency vulnerabilities and access boundaries before release.
 
+## Cloud-first engineering
+All engineering runs in cloud environments with GitHub as the permanent source of truth; nothing depends on the owner's personal computer. Secrets live only in secure cloud configuration. Migration validation runs in isolated cloud databases, never production. Operational rules are in AGENTS.md ("Cloud-first operation"); infrastructure status is in DEPLOYMENT.md.
+
 ## Change discipline
 Audit before change, preserve verified behavior, add regression tests, review migration impact, document assumptions. No paid services, production deploys or destructive operations without approval. Definition of done: requirements met, security and accessibility reviewed, relevant tests pass, documentation updated, known gaps disclosed. A deployed feature requires independent deployment evidence.
 

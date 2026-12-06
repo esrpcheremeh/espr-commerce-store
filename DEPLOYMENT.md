@@ -2,15 +2,42 @@
 ## Existing infrastructure (reported / screenshot)
 GitHub: https://github.com/esrpcheremeh/espr-commerce-store. Supabase project `esrp` in organization `esrpcheremeh`, Ireland region, free plan. Vercel account created, project linkage unverified. Dedicated Google identity for ESPR. Preserve existing resources; do not create duplicates. Repository visibility and actual permissions require verification.
 
+## Verified 2026-12-06 (Claude Code cloud session, read-only)
+- Supabase: ESPR account token sees exactly one project, `esrp`, eu-west-1 (Ireland), active/healthy. Org name not readable with that token's scopes. Read-only SQL verified. No migration history in the database.
+- Vercel: account `esrpcheremeh-8642`, team **ESRP** (hobby). **No Vercel project exists** (no duplicates). Creating the approved linked project failed: the Vercel account has no GitHub login connection; nothing was created.
+- GitHub: repository is public. Claude cloud sessions push with normal `git push` (session GitHub identity has write access as a collaborator); the GitHub MCP plugin (acts as `esrpcheremeh`, repository-scoped fine-grained token saved on the ESPR cloud environment) is a fallback.
+- Supabase Auth config still on defaults: site URL `http://localhost:3000`, empty redirect allow-list, minimum password length 6, no CAPTCHA. Must change before launch.
+
+## Cloud-first infrastructure review — 2026-12-06
+Doctrine: AGENTS.md "Cloud-first operation". Every engineering path below runs without the owner's computer.
+
+| Area | Cloud mechanism | Status |
+|---|---|---|
+| Source of truth | GitHub `esrpcheremeh/espr-commerce-store` (public); work on branches + PRs; `main` merged only with owner approval | In place |
+| Agent workspace | Claude Code cloud sessions on the **ESPR Commerce Store** environment (personal, ESPR-only). Allowed hosts: `api.supabase.com`, `api.vercel.com`, `api.githubcopilot.com`; package registries allowed | In place |
+| Secrets | Environment network secrets injected by the proxy: Supabase access token, Vercel token, GitHub fine-grained token (this repository only). None in the repository | In place; tokens need rotation before expiry |
+| Git push | Session GitHub identity is a write collaborator; GitHub MCP plugin as fallback | Verified (real push succeeded) |
+| Migration validation | GitHub Actions `database-validation.yml` on PostgreSQL 17 (free for public repos); same script runs in any cloud session | Verified: first run passed on PR #1 (2026-12-06) |
+| Supabase access | Management API, read-only SQL endpoint; no Supabase CLI or DB password required | In place (read-only) |
+| Vercel | API token in the ESPR environment | Blocked: Vercel account has no GitHub login connection, so the project cannot be linked |
+
+Remaining dependencies and gaps (none require the owner's computer; all owner steps can be done in a phone browser):
+1. **Vercel ↔ GitHub connection**: in Vercel → Account Settings → Authentication, connect GitHub as `esrpcheremeh` and install the Vercel GitHub App on this repository only. Then an agent creates the single `espr-commerce-store` project under team ESRP with builds disabled until deployment is approved.
+2. **Recording the baseline migration** after approval: done from a cloud session through the Management API (no CLI/password needed). This writes `supabase_migrations` history in production and needs explicit approval.
+3. **Branch protection on `main`** (free for public repositories): require PR + passing `validate` and `status-updated` checks. Owner setting in GitHub → Settings → Branches.
+4. **Token lifecycle**: record expiry dates of the three environment tokens (without values) and rotate them in the environment settings.
+5. **Supabase GitHub integration / branching**: not enabled and not needed; preview branches are a paid feature. Do not enable without approval.
+6. **Starting sessions**: the environment has no setup script; none is needed (validation runs in CI). Select the repository when starting a session.
+
 ## Setup sequence
 1. Verify GitHub identity, repository, remote and permissions without changing global credentials. Use official agent GitHub authorization scoped to ESPR. Verify cloud checkout independently for each agent.
 2. Configure Supabase project-scoped MCP initially read-only, limited to needed features; authenticate through official OAuth. Confirm project reference from dashboard and verify read-only query. Local MCP config does not establish cloud availability. Enable write tools only after explicit approval, preferably against isolated development data.
 3. Review https://vercel.com/get-started.md for applicable setup; authorize Vercel GitHub integration only for ESPR. Verify existing project before importing. Do not deploy unfinished application or enable paid resources.
 4. Configure environment variables in each supported secure environment. Public Supabase URL/publishable key may be exposed by design; secret/service-role keys, DB passwords, payment webhook secrets and provider credentials must remain server-only. Use .env.example with placeholders; ignore local secrets. Never put secrets in MCP URLs or committed configs.
-5. Verify phone access to cloud sessions using same authorized agent account. Do not assume desktop local workspace is cloud. Record limitations and handoff.
+5. Verify phone access to cloud sessions using the same authorized agent account. Never depend on a desktop or local workspace (AGENTS.md "Cloud-first operation"). Record limitations and handoff.
 
 ## Git and release workflow
 Use separate task branches for concurrent agents, pull latest main, open PR, review diff and run checks. Protect main where available. Preview deployments must use isolated test data or restricted read-only access; never run destructive tests against production. Production release requires owner approval, verified migrations, environment variables, build checks and smoke tests. Configure automatic production deploy only after release policy is approved. Rollback app to known-good release; database rollback may require forward fix and restore plan, never blindly reverse migrations.
 
 ## Operational readiness
-Verify DNS/SSL, auth redirect URLs, webhook endpoints/signatures, error monitoring, backups and restore rehearsal, budget limits, rate limits and access revocation. Free plan backup/availability limitations must be understood before accepting real orders. Document account ownership, MFA and recovery without recording credentials. Customer data retention and cross-border hosting require review. Record deployment URL, commit, migration version, environment, tests and release owner. Current blocker: agent usage limits and unverified integrations; no deployment certified.
+Verify DNS/SSL, auth redirect URLs, webhook endpoints/signatures, error monitoring, backups and restore rehearsal, budget limits, rate limits and access revocation. Free plan backup/availability limitations must be understood before accepting real orders. Document account ownership, MFA and recovery without recording credentials. Customer data retention and cross-border hosting require review. Record deployment URL, commit, migration version, environment, tests and release owner. No deployment certified; see the cloud-first review above for current blockers.

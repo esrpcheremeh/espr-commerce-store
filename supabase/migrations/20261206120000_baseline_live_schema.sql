@@ -1,8 +1,7 @@
 -- ESPR baseline: schema-only snapshot of live Supabase project `esrp`.
 -- Generated 2026-12-06 from the live catalog with read-only queries; no data included.
--- STATUS: PROPOSED, NOT APPLIED, NOT RECORDED. Production already contains these objects.
--- Do NOT run `supabase db push` against production with this file. After owner approval it is
--- recorded as applied in `supabase_migrations.schema_migrations` from a cloud session; it is never executed there.
+-- STATUS: RECORDED in production (owner approval 2026-12-06), never executed there: production already
+-- contained these objects. Do NOT run `supabase db push` against production with this file.
 -- Platform-managed objects (auth, storage, extensions, Supabase default privileges) are not recreated.
 
 SET check_function_bodies = false;

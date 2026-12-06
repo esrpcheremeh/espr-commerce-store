@@ -1,13 +1,13 @@
 # ADR 0001 — Database reconciliation and commerce-integrity implementation plan
 
-- Status: **Accepted in part** (owner, 2026-12-06: "approve and do as you recommend"); see §5. Nothing in this plan is applied to any Supabase environment yet.
+- Status: **Accepted in part** (owner, 2026-12-06: "approve and do as you recommend"); see §5. Applied to production so far: baseline recorded, `20261206120100`, `20261206120200` (2026-12-06). Sections 3–4 are not yet implemented.
 - Scope: Supabase project `esrp` (production, empty of business data), `DATABASE_ARCHITECTURE.md` v1.2, `DATABASE_REGISTRY.md` v1.2.
 - Principle: the constitution is not weakened to match the live database. The live schema is brought up to the contract by additive, reviewed migrations. Existing objects are reused and never renamed or dropped just to match naming in the documents (e.g. `stock_quantity` stays the on-hand counter, `price_pesewas` stays the price column).
 
 ## 1. Starting point (verified 2026-12-06)
 - 15 tables, 15 `security_invoker` views, 3 `private` functions, signup trigger, `ensure_rls` event trigger. RLS on every table; customer writes limited by column grants.
 - No migration history. Baseline migration `20261206120000` reproduces the live catalog exactly (validated, see `docs/handoffs/2026-12-06-database-audit.md`).
-- Proposed, validated, not executed: `20261206120100` (restrict `rls_auto_enable` execute), `20261206120200` (inventory adjustment RPC).
+- Applied to production 2026-12-06 (owner-approved): `20261206120100` (restrict `rls_auto_enable` execute), `20261206120200` (inventory adjustment RPC); baseline recorded in migration history.
 
 ## 2. Runtime decision
 One authoritative mutation path per operation, implemented as **Postgres functions in `private`**, called from **Next.js server code on Vercel** (server actions / route handlers in `src/features/*/server`). No Supabase Edge Functions are proposed: Vercel route handlers already cover the payment webhook, and a second runtime would create competing paths (forbidden by FOLDER_STRUCTURE.md). Public RPC entry points are thin `SECURITY INVOKER` wrappers in `public`; the definer functions enforce actor, role, state and idempotency themselves.
@@ -109,10 +109,10 @@ The secret/service key is used **only** by the webhook handler, and only to call
 Every step: update DATABASE_REGISTRY.md in the same PR, add `supabase/tests` RLS/transaction tests (anonymous, two unrelated customers, admin, revoked staff, concurrent checkout, duplicate webhook, expiry, late payment, refund limit, reconciliation), run advisors, then apply to production only with approval.
 
 ## 5. Owner decisions
-1. Payment provider (decides webhook format and whether `payment_events` is needed). **Open.**
+1. Payment provider (decides webhook format and whether `payment_events` is needed). **Approved 2026-12-06: Paystack** (operates in Ghana: cards, mobile money, bank). Webhook verification uses the `x-paystack-signature` HMAC-SHA512 header and server-side transaction verification; amounts in pesewas match `price_pesewas`.
 2. `audit_events` as a new table. **Approved 2026-12-06** (as proposed).
 3. `pg_cron` for reservation expiry, 30-minute reservation window. **Approved 2026-12-06** (as proposed; `pg_cron` is included in the free plan).
 4. Receipts: number on the order. **Approved 2026-12-06** (as proposed); a separate `receipts` table only if credit notes or multiple documents are needed later.
-5. Production domains for Auth redirects; CAPTCHA provider. **Open.**
+5. Production domains for Auth redirects; CAPTCHA provider. **Deferred** (owner, 2026-12-06): no domain bought yet; Vercel's free `*.vercel.app` domain is used until then. CAPTCHA provider still open.
 
 Approval of a decision is approval to write the migration on a branch and validate it in CI. Applying any migration to production still needs the owner's explicit go-ahead in the session that applies it.

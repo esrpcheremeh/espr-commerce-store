@@ -1,6 +1,6 @@
 # ADR 0001 — Database reconciliation and commerce-integrity implementation plan
 
-- Status: **Proposed** (2026-12-06). Nothing in this plan is applied to any Supabase environment.
+- Status: **Accepted in part** (owner, 2026-12-06: "approve and do as you recommend"); see §5. Nothing in this plan is applied to any Supabase environment yet.
 - Scope: Supabase project `esrp` (production, empty of business data), `DATABASE_ARCHITECTURE.md` v1.2, `DATABASE_REGISTRY.md` v1.2.
 - Principle: the constitution is not weakened to match the live database. The live schema is brought up to the contract by additive, reviewed migrations. Existing objects are reused and never renamed or dropped just to match naming in the documents (e.g. `stock_quantity` stays the on-hand counter, `price_pesewas` stays the price column).
 
@@ -108,9 +108,11 @@ The secret/service key is used **only** by the webhook handler, and only to call
 
 Every step: update DATABASE_REGISTRY.md in the same PR, add `supabase/tests` RLS/transaction tests (anonymous, two unrelated customers, admin, revoked staff, concurrent checkout, duplicate webhook, expiry, late payment, refund limit, reconciliation), run advisors, then apply to production only with approval.
 
-## 5. Open decisions for the owner
-1. Payment provider (decides webhook format and whether `payment_events` is needed).
-2. Approve `audit_events` as a new table.
-3. Approve enabling `pg_cron` for reservation expiry; reservation window length (proposal: 30 minutes).
-4. Receipts: number on the order (proposed) vs separate `receipts` table (credit notes, multiple documents).
-5. Production domains for Auth redirects; CAPTCHA provider.
+## 5. Owner decisions
+1. Payment provider (decides webhook format and whether `payment_events` is needed). **Open.**
+2. `audit_events` as a new table. **Approved 2026-12-06** (as proposed).
+3. `pg_cron` for reservation expiry, 30-minute reservation window. **Approved 2026-12-06** (as proposed; `pg_cron` is included in the free plan).
+4. Receipts: number on the order. **Approved 2026-12-06** (as proposed); a separate `receipts` table only if credit notes or multiple documents are needed later.
+5. Production domains for Auth redirects; CAPTCHA provider. **Open.**
+
+Approval of a decision is approval to write the migration on a branch and validate it in CI. Applying any migration to production still needs the owner's explicit go-ahead in the session that applies it.

@@ -2,7 +2,7 @@
 
 Every agent reads this file before starting work and updates it in the same commit/PR as the work (rules: AGENTS.md "Coordination and handover"). Dates are UTC. If this file disagrees with the repository, open PRs or the live systems, stop and record the mismatch under "Contradictions" instead of guessing.
 
-Last updated: 2026-12-06 by Claude Code (cloud session, branch `claude/status-after-pr1`)
+Last updated: 2026-12-06 by Claude Code (cloud session, branch `claude/vercel-env-config`)
 
 ## Active work (claims)
 One row per agent task. Claim scope here and push **before** starting. Do not work inside another agent's claimed scope. A claim not updated for 3 days is stale: flag it under "Contradictions" for the owner to release; never take it over silently.
@@ -10,7 +10,8 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 | Agent | Branch / PR | Claimed scope | State | Last updated |
 |---|---|---|---|---|
 | Claude Code | `claude/espr-setup-audit` / [PR #1](https://github.com/esrpcheremeh/espr-commerce-store/pull/1) | Database audit, baseline + proposed migrations, CI validation, ADR 0001, cloud-first doctrine, coordination protocol | Merged by owner 2026-12-06 13:49 UTC (`4dd455b`) | 2026-12-06 |
-| Claude Code | `claude/status-after-pr1` / [PR #2](https://github.com/esrpcheremeh/espr-commerce-store/pull/2) | Update STATUS.md after PR #1 merge; branch protection check; make `validate` run on every PR; record Vercel project | Merged by Claude Code on owner instruction (2026-12-06) | 2026-12-06 |
+| Claude Code | `claude/status-after-pr1` / [PR #2](https://github.com/esrpcheremeh/espr-commerce-store/pull/2) | Update STATUS.md after PR #1 merge; branch protection check; make `validate` run on every PR; record Vercel project | Merged by Claude Code on owner instruction (2026-12-06, `462894d`) | 2026-12-06 |
+| Claude Code | `claude/vercel-env-config` / PR #3 | Vercel public Supabase env vars; `.env.example`, DEPLOYMENT.md; record owner decisions (ADR §5, tokens) | awaiting owner review | 2026-12-06 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 
@@ -22,14 +23,15 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 | Migration validation | GitHub Actions, PostgreSQL 17, check `validate` on every PR (full validation only when database files change): passed for commit 8acf0e5 (0 catalog differences, 18 assertions) | [run 47652822130](https://github.com/esrpcheremeh/espr-commerce-store/actions/runs/47652822130) |
 | Application code | None. Stack scaffolding not approved | FOLDER_STRUCTURE.md |
 | GitHub `main` | Protected (owner, 2026-12-06). Exact rules not readable from agent sessions. Observed: `validate` and `status-updated` are required; PRs become mergeable once both pass (no approving review required) | PR #2 |
-| Vercel | Project `espr-commerce-store` (`prj_EXOj4zoiSNwXqacHz2VKNdAfITeR`) in team ESRP (Hobby), linked to this repo, production branch `main`. Builds disabled (Ignored Build Step `exit 0`); 0 deployments; 0 environment variables | DEPLOYMENT.md |
+| Vercel | Project `espr-commerce-store` (`prj_EXOj4zoiSNwXqacHz2VKNdAfITeR`) in team ESRP (Hobby), linked to this repo, production branch `main`. Builds disabled (Ignored Build Step `exit 0`); no built deployments (all CANCELED, incl. `main` @ `462894d`). Env vars: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (all targets); no secret keys configured | DEPLOYMENT.md |
 | Deployments | None live. A docs-only deployment from the duplicate project existed briefly and was deleted on 2026-12-06 | Contradictions (resolved) |
 | Implementation plan | ADR 0001 proposed | `docs/decisions/0001-database-reconciliation-plan.md` |
 
 ## Waiting on the owner
-1. Approve recording the baseline in production migration history; approve or reject `20261206120100` and `20261206120200`.
-2. ADR 0001 §5: payment provider, `audit_events` table, `pg_cron` and reservation window, receipts model, production domains.
-3. Token expiry dates (not values) for the ESPR environment's Supabase, Vercel and GitHub tokens.
+1. Approved in principle 2026-12-06: record the baseline in production migration history and apply `20261206120100` and `20261206120200`. **Not executed**: the same instruction said "do not modify the database". Needs an explicit go-ahead to execute (production write).
+2. ADR 0001 §5 still open: payment provider; production domains and CAPTCHA provider. (`audit_events`, `pg_cron` 30-minute window, receipt number on order: approved.)
+3. Approve adding `SUPABASE_SECRET_KEY` to Vercel only when server code needs it (not needed now).
+4. Recommended: enable 2FA on the Vercel, Supabase and GitHub accounts (tokens do not expire).
 
 ## Do not touch without owner approval
 - Production database: no DDL, no data changes, no migration-history writes. Never run `supabase db push`.
@@ -45,6 +47,9 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 | 2026-12-06 | Claude Code | Coordination protocol (this file, AGENTS.md rules, `status-updated` check) | PR #1 |
 | 2026-12-06 | Owner | Merged PR #1; enabled branch protection on `main` | merge `4dd455b` |
 | 2026-12-06 | Owner + Claude Code | Vercel connected to GitHub (owner); single project created via API with builds disabled, no deployment (Claude) | Vercel project `espr-commerce-store` |
+| 2026-12-06 | Claude Code | Merged PR #2 on owner instruction | merge `462894d`; Vercel deployment for it CANCELED |
+| 2026-12-06 | Claude Code | Configured `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in Vercel (all targets, encrypted); verified by name/target and by hash against Supabase; no deployment triggered | DEPLOYMENT.md "Environment variables" |
+| 2026-12-06 | Owner | Tokens have no expiry; ADR 0001 §5 items 2–4 approved as proposed | ADR 0001 §5 |
 | 2026-12-06 | Claude Code | Deleted duplicate Vercel project `espr-commerce-store-wggt` and its 2 READY deployments (owner-approved); Vercel CLI 68.6.0 verified in session via environment token | this file |
 
 ## Contradictions and open questions

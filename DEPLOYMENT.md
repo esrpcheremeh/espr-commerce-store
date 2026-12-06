@@ -4,9 +4,22 @@ GitHub: https://github.com/esrpcheremeh/espr-commerce-store. Supabase project `e
 
 ## Verified 2026-12-06 (Claude Code cloud session, read-only)
 - Supabase: ESPR account token sees exactly one project, `esrp`, eu-west-1 (Ireland), active/healthy. Org name not readable with that token's scopes. Read-only SQL verified. No migration history in the database.
-- Vercel: account `esrpcheremeh-8642`, team **ESRP** (hobby). One project, `espr-commerce-store`, linked to this repository (created 2026-12-06, builds disabled, no deployments).
+- Vercel: account `esrpcheremeh-8642`, team **ESRP** (hobby). One project, `espr-commerce-store`, linked to this repository (created 2026-12-06, builds disabled, no built deployments). Environment variables: see below.
 - GitHub: repository is public. Claude cloud sessions push with normal `git push` (session GitHub identity has write access as a collaborator); the GitHub MCP plugin (acts as `esrpcheremeh`, repository-scoped fine-grained token saved on the ESPR cloud environment) is a fallback.
 - Supabase Auth config still on defaults: site URL `http://localhost:3000`, empty redirect allow-list, minimum password length 6, no CAPTCHA. Must change before launch.
+
+## Environment variables (Vercel project `espr-commerce-store`)
+Names follow `.env.example`. Values are set only in Vercel; never in GitHub, chat or logs. Verified 2026-12-06 through the Vercel API (names, type and targets only; the publishable key in Vercel was checked against Supabase by hash, without printing it).
+
+| Variable | Vercel status | Targets | Source / note |
+|---|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | Configured 2026-12-06 (encrypted) | production, preview, development | Supabase project `esrp` API URL. Public by design |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Configured 2026-12-06 (encrypted) | production, preview, development | Supabase publishable key (`sb_publishable_…`). Public by design; RLS and grants enforce access |
+| `NEXT_PUBLIC_SITE_URL` | Not configured | — | Waits for the production domain decision (ADR 0001 §5) |
+| `SUPABASE_SECRET_KEY` | Not configured | — | Privileged, bypasses RLS. Add only when server code needs it and the owner approves; server-only, type `sensitive`, production (and preview only with isolated data) |
+| `PAYMENT_PROVIDER`, `PAYMENT_SECRET_KEY`, `PAYMENT_WEBHOOK_SECRET` | Not configured | — | Provider not chosen |
+
+Legacy `anon`/`service_role` JWT keys are not used. Preview deployments currently share the production database's public keys; before previews run real code, decide whether previews may read production (RLS-limited) or need isolated data. Adding variables does not trigger a deployment; builds remain disabled.
 
 ## Cloud-first infrastructure review — 2026-12-06
 Doctrine: AGENTS.md "Cloud-first operation". Every engineering path below runs without the owner's computer.
@@ -15,17 +28,17 @@ Doctrine: AGENTS.md "Cloud-first operation". Every engineering path below runs w
 |---|---|---|
 | Source of truth | GitHub `esrpcheremeh/espr-commerce-store` (public); work on branches + PRs; `main` merged only with owner approval | In place |
 | Agent workspace | Claude Code cloud sessions on the **ESPR Commerce Store** environment (personal, ESPR-only). Allowed hosts: `api.supabase.com`, `api.vercel.com`, `api.githubcopilot.com`; package registries allowed | In place |
-| Secrets | Environment network secrets injected by the proxy: Supabase access token, Vercel token, GitHub fine-grained token (this repository only). None in the repository | In place; tokens need rotation before expiry |
+| Secrets | Environment network secrets injected by the proxy: Supabase access token, Vercel token, GitHub fine-grained token (this repository only). None in the repository | In place. Owner confirmed (2026-12-06) the three tokens have no expiry date; rotate on suspicion of exposure or when access changes |
 | Git push | Session GitHub identity is a write collaborator; GitHub MCP plugin as fallback | Verified (real push succeeded) |
 | Migration validation | GitHub Actions `database-validation.yml` on PostgreSQL 17 (free for public repos); same script runs in any cloud session | Verified: first run passed on PR #1 (2026-12-06) |
 | Supabase access | Management API, read-only SQL endpoint; no Supabase CLI or DB password required | In place (read-only) |
 | Vercel | API token in the ESPR environment; project `espr-commerce-store` in team ESRP (Hobby) linked to this repository | Created 2026-12-06 via API with builds disabled (Ignored Build Step `exit 0`); no deployments. Pushes may show cancelled/ignored deployments, never built ones |
 
 Remaining dependencies and gaps (none require the owner's computer; all owner steps can be done in a phone browser):
-1. **Vercel**: done 2026-12-06 (GitHub connected by owner; project created with builds disabled). Enabling builds/deployments requires owner approval: remove the Ignored Build Step and add environment variables in Vercel project settings.
+1. **Vercel**: done 2026-12-06 (GitHub connected by owner; project created with builds disabled). Enabling builds/deployments requires owner approval: remove the Ignored Build Step. Public Supabase variables configured 2026-12-06 (see "Environment variables").
 2. **Recording the baseline migration** after approval: done from a cloud session through the Management API (no CLI/password needed). This writes `supabase_migrations` history in production and needs explicit approval.
 3. **Branch protection on `main`**: enabled by the owner on 2026-12-06. Observed: PRs require passing `validate` and `status-updated`; `validate` runs on every PR (full database validation only when database files change). Agent sessions cannot read the rule details directly (GitHub REST API not reachable).
-4. **Token lifecycle**: record expiry dates of the three environment tokens (without values) and rotate them in the environment settings.
+4. **Token lifecycle**: tokens do not expire (owner, 2026-12-06). Non-expiring tokens are higher risk: keep them scoped to ESPR, rotate in the environment settings if exposure is suspected, and enable 2FA on the Vercel, Supabase and GitHub accounts.
 5. **Supabase GitHub integration / branching**: not enabled and not needed; preview branches are a paid feature. Do not enable without approval.
 6. **Starting sessions**: the environment has no setup script; none is needed (validation runs in CI). Select the repository when starting a session.
 

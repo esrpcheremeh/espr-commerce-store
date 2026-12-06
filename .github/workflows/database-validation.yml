@@ -3,21 +3,14 @@ name: Database migration validation
 # Applies every migration in supabase/migrations to a disposable PostgreSQL 17 service container,
 # compares the rebuilt baseline with the committed live catalog snapshot and runs the
 # supabase/tests assertions. It never connects to Supabase and uses no secrets.
+#
+# Runs on every pull request so the `validate` check can be required by branch protection.
+# When a PR changes no database-related files, the job passes without running validation.
 
 on:
   pull_request:
-    paths:
-      - "supabase/**"
-      - "scripts/validate-migrations.sh"
-      - "scripts/db_catalog.py"
-      - ".github/workflows/database-validation.yml"
   push:
     branches: [main]
-    paths:
-      - "supabase/**"
-      - "scripts/validate-migrations.sh"
-      - "scripts/db_catalog.py"
-      - ".github/workflows/database-validation.yml"
   workflow_dispatch:
 
 permissions:
@@ -50,5 +43,25 @@ jobs:
       PGPASSWORD: validation-only
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Decide whether database validation is needed
+        id: scope
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"; echo "Event $EVENT: always validate."; exit 0
+          fi
+          changed="$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")"
+          relevant="$(echo "$changed" | grep -E '^(supabase/|scripts/validate-migrations\.sh$|scripts/db_catalog\.py$|\.github/workflows/database-validation\.yml$|\.gitattributes$)' || true)"
+          if [ -n "$relevant" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"; echo "Database-related changes:"; echo "$relevant"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"; echo "No database-related changes; validation not needed. Check passes."
+          fi
       - name: Validate migrations and run database assertions
+        if: steps.scope.outputs.run == 'true'
         run: ./scripts/validate-migrations.sh

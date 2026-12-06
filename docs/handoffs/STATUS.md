@@ -2,14 +2,15 @@
 
 Every agent reads this file before starting work and updates it in the same commit/PR as the work (rules: AGENTS.md "Coordination and handover"). Dates are UTC. If this file disagrees with the repository, open PRs or the live systems, stop and record the mismatch under "Contradictions" instead of guessing.
 
-Last updated: 2026-12-06 by Claude Code (cloud session, branch `claude/espr-setup-audit`)
+Last updated: 2026-12-06 by Claude Code (cloud session, branch `claude/status-after-pr1`)
 
 ## Active work (claims)
 One row per agent task. Claim scope here and push **before** starting. Do not work inside another agent's claimed scope. A claim not updated for 3 days is stale: flag it under "Contradictions" for the owner to release; never take it over silently.
 
 | Agent | Branch / PR | Claimed scope | State | Last updated |
 |---|---|---|---|---|
-| Claude Code | `claude/espr-setup-audit` / [PR #1](https://github.com/esrpcheremeh/espr-commerce-store/pull/1) | Database audit, baseline + proposed migrations, CI validation, ADR 0001, cloud-first doctrine, this coordination protocol | Awaiting owner review (not merged) | 2026-12-06 |
+| Claude Code | `claude/espr-setup-audit` / [PR #1](https://github.com/esrpcheremeh/espr-commerce-store/pull/1) | Database audit, baseline + proposed migrations, CI validation, ADR 0001, cloud-first doctrine, coordination protocol | Merged by owner 2026-12-06 13:49 UTC (`4dd455b`) | 2026-12-06 |
+| Claude Code | `claude/status-after-pr1` / [PR #2](https://github.com/esrpcheremeh/espr-commerce-store/pull/2) | Update STATUS.md after PR #1 merge; branch protection check; make `validate` run on every PR; record Vercel project | Merged by Claude Code on owner instruction (2026-12-06) | 2026-12-06 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 
@@ -17,20 +18,18 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 | Area | State | Evidence / detail |
 |---|---|---|
 | Production database (`esrp`) | 15 tables, 15 views, 3 private functions live; no migration history recorded; no business data | `docs/handoffs/2026-12-06-database-audit.md`, DATABASE_REGISTRY.md |
-| Migrations | Baseline `20261206120000` (record-only), proposed `20261206120100`, `20261206120200`; none applied or recorded | PR #1 |
-| Migration validation | GitHub Actions, PostgreSQL 17: passed for commit 8acf0e5 (0 catalog differences, 18 assertions) | [run 47652822130](https://github.com/esrpcheremeh/espr-commerce-store/actions/runs/47652822130) |
+| Migrations | On `main` (PR #1): baseline `20261206120000` (record-only), proposed `20261206120100`, `20261206120200`. Merging is not approval to apply: none applied to or recorded in production | PR #1 |
+| Migration validation | GitHub Actions, PostgreSQL 17, check `validate` on every PR (full validation only when database files change): passed for commit 8acf0e5 (0 catalog differences, 18 assertions) | [run 47652822130](https://github.com/esrpcheremeh/espr-commerce-store/actions/runs/47652822130) |
 | Application code | None. Stack scaffolding not approved | FOLDER_STRUCTURE.md |
-| Vercel | No project. Linking blocked: Vercel account has no GitHub login connection | DEPLOYMENT.md |
-| Deployments | None | — |
+| GitHub `main` | Protected (owner, 2026-12-06). Exact rules not readable from agent sessions. Observed: `validate` and `status-updated` are required; PRs become mergeable once both pass (no approving review required) | PR #2 |
+| Vercel | Project `espr-commerce-store` (`prj_EXOj4zoiSNwXqacHz2VKNdAfITeR`) in team ESRP (Hobby), linked to this repo, production branch `main`. Builds disabled (Ignored Build Step `exit 0`); 0 deployments; 0 environment variables | DEPLOYMENT.md |
+| Deployments | None live. A docs-only deployment from the duplicate project existed briefly and was deleted on 2026-12-06 | Contradictions (resolved) |
 | Implementation plan | ADR 0001 proposed | `docs/decisions/0001-database-reconciliation-plan.md` |
 
 ## Waiting on the owner
-1. Review and merge decision for PR #1.
-2. Approve recording the baseline in production migration history; approve or reject `20261206120100` and `20261206120200`.
-3. Vercel: connect GitHub (Account Settings → Authentication) as `esrpcheremeh` and install the Vercel GitHub App on this repository only; then an agent creates the single project with builds disabled.
-4. Branch protection on `main`, requiring the `validate` and `status-updated` checks.
-5. ADR 0001 §5: payment provider, `audit_events` table, `pg_cron` and reservation window, receipts model, production domains.
-6. Token expiry dates (not values) for the ESPR environment's Supabase, Vercel and GitHub tokens.
+1. Approve recording the baseline in production migration history; approve or reject `20261206120100` and `20261206120200`.
+2. ADR 0001 §5: payment provider, `audit_events` table, `pg_cron` and reservation window, receipts model, production domains.
+3. Token expiry dates (not values) for the ESPR environment's Supabase, Vercel and GitHub tokens.
 
 ## Do not touch without owner approval
 - Production database: no DDL, no data changes, no migration-history writes. Never run `supabase db push`.
@@ -44,9 +43,14 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 | 2026-12-06 | Claude Code | Baseline migration from live catalog; 2 proposed migrations; isolated validation | PR #1, CI run above |
 | 2026-12-06 | Claude Code | Cloud-first doctrine in AGENTS/CLAUDE/SYSTEM_DOCTRINE/DEPLOYMENT; cloud CI | PR #1 |
 | 2026-12-06 | Claude Code | Coordination protocol (this file, AGENTS.md rules, `status-updated` check) | PR #1 |
+| 2026-12-06 | Owner | Merged PR #1; enabled branch protection on `main` | merge `4dd455b` |
+| 2026-12-06 | Owner + Claude Code | Vercel connected to GitHub (owner); single project created via API with builds disabled, no deployment (Claude) | Vercel project `espr-commerce-store` |
+| 2026-12-06 | Claude Code | Deleted duplicate Vercel project `espr-commerce-store-wggt` and its 2 READY deployments (owner-approved); Vercel CLI 68.6.0 verified in session via environment token | this file |
 
 ## Contradictions and open questions
-None recorded.
+None open.
+- Resolved 2026-12-06: duplicate Vercel project `espr-commerce-store-wggt` (created from the import page, with a live production deployment of `main` @ `4dd455b`, docs only) was deleted with owner approval, and its 2 deployments were deleted. Only `espr-commerce-store` (builds disabled) remains; its deployments are all CANCELED.
+- Resolved 2026-12-06: PR #2 (docs only) was `blocked` after `status-updated` passed because the required `validate` check never ran on docs-only PRs. After `validate` was changed to run on every PR, PR #2 became `clean` (both checks passed), so no approving review is required by the current rules.
 
 ## Session logs
 Detailed, dated session records (append-only): `docs/handoffs/YYYY-MM-DD-<topic>.md`.

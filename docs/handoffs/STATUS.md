@@ -13,7 +13,7 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 | Claude Code | `claude/status-after-pr1` / [PR #2](https://github.com/esrpcheremeh/espr-commerce-store/pull/2) | Update STATUS.md after PR #1 merge; branch protection check; make `validate` run on every PR; record Vercel project | Merged by Claude Code on owner instruction (2026-12-06, `462894d`) | 2026-12-06 |
 | Claude Code | `claude/vercel-env-config` / [PR #3](https://github.com/esrpcheremeh/espr-commerce-store/pull/3) | Vercel public Supabase env vars; `.env.example`, DEPLOYMENT.md; record owner decisions (ADR §5, tokens) | Merged by Claude Code on owner instruction (2026-12-06, `bcf4b15`) | 2026-12-06 |
 | Claude Code | `claude/apply-baseline-migrations` / [PR #4](https://github.com/esrpcheremeh/espr-commerce-store/pull/4) | Record baseline + apply `20261206120100`, `20261206120200` in production (owner-approved); docs; Paystack + domain decisions | Merged by Claude Code on owner instruction (2026-12-06, `2124297`) | 2026-12-06 |
-| Claude Code | `claude/phase1-app-foundation` | Phase 1 application foundation: Next.js storefront + admin workspace, Supabase read integration (RLS), preview fixtures, CI, Vercel preview builds (owner-approved) | awaiting owner review (not merged; preview only) | 2026-12-06 |
+| Claude Code | `claude/phase1-app-foundation` / [PR #5](https://github.com/esrpcheremeh/espr-commerce-store/pull/5) | Phase 1 application foundation: Next.js storefront + admin workspace, Supabase read integration (RLS), preview fixtures, CI, Vercel preview builds (owner-approved) | awaiting owner review (not merged; preview only) | 2026-12-06 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 

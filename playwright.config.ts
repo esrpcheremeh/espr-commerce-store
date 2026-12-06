@@ -13,7 +13,7 @@ export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
+  reporter: process.env.CI ? [["github"], ["list"], ["html", { open: "never" }]] : "list",
   use: { trace: "off", screenshot: "only-on-failure" },
   projects: [
     { name: "desktop", testIgnore: /access-control/, use: { ...devices["Desktop Chrome"], baseURL: fixtures } },

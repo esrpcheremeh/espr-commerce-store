@@ -3,6 +3,7 @@ import { HeaderSubbar } from "./header-subbar";
 import { StorefrontFooter } from "./storefront-footer";
 import { StorefrontBottomNav } from "./storefront-bottom-nav";
 import { WhatsAppChat } from "@/components/shared/whatsapp-chat";
+import { AdTags, ConsentBanner } from "@/features/marketing/components/ad-tags";
 import { listCategories } from "@/features/catalog/server/repository";
 
 /**
@@ -20,6 +21,8 @@ export async function StorefrontShell({ children }: { children: React.ReactNode 
       <StorefrontFooter />
       <StorefrontBottomNav />
       <WhatsAppChat />
+      <ConsentBanner />
+      <AdTags />
     </div>
   );
 }

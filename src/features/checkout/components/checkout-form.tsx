@@ -18,6 +18,7 @@ import { createOrder, formatGhanaPhone, momoNetwork, normaliseGhanaPhone, orderT
 import { useLocalOrders } from "@/features/orders/use-local-orders";
 import { ordersClient, placeDbOrder } from "@/features/orders/db-orders";
 import { useOrders } from "@/features/orders/use-orders";
+import { trackAd } from "@/features/marketing/ads";
 
 const METHODS: { id: PaymentMethod; label: string; hint: string; Icon: typeof Smartphone }[] = [
   { id: "momo", label: "Mobile Money", hint: "MTN, Telecel or AirtelTigo", Icon: Smartphone },
@@ -71,6 +72,7 @@ export function CheckoutForm() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const prefilled = useRef(false);
   const checkoutKey = useRef<string | null>(null);
+  const tracked = useRef(false);
 
   // Prefill once from the saved location and the last order on this device.
   useEffect(() => {
@@ -88,11 +90,19 @@ export function CheckoutForm() {
   }, [hydrated, ordersReady, last, location]);
 
   const quote = quoteFor(location);
+  const adItems = payable.map((l) => ({ id: l.productSlug, name: l.productName, pricePesewas: l.pricePesewas, quantity: l.quantity }));
   const { subtotal, delivery, total } = orderTotals(payable, location);
   const phoneE164 = normaliseGhanaPhone(phone);
   const momoE164 = otherMomo ? normaliseGhanaPhone(momo) : phoneE164;
   const network = momoE164 ? momoNetwork(momoE164) : null;
   const dropped = lines.filter((l) => l.status === "out-of-stock" || l.status === "unavailable");
+
+  // Count the start of checkout once, when the cart has been checked.
+  useEffect(() => {
+    if (tracked.current || check !== "ok" || !payable.length) return;
+    tracked.current = true;
+    trackAd({ name: "begin_checkout", valuePesewas: String(subtotal), items: adItems });
+  }, [check, payable.length, subtotal, adItems]);
 
   if (!hydrated || (check === "loading" && payable.length === 0 && lines.length > 0)) {
     return <div aria-busy className="grid gap-4 lg:grid-cols-[1fr_24rem]"><Skeleton className="h-96 w-full" /><Skeleton className="h-72 w-full" /></div>;
@@ -141,6 +151,7 @@ export function CheckoutForm() {
           method !== "cod" ? sleep(1200).then(() => setPayStep(1)).then(() => sleep(1600)) : Promise.resolve(),
         ]);
         setPayStep(2);
+        trackAd({ name: "purchase", orderId: id, valuePesewas: String(total), items: adItems });
         setLocation(where);
         clear();
         await sleep(500);
@@ -165,6 +176,7 @@ export function CheckoutForm() {
       payment: { method, ...(method === "momo" && momoE164 ? { network: momoNetwork(momoE164) ?? undefined, account: formatGhanaPhone(momoE164) } : {}) },
     });
     add(order);
+    trackAd({ name: "purchase", orderId: order.number, valuePesewas: order.totalPesewas, items: adItems });
     setLocation(where);
     clear();
     await sleep(500);

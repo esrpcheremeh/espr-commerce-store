@@ -36,7 +36,9 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     ".next-strict/types/**/*.ts",
-    ".next-strict/dev/types/**/*.ts"
+    ".next-strict/dev/types/**/*.ts",
+    ".next-ads/types/**/*.ts",
+    ".next-ads/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

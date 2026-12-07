@@ -19,6 +19,7 @@ import { useLocalOrders } from "@/features/orders/use-local-orders";
 import { ordersClient, placeDbOrder } from "@/features/orders/db-orders";
 import { useOrders } from "@/features/orders/use-orders";
 import { trackAd } from "@/features/marketing/ads";
+import { saveWhatsAppOptIn } from "@/features/marketing/whatsapp-optin";
 
 const METHODS: { id: PaymentMethod; label: string; hint: string; Icon: typeof Smartphone }[] = [
   { id: "momo", label: "Mobile Money", hint: "MTN, Telecel or AirtelTigo", Icon: Smartphone },
@@ -61,6 +62,7 @@ export function CheckoutForm() {
   const [editingPlace, setEditingPlace] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [remind, setRemind] = useState(false);
   const [details, setDetails] = useState("");
   const [gps, setGps] = useState("");
   const [method, setMethod] = useState<PaymentMethod>("momo");
@@ -93,6 +95,11 @@ export function CheckoutForm() {
   const adItems = payable.map((l) => ({ id: l.productSlug, name: l.productName, pricePesewas: l.pricePesewas, quantity: l.quantity }));
   const { subtotal, delivery, total } = orderTotals(payable, location);
   const phoneE164 = normaliseGhanaPhone(phone);
+
+  /** Optional WhatsApp permission. Saved as soon as it is given, so a reminder is possible if checkout is left; never blocks the order. */
+  function saveReminder(subscribe: boolean, e164: string) {
+    saveWhatsAppOptIn({ phone: e164, name, source: "checkout", subscribe, cart: lines.map((l) => ({ name: l.productName, quantity: l.quantity })) }).catch(() => { /* optional: ignore */ });
+  }
   const momoE164 = otherMomo ? normaliseGhanaPhone(momo) : phoneE164;
   const network = momoE164 ? momoNetwork(momoE164) : null;
   const dropped = lines.filter((l) => l.status === "out-of-stock" || l.status === "unavailable");
@@ -236,10 +243,22 @@ export function CheckoutForm() {
               <Label htmlFor="phone">Phone number</Label>
               <div className="relative">
                 <span aria-hidden className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-muted">+233</span>
-                <Input id="phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} onBlur={() => { if (phoneE164) setPhone(formatGhanaPhone(phoneE164)); }} autoComplete="tel-national" placeholder="024 123 4567" className="pl-14" maxLength={16} {...invalid("phone")} />
+                <Input id="phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} onBlur={() => { if (phoneE164) { setPhone(formatGhanaPhone(phoneE164)); if (remind) saveReminder(true, phoneE164); } }} autoComplete="tel-national" placeholder="024 123 4567" className="pl-14" maxLength={16} {...invalid("phone")} />
               </div>
               {errors.phone ? <FieldError id="err-phone">{errors.phone}</FieldError> : <FieldHint>The rider calls this number on delivery.</FieldHint>}
             </div>
+            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-line p-3 sm:col-span-2 has-focus-visible:ring-2 has-focus-visible:ring-navy">
+              <input
+                type="checkbox"
+                checked={remind}
+                onChange={(e) => { setRemind(e.target.checked); if (phoneE164) saveReminder(e.target.checked, phoneE164); }}
+                className="mt-0.5 size-5 shrink-0 accent-navy"
+              />
+              <span className="text-sm">
+                <span className="block font-semibold text-navy">Send me deals and reminders on WhatsApp</span>
+                <span className="block text-muted">Including a friendly reminder if I don&apos;t finish this order. Reply STOP any time.</span>
+              </span>
+            </label>
           </div>
         </Section>
 

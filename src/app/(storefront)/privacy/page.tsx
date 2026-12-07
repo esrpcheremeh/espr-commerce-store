@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Pending } from "@/components/shared/pending-approval";
-import { PolicyPage } from "@/components/shared/policy-page";
+import { PolicyPage, StoreContact } from "@/components/shared/policy-page";
 import { SITE } from "@/config/site";
 
 export const metadata: Metadata = { title: "Privacy Policy", description: `How ${SITE.name} collects, uses and protects your personal information.` };
@@ -11,55 +10,71 @@ export default function PrivacyPage() {
     <PolicyPage
       title="Privacy Policy"
       updated={SITE.policiesUpdated}
-      summary={<p>We only ask for what we need to deliver your order: your name, phone number and delivery address. We never sell your information, and we never see your card details. You can ask us to see, correct or delete your information at any time.</p>}
+      intro={
+        <>
+          <p>{SITE.legalName} (&quot;ESPR&quot;, &quot;we&quot;, &quot;us&quot; or &quot;our&quot;) runs this online store and website, including all related information, content, features, tools, products and services (together, the &quot;Services&quot;). This Privacy Policy explains how we collect, use and share your personal information when you visit or use the Services, place an order, or contact us.</p>
+          <p>Please read it carefully. By using the Services, you confirm that you have read this Privacy Policy. If you do not agree with it, please do not use the Services.</p>
+        </>
+      }
       sections={[
-        { id: "who", title: "Who we are", body: <p>{SITE.name} (&quot;ESPR&quot;, &quot;we&quot;) is an online store selling everyday products for delivery across Ghana. We are responsible for the personal information described here, in line with Ghana&apos;s Data Protection Act, 2012 (Act 843). <Pending note="DPC registration number and legal business name">Our registration with the Data Protection Commission: [registration number].</Pending></p> },
-        { id: "collect", title: "What we collect", body: (
-          <ul>
-            <li><strong>Order details:</strong> your name, phone number, delivery address, optional GhanaPost GPS address and the items you buy.</li>
-            <li><strong>Account details:</strong> your email address and password if you create an account (passwords are stored securely and we cannot read them).</li>
-            <li><strong>Payment details:</strong> the payment method and reference. Card and Mobile Money payments are handled by our payment partner; we never see or store your card number or PIN.</li>
-            <li><strong>Your location:</strong> only if you tap &quot;Use my current location&quot;, to fill in your address.</li>
-            <li><strong>On your device:</strong> your cart, saved items, delivery area and recent orders are kept in your browser so they are there when you come back.</li>
-          </ul>
-        ) },
-        { id: "use", title: "How we use it", body: (
-          <ul>
-            <li>To process, deliver and support your orders, including calls or messages from our delivery team.</li>
-            <li>To take payments and give refunds.</li>
-            <li>To keep your account secure and prevent fraud.</li>
-            <li>To meet our legal and tax obligations.</li>
-            <li>To send offers only if you have agreed to receive them. You can stop them at any time.</li>
-          </ul>
-        ) },
-        { id: "share", title: "Who we share it with", body: (
+        { id: "changes", title: "Changes to This Privacy Policy", body: <p>We may update this Privacy Policy from time to time, including to reflect changes in our practices or for legal or regulatory reasons. We will post the updated version on this page and change the &quot;Last updated&quot; date above.</p> },
+        { id: "collect", title: "Personal Information We Collect", body: (
           <>
-            <p>We share only what each partner needs to do their job:</p>
+            <p>&quot;Personal information&quot; means information that identifies you or can reasonably be linked to you. Depending on how you use the Services, we may collect:</p>
+            <h3>Information you give us directly</h3>
             <ul>
-              <li>Delivery partners: your name, phone number and address.</li>
-              <li><Pending note="confirm payment provider">Our payment partner (Paystack)</Pending>: what is needed to process your payment.</li>
-              <li>Our hosting and database providers, who store information securely on our behalf.</li>
-              <li>Address search: when you search for an address, the text you type (or your location, if you share it) is sent to OpenStreetMap to suggest addresses.</li>
-              <li>Authorities, where the law requires it.</li>
+              <li><strong>Contact details:</strong> your name, phone number, delivery address, optional GhanaPost GPS address and email address.</li>
+              <li><strong>Order information:</strong> the items you buy, prices, delivery details, payment method and order history.</li>
+              <li><strong>Account information:</strong> your email address and password if you create an account. Passwords are stored securely and we cannot read them.</li>
+              <li><strong>Customer support information:</strong> what you tell us when you call, message or email us.</li>
             </ul>
-            <p>We never sell your personal information.</p>
+            <h3>Information collected automatically</h3>
+            <ul>
+              <li><strong>Device and usage information:</strong> such as your browser, device type, pages viewed and how you use the Services.</li>
+              <li><strong>Information stored on your device:</strong> your cart, saved items, delivery area and recent orders are kept in your browser so they are there when you return.</li>
+              <li><strong>Location:</strong> only if you choose &quot;Use my current location&quot; to fill in your delivery address.</li>
+            </ul>
+            <h3>Information from third parties</h3>
+            <p>Our payment partner tells us whether a payment succeeded and gives us a reference. We never see or store your full card number or Mobile Money PIN.</p>
           </>
         ) },
-        { id: "keep", title: "How long we keep it", body: <p>We keep order and payment records for <Pending note="retention period for tax and accounting records">six years</Pending> to meet tax and accounting rules. Account details are kept while your account is open. Information stored in your browser stays until you clear it.</p> },
-        { id: "rights", title: "Your rights", body: (
+        { id: "use", title: "How We Use Your Personal Information", body: (
+          <ul>
+            <li><strong>To provide the Services:</strong> processing and delivering orders, taking payments, arranging returns and refunds, and keeping you updated about your order.</li>
+            <li><strong>To communicate with you:</strong> answering your questions and contacting you about your delivery.</li>
+            <li><strong>Marketing:</strong> sending offers only where you have agreed to receive them. You can opt out at any time.</li>
+            <li><strong>Security and fraud prevention:</strong> protecting your account, our customers and our business.</li>
+            <li><strong>Legal obligations:</strong> meeting our tax, accounting and other legal requirements.</li>
+          </ul>
+        ) },
+        { id: "disclose", title: "How We Disclose Personal Information", body: (
           <>
-            <p>You can ask us to:</p>
+            <p>We share personal information only where needed, with:</p>
             <ul>
-              <li>show you the personal information we hold about you;</li>
-              <li>correct anything that is wrong;</li>
-              <li>delete your information, unless we must keep it by law;</li>
-              <li>stop using it for marketing.</li>
+              <li><strong>Delivery partners:</strong> your name, phone number and address, so they can deliver your order.</li>
+              <li><strong>Payment providers:</strong> the information needed to process your payment or refund.</li>
+              <li><strong>Service providers:</strong> companies that host our website and store data securely on our behalf.</li>
+              <li><strong>Address search:</strong> when you search for an address, the text you type (or your location, if you share it) is sent to OpenStreetMap to suggest addresses.</li>
+              <li><strong>Authorities:</strong> where the law requires it, or to protect our rights or the safety of others.</li>
             </ul>
-            <p>Contact us using the details on our <Link href="/contact">Contact page</Link>. We will reply within <Pending note="response time">30 days</Pending>. If you are not happy with our answer, you can complain to the Data Protection Commission of Ghana.</p>
+            <p>We do not sell your personal information.</p>
           </>
         ) },
-        { id: "security", title: "Keeping your information safe", body: <p>Your information is sent over encrypted connections and stored with access limited to the people who need it. No system is perfectly secure, so please keep your password private.</p> },
-        { id: "changes", title: "Changes to this policy", body: <p>If we make important changes, we will update this page and the date at the top.</p> },
+        { id: "rights", title: "Your Rights", body: (
+          <>
+            <p>Under Ghana&apos;s Data Protection Act, 2012 (Act 843), you have the right to:</p>
+            <ul>
+              <li>ask for access to the personal information we hold about you;</li>
+              <li>ask us to correct information that is inaccurate or incomplete;</li>
+              <li>ask us to delete your information, unless we must keep it by law;</li>
+              <li>object to, or ask us to stop, using your information for marketing.</li>
+            </ul>
+            <p>To make a request, contact us using the details below. We may need to confirm your identity first. We aim to respond within 30 days.</p>
+          </>
+        ) },
+        { id: "complaints", title: "Complaints", body: <p>If you have a complaint about how we handle your personal information, please contact us first. If you are not satisfied with our response, you can complain to the Data Protection Commission of Ghana. <Pending note="add the DPC registration number once issued">Our registration with the Data Protection Commission is in progress; we will publish our registration number here once it is issued.</Pending></p> },
+        { id: "security", title: "Security and Retention of Your Information", body: <p>We protect your information with encrypted connections and by limiting access to the people who need it. No method of transmission or storage is completely secure, so please keep your password private. We keep order and payment records for six years to meet tax and accounting rules, account details while your account is open, and other information only as long as we need it for the purposes above.</p> },
+        { id: "contact", title: "Contact", body: <><p>If you have questions about this Privacy Policy or your personal information, contact us:</p><StoreContact /></> },
       ]}
     />
   );

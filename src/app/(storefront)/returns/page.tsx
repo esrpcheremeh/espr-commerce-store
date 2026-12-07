@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Pending } from "@/components/shared/pending-approval";
-import { PolicyPage } from "@/components/shared/policy-page";
+import { PolicyPage, StoreContact } from "@/components/shared/policy-page";
 import { SITE } from "@/config/site";
 
 export const metadata: Metadata = { title: "Returns & Refunds", description: "How to return an item and get your money back." };
@@ -11,39 +10,37 @@ export default function ReturnsPage() {
     <PolicyPage
       title="Returns & Refunds"
       updated={SITE.policiesUpdated}
-      summary={<p>Changed your mind? Return most items within <Pending note="returns window (also shown on the home page)">7 days</Pending> of delivery for a full refund. If something arrives damaged or wrong, we fix it at no cost to you.</p>}
+      intro={
+        <>
+          <p>We have a 7-day return policy, which means you have 7 days after receiving your item to request a return.</p>
+          <p>To be eligible for a return, your item must be in the same condition you received it: unworn or unused, with tags, and in its original packaging. You will also need your order number or receipt as proof of purchase.</p>
+          <p>To start a return, contact us at <a href={`mailto:${SITE.email}`}>{SITE.email}</a> or on WhatsApp at <a href={SITE.phone.whatsapp}>{SITE.phone.display}</a>. If your return is accepted, we will tell you how and where to send your package, or arrange collection. Items sent back without first requesting a return will not be accepted.</p>
+          <p>You can always contact us with any return question using the details at the end of this page.</p>
+        </>
+      }
       sections={[
-        { id: "change", title: "Changed your mind", body: (
-          <ul>
-            <li>Return unused items in their original packaging within <Pending note="returns window">7 days</Pending> of delivery.</li>
-            <li><Pending note="who pays return delivery for change-of-mind returns">Return delivery for change-of-mind returns is paid by you.</Pending></li>
-          </ul>
-        ) },
-        { id: "faulty", title: "Damaged, faulty or wrong items", body: <p>Tell us within <Pending note="reporting window">48 hours</Pending> of delivery, with a photo if you can. We will collect the item and send a replacement or give you a full refund, including delivery. Faults that appear later are covered by the manufacturer&apos;s warranty where one applies.</p> },
-        { id: "exceptions", title: "Items we can't take back", body: (
+        { id: "damages", title: "Damages and Issues", body: <p>Please inspect your order when it arrives and contact us within 48 hours if the item is defective, damaged or if you received the wrong item, so that we can look into it and put it right. A photo helps us resolve it quickly. We cover the cost of collecting the item and of the replacement or refund, including delivery.</p> },
+        { id: "exceptions", title: "Exceptions / Non-returnable Items", body: (
           <>
-            <p>For hygiene and safety, we cannot accept returns of these unless they are faulty or wrong:</p>
+            <p>For hygiene and safety reasons, certain items cannot be returned unless they arrive damaged or incorrect:</p>
             <ul>
-              <li><Pending note="non-returnable items list">opened beauty and personal care products;</Pending></li>
-              <li><Pending note="non-returnable items list">fresh food and opened groceries;</Pending></li>
-              <li><Pending note="non-returnable items list">underwear and swimwear.</Pending></li>
+              <li>perishable goods, such as fresh food and opened groceries;</li>
+              <li>opened beauty and personal care products, including cosmetics and fragrances;</li>
+              <li>underwear and swimwear;</li>
+              <li>sale items and gift cards.</li>
             </ul>
+            <p>Please get in touch if you have questions or concerns about your specific item.</p>
           </>
         ) },
-        { id: "how", title: "How to return an item", body: (
-          <ol className="ml-5 list-decimal space-y-1.5">
-            <li>Find your order on <Link href="/track">My orders</Link> and note the order number.</li>
-            <li><Link href="/contact">Contact us</Link> with the order number and the item you want to return.</li>
-            <li>We arrange collection or tell you where to drop it off.</li>
-          </ol>
-        ) },
+        { id: "exchanges", title: "Exchanges", body: <p>The fastest way to get what you want is to return the item you have and, once the return is accepted, make a separate order for the new item.</p> },
+        { id: "cancellations", title: "Cancellations", body: <p>You can cancel an order from <Link href="/track">My orders</Link> at any time before it is out for delivery. If you have already paid, we refund you in full.</p> },
         { id: "refunds", title: "Refunds", body: (
-          <ul>
-            <li>We refund to the way you paid: Mobile Money, card, or Mobile Money for pay-on-delivery orders.</li>
-            <li>Refunds are sent within <Pending note="refund timeline">5 working days</Pending> of us receiving the item. Card refunds can take a few more days to show, depending on your bank.</li>
-            <li>If you cancel before your order is out for delivery, you get a full refund straight away.</li>
-          </ul>
+          <>
+            <p>We will notify you once we have received and inspected your return, and let you know whether the refund was approved. If approved, you will be refunded automatically to your original payment method (Mobile Money or card; pay-on-delivery orders are refunded by Mobile Money) within 5 working days. Please remember it can take some time for your bank or card issuer to process and post the refund.</p>
+            <p>Return delivery for change-of-mind returns is paid by you. If more than 10 working days have passed since we approved your return, please contact us.</p>
+          </>
         ) },
+        { id: "contact", title: "Contact", body: <StoreContact /> },
       ]}
     />
   );

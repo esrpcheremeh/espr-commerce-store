@@ -20,10 +20,20 @@ export type CatalogProduct = {
   categoryName: string;
   categorySlug: string | null;
   imageUrl: string | null;
+  /** All photos in display order (from `product_images`); empty or absent means only `imageUrl`. */
+  images?: ProductPhoto[];
   /** Shows a "New" badge. Live data sets this only once the catalogue exposes a publish date. */
   isNew?: boolean;
   variants: CatalogVariant[];
 };
+
+export type ProductPhoto = { src: string; alt: string };
+
+/** Photos for the gallery: every stored photo, or the primary photo alone. */
+export function productPhotos(product: Pick<CatalogProduct, "images" | "imageUrl" | "name">): ProductPhoto[] {
+  if (product.images?.length) return product.images;
+  return product.imageUrl ? [{ src: product.imageUrl, alt: product.name }] : [];
+}
 
 export type CatalogCategory = {
   id: string;

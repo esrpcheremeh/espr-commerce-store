@@ -185,6 +185,54 @@ test("footer: shortcuts, links, policy pages and the designer credit", async ({ 
   }
 });
 
+test("product page: tabs, honest reviews, delivery check, photo viewer, quick view, buy now", async ({ page }) => {
+  await page.goto("/products/smart-watch-fitness-calls");
+  // Tabs switch without reload; arrow keys move between them.
+  const tabs = page.getByRole("tablist", { name: "Product information" });
+  await expect(tabs.getByRole("tab", { name: "Description" })).toHaveAttribute("aria-selected", "true");
+  await tabs.getByRole("tab", { name: "Description" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(tabs.getByRole("tab", { name: "Specifications" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tabpanel")).toContainText("ESPR-004-1");
+  // No invented ratings: the rating link opens the Reviews tab with an honest empty state.
+  await page.getByRole("link", { name: "No reviews yet" }).click();
+  await expect(tabs.getByRole("tab", { name: "Reviews" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("tabpanel")).toContainText("Reviews will show here from customers who bought this product");
+  // Delivery: nothing promised until an area is chosen, then the real distance price.
+  await page.getByRole("button", { name: "Check" }).click();
+  await page.getByRole("combobox", { name: /Your area/ }).fill("east le");
+  await page.getByRole("option", { name: /East Legon/ }).first().click();
+  await expect(page.getByText("Delivery to East Legon, Accra")).toBeVisible();
+  await expect(page.getByText(/Arrives in 1–2 days · GHS\s19\.00 delivery/)).toBeVisible();
+  // Full-screen photo viewer.
+  await page.getByRole("button", { name: "Open full screen" }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  // Quick view adds a similar product without leaving the page.
+  await page.getByRole("button", { name: "Quick view: Wireless Headphones (Bluetooth)" }).click();
+  const sheet = page.getByRole("dialog", { name: "Quick view" });
+  await sheet.getByRole("button", { name: "Add to cart" }).click();
+  await expect(sheet.getByRole("button", { name: "Added to cart" })).toBeVisible();
+  await sheet.getByRole("button", { name: "Close" }).click();
+  await expect(page.getByRole("link", { name: "Cart, 1 item" })).toBeVisible();
+  await expect(page).toHaveURL(/smart-watch-fitness-calls/);
+  // Buy now adds the chosen option and goes straight to checkout.
+  await page.locator("label").filter({ hasText: "Metal strap" }).click();
+  await page.getByRole("button", { name: "Buy now" }).click();
+  await expect(page).toHaveURL(/\/checkout$/);
+  await expect(page.getByRole("link", { name: "Cart, 2 items" })).toBeVisible();
+});
+
+test("product page remembers recently viewed products", async ({ page }) => {
+  await page.goto("/products/canvas-backpack");
+  await expect.poll(() => page.evaluate(() => localStorage.getItem("espr.recently-viewed.v1"))).toContain("canvas-backpack");
+  await page.goto("/products/smart-watch-fitness-calls");
+  const recent = page.getByRole("region", { name: "Recently viewed" });
+  await expect(recent.getByRole("link", { name: "Canvas Backpack" })).toBeVisible();
+});
+
 test("WhatsApp deals sign-up and the optional checkout tick box", async ({ page }) => {
   await page.goto("/");
   const band = page.getByRole("region", { name: "Get deals on WhatsApp" });

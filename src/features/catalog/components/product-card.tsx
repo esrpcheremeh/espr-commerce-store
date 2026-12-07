@@ -6,8 +6,10 @@ import { formatGhs } from "@/lib/money/format";
 import { cn } from "@/lib/cn";
 import { AddToCartButton } from "@/features/cart/components/add-to-cart-button";
 import { SaveButton } from "@/features/saved/components/save-button";
+import { QuickViewButton } from "./quick-view";
 
-export function ProductCard({ product, priority, className }: { product: CatalogProduct; priority?: boolean; className?: string }) {
+/** `quickView` adds a Quick View button (product page sections), so shoppers can buy without losing their place. */
+export function ProductCard({ product, priority, className, quickView }: { product: CatalogProduct; priority?: boolean; className?: string; quickView?: boolean }) {
   const { pricePesewas, comparePesewas, discountPercent } = cardPrice(product);
   const multiPrice = new Set(product.variants.map((v) => v.pricePesewas)).size > 1;
   return (
@@ -22,6 +24,7 @@ export function ProductCard({ product, priority, className }: { product: Catalog
           <span className="absolute top-0 left-0 rounded-md bg-orange px-2 py-0.5 text-xs font-bold text-white">New</span>
         ) : null}
         <SaveButton slug={product.slug} name={product.name} className="absolute -top-1 -right-1" />
+        {quickView ? <QuickViewButton product={product} className="absolute top-10 -right-1" /> : null}
       </div>
       <div className="mt-2 flex min-w-0 flex-1 flex-col">
         <h3 className="line-clamp-2 min-h-10 text-sm leading-5 font-medium text-ink md:text-[0.9375rem]">
@@ -39,11 +42,11 @@ export function ProductCard({ product, priority, className }: { product: Catalog
 }
 
 /** Product cards in a grid. `fourUp`: exactly two per row on phones and four from tablet up (home sections). */
-export function ProductGrid({ products, priorityCount = 0, wide = false, fourUp = false, label }: { products: CatalogProduct[]; priorityCount?: number; wide?: boolean; fourUp?: boolean; label?: string }) {
+export function ProductGrid({ products, priorityCount = 0, wide = false, fourUp = false, label, quickView }: { products: CatalogProduct[]; priorityCount?: number; wide?: boolean; fourUp?: boolean; label?: string; quickView?: boolean }) {
   return (
     <ul aria-label={label} className={cn("grid grid-cols-2 gap-3 md:gap-4", fourUp ? "md:grid-cols-4" : "sm:grid-cols-3 lg:grid-cols-4", wide && !fourUp && "xl:grid-cols-6")}>
       {products.map((p, i) => (
-        <li key={p.id} className="min-w-0"><ProductCard product={p} priority={i < priorityCount} /></li>
+        <li key={p.id} className="min-w-0"><ProductCard product={p} priority={i < priorityCount} quickView={quickView} /></li>
       ))}
     </ul>
   );

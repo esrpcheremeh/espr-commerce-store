@@ -79,9 +79,9 @@ export function StorefrontFooter() {
 
         <div className="mt-4 space-y-1.5 pb-8 text-center text-xs text-white/85 sm:text-sm md:pb-10">
           <p>© <CopyrightYear fallback={new Date().getUTCFullYear()} /> {SITE.name}. All rights reserved.</p>
-          <p>
+          <p className="text-[0.6875rem] text-white/55">
             Developed by{" "}
-            <a href={CREDIT_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-orange underline underline-offset-4 hover:text-orange">
+            <a href={CREDIT_URL} target="_blank" rel="noopener noreferrer" className="underline decoration-white/30 underline-offset-2 hover:text-white">
               Nicholas Kioko<span className="sr-only"> (opens WhatsApp)</span>
             </a>
           </p>

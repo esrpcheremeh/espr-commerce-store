@@ -63,11 +63,25 @@ test("out-of-stock options cannot be added", async ({ page }) => {
 test("account pages require sign-in", async ({ page }) => {
   await page.goto("/account/orders");
   await expect(page).toHaveURL(/\/login\?next=%2Faccount%2Forders/);
-  await expect(page.getByRole("tab", { name: "Sign in" })).toHaveAttribute("aria-selected", "true");
-  await page.getByRole("tab", { name: "Create account" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Welcome back" })).toBeVisible();
+  // Show / hide password.
+  const pw = page.getByLabel("Password", { exact: true });
+  await pw.fill("secret123");
+  await expect(pw).toHaveAttribute("type", "password");
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(pw).toHaveAttribute("type", "text");
+  // Forgot password.
+  await page.getByRole("link", { name: "Forgot password?" }).click();
+  await expect(page).toHaveURL(/\/forgot-password$/);
+  await page.getByRole("button", { name: "Send reset link" }).click();
+  await expect(page.getByText("Please enter a valid email address")).toBeVisible();
+  // Create account.
+  await page.goto("/login?next=%2Faccount%2Forders");
+  await page.getByRole("link", { name: "Create an account" }).click();
+  await expect(page).toHaveURL(/\/signup\?next=%2Faccount%2Forders$/);
   await page.getByRole("button", { name: "Create account" }).click();
-  await expect(page.getByText("Enter your full name")).toBeVisible();
-  await expect(page.getByText("Enter a valid email address")).toBeVisible();
+  await expect(page.getByText("Please enter your full name")).toBeVisible();
+  await expect(page.getByText("Please enter a valid email address")).toBeVisible();
 });
 
 test("unknown pages show a helpful not-found page and are not indexed", async ({ page }) => {
@@ -106,33 +120,29 @@ test("deals, categories and help pages", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("How can we help?");
 });
 
-test("phones get the deliver-to picker and bottom tabs", async ({ page, isMobile }) => {
+test("phones get bottom tabs and WhatsApp chat", async ({ page, isMobile }) => {
   test.skip(!isMobile, "phone layout only");
   await page.goto("/");
   const tabs = page.getByRole("navigation", { name: "Shortcuts" });
   await expect(tabs.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
-  await page.getByRole("button", { name: /Deliver to Accra\./ }).click();
-  await page.getByRole("button", { name: /^Kumasi/ }).click();
-  await expect(page.getByRole("button", { name: /Deliver to Kumasi\./ })).toBeVisible();
+  await page.getByRole("button", { name: "Chat with us on WhatsApp" }).click();
+  await expect(page.getByRole("link", { name: "Start chat" })).toHaveAttribute("href", /^https:\/\/wa\.me\/17178854416\?text=/);
   await tabs.getByRole("link", { name: "Deals" }).click();
   await expect(page).toHaveURL(/\/deals$/);
 });
 
-test("order to cash: deliver-to carries into checkout, pay, follow the order to delivery", async ({ page }) => {
+test("order to cash: choose the address at checkout, pay, follow the order to delivery", async ({ page }) => {
   await page.clock.install();
   await page.goto("/products/wireless-headphones-bluetooth");
   await page.getByRole("button", { name: "Add to cart" }).click();
   await expect(page.getByRole("link", { name: "Cart, 1 item" })).toBeVisible();
   await page.goto("/checkout");
-  const summary = page.getByTestId("deliver-to-summary");
-  await expect(summary).toContainText("Accra, Greater Accra");
-  await expect(summary).toContainText("Delivery GHS");
-
-  // Validation asks only for what is missing.
-  await page.getByRole("button", { name: /Pay GHS/ }).click();
+  // Validation asks only for what is missing, starting with where to deliver.
+  await page.getByRole("button", { name: "Place order" }).click();
+  await expect(page.getByText("Choose where we should deliver your order")).toBeVisible();
   await expect(page.getByText("Enter the name of the person receiving the order")).toBeVisible();
 
-  await page.getByRole("button", { name: "Change", exact: true }).click();
+  const summary = page.getByTestId("deliver-to-summary");
   await page.getByRole("combobox", { name: /Search for your area/ }).fill("east le");
   await page.getByRole("option", { name: /East Legon/ }).first().click();
   await expect(summary).toContainText("East Legon, Accra, Greater Accra");
@@ -154,7 +164,6 @@ test("order to cash: deliver-to carries into checkout, pay, follow the order to 
 
   await page.goto("/track");
   await expect(page.getByRole("link", { name: /Order #ES\d{10}/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Deliver to East Legon, Accra/ }).filter({ visible: true }).first()).toBeVisible();
 });
 
 test("footer: shortcuts, links, policy pages and the designer credit", async ({ page }) => {

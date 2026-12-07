@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PolicyPage, StoreContact } from "@/components/shared/policy-page";
-import { SITE } from "@/config/site";
+import { PolicyPage } from "@/components/shared/policy-page";
+import { SITE, whatsappUrl } from "@/config/site";
 
 export const metadata: Metadata = { title: "Returns & Refunds", description: "How to return an item and get your money back." };
 
@@ -10,12 +10,17 @@ export default function ReturnsPage() {
     <PolicyPage
       title="Returns & Refunds"
       updated={SITE.policiesUpdated}
+      keyPoints={[
+        "Changed your mind? Ask for a return within 7 days of delivery.",
+        "Item damaged or wrong? Tell us within 48 hours and we will fix it at no cost to you.",
+        "Your money goes back the way you paid, within 5 working days.",
+        "You can cancel any order before it leaves for delivery.",
+      ]}
       intro={
         <>
           <p>We have a 7-day return policy, which means you have 7 days after receiving your item to request a return.</p>
           <p>To be eligible for a return, your item must be in the same condition you received it: unworn or unused, with tags, and in its original packaging. You will also need your order number or receipt as proof of purchase.</p>
-          <p>To start a return, contact us at <a href={`mailto:${SITE.email}`}>{SITE.email}</a> or on WhatsApp at <a href={SITE.phone.whatsapp}>{SITE.phone.display}</a>. If your return is accepted, we will tell you how and where to send your package, or arrange collection. Items sent back without first requesting a return will not be accepted.</p>
-          <p>You can always contact us with any return question using the details at the end of this page.</p>
+          <p>To start a return, <a href={whatsappUrl("Hello ESPR, I would like to return an item. My order number is ")} target="_blank" rel="noopener noreferrer">message us on WhatsApp</a> or email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> with your order number. If your return is accepted, we will tell you how and where to send your package, or arrange collection. Items sent back without first requesting a return will not be accepted.</p>
         </>
       }
       sections={[
@@ -40,7 +45,6 @@ export default function ReturnsPage() {
             <p>Return delivery for change-of-mind returns is paid by you. If more than 10 working days have passed since we approved your return, please contact us.</p>
           </>
         ) },
-        { id: "contact", title: "Contact", body: <StoreContact /> },
       ]}
     />
   );

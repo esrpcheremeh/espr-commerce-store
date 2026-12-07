@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Pending } from "@/components/shared/pending-approval";
-import { PolicyPage, StoreContact } from "@/components/shared/policy-page";
+import { PolicyPage } from "@/components/shared/policy-page";
 import { SITE } from "@/config/site";
 
 export const metadata: Metadata = { title: "Privacy Policy", description: `How ${SITE.name} collects, uses and protects your personal information.` };
@@ -10,6 +11,12 @@ export default function PrivacyPage() {
     <PolicyPage
       title="Privacy Policy"
       updated={SITE.policiesUpdated}
+      keyPoints={[
+        "We only ask for what we need to deliver your order: your name, phone number and address.",
+        "We never sell your information.",
+        "We never see your card number or Mobile Money PIN.",
+        "You can ask us to show, correct or delete your information at any time.",
+      ]}
       intro={
         <>
           <p>{SITE.legalName} (&quot;ESPR&quot;, &quot;we&quot;, &quot;us&quot; or &quot;our&quot;) runs this online store and website, including all related information, content, features, tools, products and services (together, the &quot;Services&quot;). This Privacy Policy explains how we collect, use and share your personal information when you visit or use the Services, place an order, or contact us.</p>
@@ -54,7 +61,7 @@ export default function PrivacyPage() {
               <li><strong>Delivery partners:</strong> your name, phone number and address, so they can deliver your order.</li>
               <li><strong>Payment providers:</strong> the information needed to process your payment or refund.</li>
               <li><strong>Service providers:</strong> companies that host our website and store data securely on our behalf.</li>
-              <li><strong>Address search:</strong> when you search for an address, the text you type (or your location, if you share it) is sent to OpenStreetMap to suggest addresses.</li>
+              <li><strong>Maps and address search:</strong> our map and address suggestions come from OpenStreetMap. When you search for an address, the text you type (or your location, if you share it) is sent to OpenStreetMap to suggest addresses.</li>
               <li><strong>Authorities:</strong> where the law requires it, or to protect our rights or the safety of others.</li>
             </ul>
             <p>We do not sell your personal information.</p>
@@ -69,12 +76,11 @@ export default function PrivacyPage() {
               <li>ask us to delete your information, unless we must keep it by law;</li>
               <li>object to, or ask us to stop, using your information for marketing.</li>
             </ul>
-            <p>To make a request, contact us using the details below. We may need to confirm your identity first. We aim to respond within 30 days.</p>
+            <p>To make a request, <Link href="/contact">contact us</Link>. We may need to confirm your identity first. We aim to respond within 30 days.</p>
           </>
         ) },
         { id: "complaints", title: "Complaints", body: <p>If you have a complaint about how we handle your personal information, please contact us first. If you are not satisfied with our response, you can complain to the Data Protection Commission of Ghana. <Pending note="add the DPC registration number once issued">Our registration with the Data Protection Commission is in progress; we will publish our registration number here once it is issued.</Pending></p> },
         { id: "security", title: "Security and Retention of Your Information", body: <p>We protect your information with encrypted connections and by limiting access to the people who need it. No method of transmission or storage is completely secure, so please keep your password private. We keep order and payment records for six years to meet tax and accounting rules, account details while your account is open, and other information only as long as we need it for the purposes above.</p> },
-        { id: "contact", title: "Contact", body: <><p>If you have questions about this Privacy Policy or your personal information, contact us:</p><StoreContact /></> },
       ]}
     />
   );

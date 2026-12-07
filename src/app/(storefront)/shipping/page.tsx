@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Pending } from "@/components/shared/pending-approval";
-import { PolicyPage, StoreContact } from "@/components/shared/policy-page";
+import { PolicyPage } from "@/components/shared/policy-page";
 import { DELIVERY_ORIGIN, DELIVERY_RATE } from "@/config/delivery";
 import { GHANA_PLACES } from "@/config/ghana-places";
 import { quoteFor } from "@/features/delivery/location";
@@ -25,6 +25,12 @@ export default function ShippingPage() {
     <PolicyPage
       title="Shipping & Delivery"
       updated={SITE.policiesUpdated}
+      keyPoints={[
+        "We deliver to all 16 regions of Ghana.",
+        "The delivery fee depends on distance, like a ride fare. You see it before you pay.",
+        "Most orders in and around Accra arrive in 1–2 days.",
+        "Please give a correct address and phone number so the rider can find you.",
+      ]}
       intro={
         <>
           <p>{SITE.legalName} delivers to all {GHANA_REGIONS.length} regions of Ghana. This policy explains how long orders take to process and deliver, what delivery costs, and what to do if something goes wrong. You will always see your delivery fee and expected arrival date before you pay.</p>
@@ -82,7 +88,6 @@ export default function ShippingPage() {
         { id: "pod", title: "Pay on Delivery", body: <p>Choose &quot;Pay on delivery&quot; at checkout and pay the rider in cash or by Mobile Money when your order arrives. Please check your items before paying.</p> },
         { id: "status", title: "How Do I Check the Status of My Order?", body: <p>Open <Link href="/track">My orders</Link> to follow your order from confirmation to delivery. If you cannot find your order or have a question about it, contact us with your order number.</p> },
         { id: "damage", title: "Damaged or Missing Items", body: <p>Please check your order when it arrives. If anything is damaged, missing or wrong, tell us within <Pending note="reporting window">48 hours</Pending> and we will put it right. See <Link href="/returns">Returns &amp; Refunds</Link>.</p> },
-        { id: "contact", title: "Contact", body: <StoreContact /> },
       ]}
     />
   );

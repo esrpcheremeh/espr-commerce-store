@@ -1,31 +1,72 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BadgeCheck, CreditCard, MapPinned, PackageSearch, ShoppingBag, Truck, Wallet } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Pending } from "@/components/shared/pending-approval";
-import { PolicyPage, StoreContact } from "@/components/shared/policy-page";
-import { GHANA_REGIONS } from "@/config/locale";
 import { SITE } from "@/config/site";
 
-export const metadata: Metadata = { title: "About Us", description: SITE.description };
+export const metadata: Metadata = { title: "About us", description: SITE.description };
+
+const PROMISES = [
+  { Icon: BadgeCheck, title: "Fair, clear prices", text: "The price you see is the price you pay. Delivery is shown before you pay." },
+  { Icon: Wallet, title: "Pay your way", text: "Mobile Money, card, or cash when your order arrives." },
+  { Icon: Truck, title: "Delivery across Ghana", text: "We deliver to all 16 regions, right to your door." },
+];
+
+const STEPS = [
+  { Icon: ShoppingBag, title: "Choose", text: "Find what you need and add it to your cart." },
+  { Icon: CreditCard, title: "Pay", text: "Tell us where to deliver and pay the way you like." },
+  { Icon: PackageSearch, title: "Receive", text: "Follow your order until it reaches you." },
+];
 
 export default function AboutPage() {
   return (
-    <PolicyPage
-      title="About Us"
-      updated={SITE.policiesUpdated}
-      intro={<p>{SITE.name} makes it easy to buy quality everyday products online and have them delivered to your door, anywhere in Ghana.</p>}
-      sections={[
-        { id: "what", title: "What we do", body: <p>We bring together electronics, home and living, fashion, beauty and groceries in one simple store. Shop on your phone or computer, pay the way that suits you, and follow your order until it reaches you.</p> },
-        { id: "promise", title: "Our promise", body: (
-          <ul>
-            <li><strong>Clear prices:</strong> the price you see, plus a delivery fee shown before you pay.</li>
-            <li><strong>Pay your way:</strong> Mobile Money, card or pay on delivery.</li>
-            <li><strong>Delivery across Ghana:</strong> all {GHANA_REGIONS.length} regions, with every step shown on your order page.</li>
-            <li><strong>Easy returns:</strong> see our <Link href="/returns">Returns &amp; Refunds</Link> policy.</li>
-          </ul>
-        ) },
-        { id: "story", title: "Our story", body: <p><Pending note="owner's story: founding, location, team">ESPR was started in Ghana to make online shopping simple, honest and reliable for everyone.</Pending></p> },
-        { id: "contact", title: "Contact", body: <StoreContact /> },
-      ]}
-    />
+    <div className="pb-4">
+      <section className="bg-navy text-white">
+        <div className="container-page py-10 text-center md:py-16">
+          <h1 className="text-3xl font-bold text-white md:text-5xl">Shopping made simple</h1>
+          <p className="mx-auto mt-3 max-w-2xl text-white/85 md:text-lg">{SITE.name} brings quality everyday products together in one place, and delivers them to your door anywhere in Ghana.</p>
+          <Button asChild size="lg" className="mt-6"><Link href="/products">Start shopping</Link></Button>
+        </div>
+      </section>
+
+      <section aria-labelledby="promise-h" className="container-page py-10 md:py-14">
+        <h2 id="promise-h" className="text-center text-xl font-bold md:text-3xl">Our promise to you</h2>
+        <ul className="mt-6 grid gap-4 md:grid-cols-3">
+          {PROMISES.map(({ Icon, title, text }) => (
+            <li key={title} className="rounded-xl border border-line bg-surface p-5 text-center shadow-card">
+              <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-orange/10 text-orange"><Icon aria-hidden className="size-6" /></span>
+              <h3 className="mt-3 font-bold text-navy">{title}</h3>
+              <p className="mt-1 text-sm text-muted">{text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="how-h" className="bg-canvas">
+        <div className="container-page py-10 md:py-14">
+          <h2 id="how-h" className="text-center text-xl font-bold md:text-3xl">How it works</h2>
+          <ol className="mt-6 grid gap-4 md:grid-cols-3">
+            {STEPS.map(({ Icon, title, text }, i) => (
+              <li key={title} className="flex items-start gap-4 rounded-xl bg-surface p-5 shadow-card">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-navy font-bold text-white">{i + 1}</span>
+                <div>
+                  <h3 className="flex items-center gap-2 font-bold text-navy"><Icon aria-hidden className="size-5 text-orange" />{title}</h3>
+                  <p className="mt-1 text-sm text-muted">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      <section aria-labelledby="story-h" className="container-page py-10 md:py-14">
+        <div className="mx-auto max-w-2xl text-center">
+          <h2 id="story-h" className="text-xl font-bold md:text-3xl">Our story</h2>
+          <p className="mt-3 text-muted md:text-lg"><Pending note="owner's story: founding, location, team">ESPR was started in Accra to make online shopping simple, honest and reliable for everyone in Ghana.</Pending></p>
+          <p className="mt-6 flex items-center justify-center gap-2 text-sm text-muted"><MapPinned aria-hidden className="size-4 text-orange" /> Based in Accra Central. <Link href="/contact" className="font-semibold text-navy underline">Contact us</Link></p>
+        </div>
+      </section>
+    </div>
   );
 }

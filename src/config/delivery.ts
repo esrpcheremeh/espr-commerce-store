@@ -6,7 +6,7 @@
  * The database charges the same amount: private.espr_delivery_fee (migration
  * 20261207090000_distance_delivery_fee) mirrors these numbers. Change both together.
  */
-export const DELIVERY_ORIGIN = { label: "Osu, Accra", lat: 5.556, lon: -0.182 } as const;
+export const DELIVERY_ORIGIN = { label: "central Accra", lat: 5.556, lon: -0.182 } as const;
 
 export const DELIVERY_RATE = {
   basePesewas: 700,

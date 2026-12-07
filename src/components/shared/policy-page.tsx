@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { SITE } from "@/config/site";
+import { CheckCircle2 } from "lucide-react";
+import { PolicyHelp } from "./contact-options";
 
 export type PolicySection = { id: string; title: string; body: React.ReactNode };
 
@@ -8,9 +9,11 @@ export type PolicySection = { id: string; title: string; body: React.ReactNode }
  * an opening paragraph, then plain headed sections in one readable column.
  * `numbered` prefixes headings with "Section N –" (terms of service style).
  */
-export function PolicyPage({ title, updated, intro, sections, numbered = false, children }: {
+export function PolicyPage({ title, updated, keyPoints, intro, sections, numbered = false, children }: {
   title: string;
   updated: string;
+  /** "In simple words": 3–5 short plain-language points shown first. */
+  keyPoints?: React.ReactNode[];
   intro?: React.ReactNode;
   sections: PolicySection[];
   numbered?: boolean;
@@ -24,6 +27,16 @@ export function PolicyPage({ title, updated, intro, sections, numbered = false, 
           <h1 className="text-2xl font-bold md:text-4xl">{title}</h1>
           <p className="mt-2 text-sm text-muted">Last updated: {updated}</p>
         </header>
+        {keyPoints?.length ? (
+          <section aria-labelledby="simple-h" className="mb-8 rounded-2xl border border-navy/10 bg-navy-50 p-5 md:p-6">
+            <h2 id="simple-h" className="mb-3 text-lg font-bold">In simple words</h2>
+            <ul className="!ml-0 !list-none space-y-2.5">
+              {keyPoints.map((k, i) => (
+                <li key={i} className="flex gap-2.5"><CheckCircle2 aria-hidden className="mt-0.5 size-5 shrink-0 text-success" /><span>{k}</span></li>
+              ))}
+            </ul>
+          </section>
+        ) : null}
         {intro ? <div className="mb-6 space-y-3">{intro}</div> : null}
         {sections.map((s, i) => (
           <section key={s.id} id={s.id} aria-labelledby={`${s.id}-h`} className="scroll-mt-24 pt-6">
@@ -32,19 +45,8 @@ export function PolicyPage({ title, updated, intro, sections, numbered = false, 
           </section>
         ))}
         {children}
+        <PolicyHelp />
       </article>
     </div>
-  );
-}
-
-/** The store's contact details, as listed at the end of each policy. */
-export function StoreContact() {
-  return (
-    <ul className="!ml-0 !list-none">
-      <li><strong>{SITE.legalName}</strong></li>
-      <li>{SITE.address}</li>
-      <li>Phone and WhatsApp: <a href={`tel:${SITE.phone.tel}`}>{SITE.phone.display}</a></li>
-      <li>Email: <a href={`mailto:${SITE.email}`}>{SITE.email}</a></li>
-    </ul>
   );
 }

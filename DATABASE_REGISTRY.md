@@ -59,7 +59,7 @@ Evidence: `docs/handoffs/2026-12-06-database-audit.md`. Environment: Supabase pr
 | `private.espr_progress_orders` / `public.progress_my_orders()` | simulated fulfilment clock (own orders; admins all) | DEFINER / INVOKER | authenticated | 20261206180000 | Live |
 | `private.espr_cancel_order` / `public.cancel_my_order(uuid)` | cancel + restock + refund/void | DEFINER / INVOKER | authenticated (owner or admin checked) | 20261206180000 | Live |
 | `private.espr_remove_starter_data` / `public.remove_starter_data()` | removes starter catalogue + simulated orders | DEFINER / INVOKER | authenticated (admin checked) | 20261206180000 | Live |
-| `private.espr_delivery_fee(text,bigint)` | delivery fee (mirrors `src/config/delivery.ts`) | IMMUTABLE | none | 20261206180000 | Live |
+| `private.espr_delivery_fee(text,double precision,double precision)` | delivery fee by distance from Osu, Accra (mirrors `src/config/delivery.ts`); replaces `(text,bigint)` zone/free-delivery version | IMMUTABLE | none | 20261207090000 | Proposed (validated in isolation; awaiting owner approval to apply) |
 | `products.is_starter`, `orders.is_simulated` columns; policy `payment_transactions_read_own` | columns / RLS | — | — | 20261206180000 | Live |
 | `public.rls_auto_enable()` / event trigger `ensure_rls` | event trigger function | DEFINER, `search_path=pg_catalog` | owner only (applied 2026-12-06) | 20261206120000, 20261206120100 | Live; event trigger unchanged |
 

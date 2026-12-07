@@ -201,7 +201,7 @@ function Receipt({ order, paymentState }: { order: LocalOrder; paymentState: Ret
       </ul>
       <dl className="mt-2 space-y-1.5 border-t border-line pt-2">
         <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatGhs(order.subtotalPesewas)}</dd></div>
-        <div className="flex justify-between"><dt>Delivery</dt><dd>{order.deliveryPesewas === "0" ? "Free" : formatGhs(order.deliveryPesewas)}</dd></div>
+        <div className="flex justify-between"><dt>Delivery</dt><dd>{formatGhs(order.deliveryPesewas)}</dd></div>
         <div className="flex justify-between text-base font-bold"><dt>Total</dt><dd>{formatGhs(order.totalPesewas)}</dd></div>
         <div className="flex justify-between border-t border-line pt-1.5"><dt>Payment</dt><dd className="text-right">{PAYMENT_LABEL[order.payment.method]}{order.payment.network ? ` · ${order.payment.network}` : ""}</dd></div>
         <div className="flex justify-between"><dt>Status</dt><dd className="font-semibold">{paid}</dd></div>

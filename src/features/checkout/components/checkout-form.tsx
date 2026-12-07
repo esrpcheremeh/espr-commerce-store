@@ -8,12 +8,11 @@ import { FieldError, FieldHint, Input, Label } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
-import { FREE_DELIVERY_FROM_PESEWAS, zoneForRegion } from "@/config/delivery";
 import { cn } from "@/lib/cn";
 import { formatGhs, lineTotal } from "@/lib/money/format";
 import { useCartCheck } from "@/features/cart/use-cart-check";
 import { LocationSearch } from "@/features/delivery/components/location-search";
-import { formatLocation, normaliseDigitalAddress } from "@/features/delivery/location";
+import { deliveryPoint, formatLocation, normaliseDigitalAddress, quoteFor } from "@/features/delivery/location";
 import { useDeliveryLocation } from "@/features/delivery/use-delivery-location";
 import { createOrder, formatGhanaPhone, momoNetwork, normaliseGhanaPhone, orderTotals, type PaymentMethod } from "@/features/orders/local-orders";
 import { useLocalOrders } from "@/features/orders/use-local-orders";
@@ -88,8 +87,8 @@ export function CheckoutForm() {
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [hydrated, ordersReady, last, location]);
 
-  const zone = zoneForRegion(location.region);
-  const { subtotal, delivery, total } = orderTotals(payable, location.region);
+  const quote = quoteFor(location);
+  const { subtotal, delivery, total } = orderTotals(payable, location);
   const phoneE164 = normaliseGhanaPhone(phone);
   const momoE164 = otherMomo ? normaliseGhanaPhone(momo) : phoneE164;
   const network = momoE164 ? momoNetwork(momoE164) : null;
@@ -127,7 +126,7 @@ export function CheckoutForm() {
       return;
     }
     if (check !== "ok") return;
-    const where = { ...location, details: details.trim(), digitalAddress: normaliseDigitalAddress(gps) ?? undefined };
+    const where = { ...location, ...deliveryPoint(location), details: details.trim(), digitalAddress: normaliseDigitalAddress(gps) ?? undefined };
     setSubmitError(null);
     setStage("paying");
     setPayStep(0);
@@ -193,7 +192,7 @@ export function CheckoutForm() {
               <div className="min-w-0 text-sm">
                 <p className="font-semibold text-navy">{formatLocation(location)}</p>
                 <p className="text-muted">
-                  {delivery === 0n ? "Free delivery" : `Delivery ${formatGhs(delivery)}`} · arrives in {zone.days[0]}–{zone.days[1]} days
+                  Delivery {formatGhs(delivery)} · arrives in {quote.days[0]}–{quote.days[1]} days
                 </p>
               </div>
             </div>
@@ -280,8 +279,8 @@ export function CheckoutForm() {
         </ul>
         <dl className="mt-3 space-y-2 border-t border-line pt-3 text-sm">
           <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatGhs(subtotal)}</dd></div>
-          <div className="flex justify-between"><dt>Delivery</dt><dd>{delivery === 0n ? "Free" : formatGhs(delivery)}</dd></div>
-          {delivery > 0n ? <p className="text-xs text-muted">Free delivery on orders from {formatGhs(FREE_DELIVERY_FROM_PESEWAS)}.</p> : null}
+          <div className="flex justify-between"><dt>Delivery</dt><dd>{formatGhs(delivery)}</dd></div>
+          <p className="text-xs text-muted">Delivery is priced by distance from Accra, like a ride fare.</p>
           <div className="flex justify-between border-t border-line pt-2 text-base font-bold"><dt>Total</dt><dd data-testid="checkout-total">{formatGhs(total)}</dd></div>
         </dl>
         <p className="mt-4 text-xs text-muted">We&apos;re opening soon. You won&apos;t be charged for this order, and you can follow it step by step.</p>

@@ -1,5 +1,6 @@
 import { GHANA_REGIONS } from "@/config/locale";
 import { GHANA_PLACES } from "@/config/ghana-places";
+import { deliveryQuote, inGhana, type DeliveryQuote, type GeoPoint } from "@/config/delivery";
 
 /**
  * Where an order goes. One shape for "Deliver to" in the header, checkout and tracking, so a
@@ -32,7 +33,7 @@ export function searchLocalPlaces(query: string, limit = 6): DeliveryLocation[] 
     return { p, score };
   }).filter((x) => x.score < 9);
   scored.sort((a, b) => a.score - b.score || a.p.place.length - b.p.place.length);
-  return scored.slice(0, limit).map(({ p }) => ({ place: p.place, city: p.city, region: p.region }));
+  return scored.slice(0, limit).map(({ p }) => ({ place: p.place, city: p.city, region: p.region, lat: p.lat, lon: p.lon }));
 }
 
 /** Maps a region name from a map service ("Greater Accra Region") to one of Ghana's 16 regions. */
@@ -85,4 +86,20 @@ export function parseLocation(raw: unknown): DeliveryLocation | null {
   if (!place || !city || !region || !(GHANA_REGIONS as readonly string[]).includes(region)) return null;
   const num = (k: string) => (typeof o[k] === "number" && Number.isFinite(o[k]) ? (o[k] as number) : undefined);
   return { place, city, region, details: str("details", 200), digitalAddress: str("digitalAddress", 16), lat: num("lat"), lon: num("lon") };
+}
+
+/**
+ * Where an order goes, for pricing: the location's own coordinates when known, otherwise the
+ * built-in place it names, otherwise the region capital (see deliveryQuote).
+ */
+export function deliveryPoint(l: DeliveryLocation): Partial<GeoPoint> {
+  if (inGhana(l)) return { lat: l.lat, lon: l.lon };
+  const key = norm(l.place);
+  const hit = GHANA_PLACES.find((p) => norm(p.place) === key && p.region === l.region) ?? GHANA_PLACES.find((p) => norm(p.place) === norm(l.city) && p.region === l.region);
+  return hit ? { lat: hit.lat, lon: hit.lon } : {};
+}
+
+/** Delivery fee, distance and time for a location. */
+export function quoteFor(l: DeliveryLocation): DeliveryQuote {
+  return deliveryQuote(deliveryPoint(l), l.region);
 }

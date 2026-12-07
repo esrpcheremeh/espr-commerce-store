@@ -140,7 +140,7 @@ test("order to cash: deliver-to carries into checkout, pay, follow the order to 
   await page.getByLabel("Full name").fill("Ama Mensah");
   await page.getByLabel("Phone number").fill("024 123 4567");
   await expect(page.getByText("(MTN MoMo)")).toBeVisible();
-  await expect(page.getByTestId("checkout-total")).toHaveText(/475\.00/); // 450.00 + 25.00 delivery
+  await expect(page.getByTestId("checkout-total")).toHaveText(/469\.00/); // 450.00 + 19.00 delivery (East Legon, by distance)
   await page.getByRole("button", { name: /Pay GHS/ }).click();
 
   await expect(page).toHaveURL(/\/track\?order=ES\d{10}&new=1$/, { timeout: 15_000 });

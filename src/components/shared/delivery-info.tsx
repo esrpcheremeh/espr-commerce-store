@@ -1,12 +1,12 @@
 import { MapPin, Truck, Wallet } from "lucide-react";
 import { DELIVERY_RATE } from "@/config/delivery";
-import { formatGhs } from "@/lib/money/format";
+import { formatMoney } from "@/lib/money/format";
 
 /** Delivery information, from the same pricing checkout uses (src/config/delivery.ts). */
 export function DeliveryInfo({ compact = false }: { compact?: boolean }) {
   const rows = [
     { Icon: MapPin, title: "Delivery across Ghana", text: "All 16 regions. 1–2 days in and around Accra, 2–5 days elsewhere." },
-    { Icon: Truck, title: "Priced by distance", text: `Like a ride fare: from ${formatGhs(DELIVERY_RATE.minPesewas)}, depending on where it goes. Your exact fee and arrival date are shown before you pay.` },
+    { Icon: Truck, title: "Priced by distance", text: `Like a ride fare: from ${formatMoney(DELIVERY_RATE.minPesewas)}, depending on where it goes. Your exact fee and arrival date are shown before you pay.` },
     { Icon: Wallet, title: "Mobile Money, card or pay on delivery", text: "MTN MoMo, Telecel Cash, AirtelTigo Money, Visa and Mastercard." },
   ];
   return (

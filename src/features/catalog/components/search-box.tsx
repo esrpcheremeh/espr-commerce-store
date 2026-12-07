@@ -2,7 +2,7 @@
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Search } from "lucide-react";
-import { formatGhs } from "@/lib/money/format";
+import { formatMoney } from "@/lib/money/format";
 import { cn } from "@/lib/cn";
 
 type Suggestion = { slug: string; name: string; categoryName: string; pricePesewas: string };
@@ -121,7 +121,7 @@ export function SearchBox({ defaultValue = "", className, autoFocus, size = "md"
                   <span className="block truncate font-medium text-navy">{item.name}</span>
                   <span className="block truncate text-xs text-muted">{item.categoryName}</span>
                 </span>
-                <span className="shrink-0 font-semibold text-ink">{formatGhs(item.pricePesewas)}</span>
+                <span className="shrink-0 font-semibold text-ink">{formatMoney(item.pricePesewas)}</span>
               </li>
             ))
           )}

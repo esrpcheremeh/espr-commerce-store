@@ -1,9 +1,14 @@
-/** Ghana defaults, centralised (FOLDER_STRUCTURE.md §6). Nothing else hardcodes country logic. */
-export const LOCALE = "en-GH";
-export const CURRENCY = "GHS";
-export const TIME_ZONE = "Africa/Accra";
-export const COUNTRY_CODE = "GH";
-export const PHONE_PREFIX = "+233";
+import { MARKET } from "./market";
+
+/**
+ * Locale defaults, centralised (FOLDER_STRUCTURE.md §6) and taken from the active market
+ * (src/config/market.ts). Nothing else hardcodes country logic. Ghana reference lists follow.
+ */
+export const LOCALE = MARKET.lang;
+export const CURRENCY = MARKET.currency;
+export const TIME_ZONE = MARKET.timeZone;
+export const COUNTRY_CODE = MARKET.countryCode;
+export const PHONE_PREFIX = MARKET.phone.prefix;
 
 /** Ghana's 16 administrative regions. */
 export const GHANA_REGIONS = [

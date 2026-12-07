@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
 import { AdminPageHeader } from "@/components/shared/admin-page";
-import { formatGhs } from "@/lib/money/format";
+import { formatMoney } from "@/lib/money/format";
 import { formatAccraDate } from "@/lib/time/format";
 import { OrderStatusBadge } from "@/features/orders/components/order-status-badge";
 import { getAdminOrder } from "@/features/orders/server/admin-orders";
@@ -31,16 +31,16 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
             <ul className="divide-y divide-line">
               {o.items.map((it) => (
                 <li key={it.sku} className="flex justify-between gap-3 py-3 text-sm">
-                  <span className="min-w-0"><span className="font-medium text-navy">{it.name}</span><span className="block text-muted">{it.variant} · {it.sku} · {it.qty} × {formatGhs(it.unitPesewas)}</span></span>
-                  <span className="font-semibold tabular-nums">{formatGhs(it.linePesewas)}</span>
+                  <span className="min-w-0"><span className="font-medium text-navy">{it.name}</span><span className="block text-muted">{it.variant} · {it.sku} · {it.qty} × {formatMoney(it.unitPesewas)}</span></span>
+                  <span className="font-semibold tabular-nums">{formatMoney(it.linePesewas)}</span>
                 </li>
               ))}
             </ul>
             <dl className="mt-3 space-y-1 border-t border-line pt-3 text-sm">
-              <div className="flex justify-between"><dt>Subtotal</dt><dd className="tabular-nums">{formatGhs(o.subtotalPesewas)}</dd></div>
-              <div className="flex justify-between"><dt>Delivery</dt><dd className="tabular-nums">{formatGhs(o.deliveryPesewas)}</dd></div>
-              {o.discountPesewas !== "0" ? <div className="flex justify-between"><dt>Discount</dt><dd className="tabular-nums">-{formatGhs(o.discountPesewas)}</dd></div> : null}
-              <div className="flex justify-between text-base font-bold"><dt>Total</dt><dd className="tabular-nums">{formatGhs(o.totalPesewas)}</dd></div>
+              <div className="flex justify-between"><dt>Subtotal</dt><dd className="tabular-nums">{formatMoney(o.subtotalPesewas)}</dd></div>
+              <div className="flex justify-between"><dt>Delivery</dt><dd className="tabular-nums">{formatMoney(o.deliveryPesewas)}</dd></div>
+              {o.discountPesewas !== "0" ? <div className="flex justify-between"><dt>Discount</dt><dd className="tabular-nums">-{formatMoney(o.discountPesewas)}</dd></div> : null}
+              <div className="flex justify-between text-base font-bold"><dt>Total</dt><dd className="tabular-nums">{formatMoney(o.totalPesewas)}</dd></div>
             </dl>
           </CardContent>
         </Card>
@@ -56,7 +56,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
             <CardHeader><CardTitle>Payments</CardTitle></CardHeader>
             <CardContent className="text-sm">
               {o.payments.length ? (
-                <ul className="space-y-2">{o.payments.map((p, i) => <li key={i} className="flex justify-between gap-2"><span>{p.type} · {p.provider} · {p.method} <Badge>{p.status}</Badge></span><span className="tabular-nums">{formatGhs(p.amountPesewas)}</span></li>)}</ul>
+                <ul className="space-y-2">{o.payments.map((p, i) => <li key={i} className="flex justify-between gap-2"><span>{p.type} · {p.provider} · {p.method} <Badge>{p.status}</Badge></span><span className="tabular-nums">{formatMoney(p.amountPesewas)}</span></li>)}</ul>
               ) : <p className="text-muted">No payment recorded.</p>}
             </CardContent>
           </Card>

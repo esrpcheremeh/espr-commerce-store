@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { formatGhs } from "@/lib/money/format";
+import { formatMoney } from "@/lib/money/format";
 import { formatAccraDate } from "@/lib/time/format";
 import { OrderStatusBadge } from "@/features/orders/components/order-status-badge";
 import { CUSTOMER_STATUS_LABEL, asOrderStatus } from "@/features/orders/status";
@@ -35,15 +35,15 @@ export default async function MyOrderPage({ params }: { params: Promise<{ id: st
               {lines.map((l) => (
                 <li key={`${l.sku}-${l.variant_name}`} className="flex justify-between gap-3 py-3 text-sm">
                   <span className="min-w-0"><span className="font-medium text-navy">{l.product_name}</span><span className="block text-muted">{l.variant_name} × {l.quantity}</span></span>
-                  <span className="font-semibold">{formatGhs(l.line_total_pesewas ?? 0)}</span>
+                  <span className="font-semibold">{formatMoney(l.line_total_pesewas ?? 0)}</span>
                 </li>
               ))}
             </ul>
             <dl className="mt-3 space-y-1 border-t border-line pt-3 text-sm">
-              <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatGhs(head.subtotal_pesewas ?? 0)}</dd></div>
-              <div className="flex justify-between"><dt>Delivery</dt><dd>{formatGhs(head.delivery_fee_pesewas ?? 0)}</dd></div>
-              {head.discount_pesewas ? <div className="flex justify-between"><dt>Discount</dt><dd>-{formatGhs(head.discount_pesewas)}</dd></div> : null}
-              <div className="flex justify-between text-base font-bold"><dt>Total</dt><dd>{formatGhs(head.total_pesewas ?? 0)}</dd></div>
+              <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatMoney(head.subtotal_pesewas ?? 0)}</dd></div>
+              <div className="flex justify-between"><dt>Delivery</dt><dd>{formatMoney(head.delivery_fee_pesewas ?? 0)}</dd></div>
+              {head.discount_pesewas ? <div className="flex justify-between"><dt>Discount</dt><dd>-{formatMoney(head.discount_pesewas)}</dd></div> : null}
+              <div className="flex justify-between text-base font-bold"><dt>Total</dt><dd>{formatMoney(head.total_pesewas ?? 0)}</dd></div>
             </dl>
           </CardContent>
         </Card>

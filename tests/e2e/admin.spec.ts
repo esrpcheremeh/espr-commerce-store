@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { MARKET } from "../../src/config/market";
 
 test("admin preview is clearly labelled and read-only", async ({ page }) => {
   await page.goto("/admin");
@@ -10,9 +11,9 @@ test("admin preview is clearly labelled and read-only", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Create product" })).toBeDisabled();
   await page.getByLabel("Name", { exact: true }).fill("Test Kettle 1.7 L");
   await expect(page.getByLabel("URL slug")).toHaveValue("test-kettle-1-7-l");
-  await page.getByLabel("Price (GH₵)").fill("12.345");
+  await page.getByLabel(`Price (${MARKET.currencySymbol})`).fill("12.345");
   await page.getByRole("button", { name: "Check details" }).click();
-  await expect(page.getByText("Enter a price in cedis")).toBeVisible();
+  await expect(page.getByText(`Enter a price in ${MARKET.currencyName}`)).toBeVisible();
 });
 
 test("orders can be filtered and opened", async ({ page }) => {

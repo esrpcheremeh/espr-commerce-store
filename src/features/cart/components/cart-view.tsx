@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
-import { formatGhs, lineTotal } from "@/lib/money/format";
+import { formatMoney, lineTotal } from "@/lib/money/format";
 import { MAX_LINE_QUANTITY } from "../cart-model";
 import { useCartCheck } from "../use-cart-check";
 
@@ -38,8 +38,8 @@ export function CartView() {
             <li key={l.variantId} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
               <div className="min-w-0 flex-1">
                 <Link href={`/products/${l.productSlug}`} className="font-semibold text-navy hover:underline">{l.productName}</Link>
-                <p className="text-sm text-muted">{l.variantName} · {formatGhs(l.pricePesewas)} each</p>
-                {l.status === "price-changed" && l.previousPricePesewas ? <p className="text-xs font-medium text-warning">Price changed from {formatGhs(l.previousPricePesewas)}</p> : null}
+                <p className="text-sm text-muted">{l.variantName} · {formatMoney(l.pricePesewas)} each</p>
+                {l.status === "price-changed" && l.previousPricePesewas ? <p className="text-xs font-medium text-warning">Price changed from {formatMoney(l.previousPricePesewas)}</p> : null}
                 {l.status === "out-of-stock" ? <p className="text-xs font-medium text-danger">Out of stock: not included in the total</p> : null}
                 {l.status === "unavailable" ? <p className="text-xs font-medium text-danger">No longer available: please remove</p> : null}
               </div>
@@ -49,7 +49,7 @@ export function CartView() {
                   <output className="w-9 text-center font-semibold" aria-live="polite">{l.quantity}</output>
                   <button type="button" className="inline-flex size-11 items-center justify-center text-navy disabled:opacity-40" onClick={() => setQuantity(l.variantId, l.quantity + 1)} disabled={l.quantity >= MAX_LINE_QUANTITY} aria-label="Increase quantity"><Plus className="size-4" /></button>
                 </div>
-                <p className="w-28 text-right font-bold">{formatGhs(lineTotal(l.pricePesewas, l.quantity))}</p>
+                <p className="w-28 text-right font-bold">{formatMoney(lineTotal(l.pricePesewas, l.quantity))}</p>
                 <Button variant="ghost" size="icon" onClick={() => remove(l.variantId)} aria-label={`Remove ${l.productName}`}><Trash2 /></Button>
               </div>
             </li>
@@ -60,7 +60,7 @@ export function CartView() {
       <aside aria-labelledby="summary" className="rounded-lg border border-line bg-canvas p-5 lg:sticky lg:top-24">
         <h2 id="summary" className="text-lg font-bold">Order summary</h2>
         <dl className="mt-4 space-y-2 text-sm">
-          <div className="flex justify-between"><dt>Subtotal</dt><dd className="font-semibold">{check === "loading" ? <Loader2 aria-label="Checking prices" className="size-4 animate-spin" /> : formatGhs(subtotal)}</dd></div>
+          <div className="flex justify-between"><dt>Subtotal</dt><dd className="font-semibold">{check === "loading" ? <Loader2 aria-label="Checking prices" className="size-4 animate-spin" /> : formatMoney(subtotal)}</dd></div>
           <div className="flex justify-between"><dt>Delivery</dt><dd className="text-muted">Added at checkout</dd></div>
         </dl>
         <p className="mt-2 text-xs text-muted">At checkout you choose where to deliver. The delivery fee depends on the distance, like a ride fare.</p>

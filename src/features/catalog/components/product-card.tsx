@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { CatalogProduct } from "../types";
 import { cardPrice } from "../types";
 import { ProductImage } from "./product-image";
-import { formatGhs } from "@/lib/money/format";
+import { formatMoney } from "@/lib/money/format";
 import { cn } from "@/lib/cn";
 import { AddToCartButton } from "@/features/cart/components/add-to-cart-button";
 import { SaveButton } from "@/features/saved/components/save-button";
@@ -32,8 +32,8 @@ export function ProductCard({ product, priority, className, quickView }: { produ
         </h3>
         <p className="mt-1.5 flex flex-wrap items-baseline gap-x-2">
           {multiPrice ? <span className="text-xs font-medium text-muted">from</span> : null}
-          <span className="text-base font-bold text-ink md:text-lg">{formatGhs(pricePesewas)}</span>
-          {comparePesewas ? <s className="text-xs text-muted"><span className="sr-only">Was </span>{formatGhs(comparePesewas)}</s> : null}
+          <span className="text-base font-bold text-ink md:text-lg">{formatMoney(pricePesewas)}</span>
+          {comparePesewas ? <s className="text-xs text-muted"><span className="sr-only">Was </span>{formatMoney(comparePesewas)}</s> : null}
         </p>
         <div className="mt-auto pt-3"><AddToCartButton product={product} /></div>
       </div>

@@ -4,6 +4,7 @@ import { AdminPageHeader, TableFrame } from "@/components/shared/admin-page";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { listSettings } from "@/features/settings/server/settings";
 import { CURRENCY, TIME_ZONE } from "@/config/locale";
+import { MARKET } from "@/config/market";
 import { getAdminContext } from "@/server/auth/viewer";
 
 export const metadata = { title: "Settings" };
@@ -27,7 +28,7 @@ export default async function AdminSettingsPage() {
           <CardHeader><CardTitle>Store defaults</CardTitle></CardHeader>
           <CardContent>
             <dl className="divide-y divide-line text-sm">
-              {[["Country", "Ghana"], ["Currency", `${CURRENCY} (Ghana cedi), stored in pesewas`], ["Time zone", TIME_ZONE], ["Payment provider", "Paystack (not yet connected)"]].map(([k, v]) => (
+              {[["Country", MARKET.country], ["Currency", `${CURRENCY} (${MARKET.currencyLongName}), stored in minor units`], ["Time zone", TIME_ZONE], ["Payment provider", MARKET.id === "gh" ? "Paystack (not yet connected)" : "Not chosen yet"]].map(([k, v]) => (
                 <div key={k} className="flex justify-between gap-3 py-2"><dt className="text-muted">{k}</dt><dd className="text-right font-medium">{v}</dd></div>
               ))}
             </dl>

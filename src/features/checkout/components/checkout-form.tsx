@@ -9,26 +9,35 @@ import { Notice } from "@/components/ui/notice";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
 import { cn } from "@/lib/cn";
-import { formatGhs, lineTotal } from "@/lib/money/format";
+import { formatMoney, lineTotal } from "@/lib/money/format";
 import { useCartCheck } from "@/features/cart/use-cart-check";
 import { LocationSearch } from "@/features/delivery/components/location-search";
 import { deliveryPoint, formatLocation, normaliseDigitalAddress, quoteFor } from "@/features/delivery/location";
 import { useDeliveryLocation } from "@/features/delivery/use-delivery-location";
 import { createOrder, formatGhanaPhone, momoNetwork, normaliseGhanaPhone, orderTotals, type PaymentMethod } from "@/features/orders/local-orders";
+import { formatPhone, normalisePhone } from "@/lib/phone";
+import { validateUsAddress, type UsAddress, type UsAddressErrors } from "@/features/delivery/us-address";
+import { UsAddressFields } from "./us-address-fields";
 import { useLocalOrders } from "@/features/orders/use-local-orders";
 import { ordersClient, placeDbOrder } from "@/features/orders/db-orders";
 import { useOrders } from "@/features/orders/use-orders";
 import { trackAd } from "@/features/marketing/ads";
 import { saveWhatsAppOptIn } from "@/features/marketing/whatsapp-optin";
 import { SITE } from "@/config/site";
+import { MARKET } from "@/config/market";
 
-const METHODS: { id: PaymentMethod; label: string; hint: string; Icon: typeof Smartphone }[] = [
+const ALL_METHODS: { id: PaymentMethod; label: string; hint: string; Icon: typeof Smartphone }[] = [
   { id: "momo", label: "Mobile Money", hint: "MTN, Telecel or AirtelTigo", Icon: Smartphone },
-  { id: "card", label: "Card", hint: "Visa or Mastercard", Icon: CreditCard },
+  { id: "card", label: "Card", hint: MARKET.id === "us" ? "Visa, Mastercard, American Express or Discover" : "Visa or Mastercard", Icon: CreditCard },
   { id: "cod", label: "Pay on delivery", hint: "Cash or MoMo when it arrives", Icon: Banknote },
 ];
+/** Payment methods this market offers, in its order. */
+const METHODS = MARKET.payments.map((id) => ALL_METHODS.find((m) => m.id === id)!);
+/** US-style postal address (street, city, state, ZIP) instead of Ghana's place search. */
+const US = MARKET.address === "us-postal";
+const EMPTY_US_ADDRESS: UsAddress = { line1: "", line2: "", city: "", state: "", zip: "" };
 
-type Errors = Partial<Record<"place" | "name" | "phone" | "details" | "gps" | "momo", string>>;
+type Errors = Partial<Record<"place" | "name" | "phone" | "details" | "gps" | "momo", string>> & UsAddressErrors;
 type Stage = "form" | "paying";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -66,7 +75,9 @@ export function CheckoutForm() {
   const [remind, setRemind] = useState(false);
   const [details, setDetails] = useState("");
   const [gps, setGps] = useState("");
-  const [method, setMethod] = useState<PaymentMethod>("momo");
+  const [usAddress, setUsAddress] = useState<UsAddress>(EMPTY_US_ADDRESS);
+  const [notOpen, setNotOpen] = useState(false);
+  const [method, setMethod] = useState<PaymentMethod>(MARKET.payments[0]!);
   const [otherMomo, setOtherMomo] = useState(false);
   const [momo, setMomo] = useState("");
   const [errors, setErrors] = useState<Errors>({});
@@ -86,8 +97,8 @@ export function CheckoutForm() {
     setGps(location.digitalAddress ?? "");
     if (last) {
       setName(last.name);
-      setPhone(formatGhanaPhone(last.phone));
-      setMethod(last.payment.method);
+      if (normalisePhone(last.phone)) setPhone(formatPhone(last.phone));
+      if (MARKET.payments.includes(last.payment.method)) setMethod(last.payment.method);
     }
     /* eslint-enable react-hooks/set-state-in-effect */
   }, [hydrated, ordersReady, last, location]);
@@ -95,7 +106,7 @@ export function CheckoutForm() {
   const quote = quoteFor(location);
   const adItems = payable.map((l) => ({ id: l.productSlug, name: l.productName, pricePesewas: l.pricePesewas, quantity: l.quantity }));
   const { subtotal, delivery, total } = orderTotals(payable, location);
-  const phoneE164 = normaliseGhanaPhone(phone);
+  const phoneE164 = normalisePhone(phone);
 
   /** Optional WhatsApp permission. Saved as soon as it is given, so a reminder is possible if checkout is left; never blocks the order. */
   function saveReminder(subscribe: boolean, e164: string) {
@@ -125,11 +136,12 @@ export function CheckoutForm() {
 
   function validate(): Errors {
     const e: Errors = {};
-    if (!chosen) e.place = "Choose where we should deliver your order";
+    if (US) Object.assign(e, validateUsAddress(usAddress));
+    else if (!chosen) e.place = "Choose where we should deliver your order";
     if (name.trim().length < 2) e.name = "Enter the name of the person receiving the order";
-    if (!phoneE164) e.phone = "Enter a Ghana mobile number, e.g. 024 123 4567";
-    if (details.trim().length < 3) e.details = "Add a house number, street or landmark so the rider can find you";
-    if (gps.trim() && !normaliseDigitalAddress(gps)) e.gps = "Use the GhanaPost format, e.g. GA-183-8164, or leave it empty";
+    if (!phoneE164) e.phone = US ? `Enter a US phone number, e.g. ${MARKET.phone.example}` : `Enter a Ghana mobile number, e.g. ${MARKET.phone.example}`;
+    if (!US && details.trim().length < 3) e.details = "Add a house number, street or landmark so the rider can find you";
+    if (!US && gps.trim() && !normaliseDigitalAddress(gps)) e.gps = "Use the GhanaPost format, e.g. GA-183-8164, or leave it empty";
     if (method === "momo" && otherMomo && !normaliseGhanaPhone(momo)) e.momo = "Enter the Mobile Money number to charge";
     if (method === "momo" && momoE164 && !momoNetwork(momoE164)) e.momo = "This number is not on a Mobile Money network";
     return e;
@@ -145,6 +157,8 @@ export function CheckoutForm() {
       return;
     }
     if (check !== "ok") return;
+    // Orders for this market are not accepted by the database yet (docs/market-transition.md).
+    if (!MARKET.databaseReady) { setNotOpen(true); return; }
     const where = { ...location, ...deliveryPoint(location), details: details.trim(), digitalAddress: normaliseDigitalAddress(gps) ?? undefined };
     setSubmitError(null);
     setStage("paying");
@@ -191,16 +205,22 @@ export function CheckoutForm() {
     router.replace(`/track?order=${order.number}&new=1`);
   }
 
-  const payLabel = !chosen ? "Place order" : method === "cod" ? "Place order" : `Pay ${formatGhs(total)}`;
+  const payLabel = US || !chosen || method === "cod" ? "Place order" : `Pay ${formatMoney(total)}`;
   const invalid = (k: keyof Errors) => (errors[k] ? { "aria-invalid": true as const, "aria-describedby": `err-${k}` } : {});
 
   return (
     <form onSubmit={submit} noValidate className="grid gap-4 pb-24 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start lg:gap-6 lg:pb-0">
       <div className="min-w-0 space-y-4">
+        {notOpen ? <Notice tone="info" role="status" title="Online ordering opens soon">Thanks for your interest. We&apos;re not taking orders on the website yet, and nothing has been charged.</Notice> : null}
         {submitError ? <Notice tone="warning" role="alert" title={"Your order wasn't placed"}>{submitError} You haven&apos;t been charged.</Notice> : null}
         {check === "error" ? <Notice tone="warning" role="alert" title="We couldn't check current prices">Check your connection, then try again.</Notice> : null}
         {dropped.length ? <Notice tone="warning" role="status" title="Some items can't be ordered">{dropped.map((l) => l.productName).join(", ")}: out of stock or unavailable, not included.</Notice> : null}
 
+        {US ? (
+          <Section n={1} title="Shipping address">
+            <UsAddressFields value={usAddress} onChange={(next) => { setUsAddress(next); setNotOpen(false); }} errors={errors} />
+          </Section>
+        ) : (
         <Section n={1} title="Where should we deliver?" aside={!editingPlace && chosen ? <button type="button" onClick={() => setEditingPlace(true)} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent-700 hover:underline"><Pencil aria-hidden className="size-4" /> Change</button> : null}>
           {editingPlace || !chosen ? (
             <div className="mb-4">
@@ -214,7 +234,7 @@ export function CheckoutForm() {
               <div className="min-w-0 text-sm">
                 <p className="font-semibold text-navy">{formatLocation(location)}</p>
                 <p className="text-muted">
-                  Delivery {formatGhs(delivery)} · arrives in {quote.days[0]}–{quote.days[1]} days
+                  Delivery {formatMoney(delivery)} · arrives in {quote.days[0]}–{quote.days[1]} days
                 </p>
               </div>
             </div>
@@ -232,6 +252,7 @@ export function CheckoutForm() {
             </div>
           </div>
         </Section>
+        )}
 
         <Section n={2} title="Your details">
           <div className="grid gap-4 sm:grid-cols-2">
@@ -243,11 +264,12 @@ export function CheckoutForm() {
             <div>
               <Label htmlFor="phone">Phone number</Label>
               <div className="relative">
-                <span aria-hidden className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-muted">+233</span>
-                <Input id="phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} onBlur={() => { if (phoneE164) { setPhone(formatGhanaPhone(phoneE164)); if (remind) saveReminder(true, phoneE164); } }} autoComplete="tel-national" placeholder="024 123 4567" className="pl-14" maxLength={16} {...invalid("phone")} />
+                <span aria-hidden className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-muted">{MARKET.phone.prefix}</span>
+                <Input id="phone" type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value)} onBlur={() => { if (phoneE164) { setPhone(formatPhone(phoneE164)); if (remind) saveReminder(true, phoneE164); } }} autoComplete="tel-national" placeholder={MARKET.phone.placeholder} className={US ? "pl-9" : "pl-14"} maxLength={16} {...invalid("phone")} />
               </div>
-              {errors.phone ? <FieldError id="err-phone">{errors.phone}</FieldError> : <FieldHint>The rider calls this number on delivery.</FieldHint>}
+              {errors.phone ? <FieldError id="err-phone">{errors.phone}</FieldError> : <FieldHint>{US ? "For delivery updates about this order." : "The rider calls this number on delivery."}</FieldHint>}
             </div>
+            {MARKET.databaseReady ? (
             <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-line p-3 sm:col-span-2 has-focus-visible:ring-2 has-focus-visible:ring-navy">
               <input
                 type="checkbox"
@@ -260,13 +282,14 @@ export function CheckoutForm() {
                 <span className="block text-muted">Including a friendly reminder if I don&apos;t finish this order. Reply STOP any time.</span>
               </span>
             </label>
+            ) : null}
           </div>
         </Section>
 
         <Section n={3} title="Payment">
           <fieldset>
             <legend className="sr-only">Payment method</legend>
-            <div className="grid gap-2 sm:grid-cols-3">
+            <div className={cn("grid gap-2", METHODS.length > 1 && "sm:grid-cols-3")}>
               {METHODS.map(({ id, label, hint, Icon }) => (
                 <label key={id} className={cn("flex min-h-16 cursor-pointer items-center gap-3 rounded-lg border p-3 has-focus-visible:ring-2 has-focus-visible:ring-navy", method === id ? "border-navy bg-navy-50" : "border-line hover:border-navy/50")}>
                   <input type="radio" name="method" value={id} checked={method === id} onChange={() => setMethod(id)} className="sr-only" />
@@ -296,7 +319,7 @@ export function CheckoutForm() {
           ) : method === "card" ? (
             <p className="mt-4 rounded-lg bg-canvas p-3 text-sm">You&apos;ll confirm the payment on your bank&apos;s secure page. {SITE.shortName} never sees your card number.</p>
           ) : (
-            <p className="mt-4 rounded-lg bg-canvas p-3 text-sm">Pay {formatGhs(total)} in cash or Mobile Money when the rider arrives.</p>
+            <p className="mt-4 rounded-lg bg-canvas p-3 text-sm">Pay {formatMoney(total)} in cash or Mobile Money when the rider arrives.</p>
           )}
         </Section>
       </div>
@@ -307,17 +330,27 @@ export function CheckoutForm() {
           {payable.map((l) => (
             <li key={l.variantId} className="flex justify-between gap-3 py-2">
               <span className="min-w-0"><span className="block truncate font-medium text-ink">{l.productName}</span><span className="text-muted">{l.variantName} × {l.quantity}</span></span>
-              <span className="shrink-0 font-semibold">{formatGhs(lineTotal(l.pricePesewas, l.quantity))}</span>
+              <span className="shrink-0 font-semibold">{formatMoney(lineTotal(l.pricePesewas, l.quantity))}</span>
             </li>
           ))}
         </ul>
         <dl className="mt-3 space-y-2 border-t border-line pt-3 text-sm">
-          <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatGhs(subtotal)}</dd></div>
-          <div className="flex justify-between"><dt>Delivery{chosen ? <span className="text-muted"> to {location.place}</span> : null}</dt><dd>{chosen ? formatGhs(delivery) : <span className="text-muted">Choose address</span>}</dd></div>
-          <p className="text-xs text-muted">Priced by distance, like a ride fare.</p>
-          <div className="flex justify-between border-t border-line pt-2 text-base font-bold"><dt>Total</dt><dd data-testid="checkout-total">{formatGhs(chosen ? total : subtotal)}</dd></div>
+          <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatMoney(subtotal)}</dd></div>
+          {US ? (
+            <>
+              <div className="flex justify-between"><dt>Shipping</dt><dd className="text-muted">To be confirmed</dd></div>
+              <div className="flex justify-between"><dt>Sales tax</dt><dd className="text-muted">To be confirmed</dd></div>
+              <div className="flex justify-between border-t border-line pt-2 text-base font-bold"><dt>Estimated total</dt><dd data-testid="checkout-total">{formatMoney(subtotal)}</dd></div>
+            </>
+          ) : (
+            <>
+              <div className="flex justify-between"><dt>Delivery{chosen ? <span className="text-muted"> to {location.place}</span> : null}</dt><dd>{chosen ? formatMoney(delivery) : <span className="text-muted">Choose address</span>}</dd></div>
+              <p className="text-xs text-muted">Priced by distance, like a ride fare.</p>
+              <div className="flex justify-between border-t border-line pt-2 text-base font-bold"><dt>Total</dt><dd data-testid="checkout-total">{formatMoney(chosen ? total : subtotal)}</dd></div>
+            </>
+          )}
         </dl>
-        <p className="mt-4 text-xs text-muted">We&apos;re opening soon. You won&apos;t be charged for this order, and you can follow it step by step.</p>
+        <p className="mt-4 text-xs text-muted">{MARKET.databaseReady ? <>We&apos;re opening soon. You won&apos;t be charged for this order, and you can follow it step by step.</> : <>We&apos;re opening soon. Shipping and sales tax are added before you pay.</>}</p>
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-raised lg:static lg:mt-4 lg:border-0 lg:p-0 lg:shadow-none">
           <Button type="submit" size="lg" className="w-full" disabled={check !== "ok" || stage !== "form"}>
             <Lock aria-hidden /> {payLabel}

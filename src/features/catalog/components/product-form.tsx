@@ -5,7 +5,8 @@ import { Info, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FieldError, FieldHint, Input, Label, NativeSelect, Textarea } from "@/components/ui/input";
-import { formatGhs, parseCedisToPesewas } from "@/lib/money/format";
+import { formatMoney, parseMoneyToMinor } from "@/lib/money/format";
+import { MARKET } from "@/config/market";
 import { slugify } from "../slug";
 
 type Category = { id: string; name: string };
@@ -20,7 +21,7 @@ const Schema = z.object({
   description: z.string().max(4000),
   sku: z.string().trim().min(2, "Enter a SKU").max(64).regex(/^[A-Za-z0-9._-]+$/, "Letters, numbers, dot, dash or underscore"),
   variantName: z.string().trim().min(1, "Enter an option name, e.g. Standard").max(80),
-  price: z.string().refine((v) => (parseCedisToPesewas(v) ?? 0n) > 0n, "Enter a price in cedis, e.g. 125.50"),
+  price: z.string().refine((v) => (parseMoneyToMinor(v) ?? 0n) > 0n, `Enter a price in ${MARKET.currencyName}, e.g. 125.50`),
   threshold: z.string().regex(/^\d{1,5}$/, "Enter a whole number"),
 });
 
@@ -37,7 +38,7 @@ export function ProductForm({ categories, initial, mode }: { categories: Categor
   const [showErrors, setShowErrors] = useState(false);
   const result = useMemo(() => Schema.safeParse(values), [values]);
   const errors = showErrors && !result.success ? Object.fromEntries(result.error.issues.map((i) => [i.path[0], i.message])) as Record<string, string> : {};
-  const pesewas = parseCedisToPesewas(values.price);
+  const pesewas = parseMoneyToMinor(values.price);
 
   const set = (k: keyof ProductFormValues) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const v = e.target.value;
@@ -82,7 +83,7 @@ export function ProductForm({ categories, initial, mode }: { categories: Categor
           <CardContent className="grid gap-4 md:grid-cols-2">
             {field("variantName", "Option name", <Input {...aria("variantName")} value={values.variantName} onChange={set("variantName")} />, "e.g. Standard, 1.8 L, Size L")}
             {field("sku", "SKU", <Input {...aria("sku")} value={values.sku} onChange={set("sku")} autoCapitalize="characters" />)}
-            {field("price", "Price (GH₵)", <Input {...aria("price")} inputMode="decimal" value={values.price} onChange={set("price")} placeholder="0.00" />, pesewas ? `Customers see ${formatGhs(pesewas)}` : "Ghana cedis, up to 2 decimal places")}
+            {field("price", `Price (${MARKET.currencySymbol})`, <Input {...aria("price")} inputMode="decimal" value={values.price} onChange={set("price")} placeholder="0.00" />, pesewas ? `Customers see ${formatMoney(pesewas)}` : `${MARKET.currencyLongName}, up to 2 decimal places`)}
             {field("threshold", "Low-stock alert at", <Input {...aria("threshold")} inputMode="numeric" value={values.threshold} onChange={set("threshold")} />, "Stock levels change only through recorded stock movements (Inventory).")}
           </CardContent>
         </Card>

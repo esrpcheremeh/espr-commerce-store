@@ -9,12 +9,13 @@ import { Notice } from "@/components/ui/notice";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
 import { cn } from "@/lib/cn";
-import { formatGhs, lineTotal } from "@/lib/money/format";
+import { formatMoney, lineTotal } from "@/lib/money/format";
 import { formatAccraDate } from "@/lib/time/format";
 import { useHydrated } from "@/features/cart/use-cart";
 import { formatLocation } from "@/features/delivery/location";
 import { CUSTOMER_STATUS_LABEL } from "../status";
-import { formatGhanaPhone, orderKey, orderProgress, PAYMENT_LABEL, type LocalOrder } from "../local-orders";
+import { orderKey, orderProgress, PAYMENT_LABEL, type LocalOrder } from "../local-orders";
+import { formatPhone } from "@/lib/phone";
 import { useNow } from "../use-local-orders";
 import { useOrders } from "../use-orders";
 import { OrderStatusBadge } from "./order-status-badge";
@@ -77,7 +78,7 @@ export function OrderList({ empty }: { empty?: React.ReactNode }) {
                 </div>
                 <div className="flex flex-col items-end gap-1">
                   {p ? <OrderStatusBadge status={p.status} /> : null}
-                  <span className="text-sm font-bold">{formatGhs(o.totalPesewas)}</span>
+                  <span className="text-sm font-bold">{formatMoney(o.totalPesewas)}</span>
                 </div>
                 <ChevronRight aria-hidden className="size-4 shrink-0 text-muted" />
               </Link>
@@ -119,7 +120,7 @@ function OrderDetail({ number, isNew }: { number: string; isNew: boolean }) {
       <Link href="/track" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-navy hover:underline print:hidden"><ArrowLeft aria-hidden className="size-4" /> All orders</Link>
       {isNew && p.status !== "cancelled" ? (
         <Notice tone="success" role="status" title={`Thank you, ${first}! Your order is confirmed.`}>
-          Order #{order.number}. {order.payment.method === "cod" ? `Pay ${formatGhs(order.totalPesewas)} when it arrives.` : `${formatGhs(order.totalPesewas)} paid by ${PAYMENT_LABEL[order.payment.method]}.`} Follow each step below.
+          Order #{order.number}. {order.payment.method === "cod" ? `Pay ${formatMoney(order.totalPesewas)} when it arrives.` : `${formatMoney(order.totalPesewas)} paid by ${PAYMENT_LABEL[order.payment.method]}.`} Follow each step below.
         </Notice>
       ) : null}
 
@@ -130,7 +131,7 @@ function OrderDetail({ number, isNew }: { number: string; isNew: boolean }) {
               <p className="text-sm text-muted">Order #{order.number}</p>
               <h2 id="progress" className="text-xl font-bold md:text-2xl">{CUSTOMER_STATUS_LABEL[p.status]}</h2>
               {p.status === "cancelled" ? (
-                <p className="text-sm text-muted">{p.payment === "refunded" ? `Refund of ${formatGhs(order.totalPesewas)} issued to your ${PAYMENT_LABEL[order.payment.method]}.` : "Nothing was charged."}</p>
+                <p className="text-sm text-muted">{p.payment === "refunded" ? `Refund of ${formatMoney(order.totalPesewas)} issued to your ${PAYMENT_LABEL[order.payment.method]}.` : "Nothing was charged."}</p>
               ) : p.status === "delivered" ? (
                 <p className="text-sm text-muted">Delivered to {order.location.place}. Enjoy!</p>
               ) : (
@@ -170,7 +171,7 @@ function OrderDetail({ number, isNew }: { number: string; isNew: boolean }) {
               <span className="block">{order.location.details}</span>
               <span className="block">{formatLocation(order.location)}</span>
               {order.location.digitalAddress ? <span className="block">GhanaPost GPS: {order.location.digitalAddress}</span> : null}
-              <span className="block">{formatGhanaPhone(order.phone)}</span>
+              <span className="block">{formatPhone(order.phone)}</span>
             </address>
           </section>
           <Receipt order={order} paymentState={p.payment} />
@@ -195,14 +196,14 @@ function Receipt({ order, paymentState }: { order: LocalOrder; paymentState: Ret
         {order.lines.map((l) => (
           <li key={l.variantId} className="flex justify-between gap-3 py-2">
             <span className="min-w-0">{l.productSlug ? <Link href={`/products/${l.productSlug}`} className="block truncate font-medium text-ink hover:underline">{l.productName}</Link> : <span className="block truncate font-medium text-ink">{l.productName}</span>}<span className="text-muted">{l.variantName} × {l.quantity}</span></span>
-            <span className="shrink-0">{formatGhs(lineTotal(l.pricePesewas, l.quantity))}</span>
+            <span className="shrink-0">{formatMoney(lineTotal(l.pricePesewas, l.quantity))}</span>
           </li>
         ))}
       </ul>
       <dl className="mt-2 space-y-1.5 border-t border-line pt-2">
-        <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatGhs(order.subtotalPesewas)}</dd></div>
-        <div className="flex justify-between"><dt>Delivery</dt><dd>{formatGhs(order.deliveryPesewas)}</dd></div>
-        <div className="flex justify-between text-base font-bold"><dt>Total</dt><dd>{formatGhs(order.totalPesewas)}</dd></div>
+        <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatMoney(order.subtotalPesewas)}</dd></div>
+        <div className="flex justify-between"><dt>Delivery</dt><dd>{formatMoney(order.deliveryPesewas)}</dd></div>
+        <div className="flex justify-between text-base font-bold"><dt>Total</dt><dd>{formatMoney(order.totalPesewas)}</dd></div>
         <div className="flex justify-between border-t border-line pt-1.5"><dt>Payment</dt><dd className="text-right">{PAYMENT_LABEL[order.payment.method]}{order.payment.network ? ` · ${order.payment.network}` : ""}</dd></div>
         <div className="flex justify-between"><dt>Status</dt><dd className="font-semibold">{paid}</dd></div>
         {order.payment.reference ? <div className="flex justify-between text-xs text-muted"><dt>Reference</dt><dd>{order.payment.reference}</dd></div> : null}

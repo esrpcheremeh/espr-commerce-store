@@ -5,7 +5,7 @@ import { AdminPageHeader, TableFrame } from "@/components/shared/admin-page";
 import { AdminSearch } from "@/components/shared/admin-search";
 import { EmptyState } from "@/components/shared/empty-state";
 import { FilterTabs } from "@/components/shared/filter-tabs";
-import { formatGhs } from "@/lib/money/format";
+import { formatMoney } from "@/lib/money/format";
 import { formatAccraDate } from "@/lib/time/format";
 import { getInventory, getRecentMovements } from "@/features/inventory/server/inventory";
 import { getAdminContext } from "@/server/auth/viewer";
@@ -37,7 +37,7 @@ export default async function AdminInventoryPage({ searchParams }: { searchParam
                 <td className="text-right font-semibold tabular-nums">{r.stock}</td>
                 <td className="text-right tabular-nums text-muted">{r.threshold}</td>
                 <td>{r.stock === 0 ? <Badge tone="danger">Out of stock</Badge> : r.stock <= r.threshold ? <Badge tone="warning">Low</Badge> : <Badge tone="success">OK</Badge>}</td>
-                <td className="text-right tabular-nums">{formatGhs(r.pricePesewas)}</td>
+                <td className="text-right tabular-nums">{formatMoney(r.pricePesewas)}</td>
               </tr>
             ))}
           </tbody>

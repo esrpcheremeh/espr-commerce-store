@@ -3,7 +3,7 @@ import { AdminPageHeader, TableFrame } from "@/components/shared/admin-page";
 import { AdminSearch } from "@/components/shared/admin-search";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Pagination } from "@/components/shared/pagination";
-import { formatGhs } from "@/lib/money/format";
+import { formatMoney } from "@/lib/money/format";
 import { formatAccraDate } from "@/lib/time/format";
 import { listCustomers } from "@/features/customers/server/admin-customers";
 import { getAdminContext } from "@/server/auth/viewer";
@@ -31,7 +31,7 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
                   <td className="text-muted">{c.phone ?? "—"}</td>
                   <td className="whitespace-nowrap text-muted">{formatAccraDate(c.joined)}</td>
                   <td className="text-right tabular-nums">{c.deliveredOrders}</td>
-                  <td className="text-right tabular-nums">{formatGhs(c.deliveredValuePesewas)}</td>
+                  <td className="text-right tabular-nums">{formatMoney(c.deliveredValuePesewas)}</td>
                   <td className="whitespace-nowrap text-muted">{c.lastOrderAt ? formatAccraDate(c.lastOrderAt) : "—"}</td>
                 </tr>
               ))}

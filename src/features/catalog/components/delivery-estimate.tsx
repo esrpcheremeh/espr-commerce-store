@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { MapPin, Truck } from "lucide-react";
-import { formatGhs } from "@/lib/money/format";
+import { formatMoney } from "@/lib/money/format";
 import { useDeliveryLocation } from "@/features/delivery/use-delivery-location";
 import { quoteFor, shortLocation } from "@/features/delivery/location";
 import { LocationSearch } from "@/features/delivery/components/location-search";
@@ -24,7 +24,7 @@ export function DeliveryEstimate() {
             <>
               <p className="font-semibold text-navy">Delivery to {shortLocation(location)}</p>
               <p className="text-muted">
-                Arrives in {quote.days[0]}–{quote.days[1]} days · <span className="font-medium text-ink">{formatGhs(String(quote.feePesewas))}</span> delivery
+                Arrives in {quote.days[0]}–{quote.days[1]} days · <span className="font-medium text-ink">{formatMoney(String(quote.feePesewas))}</span> delivery
               </p>
             </>
           ) : (

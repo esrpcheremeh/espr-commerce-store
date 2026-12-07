@@ -3,8 +3,9 @@ import { cn } from "@/lib/cn";
 import { MARKET } from "@/config/market";
 
 /**
- * Store promises from the approved home-page design. The returns window is a business policy:
- * the owner must confirm it (and publish the policy) before launch. See docs/handoffs/STATUS.md.
+ * Store promises from the approved home-page design. Delivery area and the returns window are
+ * business policies from the market config; a promise the owner has not confirmed (null) shows
+ * its title only. See docs/market-transition.md.
  */
 const PROMISES = [
   { Icon: Truck, title: "Fast Delivery", text: MARKET.promises.delivery },
@@ -21,7 +22,7 @@ export function TrustStrip({ className }: { className?: string }) {
           <Icon aria-hidden className="size-6 shrink-0 text-accent-600 md:size-8" strokeWidth={1.6} />
           <span className="min-w-0">
             <span className="block text-[0.6875rem] leading-tight font-semibold text-navy sm:text-xs md:text-sm">{title}</span>
-            <span className="hidden text-xs text-muted sm:block">{text}</span>
+            {text ? <span className="hidden text-xs text-muted sm:block">{text}</span> : null}
           </span>
         </li>
       ))}

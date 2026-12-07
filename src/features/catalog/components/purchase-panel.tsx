@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Check, Minus, Plus, ShoppingBag, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
-import { formatGhs } from "@/lib/money/format";
+import { formatMoney } from "@/lib/money/format";
 import { MAX_LINE_QUANTITY } from "@/features/cart/cart-model";
 import { useCart } from "@/features/cart/use-cart";
 import { trackAd } from "@/features/marketing/ads";
@@ -13,6 +13,7 @@ import type { CatalogProduct } from "../types";
 import { optionGroups, selectionOf, valueAvailable, variantFor, type Selection } from "../options";
 import { StockBadge } from "./stock-badge";
 import { DeliveryEstimate } from "./delivery-estimate";
+import { MARKET } from "@/config/market";
 
 /**
  * Price, stock, delivery, options and the buy actions. Options come from the variants in the
@@ -48,12 +49,12 @@ export function PurchasePanel({ product, compact = false }: { product: CatalogPr
   return (
     <div className={cn("space-y-4", !compact && "md:space-y-5")}>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <p className="text-2xl font-bold text-ink md:text-3xl">{formatGhs(variant.pricePesewas)}</p>
-        {compare ? <s className="text-base text-muted"><span className="sr-only">Was </span>{formatGhs(compare)}</s> : null}
+        <p className="text-2xl font-bold text-ink md:text-3xl">{formatMoney(variant.pricePesewas)}</p>
+        {compare ? <s className="text-base text-muted"><span className="sr-only">Was </span>{formatMoney(compare)}</s> : null}
         <StockBadge inStock={variant.inStock} />
       </div>
 
-      {!compact ? <DeliveryEstimate /> : null}
+      {!compact && MARKET.address === "gh-place" ? <DeliveryEstimate /> : null}
 
       {groups.map((g) => (
         <fieldset key={g.name}>

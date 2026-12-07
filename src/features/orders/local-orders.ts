@@ -40,18 +40,7 @@ export const PAYMENT_LABEL: Record<PaymentMethod, string> = {
   cod: "Pay on delivery",
 };
 
-/** "024 123 4567", "0241234567", "+233 24 123 4567" → "+233241234567"; null if not a Ghana mobile number. */
-export function normaliseGhanaPhone(input: string): string | null {
-  let d = input.replace(/\D/g, "");
-  if (d.startsWith("233")) d = d.slice(3);
-  if (d.startsWith("0")) d = d.slice(1);
-  return /^[2-5]\d{8}$/.test(d) ? `+233${d}` : null;
-}
-
-export function formatGhanaPhone(e164: string): string {
-  const d = e164.replace(/^\+233/, "0");
-  return `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}`;
-}
+export { formatGhanaPhone, normaliseGhanaPhone } from "@/lib/phone";
 
 /** Mobile Money network from the number's prefix. */
 export function momoNetwork(e164: string): MomoNetwork | null {

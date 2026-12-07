@@ -4,7 +4,7 @@ import { AdminPageHeader } from "@/components/shared/admin-page";
 import { EmptyState } from "@/components/shared/empty-state";
 import { cn } from "@/lib/cn";
 import { formatAccraDate } from "@/lib/time/format";
-import { formatGhanaPhone } from "@/features/orders/local-orders";
+import { formatPhone } from "@/lib/phone";
 import { listReminderContacts, type ReminderFilter } from "@/features/marketing/server/admin-reminders";
 import { reminderMessage, whatsappSendUrl } from "@/features/marketing/reminders";
 import { ReminderActions } from "@/features/marketing/components/reminder-actions";
@@ -47,7 +47,7 @@ export default async function AdminMarketingPage({ searchParams }: { searchParam
             <li key={c.id} className="rounded-xl border border-line bg-surface p-4 shadow-card">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <p className="font-semibold text-navy">{c.name || "No name given"} · <span className="font-normal text-ink">{formatGhanaPhone(c.phone)}</span></p>
+                  <p className="font-semibold text-navy">{c.name || "No name given"} · <span className="font-normal text-ink">{formatPhone(c.phone)}</span></p>
                   <p className="text-sm text-muted">
                     {c.source === "checkout" ? `Ticked at checkout ${formatAccraDate(c.checkoutStartedAt ?? c.consentedAt)}` : `Joined WhatsApp deals ${formatAccraDate(c.consentedAt)}`}
                     {c.lastContactedAt ? ` · Last message ${formatAccraDate(c.lastContactedAt)}` : " · Not messaged yet"}

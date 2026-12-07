@@ -7,6 +7,7 @@ import { FieldError, Input, Label } from "@/components/ui/input";
 import { WhatsAppIcon } from "@/components/shared/whatsapp-icon";
 import { normaliseGhanaPhone } from "@/features/orders/local-orders";
 import { saveWhatsAppOptIn } from "../whatsapp-optin";
+import { MARKET } from "@/config/market";
 
 /** "Get deals on WhatsApp": a short, optional sign-up above the footer. Hidden during checkout. */
 export function DealsSignup() {
@@ -14,7 +15,8 @@ export function DealsSignup() {
   const [phone, setPhone] = useState("");
   const [state, setState] = useState<"idle" | "saving" | "done">("idle");
   const [error, setError] = useState("");
-  if (path?.startsWith("/checkout")) return null;
+  // Hidden during checkout, and in a market the database does not accept numbers for yet.
+  if (path?.startsWith("/checkout") || !MARKET.databaseReady) return null;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();

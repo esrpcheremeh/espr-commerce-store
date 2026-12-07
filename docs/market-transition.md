@@ -28,7 +28,7 @@ Status: **plan for owner approval** (2026-12-07). Nothing here has been changed 
 
 | Area | Ghana today | Where | US change needed | Needs from owner |
 |---|---|---|---|---|
-| Currency and number format | GHS, `formatGhs`, `en-GH` | `src/lib/money/format.ts`; about 40 UI files call `formatGhs` | Format by market (USD `$1,234.56`, `en-US`). Allow USD in the DB currency check. | — |
+| Currency and number format | GHS, `en-GH` | `src/lib/money/format.ts` (`formatMoney`, by market) | **Done in code (step 2):** USD `$1,234.56`, `en-US`. Still needed: allow USD in the DB currency check (step 3). | — |
 | Product prices | Starter products in GHS | `products` / `product_variants` (`is_starter`) | Remove the starter products (existing one-click action) and publish real products priced in USD | **USD price list for real products** |
 | Address format | Place, city, 16 regions, GhanaPost GPS, landmark | `src/config/locale.ts`, `ghana-places.ts`, `features/delivery/*`, checkout, account addresses, `place_order` address validation | Street address, apt/suite, city, state (50 states + DC, plus territories if served), ZIP / ZIP+4. US address search. | States served; PO boxes allowed?; military (APO/FPO) addresses? |
 | Delivery pricing | Distance from Osu, Accra (`private.espr_delivery_fee`, `src/config/delivery.ts`) | config, SQL, PDP delivery card, checkout, shipping page | Shipping rates by method or zone, set by the owner or a carrier service. Replaces the distance formula for the US market. | **Shipping methods, carriers, rates and delivery times; free-shipping threshold, if any** |
@@ -43,12 +43,34 @@ Status: **plan for owner approval** (2026-12-07). Nothing here has been changed 
 
 ## Proposed sequence (one workflow at a time, each verified before the next)
 1. **Brand.** This PR. The Hug Choice identity is previewed on a branch, and production stays ESPR until the owner approves.
-2. **Market layer in code.** Add a US market to `src/config/market.ts`:
+2. **Market layer in code.** *Done 2026-12-07, behind `NEXT_PUBLIC_MARKET=us` (Ghana remains the default).* Add a US market to `src/config/market.ts`:
    - US address form with state and ZIP validation;
    - USD formatting;
    - US phone format.
 
    Behind configuration only; no production switch.
+
+   What it does in a US build:
+   - prices in dollars;
+   - US checkout: street, apt/suite, city, state (50 states + DC), ZIP or ZIP+4, US phone;
+   - card only;
+   - shipping and sales tax shown as "To be confirmed".
+
+   What is held back until the database accepts US data (`databaseReady: false`):
+   - placing an order (the customer sees "Online ordering opens soon");
+   - the WhatsApp sign-up;
+   - the Ghana delivery estimate on the product page.
+
+   Not yet adapted, because they need owner content (steps 6–7):
+   - policy pages and the product page "Shipping & Returns" tab;
+   - help, store details;
+   - account addresses.
+
+   The sample catalogue still holds cedi amounts, which a US build shows with a dollar sign. These are not prices and must be replaced by the owner's USD price list.
+
+   Defaults to confirm:
+   - time zone (Eastern until the owner confirms);
+   - card brands listed (Visa, Mastercard, American Express, Discover; depends on the provider).
 3. **Database (owner-approved migration).**
    - Allow USD in the currency checks.
    - Store the currency on every price.

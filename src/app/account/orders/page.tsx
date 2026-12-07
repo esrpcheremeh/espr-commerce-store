@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ChevronRight, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
-import { formatGhs } from "@/lib/money/format";
+import { formatMoney } from "@/lib/money/format";
 import { formatAccraDate } from "@/lib/time/format";
 import { OrderStatusBadge } from "@/features/orders/components/order-status-badge";
 import { OrderList } from "@/features/orders/components/orders-hub";
@@ -38,7 +38,7 @@ export default async function MyOrdersPage() {
             </div>
             <div className="flex flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-4">
               <OrderStatusBadge status={o.status} />
-              <span className="font-bold">{formatGhs(o.total_pesewas ?? 0)}</span>
+              <span className="font-bold">{formatMoney(o.total_pesewas ?? 0)}</span>
             </div>
             <ChevronRight aria-hidden className="size-4 text-muted" />
           </Link>

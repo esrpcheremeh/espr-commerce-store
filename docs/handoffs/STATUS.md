@@ -2,7 +2,7 @@
 
 Every agent reads this file before starting work and updates it in the same commit/PR as the work (rules: AGENTS.md "Coordination and handover"). Dates are UTC. If this file disagrees with the repository, open PRs or the live systems, stop and record the mismatch under "Contradictions" instead of guessing.
 
-Last updated: 2026-12-07 by Claude Code (cloud session, branch `claude/hugchoice-brand`)
+Last updated: 2026-12-07 by Claude Code (cloud session, branch `claude/us-market-layer`)
 
 ## Active work (claims)
 One row per agent task. Claim scope here and push **before** starting. Do not work inside another agent's claimed scope. A claim not updated for 3 days is stale: flag it under "Contradictions" for the owner to release; never take it over silently.
@@ -28,6 +28,7 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 | Claude Code | `claude/brand-archive-hugchoice` | Owner 2026-12-07: company renamed **Hug Choice LLC** (registered, USA market first; may move to Ghana later). Ghana design archived in `docs/design/espr-ghana/` with frozen branch `claude/espr-ghana-design-2026-12-07`; Hug Choice logo reference in `docs/design/hugchoice/`. No site changes yet: US rebrand awaits owner answers (logo file, US address/phone, payments, shipping) | Docs only; merged, PR #18 (superseded by `design-archive/ESPR-Ghana/`) | 2026-12-07 |
 | Claude Code | `claude/hugchoice-brand` | Owner brief 2026-12-07 "ESPR → Hug Choice LLC": permanent archive `design-archive/ESPR-Ghana/` (originals, mockups, monochrome logos, tokens, market config, policies, checksums); brand/market separation (`src/config/brand.ts`, `src/config/market.ts`, role-named colour tokens `navy`/`royal`/`accent`); Hug Choice logo set and colours; market transition plan `docs/market-transition.md`. Preview uses `NEXT_PUBLIC_BRAND=hugchoice` (Vercel preview, this branch only). Production unchanged (ESPR is the default) | Owner approved the Hug Choice design 2026-12-07; merged, PR #19. Production stays ESPR until step 8 of `docs/market-transition.md`. Next: step 2, US market layer in code | 2026-12-07 |
 | Claude Code | `claude/database-o2c` | Owner: "approve database plan": migration `20261206180000` (starter catalogue seeded in the database, orders/payments/tracking stored in the database with simulated payments, guest checkout via anonymous sign-in, admin "Remove starter products" button); applied to production 2026-12-06 | Merged, PR #11 | 2026-12-06 |
+| Claude Code | `claude/us-market-layer` | Step 2 of `docs/market-transition.md`, owner request 2026-12-07 ("Start US market layer"): US market in code behind `NEXT_PUBLIC_MARKET=us`. Market-aware money (`formatMoney`), phone (`src/lib/phone.ts`), US address form and validation, card-only payments; ordering and WhatsApp sign-up held back until the database accepts US data. No DB, data or production change; Ghana build unchanged (e2e 49 passed) | Owner approved 2026-12-07; merged, PR #20. Production stays Ghana. Next: step 3, database migration for USD and US addresses (owner approval of each change) | 2026-12-07 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 

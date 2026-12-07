@@ -4,7 +4,7 @@ import { AdminPageHeader, TableFrame } from "@/components/shared/admin-page";
 import { EmptyState } from "@/components/shared/empty-state";
 import { FilterTabs } from "@/components/shared/filter-tabs";
 import { Pagination } from "@/components/shared/pagination";
-import { formatGhs } from "@/lib/money/format";
+import { formatMoney } from "@/lib/money/format";
 import { formatAccraDate } from "@/lib/time/format";
 import { OrderStatusBadge } from "@/features/orders/components/order-status-badge";
 import { listAdminOrders } from "@/features/orders/server/admin-orders";
@@ -35,7 +35,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold text-navy">#{o.orderNumber} · {o.customer}</p>
                     <p className="truncate text-xs text-muted">{o.place || "—"} · {formatAccraDate(o.createdAt)}</p>
-                    <div className="mt-2 flex items-center gap-3"><OrderStatusBadge status={o.status} audience="admin" /><span className="font-bold tabular-nums">{formatGhs(o.totalPesewas)}</span></div>
+                    <div className="mt-2 flex items-center gap-3"><OrderStatusBadge status={o.status} audience="admin" /><span className="font-bold tabular-nums">{formatMoney(o.totalPesewas)}</span></div>
                   </div>
                   <ChevronRight aria-hidden className="size-4 text-muted" />
                 </Link>
@@ -53,7 +53,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                     <td className="text-muted">{o.place || "—"}</td>
                     <td className="whitespace-nowrap text-muted">{formatAccraDate(o.createdAt, true)}</td>
                     <td><OrderStatusBadge status={o.status} audience="admin" /></td>
-                    <td className="text-right font-semibold tabular-nums">{formatGhs(o.totalPesewas)}</td>
+                    <td className="text-right font-semibold tabular-nums">{formatMoney(o.totalPesewas)}</td>
                   </tr>
                 ))}
               </tbody>

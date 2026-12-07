@@ -7,7 +7,7 @@ import { GHANA_PLACES } from "@/config/ghana-places";
 import { quoteFor } from "@/features/delivery/location";
 import { GHANA_REGIONS } from "@/config/locale";
 import { SITE } from "@/config/site";
-import { formatGhs } from "@/lib/money/format";
+import { formatMoney } from "@/lib/money/format";
 
 export const metadata: Metadata = { title: "Shipping & Delivery", description: "Delivery areas, fees and times across Ghana." };
 
@@ -42,8 +42,8 @@ export default function ShippingPage() {
           <>
             <p>Delivery is priced by distance, the way a ride fare is. Your fee is worked out at checkout from where your order is going, measured from our dispatch point in {DELIVERY_ORIGIN.label}:</p>
             <ul>
-              <li><Pending note="courier rates">{formatGhs(DELIVERY_RATE.basePesewas)} base fee, plus {formatGhs(DELIVERY_RATE.perKmCityPesewas)} per km for the first {DELIVERY_RATE.cityKm} km and {formatGhs(DELIVERY_RATE.perKmLongPesewas)} per km after that;</Pending></li>
-              <li>never less than {formatGhs(DELIVERY_RATE.minPesewas)} and never more than {formatGhs(DELIVERY_RATE.maxPesewas)}, rounded up to a whole cedi.</li>
+              <li><Pending note="courier rates">{formatMoney(DELIVERY_RATE.basePesewas)} base fee, plus {formatMoney(DELIVERY_RATE.perKmCityPesewas)} per km for the first {DELIVERY_RATE.cityKm} km and {formatMoney(DELIVERY_RATE.perKmLongPesewas)} per km after that;</Pending></li>
+              <li>never less than {formatMoney(DELIVERY_RATE.minPesewas)} and never more than {formatMoney(DELIVERY_RATE.maxPesewas)}, rounded up to a whole cedi.</li>
             </ul>
             <p>Some examples:</p>
             <div className="overflow-x-auto rounded-lg border border-line">
@@ -57,7 +57,7 @@ export default function ShippingPage() {
                     <tr key={e.name}>
                       <th scope="row" className="p-3 font-semibold">{e.name}<span className="block text-xs font-normal text-muted">{e.region}</span></th>
                       <td className="p-3 whitespace-nowrap">{e.km} km</td>
-                      <td className="p-3 whitespace-nowrap">{formatGhs(e.feePesewas)}</td>
+                      <td className="p-3 whitespace-nowrap">{formatMoney(e.feePesewas)}</td>
                       <td className="p-3 whitespace-nowrap">{e.days[0]}–{e.days[1]} days</td>
                     </tr>
                   ))}

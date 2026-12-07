@@ -6,7 +6,7 @@ import { AdminPageHeader, TableFrame } from "@/components/shared/admin-page";
 import { EmptyState } from "@/components/shared/empty-state";
 import { FilterTabs } from "@/components/shared/filter-tabs";
 import { Pagination } from "@/components/shared/pagination";
-import { formatGhs } from "@/lib/money/format";
+import { formatMoney } from "@/lib/money/format";
 import { AdminSearch } from "@/components/shared/admin-search";
 import { listAdminProducts, countStarterProducts } from "@/features/catalog/server/admin-catalog";
 import { RemoveStarterData } from "@/features/catalog/components/remove-starter-data";
@@ -45,7 +45,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                   <td><p className="font-semibold text-navy">{p.name}</p><p className="text-xs text-muted">{p.variants} option{p.variants === 1 ? "" : "s"}{p.brand ? ` · ${p.brand}` : ""}</p></td>
                   <td className="text-muted">{p.category}</td>
                   <td><Badge tone={STATUS_TONE[p.status]}>{p.status[0]!.toUpperCase() + p.status.slice(1)}</Badge></td>
-                  <td className="text-right tabular-nums">{p.variants > 1 ? "from " : ""}{formatGhs(p.minPricePesewas)}</td>
+                  <td className="text-right tabular-nums">{p.variants > 1 ? "from " : ""}{formatMoney(p.minPricePesewas)}</td>
                   <td className="text-right tabular-nums">{p.stock}</td>
                   <td className="text-right"><Link href={`/admin/products/${p.id}/edit`} className="font-semibold text-navy hover:underline">Edit</Link></td>
                 </tr>

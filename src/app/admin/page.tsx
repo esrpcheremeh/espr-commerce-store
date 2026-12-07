@@ -3,7 +3,7 @@ import { AlertTriangle, Banknote, Boxes, Clock, Package, Users } from "lucide-re
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
 import { AdminPageHeader } from "@/components/shared/admin-page";
-import { formatGhs } from "@/lib/money/format";
+import { formatMoney } from "@/lib/money/format";
 import { formatShortDay } from "@/lib/time/format";
 import { BarChart } from "@/features/reporting/components/bar-chart";
 import { StatTile } from "@/features/reporting/components/stat-tile";
@@ -41,7 +41,7 @@ export default async function AdminOverviewPage() {
       ) : null}
 
       <section aria-label="Key figures" className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
-        <StatTile label="Net collections" value={formatGhs(overview.netCollectionsPesewas)} hint="All time, payments minus refunds" icon={Banknote} href="/admin/reports" />
+        <StatTile label="Net collections" value={formatMoney(overview.netCollectionsPesewas)} hint="All time, payments minus refunds" icon={Banknote} href="/admin/reports" />
         <StatTile label="Orders" value={String(overview.totalOrders)} hint={`${overview.deliveredOrders} delivered`} icon={Package} href="/admin/orders" />
         <StatTile label="Pending" value={String(overview.pendingOrders)} hint="Awaiting payment" icon={Clock} href="/admin/orders?status=pending" tone={overview.pendingOrders ? "attention" : "default"} />
         <StatTile label="Customers who bought" value={String(overview.purchasingCustomers)} icon={Users} href="/admin/customers" />
@@ -56,13 +56,13 @@ export default async function AdminOverviewPage() {
               <CardTitle>Net collections, last 14 days</CardTitle>
               <p className="text-xs text-muted">Settled payments minus refunds, by Accra business day. Source: v_daily_sales.</p>
             </div>
-            <p className="text-lg font-bold text-navy tabular-nums">{formatGhs(period)}</p>
+            <p className="text-lg font-bold text-navy tabular-nums">{formatMoney(period)}</p>
           </CardHeader>
           <CardContent>
             <BarChart
               title="Net collections per day, last 14 days"
               valueLabel="Net collections"
-              data={daily.map((d) => ({ key: d.date, label: formatShortDay(d.date), value: Number(d.netPesewas) / 100, display: formatGhs(d.netPesewas) }))}
+              data={daily.map((d) => ({ key: d.date, label: formatShortDay(d.date), value: Number(d.netPesewas) / 100, display: formatMoney(d.netPesewas) }))}
             />
           </CardContent>
         </Card>

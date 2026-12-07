@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { formatGhs, lineTotal, sumPesewas, toPesewas } from "./format";
+import { formatMoney, lineTotal, sumPesewas, toPesewas } from "./format";
 
 describe("money", () => {
   it("formats pesewas as Ghana cedis exactly", () => {
-    expect(formatGhs(125050)).toMatch(/1,250\.50$/);
-    expect(formatGhs(5)).toMatch(/0\.05$/);
-    expect(formatGhs("99999999999999999")).toMatch(/999,999,999,999,999\.99$/);
-    expect(formatGhs(0)).toMatch(/0\.00$/);
-    expect(formatGhs(-250)).toMatch(/^-.*2\.50$/);
+    expect(formatMoney(125050)).toMatch(/1,250\.50$/);
+    expect(formatMoney(5)).toMatch(/0\.05$/);
+    expect(formatMoney("99999999999999999")).toMatch(/999,999,999,999,999\.99$/);
+    expect(formatMoney(0)).toMatch(/0\.00$/);
+    expect(formatMoney(-250)).toMatch(/^-.*2\.50$/);
   });
   it("uses the cedi currency", () => {
-    expect(formatGhs(100)).toMatch(/GHS/);
+    expect(formatMoney(100)).toMatch(/GHS/);
   });
   it("rejects fractional or malformed pesewas", () => {
     expect(() => toPesewas(1.5)).toThrow();
@@ -23,14 +23,14 @@ describe("money", () => {
   });
 });
 
-describe("parseCedisToPesewas", () => {
+describe("parseMoneyToMinor", () => {
   it("parses staff input exactly", async () => {
-    const { parseCedisToPesewas } = await import("./format");
-    expect(parseCedisToPesewas("1,250.5")).toBe(125050n);
-    expect(parseCedisToPesewas("GH₵ 12")).toBe(1200n);
-    expect(parseCedisToPesewas("0.05")).toBe(5n);
-    expect(parseCedisToPesewas("12.345")).toBeNull();
-    expect(parseCedisToPesewas("-3")).toBeNull();
-    expect(parseCedisToPesewas("abc")).toBeNull();
+    const { parseMoneyToMinor } = await import("./format");
+    expect(parseMoneyToMinor("1,250.5")).toBe(125050n);
+    expect(parseMoneyToMinor("GH₵ 12")).toBe(1200n);
+    expect(parseMoneyToMinor("0.05")).toBe(5n);
+    expect(parseMoneyToMinor("12.345")).toBeNull();
+    expect(parseMoneyToMinor("-3")).toBeNull();
+    expect(parseMoneyToMinor("abc")).toBeNull();
   });
 });

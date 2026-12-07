@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { BRAND } from "../../src/config/brand";
+import { MARKET } from "../../src/config/market";
+
+// Ghana journeys (place search, Mobile Money, cedis). The US market has its own spec.
+test.skip(MARKET.id !== "gh", "Ghana market journeys");
 
 test("home shows category shortcuts and category sections", async ({ page }) => {
   await page.goto("/");

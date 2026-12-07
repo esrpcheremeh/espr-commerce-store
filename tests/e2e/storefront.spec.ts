@@ -172,6 +172,6 @@ test("footer: shortcuts, links, policy pages and the designer credit", async ({ 
     await footer.getByRole("link", { name }).click();
     await expect(page).toHaveURL(new RegExp(`${path}$`));
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
-    await expect(page.getByRole("navigation", { name: "On this page" })).toBeVisible();
+    await expect(page.getByText("Last updated:")).toBeVisible();
   }
 });

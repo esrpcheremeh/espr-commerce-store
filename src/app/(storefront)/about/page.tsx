@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Pending } from "@/components/shared/pending-approval";
-import { PolicyPage } from "@/components/shared/policy-page";
+import { PolicyPage, StoreContact } from "@/components/shared/policy-page";
 import { GHANA_REGIONS } from "@/config/locale";
 import { SITE } from "@/config/site";
 
@@ -12,7 +12,7 @@ export default function AboutPage() {
     <PolicyPage
       title="About Us"
       updated={SITE.policiesUpdated}
-      summary={<p>{SITE.name} makes it easy to buy quality everyday products online and have them delivered to your door, anywhere in Ghana.</p>}
+      intro={<p>{SITE.name} makes it easy to buy quality everyday products online and have them delivered to your door, anywhere in Ghana.</p>}
       sections={[
         { id: "what", title: "What we do", body: <p>We bring together electronics, home and living, fashion, beauty and groceries in one simple store. Shop on your phone or computer, pay the way that suits you, and follow your order until it reaches you.</p> },
         { id: "promise", title: "Our promise", body: (
@@ -24,6 +24,7 @@ export default function AboutPage() {
           </ul>
         ) },
         { id: "story", title: "Our story", body: <p><Pending note="owner's story: founding, location, team">ESPR was started in Ghana to make online shopping simple, honest and reliable for everyone.</Pending></p> },
+        { id: "contact", title: "Contact", body: <StoreContact /> },
       ]}
     />
   );

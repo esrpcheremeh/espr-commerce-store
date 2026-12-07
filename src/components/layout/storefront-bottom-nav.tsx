@@ -25,8 +25,8 @@ export function StorefrontBottomNav() {
           const active = match(path);
           return (
             <li key={label}>
-              <Link href={href} aria-current={active ? "page" : undefined} className={cn("flex min-h-14 flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium", active ? "text-orange-700" : "text-ink")}>
-                <Icon aria-hidden className={cn("size-6", active && "fill-orange/25")} strokeWidth={1.7} />
+              <Link href={href} aria-current={active ? "page" : undefined} className={cn("flex min-h-14 flex-col items-center justify-center gap-1 text-[0.6875rem] font-medium", active ? "text-accent-700" : "text-ink")}>
+                <Icon aria-hidden className={cn("size-6", active && "fill-accent/25")} strokeWidth={1.7} />
                 {label}
               </Link>
             </li>

@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE } from "@/config/site";
+import { BRAND } from "@/config/brand";
+import { MARKET } from "@/config/market";
 
 /** PWA manifest (installable shell). Offline caching/service worker is a later, approved step. */
 export default function manifest(): MetadataRoute.Manifest {
@@ -11,13 +13,12 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: "/",
     display: "standalone",
     background_color: "#ffffff",
-    theme_color: "#082d55",
-    lang: "en-GH",
+    theme_color: BRAND.themeColor,
+    lang: MARKET.lang,
     icons: [
-      { src: "/icon.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
-      { src: "/brand/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/brand/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/brand/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: BRAND.icons.pwa192, sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: BRAND.icons.pwa512, sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: BRAND.icons.maskable512, sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }

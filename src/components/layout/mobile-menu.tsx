@@ -27,7 +27,7 @@ export function MobileMenu({ categories }: { categories: NavCategory[] }) {
       <SheetContent title="Menu" side="left">
         <nav aria-label="Mobile">
           {row("/products", <ShoppingBag aria-hidden className="size-5" />, "Shop all products")}
-          {row("/deals", <Flame aria-hidden className="size-5 text-orange-600" />, "Deals")}
+          {row("/deals", <Flame aria-hidden className="size-5 text-accent-600" />, "Deals")}
           {categories.length ? <p className="px-4 pt-4 pb-1 text-xs font-semibold tracking-wide text-muted uppercase">Categories</p> : null}
           {categories.map((c) => <div key={c.slug}>{row(`/categories/${c.slug}`, <CategoryIcon slug={c.slug} className="size-5" />, c.name)}</div>)}
           {categories.length ? row("/categories", <LayoutGrid aria-hidden className="size-5" />, "All categories") : null}

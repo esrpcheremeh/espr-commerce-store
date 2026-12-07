@@ -2,13 +2,14 @@ import type { Metadata } from "next";
 import { FlaskConical } from "lucide-react";
 import { AdminShell } from "@/components/layout/admin-shell";
 import { getAdminContext } from "@/server/auth/viewer";
+import { SITE } from "@/config/site";
 
-export const metadata: Metadata = { title: { default: "Admin", template: "%s | ESPR Admin" } };
+export const metadata: Metadata = { title: { default: "Admin", template: `%s | ${SITE.shortName} Admin` } };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const ctx = await getAdminContext();
   const banner = ctx.mode === "preview" ? (
-    <div role="note" className="border-b border-orange/40 bg-orange-50 px-4 py-2 text-xs text-navy md:text-sm">
+    <div role="note" className="border-b border-accent/40 bg-accent-50 px-4 py-2 text-xs text-navy md:text-sm">
       <p className="flex items-start gap-2 md:items-center">
         <FlaskConical aria-hidden className="mt-0.5 size-4 shrink-0 md:mt-0" />
         <span>

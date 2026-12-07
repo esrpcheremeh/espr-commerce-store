@@ -67,7 +67,7 @@ export function PurchasePanel({ product, compact = false }: { product: CatalogPr
                 <label key={value} className="cursor-pointer">
                   <input type="radio" name={`${product.id}-${g.name}`} value={value} checked={selection[g.name] === value} onChange={() => choose(g.name, value)} className="peer sr-only" />
                   <span className={cn(
-                    "inline-flex min-h-11 items-center rounded-md border border-line bg-surface px-4 text-sm font-medium text-navy peer-checked:border-navy peer-checked:bg-navy-50 peer-checked:ring-1 peer-checked:ring-navy peer-focus-visible:outline-3 peer-focus-visible:outline-orange",
+                    "inline-flex min-h-11 items-center rounded-md border border-line bg-surface px-4 text-sm font-medium text-navy peer-checked:border-navy peer-checked:bg-navy-50 peer-checked:ring-1 peer-checked:ring-navy peer-focus-visible:outline-3 peer-focus-visible:outline-accent",
                     (!exists || !inStock) && "text-muted",
                     !exists && "border-dashed",
                   )}>

@@ -1,0 +1,84 @@
+@import "tailwindcss";
+
+/*
+ * ESPR design tokens (DESIGN_SYSTEM.md). Canonical values live here only; components use the
+ * semantic utilities (bg-navy, text-ink, border-line, ...) and never raw hex values.
+ * Contrast (WCAG 2.2 AA): navy on white 13.9:1, ink on white 15.0:1, muted on white 6.3:1,
+ * Orange fills carry white text (owner decision 2026-12-06, matching the approved designs; 2.6:1, below
+ * WCAG AA for small text). Orange text on white uses orange-700 (4.5:1).
+ */
+@theme {
+  --color-navy: #082d55;
+  --color-navy-700: #0d3d70;
+  --color-navy-50: #e8eef5;
+  --color-orange: #ff7900;
+  --color-orange-600: #e56b00;
+  --color-orange-700: #c25700; /* orange text on white: 4.5:1 */
+  --color-orange-50: #fff3e8;
+  --color-surface: #ffffff;
+  --color-canvas: #f6f8fa;
+  --color-ink: #172536;
+  --color-muted: #526274;
+  --color-line: #dce3ea;
+  --color-success: #167447;
+  --color-success-50: #e8f4ee;
+  --color-danger: #b42318;
+  --color-danger-50: #fdecea;
+  --color-warning: #8a5300;
+  --color-warning-50: #fff6e0;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  --shadow-card: 0 1px 2px rgb(8 45 85 / 0.06), 0 1px 3px rgb(8 45 85 / 0.04);
+  --shadow-raised: 0 8px 24px rgb(8 45 85 / 0.12);
+}
+
+@keyframes photo-in {
+  from { opacity: 0.35; transform: scale(0.985); }
+  to { opacity: 1; transform: none; }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    @apply bg-surface text-ink antialiased;
+    font-family: var(--font-sans);
+    overflow-x: clip;
+  }
+  h1, h2, h3, h4 {
+    @apply text-navy;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-orange);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@utility pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+@utility container-page {
+  width: 100%;
+  max-width: 80rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (width >= 48rem) {
+    padding-inline: 1.5rem;
+  }
+}

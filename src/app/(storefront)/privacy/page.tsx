@@ -20,7 +20,7 @@ export default function PrivacyPage() {
       ]}
       intro={
         <>
-          <p>{SITE.legalName} (&quot;ESPR&quot;, &quot;we&quot;, &quot;us&quot; or &quot;our&quot;) runs this online store and website, including all related information, content, features, tools, products and services (together, the &quot;Services&quot;). This Privacy Policy explains how we collect, use and share your personal information when you visit or use the Services, place an order, or contact us.</p>
+          <p>{SITE.legalName} (&quot;{SITE.shortName}&quot;, &quot;we&quot;, &quot;us&quot; or &quot;our&quot;) runs this online store and website, including all related information, content, features, tools, products and services (together, the &quot;Services&quot;). This Privacy Policy explains how we collect, use and share your personal information when you visit or use the Services, place an order, or contact us.</p>
           <p>Please read it carefully. By using the Services, you confirm that you have read this Privacy Policy. If you do not agree with it, please do not use the Services.</p>
         </>
       }
@@ -72,7 +72,7 @@ export default function PrivacyPage() {
         { id: "cookies", title: "Cookies and Advertising", body: (
           <>
             <p>Your cart, saved items and orders are kept in your browser so the site works. These are always on.</p>
-            <p>Only if you say yes, we also use advertising cookies from Meta (Facebook and Instagram) and Google. They let us show you ESPR offers on those sites after your visit, and tell us which ads work. They record the pages and products you looked at and what you bought; we never share your name, phone number or address with them.</p>
+            <p>Only if you say yes, we also use advertising cookies from Meta (Facebook and Instagram) and Google. They let us show you {SITE.shortName} offers on those sites after your visit, and tell us which ads work. They record the pages and products you looked at and what you bought; we never share your name, phone number or address with them.</p>
             <CookieChoice />
           </>
         ) },

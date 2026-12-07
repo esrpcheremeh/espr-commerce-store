@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { BRAND } from "../../src/config/brand";
 
 test("home shows category shortcuts and category sections", async ({ page }) => {
   await page.goto("/");
@@ -172,7 +173,7 @@ test("footer: shortcuts, links, policy pages and the designer credit", async ({ 
   for (const name of ["Track Order", "Get Help", "My Account", "About Us", "Shop", "Categories", "Contact"]) {
     await expect(footer.getByRole("link", { name, exact: true })).toBeVisible();
   }
-  await expect(footer.getByText(`© ${new Date().getFullYear()} ESPR Commerce Store. All rights reserved.`)).toBeVisible();
+  await expect(footer.getByText(`© ${new Date().getFullYear()} ${BRAND.copyrightHolder}. All rights reserved.`)).toBeVisible();
   const credit = footer.getByRole("link", { name: /Nicholas Kioko/ });
   await expect(credit).toHaveAttribute("href", /^https:\/\/wa\.me\/254727939626\?text=Hello%20Nicholas%2C/);
   await expect(credit).toHaveAttribute("target", "_blank");
@@ -257,7 +258,7 @@ test("admin WhatsApp reminders list opens WhatsApp with a ready message", async 
   await page.goto("/admin/marketing");
   await expect(page.getByRole("heading", { level: 1, name: "WhatsApp reminders" })).toBeVisible();
   const send = page.getByRole("link", { name: "Send on WhatsApp" }).first();
-  await expect(send).toHaveAttribute("href", /^https:\/\/wa\.me\/233240000001\?text=Hello%20Ama%2C%20this%20is%20ESPR%20Commerce%20Store\..*reply%20STOP/);
+  await expect(send).toHaveAttribute("href", new RegExp(`^https://wa\\.me/233240000001\\?text=Hello%20Ama%2C%20this%20is%20${encodeURIComponent(BRAND.name)}\\..*reply%20STOP`));
   await page.getByRole("link", { name: /Everyone who joined/ }).click();
   await expect(page).toHaveURL(/show=all/);
   await expect(page.getByText("Joined WhatsApp deals")).toBeVisible();

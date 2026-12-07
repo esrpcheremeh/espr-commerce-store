@@ -35,7 +35,7 @@ export default function AboutPage() {
         <ul className="mt-6 grid gap-4 md:grid-cols-3">
           {PROMISES.map(({ Icon, title, text }) => (
             <li key={title} className="rounded-xl border border-line bg-surface p-5 text-center shadow-card">
-              <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-orange/10 text-orange"><Icon aria-hidden className="size-6" /></span>
+              <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-accent/10 text-accent"><Icon aria-hidden className="size-6" /></span>
               <h3 className="mt-3 font-bold text-navy">{title}</h3>
               <p className="mt-1 text-sm text-muted">{text}</p>
             </li>
@@ -51,7 +51,7 @@ export default function AboutPage() {
               <li key={title} className="flex items-start gap-4 rounded-xl bg-surface p-5 shadow-card">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-navy font-bold text-white">{i + 1}</span>
                 <div>
-                  <h3 className="flex items-center gap-2 font-bold text-navy"><Icon aria-hidden className="size-5 text-orange" />{title}</h3>
+                  <h3 className="flex items-center gap-2 font-bold text-navy"><Icon aria-hidden className="size-5 text-accent" />{title}</h3>
                   <p className="mt-1 text-sm text-muted">{text}</p>
                 </div>
               </li>
@@ -63,8 +63,8 @@ export default function AboutPage() {
       <section aria-labelledby="story-h" className="container-page py-10 md:py-14">
         <div className="mx-auto max-w-2xl text-center">
           <h2 id="story-h" className="text-xl font-bold md:text-3xl">Our story</h2>
-          <p className="mt-3 text-muted md:text-lg"><Pending note="owner's story: founding, location, team">ESPR was started in Accra to make online shopping simple, honest and reliable for everyone in Ghana.</Pending></p>
-          <p className="mt-6 flex items-center justify-center gap-2 text-sm text-muted"><MapPinned aria-hidden className="size-4 text-orange" /> Based in Accra Central. <Link href="/contact" className="font-semibold text-navy underline">Contact us</Link></p>
+          <p className="mt-3 text-muted md:text-lg"><Pending note="owner's story: founding, location, team">{SITE.shortName} was started in Accra to make online shopping simple, honest and reliable for everyone in Ghana.</Pending></p>
+          <p className="mt-6 flex items-center justify-center gap-2 text-sm text-muted"><MapPinned aria-hidden className="size-4 text-accent" /> Based in Accra Central. <Link href="/contact" className="font-semibold text-navy underline">Contact us</Link></p>
         </div>
       </section>
     </div>

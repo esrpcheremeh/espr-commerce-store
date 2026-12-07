@@ -29,7 +29,7 @@ export default function ContactPage() {
           {QUICK.map(({ href, Icon, title, text }) => (
             <li key={href}>
               <Link href={href} className="flex items-center gap-3 rounded-xl border border-line bg-surface p-4 hover:border-navy/40">
-                <Icon aria-hidden className="size-6 shrink-0 text-orange" />
+                <Icon aria-hidden className="size-6 shrink-0 text-accent" />
                 <span className="min-w-0 flex-1"><span className="block font-semibold text-navy">{title}</span><span className="block text-sm text-muted">{text}</span></span>
                 <ChevronRight aria-hidden className="size-4 shrink-0 text-muted" />
               </Link>

@@ -99,7 +99,7 @@ export function AuthForm({ mode, next }: { mode: AuthMode; next: string }) {
       <div>
         <div className="flex items-baseline justify-between gap-2">
           <Label htmlFor="password">Password</Label>
-          {mode === "sign-in" ? <Link href="/forgot-password" className="text-sm font-semibold text-orange-700 hover:underline">Forgot password?</Link> : null}
+          {mode === "sign-in" ? <Link href="/forgot-password" className="text-sm font-semibold text-accent-700 hover:underline">Forgot password?</Link> : null}
         </div>
         <PasswordInput
           id="password" name="password" value={password} onChange={(e) => setPassword(e.target.value)}

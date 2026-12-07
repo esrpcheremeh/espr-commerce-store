@@ -1,4 +1,3 @@
-// Generated from the live esrp schema via the Supabase Management API (read-only). Do not hand-edit; regenerate.
 export type Json =
   | string
   | number
@@ -287,6 +286,52 @@ export type Database = {
             referencedColumns: ["variant_id"]
           },
         ]
+      }
+      marketing_contacts: {
+        Row: {
+          cart_summary: Json | null
+          checkout_started_at: string | null
+          consented_at: string
+          created_at: string
+          id: string
+          last_contacted_at: string | null
+          name: string | null
+          phone: string
+          source: string
+          unsubscribed_at: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          cart_summary?: Json | null
+          checkout_started_at?: string | null
+          consented_at?: string
+          created_at?: string
+          id?: string
+          last_contacted_at?: string | null
+          name?: string | null
+          phone: string
+          source: string
+          unsubscribed_at?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          cart_summary?: Json | null
+          checkout_started_at?: string | null
+          consented_at?: string
+          created_at?: string
+          id?: string
+          last_contacted_at?: string | null
+          name?: string | null
+          phone?: string
+          source?: string
+          unsubscribed_at?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
       }
       order_events: {
         Row: {
@@ -1238,6 +1283,16 @@ export type Database = {
       }
       progress_my_orders: { Args: Record<PropertyKey, never>; Returns: number }
       remove_starter_data: { Args: Record<PropertyKey, never>; Returns: Json }
+      save_marketing_consent: {
+        Args: {
+          p_cart: Json
+          p_name: string
+          p_phone: string
+          p_source: string
+          p_subscribe: boolean
+        }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never
@@ -1370,3 +1425,4 @@ export const Constants = {
     Enums: {},
   },
 } as const
+

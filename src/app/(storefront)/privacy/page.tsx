@@ -51,6 +51,7 @@ export default function PrivacyPage() {
             <li><strong>To provide the Services:</strong> processing and delivering orders, taking payments, arranging returns and refunds, and keeping you updated about your order.</li>
             <li><strong>To communicate with you:</strong> answering your questions and contacting you about your delivery.</li>
             <li><strong>Marketing:</strong> sending offers only where you have agreed to receive them. You can opt out at any time.</li>
+            <li><strong>WhatsApp deals and reminders:</strong> if you join &quot;Get deals on WhatsApp&quot; or tick the WhatsApp box at checkout, we keep your phone number, your name if given, the date you agreed and, for checkout, the names of the items in your cart. We use them only to send you our offers and, if you leave checkout before ordering, a reminder. We send these messages ourselves, one by one. Reply STOP at any time and we will stop.</li>
             <li><strong>Security and fraud prevention:</strong> protecting your account, our customers and our business.</li>
             <li><strong>Legal obligations:</strong> meeting our tax, accounting and other legal requirements.</li>
           </ul>

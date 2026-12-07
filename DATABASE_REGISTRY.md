@@ -17,6 +17,7 @@ Status: approved lean direction; all objects below are planned, not verified liv
 - `payment_transactions` — planned
 - `order_events` — planned
 - `store_settings` — planned
+- `marketing_contacts` — **approved addition** (owner 2026-12-07, "approve reminders table + free version"): WhatsApp deals and checkout-reminder consent (phone, optional name, source, consent/unsubscribe dates, cart item names and quantities). No existing table holds marketing consent. RLS: admins read and may set only `last_contacted_at`, `unsubscribed_at`, `updated_at`; no direct customer access; writes only via `save_marketing_consent`. Migration 20261207120000; tests T50–T57. Live (applied 2026-12-07)
 
 ## Reference view register
 | Name | Purpose / access | Status |
@@ -60,6 +61,7 @@ Evidence: `docs/handoffs/2026-12-06-database-audit.md`. Environment: Supabase pr
 | `private.espr_cancel_order` / `public.cancel_my_order(uuid)` | cancel + restock + refund/void | DEFINER / INVOKER | authenticated (owner or admin checked) | 20261206180000 | Live |
 | `private.espr_remove_starter_data` / `public.remove_starter_data()` | removes starter catalogue + simulated orders | DEFINER / INVOKER | authenticated (admin checked) | 20261206180000 | Live |
 | `private.espr_delivery_fee(text,double precision,double precision)` | delivery fee by distance from Osu, Accra (mirrors `src/config/delivery.ts`); replaces `(text,bigint)` zone/free-delivery version | IMMUTABLE | none | 20261207090000 | Live (applied 2026-12-07 on owner approval) |
+| `private.espr_save_marketing_consent` / `public.save_marketing_consent(text,text,text,jsonb,boolean)` | save or withdraw WhatsApp consent; normalises Ghana numbers; max 3 numbers per session; cart kept as names and quantities | DEFINER / INVOKER wrapper, `search_path=''` | authenticated (incl. guest sessions) | 20261207120000 | Live (applied 2026-12-07 on owner approval) |
 | `products.is_starter`, `orders.is_simulated` columns; policy `payment_transactions_read_own` | columns / RLS | — | — | 20261206180000 | Live |
 | `public.rls_auto_enable()` / event trigger `ensure_rls` | event trigger function | DEFINER, `search_path=pg_catalog` | owner only (applied 2026-12-06) | 20261206120000, 20261206120100 | Live; event trigger unchanged |
 
@@ -76,7 +78,7 @@ Definitions: **Implemented** = exists live; **Verified** = live and covered by r
 | Signup creates profile + `customer` role | Implemented (isolated smoke test passed) | baseline |
 | Manual stock adjustment with actor, role check, idempotency, ledger | Implemented (function + `public.adjust_inventory` entry point, applied 2026-12-06; isolated tests passed) | 20261206120200 |
 | Restrict `rls_auto_enable` execution | Implemented (applied 2026-12-06; security advisor: 0 findings) | 20261206120100 |
-| Migration history / baseline | Implemented (`supabase_migrations.schema_migrations`: 20261206120000 recorded, 20261206120100, 20261206120200 and 20261206180000 applied 2026-12-06; 20261207090000 applied 2026-12-07) | 20261206120000 |
+| Migration history / baseline | Implemented (`supabase_migrations.schema_migrations`: 20261206120000 recorded, 20261206120100, 20261206120200 and 20261206180000 applied 2026-12-06; 20261207090000 and 20261207120000 applied 2026-12-07) | 20261206120000 |
 | Atomic checkout and order creation (DB-priced, idempotent, stock-locked; payments simulated until Paystack) | Implemented (applied 2026-12-06; isolated tests T20–T36 passed; rolled-back production smoke test passed) | 20261206180000 |
 | Starter catalogue (20 products, 5 categories) + admin removal | Implemented (seeded 2026-12-06, owner-approved) | 20261206180000 |
 | Stock reservation and expiry | Planned (needs `pg_cron` approval) | §3.2 |

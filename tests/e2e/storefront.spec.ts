@@ -232,3 +232,33 @@ test("product page remembers recently viewed products", async ({ page }) => {
   const recent = page.getByRole("region", { name: "Recently viewed" });
   await expect(recent.getByRole("link", { name: "Canvas Backpack" })).toBeVisible();
 });
+
+test("WhatsApp deals sign-up and the optional checkout tick box", async ({ page }) => {
+  await page.goto("/");
+  const band = page.getByRole("region", { name: "Get deals on WhatsApp" });
+  await band.getByRole("button", { name: "Join" }).click();
+  await expect(band.getByText("Enter a Ghana mobile number")).toBeVisible();
+  await band.getByLabel("Your WhatsApp number").fill("024 123 4567");
+  await band.getByRole("button", { name: "Join" }).click();
+  await expect(band.getByRole("status")).toContainText("You're in!");
+  // At checkout the box is optional and unticked; the sign-up band is hidden there.
+  await page.goto("/products/wireless-headphones-bluetooth");
+  await page.getByRole("button", { name: "Add to cart" }).click();
+  await page.goto("/checkout");
+  await expect(page.getByRole("region", { name: "Get deals on WhatsApp" })).toHaveCount(0);
+  const box = page.getByRole("checkbox", { name: /Send me deals and reminders on WhatsApp/ });
+  await expect(box).not.toBeChecked();
+  await page.getByLabel("Phone number").fill("0241234567");
+  await box.check();
+  await expect(box).toBeChecked();
+});
+
+test("admin WhatsApp reminders list opens WhatsApp with a ready message", async ({ page }) => {
+  await page.goto("/admin/marketing");
+  await expect(page.getByRole("heading", { level: 1, name: "WhatsApp reminders" })).toBeVisible();
+  const send = page.getByRole("link", { name: "Send on WhatsApp" }).first();
+  await expect(send).toHaveAttribute("href", /^https:\/\/wa\.me\/233240000001\?text=Hello%20Ama%2C%20this%20is%20ESPR%20Commerce%20Store\..*reply%20STOP/);
+  await page.getByRole("link", { name: /Everyone who joined/ }).click();
+  await expect(page).toHaveURL(/show=all/);
+  await expect(page.getByText("Joined WhatsApp deals")).toBeVisible();
+});

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Check, Minus, Plus, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { MAX_LINE_QUANTITY } from "@/features/cart/cart-model";
 import { useCart } from "@/features/cart/use-cart";
 import type { CatalogProduct } from "../types";
 import { StockBadge } from "./stock-badge";
+import { trackAd } from "@/features/marketing/ads";
 
 export function PurchasePanel({ product }: { product: CatalogProduct }) {
   const { add } = useCart();
@@ -16,6 +17,9 @@ export function PurchasePanel({ product }: { product: CatalogProduct }) {
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const variant = product.variants.find((v) => v.id === variantId) ?? firstAvailable;
+  useEffect(() => {
+    trackAd({ name: "view_item", item: { id: product.slug, name: product.name, pricePesewas: firstAvailable.pricePesewas } });
+  }, [product.slug, product.name, firstAvailable.pricePesewas]);
 
   return (
     <div className="space-y-5">
@@ -52,6 +56,7 @@ export function PurchasePanel({ product }: { product: CatalogProduct }) {
           disabled={!variant.inStock}
           onClick={() => {
             add({ variantId: variant.id, productSlug: product.slug, productName: product.name, variantName: variant.name, pricePesewas: variant.pricePesewas }, qty);
+            trackAd({ name: "add_to_cart", item: { id: product.slug, name: product.name, pricePesewas: variant.pricePesewas, quantity: qty } });
             setAdded(true);
           }}
         >

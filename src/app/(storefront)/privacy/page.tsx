@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Pending } from "@/components/shared/pending-approval";
 import { PolicyPage } from "@/components/shared/policy-page";
 import { SITE } from "@/config/site";
+import { CookieChoice } from "@/features/marketing/components/ad-tags";
 
 export const metadata: Metadata = { title: "Privacy Policy", description: `How ${SITE.name} collects, uses and protects your personal information.` };
 
@@ -65,6 +66,13 @@ export default function PrivacyPage() {
               <li><strong>Authorities:</strong> where the law requires it, or to protect our rights or the safety of others.</li>
             </ul>
             <p>We do not sell your personal information.</p>
+          </>
+        ) },
+        { id: "cookies", title: "Cookies and Advertising", body: (
+          <>
+            <p>Your cart, saved items and orders are kept in your browser so the site works. These are always on.</p>
+            <p>Only if you say yes, we also use advertising cookies from Meta (Facebook and Instagram) and Google. They let us show you ESPR offers on those sites after your visit, and tell us which ads work. They record the pages and products you looked at and what you bought; we never share your name, phone number or address with them.</p>
+            <CookieChoice />
           </>
         ) },
         { id: "rights", title: "Your Rights", body: (

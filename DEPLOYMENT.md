@@ -64,3 +64,8 @@ Use separate task branches for concurrent agents, pull latest main, open PR, rev
 
 ## Operational readiness
 Verify DNS/SSL, auth redirect URLs, webhook endpoints/signatures, error monitoring, backups and restore rehearsal, budget limits, rate limits and access revocation. Free plan backup/availability limitations must be understood before accepting real orders. Document account ownership, MFA and recovery without recording credentials. Customer data retention and cross-border hosting require review. Record deployment URL, commit, migration version, environment, tests and release owner. No deployment certified; see the cloud-first review above for current blockers.
+
+## Advertising tags (optional, public IDs)
+`NEXT_PUBLIC_META_PIXEL_ID` (digits) and `NEXT_PUBLIC_GOOGLE_TAG_ID` (`AW-…` or `G-…`) switch on retargeting.
+They are public identifiers, not secrets. Tags load only after the visitor accepts the cookie banner.
+Redeploy after setting them (values are built into the page).

@@ -3,7 +3,6 @@ import { MainNav } from "./main-nav";
 import { MobileMenu } from "./mobile-menu";
 import { MobileSearchButton } from "./mobile-search-button";
 import { CartLink } from "@/features/cart/components/cart-link";
-import { DeliverTo } from "@/features/delivery/components/deliver-to";
 import { AccountLink } from "./account-link";
 
 type NavCategory = { name: string; slug: string };
@@ -22,8 +21,6 @@ export function StorefrontHeader({ categories }: { categories: NavCategory[] }) 
         <BrandMark priority className="justify-self-center lg:mr-4" />
         <MainNav categories={categories} />
         <div className="flex items-center justify-end gap-0.5 lg:ml-auto lg:gap-2">
-          <DeliverTo variant="compact" className="hidden xl:flex" />
-          <span aria-hidden className="mx-1 hidden h-8 w-px bg-line xl:block" />
           <AccountLink />
           <MobileSearchButton />
           <CartLink />

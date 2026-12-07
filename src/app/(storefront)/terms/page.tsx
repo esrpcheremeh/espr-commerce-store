@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PolicyPage, StoreContact } from "@/components/shared/policy-page";
+import { PolicyPage } from "@/components/shared/policy-page";
 import { SITE } from "@/config/site";
 
 export const metadata: Metadata = { title: "Terms & Conditions", description: `The terms for shopping with ${SITE.name}.` };
@@ -10,6 +10,12 @@ export default function TermsPage() {
     <PolicyPage
       title="Terms & Conditions"
       updated={SITE.policiesUpdated}
+      keyPoints={[
+        "Prices are in Ghana cedis and include taxes. Delivery is shown before you pay.",
+        "You can pay with Mobile Money, card or cash on delivery.",
+        "You can cancel before your order leaves for delivery.",
+        "If we make a mistake with your order, we will put it right or refund you.",
+      ]}
       numbered
       intro={
         <>
@@ -36,7 +42,6 @@ export default function TermsPage() {
         { id: "severability", title: "Severability and Termination", body: <p>If any part of these Terms is found to be unenforceable, the rest remains in effect. These Terms apply until ended by you or us. You may end them at any time by no longer using the site. We may suspend your access if you break these Terms.</p> },
         { id: "law", title: "Governing Law", body: <p>These Terms are governed by the laws of the Republic of Ghana. If you have a complaint, please contact us first so we can put it right.</p> },
         { id: "changes", title: "Changes to These Terms", body: <p>We may update these Terms by posting changes on this page. The version shown when you place an order applies to that order. Continuing to use the site after changes are posted means you accept them.</p> },
-        { id: "contact", title: "Contact Information", body: <><p>Questions about these Terms can be sent to us at:</p><StoreContact /></> },
       ]}
     />
   );

@@ -25,7 +25,7 @@ const METHODS: { id: PaymentMethod; label: string; hint: string; Icon: typeof Sm
   { id: "cod", label: "Pay on delivery", hint: "Cash or MoMo when it arrives", Icon: Banknote },
 ];
 
-type Errors = Partial<Record<"name" | "phone" | "details" | "gps" | "momo", string>>;
+type Errors = Partial<Record<"place" | "name" | "phone" | "details" | "gps" | "momo", string>>;
 type Stage = "form" | "paying";
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -52,7 +52,7 @@ function Section({ n, title, children, aside }: { n: number; title: string; chil
 export function CheckoutForm() {
   const router = useRouter();
   const { hydrated, check, payable, lines, clear } = useCartCheck();
-  const { location, setLocation } = useDeliveryLocation();
+  const { location, chosen, setLocation } = useDeliveryLocation();
   const { add } = useLocalOrders();
   const { orders, ready: ordersReady } = useOrders(600_000);
   const last = orders[0];
@@ -107,6 +107,7 @@ export function CheckoutForm() {
 
   function validate(): Errors {
     const e: Errors = {};
+    if (!chosen) e.place = "Choose where we should deliver your order";
     if (name.trim().length < 2) e.name = "Enter the name of the person receiving the order";
     if (!phoneE164) e.phone = "Enter a Ghana mobile number, e.g. 024 123 4567";
     if (details.trim().length < 3) e.details = "Add a house number, street or landmark so the rider can find you";
@@ -121,7 +122,7 @@ export function CheckoutForm() {
     const e = validate();
     setErrors(e);
     if (Object.keys(e).length) {
-      const first = document.querySelector<HTMLElement>("[aria-invalid=true]");
+      const first = e.place ? document.querySelector<HTMLElement>("input[role=combobox]") : document.querySelector<HTMLElement>("[aria-invalid=true]");
       first?.focus();
       return;
     }
@@ -170,7 +171,7 @@ export function CheckoutForm() {
     router.replace(`/track?order=${order.number}&new=1`);
   }
 
-  const payLabel = method === "cod" ? "Place order" : `Pay ${formatGhs(total)}`;
+  const payLabel = !chosen ? "Place order" : method === "cod" ? "Place order" : `Pay ${formatGhs(total)}`;
   const invalid = (k: keyof Errors) => (errors[k] ? { "aria-invalid": true as const, "aria-describedby": `err-${k}` } : {});
 
   return (
@@ -180,11 +181,12 @@ export function CheckoutForm() {
         {check === "error" ? <Notice tone="warning" role="alert" title="We couldn't check current prices">Check your connection, then try again.</Notice> : null}
         {dropped.length ? <Notice tone="warning" role="status" title="Some items can't be ordered">{dropped.map((l) => l.productName).join(", ")}: out of stock or unavailable, not included.</Notice> : null}
 
-        <Section n={1} title="Deliver to" aside={!editingPlace ? <button type="button" onClick={() => setEditingPlace(true)} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-orange-700 hover:underline"><Pencil aria-hidden className="size-4" /> Change</button> : null}>
-          {editingPlace ? (
+        <Section n={1} title="Where should we deliver?" aside={!editingPlace && chosen ? <button type="button" onClick={() => setEditingPlace(true)} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-orange-700 hover:underline"><Pencil aria-hidden className="size-4" /> Change</button> : null}>
+          {editingPlace || !chosen ? (
             <div className="mb-4">
-              <LocationSearch autoFocus onSelect={(l) => { setLocation({ ...l, details: undefined, digitalAddress: undefined }); if (l.details) setDetails(l.details); setEditingPlace(false); }} />
-              <button type="button" onClick={() => setEditingPlace(false)} className="mt-1 text-sm text-muted hover:underline">Keep {location.place}</button>
+              <LocationSearch autoFocus={editingPlace} onSelect={(l) => { setLocation({ ...l, details: undefined, digitalAddress: undefined }); if (l.details) setDetails(l.details); setEditingPlace(false); setErrors((e) => ({ ...e, place: undefined })); }} />
+              {errors.place ? <FieldError id="err-place">{errors.place}</FieldError> : <FieldHint>Type your town or area, or use your current location. We show the delivery fee straight away.</FieldHint>}
+              {chosen ? <button type="button" onClick={() => setEditingPlace(false)} className="mt-1 text-sm text-muted hover:underline">Keep {location.place}</button> : null}
             </div>
           ) : (
             <div className="mb-4 flex items-start gap-3 rounded-lg bg-canvas p-3" data-testid="deliver-to-summary">
@@ -279,9 +281,9 @@ export function CheckoutForm() {
         </ul>
         <dl className="mt-3 space-y-2 border-t border-line pt-3 text-sm">
           <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatGhs(subtotal)}</dd></div>
-          <div className="flex justify-between"><dt>Delivery</dt><dd>{formatGhs(delivery)}</dd></div>
-          <p className="text-xs text-muted">Delivery is priced by distance from Accra, like a ride fare.</p>
-          <div className="flex justify-between border-t border-line pt-2 text-base font-bold"><dt>Total</dt><dd data-testid="checkout-total">{formatGhs(total)}</dd></div>
+          <div className="flex justify-between"><dt>Delivery{chosen ? <span className="text-muted"> to {location.place}</span> : null}</dt><dd>{chosen ? formatGhs(delivery) : <span className="text-muted">Choose address</span>}</dd></div>
+          <p className="text-xs text-muted">Priced by distance, like a ride fare.</p>
+          <div className="flex justify-between border-t border-line pt-2 text-base font-bold"><dt>Total</dt><dd data-testid="checkout-total">{formatGhs(chosen ? total : subtotal)}</dd></div>
         </dl>
         <p className="mt-4 text-xs text-muted">We&apos;re opening soon. You won&apos;t be charged for this order, and you can follow it step by step.</p>
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-raised lg:static lg:mt-4 lg:border-0 lg:p-0 lg:shadow-none">

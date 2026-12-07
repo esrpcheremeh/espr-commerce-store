@@ -30,14 +30,15 @@ function subscribe(l: () => void) {
 }
 
 /**
- * The customer's delivery location, kept on this device. Chosen in "Deliver to", refined at
- * checkout and reused for the next order: one location for the whole journey.
+ * The customer's delivery location, kept on this device. Chosen at checkout and reused for the
+ * next order. `chosen` is false until the customer has picked a place themselves.
  */
 export function useDeliveryLocation() {
   const location = useSyncExternalStore(subscribe, read, () => DEFAULT_LOCATION);
+  const chosen = useSyncExternalStore(subscribe, () => window.localStorage.getItem(KEY) !== null, () => false);
   const setLocation = useCallback((next: DeliveryLocation) => {
     try { window.localStorage.setItem(KEY, JSON.stringify(next)); } catch { cache = { raw: cache.raw, value: next }; }
     listeners.forEach((l) => l());
   }, []);
-  return { location, setLocation };
+  return { location, chosen, setLocation };
 }

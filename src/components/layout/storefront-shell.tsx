@@ -2,6 +2,7 @@ import { StorefrontHeader } from "./storefront-header";
 import { HeaderSubbar } from "./header-subbar";
 import { StorefrontFooter } from "./storefront-footer";
 import { StorefrontBottomNav } from "./storefront-bottom-nav";
+import { WhatsAppChat } from "@/components/shared/whatsapp-chat";
 import { listCategories } from "@/features/catalog/server/repository";
 
 /**
@@ -18,6 +19,7 @@ export async function StorefrontShell({ children }: { children: React.ReactNode 
       <main id="main" className="flex-1">{children}</main>
       <StorefrontFooter />
       <StorefrontBottomNav />
+      <WhatsAppChat />
     </div>
   );
 }

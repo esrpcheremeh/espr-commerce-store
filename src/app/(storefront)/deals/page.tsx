@@ -16,7 +16,7 @@ export default async function DealsPage() {
     <div className="container-page py-6 md:py-8">
       <nav aria-label="Breadcrumb" className="mb-2 text-sm text-muted"><Link href="/" className="hover:underline">Home</Link> / <span aria-current="page">Deals</span></nav>
       <div className="mb-6 flex items-end justify-between gap-3">
-        <h1 className="flex items-center gap-2 text-2xl font-bold md:text-3xl"><Flame aria-hidden className="size-7 fill-orange text-orange-600" /> Deals</h1>
+        <h1 className="flex items-center gap-2 text-2xl font-bold md:text-3xl"><Flame aria-hidden className="size-7 fill-accent text-accent-600" /> Deals</h1>
         <p className="text-sm text-muted">{products.length} product{products.length === 1 ? "" : "s"}</p>
       </div>
       {products.length ? (

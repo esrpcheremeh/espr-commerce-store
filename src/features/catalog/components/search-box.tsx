@@ -101,7 +101,7 @@ export function SearchBox({ defaultValue = "", className, autoFocus, size = "md"
       />
       {loading ? <Loader2 aria-hidden className={cn("absolute top-1/2 size-4 -translate-y-1/2 animate-spin text-muted", withButton ? "right-24 md:right-28" : "right-3")} /> : null}
       {withButton ? (
-        <button type="submit" className="absolute inset-y-1 right-1 rounded-lg bg-orange px-4 text-base md:px-6 font-semibold text-white hover:bg-orange-600">Search</button>
+        <button type="submit" className="absolute inset-y-1 right-1 rounded-lg bg-accent px-4 text-base md:px-6 font-semibold text-white hover:bg-accent-600">Search</button>
       ) : null}
       {showList ? (
         <ul id={listId} role="listbox" aria-label="Product suggestions" className="absolute inset-x-0 top-full z-40 mt-1 max-h-80 overflow-y-auto rounded-md border border-line bg-surface py-1 shadow-raised">

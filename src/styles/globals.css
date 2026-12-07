@@ -4,17 +4,22 @@
  * ESPR design tokens (DESIGN_SYSTEM.md). Canonical values live here only; components use the
  * semantic utilities (bg-navy, text-ink, border-line, ...) and never raw hex values.
  * Contrast (WCAG 2.2 AA): navy on white 13.9:1, ink on white 15.0:1, muted on white 6.3:1,
- * Orange fills carry white text (owner decision 2026-12-06, matching the approved designs; 2.6:1, below
- * WCAG AA for small text). Orange text on white uses orange-700 (4.5:1).
+ * Colour roles: navy = headings, navigation, dark surfaces; accent = primary actions, badges, highlights;
+ * royal = secondary brand colour (banner gradients, footer sweep).
+ * The values below are the ESPR (Ghana) identity, archived in design-archive/ESPR-Ghana/. Accent
+ * (orange) fills carry white text (owner decision 2026-12-06; 2.6:1, below WCAG AA for small text);
+ * accent text on white uses accent-700 (4.5:1). Other brands override the same tokens below
+ * ([data-brand], set from src/config/brand.ts), so components never change per brand.
  */
 @theme {
   --color-navy: #082d55;
   --color-navy-700: #0d3d70;
   --color-navy-50: #e8eef5;
-  --color-orange: #ff7900;
-  --color-orange-600: #e56b00;
-  --color-orange-700: #c25700; /* orange text on white: 4.5:1 */
-  --color-orange-50: #fff3e8;
+  --color-royal: #0b3a6b;
+  --color-accent: #ff7900;
+  --color-accent-600: #e56b00;
+  --color-accent-700: #c25700; /* accent text on white: 4.5:1 */
+  --color-accent-50: #fff3e8;
   --color-surface: #ffffff;
   --color-canvas: #f6f8fa;
   --color-ink: #172536;
@@ -37,6 +42,22 @@
   --shadow-raised: 0 8px 24px rgb(8 45 85 / 0.12);
 }
 
+/*
+ * Hug Choice LLC (colours sampled from the supplied logo, 2026-12-07): deep navy #0A1A4F,
+ * royal blue #0038A8, red #D7141A. Contrast on white: navy 16.5:1, royal 9.9:1, white text on
+ * red 5.2:1, red-700 text on white 7.9:1 (all WCAG AA).
+ */
+[data-brand="hugchoice"] {
+  --color-navy: #0a1a4f;
+  --color-navy-700: #13277a;
+  --color-navy-50: #e8edf9;
+  --color-royal: #0038a8;
+  --color-accent: #d7141a;
+  --color-accent-600: #b81016;
+  --color-accent-700: #a50e13;
+  --color-accent-50: #fdecec;
+}
+
 @keyframes photo-in {
   from { opacity: 0.35; transform: scale(0.985); }
   to { opacity: 1; transform: none; }
@@ -57,7 +78,7 @@
     text-wrap: balance;
   }
   :focus-visible {
-    outline: 3px solid var(--color-orange);
+    outline: 3px solid var(--color-accent);
     outline-offset: 2px;
     border-radius: 4px;
   }

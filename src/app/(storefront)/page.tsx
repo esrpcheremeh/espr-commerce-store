@@ -10,7 +10,7 @@ import { getCategorySections, getDeals } from "@/features/catalog/server/reposit
 import { HeroCarousel } from "@/features/marketing/components/hero-carousel";
 import { TrustStrip } from "@/features/marketing/components/trust-strip";
 
-const viewAll = "inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-orange-700 hover:underline md:text-base";
+const viewAll = "inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-accent-700 hover:underline md:text-base";
 
 export const revalidate = 60;
 

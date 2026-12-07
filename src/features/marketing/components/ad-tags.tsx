@@ -7,6 +7,7 @@ import { Cookie } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ADS_CONFIGURED, GOOGLE_TAG_ID, META_PIXEL_ID } from "../ads";
 import { useAdsConsent } from "../consent";
+import { SITE } from "@/config/site";
 
 /** Loads the ad tags after consent and counts page views on navigation. */
 export function AdTags() {
@@ -44,8 +45,8 @@ export function ConsentBanner() {
   if (!ADS_CONFIGURED || consent !== null || path.startsWith("/checkout")) return null;
   return (
     <div role="dialog" aria-labelledby="consent-h" className="fixed inset-x-3 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-xl rounded-2xl bg-surface p-4 shadow-raised ring-1 ring-line lg:bottom-6">
-      <p id="consent-h" className="flex items-center gap-2 font-semibold text-navy"><Cookie aria-hidden className="size-5 text-orange" /> Can we show you our offers later?</p>
-      <p className="mt-1 text-sm text-muted">With your OK, we use cookies so Facebook, Instagram and Google can show you ESPR deals you may like. We never share your name, phone or address. <Link href="/privacy#cookies" className="font-semibold text-navy underline">Learn more</Link></p>
+      <p id="consent-h" className="flex items-center gap-2 font-semibold text-navy"><Cookie aria-hidden className="size-5 text-accent" /> Can we show you our offers later?</p>
+      <p className="mt-1 text-sm text-muted">With your OK, we use cookies so Facebook, Instagram and Google can show you {SITE.shortName} deals you may like. We never share your name, phone or address. <Link href="/privacy#cookies" className="font-semibold text-navy underline">Learn more</Link></p>
       <div className="mt-3 flex gap-2">
         <Button size="sm" onClick={() => setConsent("granted")}>Yes, that&apos;s fine</Button>
         <Button size="sm" variant="outline" onClick={() => setConsent("denied")}>No, thanks</Button>

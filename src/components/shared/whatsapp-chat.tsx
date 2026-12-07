@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { X } from "lucide-react";
-import { whatsappUrl } from "@/config/site";
+import { SITE, whatsappUrl } from "@/config/site";
 import { WhatsAppIcon } from "./whatsapp-icon";
 
 /** Floating WhatsApp chat: a friendly greeting, then the chat opens in WhatsApp. */
@@ -16,7 +16,7 @@ export function WhatsAppChat() {
         <div role="dialog" aria-labelledby="wa-title" className="w-72 overflow-hidden rounded-2xl bg-surface shadow-raised ring-1 ring-line">
           <div className="flex items-start justify-between gap-2 bg-[#075E54] p-4 text-white">
             <div>
-              <p id="wa-title" className="font-semibold">ESPR Customer Care</p>
+              <p id="wa-title" className="font-semibold">{SITE.shortName} Customer Care</p>
               <p className="text-xs text-white/80">We usually reply within a few minutes</p>
             </div>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close chat" className="-m-1 rounded p-1 hover:bg-white/10"><X aria-hidden className="size-4" /></button>

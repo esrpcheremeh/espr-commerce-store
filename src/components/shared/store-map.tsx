@@ -10,7 +10,7 @@ export function StoreMap() {
     <figure className="overflow-hidden rounded-xl border border-line bg-surface shadow-card">
       <iframe title={`Map showing ${SITE.name} in Accra Central`} src={src} loading="lazy" referrerPolicy="no-referrer" className="block aspect-[4/3] w-full border-0 sm:aspect-[16/9]" />
       <figcaption className="flex flex-wrap items-center justify-between gap-3 p-4">
-        <span className="flex items-start gap-2 text-sm"><MapPin aria-hidden className="mt-0.5 size-4 shrink-0 text-orange" /><span><strong className="block text-navy">{SITE.legalName}</strong>{SITE.address}</span></span>
+        <span className="flex items-start gap-2 text-sm"><MapPin aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" /><span><strong className="block text-navy">{SITE.legalName}</strong>{SITE.address}</span></span>
         <a href={`https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-line px-3 text-sm font-semibold text-navy hover:bg-canvas">
           <Navigation aria-hidden className="size-4" /> Get directions
         </a>

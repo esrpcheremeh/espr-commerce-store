@@ -2,11 +2,17 @@
 ## Identity
 ESPR Commerce Store. Approved concept: navy and orange shopping bag/cart with motion lines, favicon left of wordmark with breathing space, transparent background, tagline SHOP • ORDER • RECEIVE where appropriate. Preserve original geometry and typography of approved assets; do not redraw, stretch or add a blue tile behind the favicon. Obtain actual approved SVGs before final branding; no source assets are embedded here.
 
-## Proposed tokens (confirm against approved assets)
+## Brands (2026-12-07)
+Colour tokens are named by role (`navy`, `royal`, `accent`, neutrals), and each brand sets their values: `src/config/brand.ts` and `[data-brand]` in `src/styles/globals.css`. Components never use a brand name or a raw hex value.
+- **Active brand: ESPR (Ghana).** Values are in the table below. The full identity is archived in `design-archive/ESPR-Ghana/`.
+- **Hug Choice LLC (USA):** draft for owner approval. Colours, logo files and rules are in `docs/design/hugchoice/README.md`: deep navy `#0A1A4F`, royal blue `#0038A8`, red accent `#D7141A`.
+
+## ESPR tokens (role `accent` was named `orange` before 2026-12-07)
 | Token | Value | Usage |
 |---|---|---|
 | navy | #082D55 | navigation, headings, primary text |
-| orange | #FF7900 | brand accents, primary action background with dark text |
+| accent (orange) | #FF7900 | brand accents, primary action background (white text, owner decision) |
+| royal | #0B3A6B | banner gradient, footer sweep |
 | surface | #FFFFFF | cards and pages |
 | canvas | #F6F8FA | admin background |
 | ink | #172536 | body text |

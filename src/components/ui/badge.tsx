@@ -10,7 +10,7 @@ export const badgeVariants = cva("inline-flex items-center gap-1 rounded-full px
       success: "bg-success-50 text-success",
       warning: "bg-warning-50 text-warning",
       danger: "bg-danger-50 text-danger",
-      sample: "bg-orange-50 text-navy ring-1 ring-orange/40",
+      sample: "bg-accent-50 text-navy ring-1 ring-accent/40",
     },
   },
   defaultVariants: { tone: "neutral" },

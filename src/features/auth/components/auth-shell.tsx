@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PackageSearch, ShieldCheck, Truck } from "lucide-react";
 import { BrandMark } from "@/components/layout/brand-mark";
 import { SITE } from "@/config/site";
+import { BRAND } from "@/config/brand";
 
 const POINTS = [
   { Icon: Truck, text: "Delivery to all 16 regions of Ghana" },
@@ -16,22 +17,22 @@ export function AuthShell({ title, subtitle, children, footer }: { title: string
     <main id="main" className="grid min-h-dvh bg-canvas lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <aside className="relative hidden overflow-hidden bg-navy p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-14">
         <Link href="/" aria-label={`${SITE.name} home`} className="w-fit">
-          <Image src="/brand/espr-logo.svg" alt="" width={208} height={66} unoptimized className="h-14 w-auto brightness-0 invert" />
+          <Image src={BRAND.logo.white} alt="" width={BRAND.logo.width} height={BRAND.logo.height} unoptimized className="h-14 w-auto" />
         </Link>
         <div className="max-w-md">
           <p className="text-3xl leading-tight font-bold xl:text-4xl">Everyday shopping, delivered to your door.</p>
           <ul className="mt-8 space-y-4">
             {POINTS.map(({ Icon, text }) => (
               <li key={text} className="flex items-center gap-3 text-base text-white/90">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/10"><Icon aria-hidden className="size-5 text-orange" /></span>
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/10"><Icon aria-hidden className="size-5 text-accent" /></span>
                 {text}
               </li>
             ))}
           </ul>
         </div>
-        <p className="text-sm text-white/60">{SITE.tagline}</p>
+        {SITE.tagline ? <p className="text-sm text-white/60">{SITE.tagline}</p> : <span />}
         <svg aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-24 w-full" viewBox="0 0 600 100" preserveAspectRatio="none">
-          <path d="M300 100C420 92 530 70 600 20V100Z" fill="var(--color-orange)" opacity="0.9" />
+          <path d="M300 100C420 92 530 70 600 20V100Z" fill="var(--color-accent)" opacity="0.9" />
         </svg>
       </aside>
 

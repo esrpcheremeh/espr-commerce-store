@@ -1,14 +1,18 @@
+import { BRAND } from "./brand";
+import { MARKET } from "./market";
+
+/** Store details: identity from the active brand (src/config/brand.ts), contact details below. */
 export const SITE = {
-  name: "ESPR Commerce Store",
-  shortName: "ESPR",
-  tagline: "SHOP • ORDER • RECEIVE",
+  name: BRAND.name,
+  shortName: BRAND.shortName,
+  tagline: BRAND.tagline,
   /** Public address of the live store, used in WhatsApp messages. */
   url: "https://esprstore.vercel.app",
-  description: "Shop quality everyday products online and get them delivered anywhere in Ghana.",
+  description: `Shop quality everyday products online and get them delivered anywhere in ${MARKET.country}.`,
   /** Date shown as "Last updated" on the policy pages. */
   policiesUpdated: "6 December 2026",
   /** Business details shown on the contact, about and policy pages (owner-supplied, 2026-12-07). */
-  legalName: "ESPR COMMERCE STORE",
+  legalName: BRAND.legalName,
   address: "Kwame Nkrumah Avenue, Accra Central (CBD), Accra, Ghana",
   /** Map pin for the address (approximate, street level). */
   location: { lat: 5.5525, lon: -0.2075 },
@@ -19,6 +23,6 @@ export const SITE = {
 } as const;
 
 /** WhatsApp chat link with a friendly opening message the customer can edit. */
-export function whatsappUrl(text = "Hello ESPR, I would like some help, please.") {
+export function whatsappUrl(text = `Hello ${BRAND.shortName}, I would like some help, please.`) {
   return `https://wa.me/${SITE.whatsapp.number}?text=${encodeURIComponent(text)}`;
 }

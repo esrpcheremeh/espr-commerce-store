@@ -20,6 +20,7 @@ import { ordersClient, placeDbOrder } from "@/features/orders/db-orders";
 import { useOrders } from "@/features/orders/use-orders";
 import { trackAd } from "@/features/marketing/ads";
 import { saveWhatsAppOptIn } from "@/features/marketing/whatsapp-optin";
+import { SITE } from "@/config/site";
 
 const METHODS: { id: PaymentMethod; label: string; hint: string; Icon: typeof Smartphone }[] = [
   { id: "momo", label: "Mobile Money", hint: "MTN, Telecel or AirtelTigo", Icon: Smartphone },
@@ -200,7 +201,7 @@ export function CheckoutForm() {
         {check === "error" ? <Notice tone="warning" role="alert" title="We couldn't check current prices">Check your connection, then try again.</Notice> : null}
         {dropped.length ? <Notice tone="warning" role="status" title="Some items can't be ordered">{dropped.map((l) => l.productName).join(", ")}: out of stock or unavailable, not included.</Notice> : null}
 
-        <Section n={1} title="Where should we deliver?" aside={!editingPlace && chosen ? <button type="button" onClick={() => setEditingPlace(true)} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-orange-700 hover:underline"><Pencil aria-hidden className="size-4" /> Change</button> : null}>
+        <Section n={1} title="Where should we deliver?" aside={!editingPlace && chosen ? <button type="button" onClick={() => setEditingPlace(true)} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-accent-700 hover:underline"><Pencil aria-hidden className="size-4" /> Change</button> : null}>
           {editingPlace || !chosen ? (
             <div className="mb-4">
               <LocationSearch autoFocus={editingPlace} onSelect={(l) => { setLocation({ ...l, details: undefined, digitalAddress: undefined }); if (l.details) setDetails(l.details); setEditingPlace(false); setErrors((e) => ({ ...e, place: undefined })); }} />
@@ -274,7 +275,7 @@ export function CheckoutForm() {
                     <span className="block text-sm font-semibold text-navy">{label}</span>
                     <span className="block text-xs text-muted">{hint}</span>
                   </span>
-                  {method === id ? <Check aria-hidden className="size-4 shrink-0 text-orange-600" /> : null}
+                  {method === id ? <Check aria-hidden className="size-4 shrink-0 text-accent-600" /> : null}
                 </label>
               ))}
             </div>
@@ -293,7 +294,7 @@ export function CheckoutForm() {
               <button type="button" className="mt-1 min-h-9 text-sm font-semibold text-navy underline" onClick={() => setOtherMomo((v) => !v)}>{otherMomo ? "Use my phone number" : "Use a different number"}</button>
             </div>
           ) : method === "card" ? (
-            <p className="mt-4 rounded-lg bg-canvas p-3 text-sm">You&apos;ll confirm the payment on your bank&apos;s secure page. ESPR never sees your card number.</p>
+            <p className="mt-4 rounded-lg bg-canvas p-3 text-sm">You&apos;ll confirm the payment on your bank&apos;s secure page. {SITE.shortName} never sees your card number.</p>
           ) : (
             <p className="mt-4 rounded-lg bg-canvas p-3 text-sm">Pay {formatGhs(total)} in cash or Mobile Money when the rider arrives.</p>
           )}

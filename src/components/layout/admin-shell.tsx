@@ -68,7 +68,7 @@ export function AdminShell({ children, userLabel, signedIn, banner }: { children
             return (
               <li key={href}>
                 <Link href={href} aria-current={active ? "page" : undefined} className={cn("flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-medium", active ? "text-navy" : "text-muted")}>
-                  <Icon aria-hidden className={cn("size-5", active && "text-orange")} />{label}
+                  <Icon aria-hidden className={cn("size-5", active && "text-accent")} />{label}
                 </Link>
               </li>
             );
@@ -76,7 +76,7 @@ export function AdminShell({ children, userLabel, signedIn, banner }: { children
           <li>
             <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
               <SheetTrigger className={cn("flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-medium", moreActive ? "text-navy" : "text-muted")}>
-                <MoreHorizontal aria-hidden className={cn("size-5", moreActive && "text-orange")} />More
+                <MoreHorizontal aria-hidden className={cn("size-5", moreActive && "text-accent")} />More
               </SheetTrigger>
               <SheetContent side="bottom" title="More">
                 <ul className="p-2">

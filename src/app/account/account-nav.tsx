@@ -16,7 +16,7 @@ export function AccountNav() {
       {TABS.map((t) => {
         const active = path.startsWith(t.href);
         return (
-          <Link key={t.href} href={t.href} aria-current={active ? "page" : undefined} className={cn("inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-semibold whitespace-nowrap", active ? "border-orange text-navy" : "border-transparent text-muted hover:text-navy")}>
+          <Link key={t.href} href={t.href} aria-current={active ? "page" : undefined} className={cn("inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-semibold whitespace-nowrap", active ? "border-accent text-navy" : "border-transparent text-muted hover:text-navy")}>
             {t.label}
           </Link>
         );

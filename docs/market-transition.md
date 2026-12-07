@@ -1,0 +1,69 @@
+# Market transition plan: Ghana (ESPR) → United States (Hug Choice LLC)
+
+Status: **plan for owner approval** (2026-12-07). Nothing here has been changed in production.
+
+## Principles
+- **Three layers, changed independently.** No multi-tenant system: one store, one market at a time.
+
+  | Layer | What it covers | Where it lives |
+  |---|---|---|
+  | Commerce engine | Catalogue, cart, checkout, orders, admin, RLS | the application code |
+  | Brand | Name, logo, colours | `src/config/brand.ts` |
+  | Market | Country, currency, address, delivery, payments, tax, policies | `src/config/market.ts` plus per-market data files |
+
+- **The database stays the source of truth.** Prices, delivery fees and totals are calculated in SQL, never in the browser.
+- **Currency.** Prices are not converted from cedis. USD prices are set by the owner for each product.
+- **No invented facts.** Shipping rates, carriers, payment availability, sales-tax rules and business details all come from the owner or the providers.
+- **The Ghana market is kept**, not deleted (see `design-archive/ESPR-Ghana/`), so the business can move back.
+
+## Where things stand (live, read-only check 2026-12-07)
+- **Data:** 0 real products, 20 starter products priced in GHS, 0 orders, 0 real orders. No customer or order data needs converting.
+- **Currency in the database:**
+  - `orders.currency` and `payment_transactions.currency` have a `CHECK (currency = 'GHS')` constraint.
+  - `product_variants.currency` defaults to GHS.
+  - Money columns are integer minor units named `*_pesewas`. They work for cents unchanged.
+- **Tax:** `orders.tax_pesewas` already exists and is part of the generated `total_pesewas`. It is always 0 today.
+
+## Market-specific dependencies (full inventory)
+
+| Area | Ghana today | Where | US change needed | Needs from owner |
+|---|---|---|---|---|
+| Currency and number format | GHS, `formatGhs`, `en-GH` | `src/lib/money/format.ts`; about 40 UI files call `formatGhs` | Format by market (USD `$1,234.56`, `en-US`). Allow USD in the DB currency check. | — |
+| Product prices | Starter products in GHS | `products` / `product_variants` (`is_starter`) | Remove the starter products (existing one-click action) and publish real products priced in USD | **USD price list for real products** |
+| Address format | Place, city, 16 regions, GhanaPost GPS, landmark | `src/config/locale.ts`, `ghana-places.ts`, `features/delivery/*`, checkout, account addresses, `place_order` address validation | Street address, apt/suite, city, state (50 states + DC, plus territories if served), ZIP / ZIP+4. US address search. | States served; PO boxes allowed?; military (APO/FPO) addresses? |
+| Delivery pricing | Distance from Osu, Accra (`private.espr_delivery_fee`, `src/config/delivery.ts`) | config, SQL, PDP delivery card, checkout, shipping page | Shipping rates by method or zone, set by the owner or a carrier service. Replaces the distance formula for the US market. | **Shipping methods, carriers, rates and delivery times; free-shipping threshold, if any** |
+| Payments | MoMo (MTN, Telecel, AirtelTigo), card, pay on delivery (simulated) | checkout, orders hub, `place_order` (`momo`/`card`/`cod`), policies | Card, Apple Pay and Google Pay through a payment provider (e.g. Stripe), using provider-hosted checkout and verified webhooks. No pay on delivery. | **Approve a provider (paid per transaction)** and its account |
+| Sales tax | None | `orders.tax_pesewas` (0) | Tax by destination state. Use the provider's tax service, or rates the owner's accountant confirms. | **Accountant advice: where the LLC must collect sales tax (nexus)** |
+| Phone numbers | Ghana mobile (+233) for checkout, WhatsApp deals and reminders | `local-orders.ts` (normalise/format), checkout, deals sign-up, `save_marketing_consent` | US numbers (+1, 10 digits). The consent function already accepts international numbers. | Keep WhatsApp, or use SMS/email for US customers? (SMS is paid.) |
+| Store details | Accra CBD address and map, hours, +1 phone and WhatsApp numbers | `src/config/site.ts`, contact/about/policies, map | US business address, phone, email, hours | **Registered US address (or the address to publish), phone, email, hours** |
+| Policies | Written for Ghana (DPC, 7-day returns, Ghana delivery) | `(storefront)/{privacy,terms,shipping,returns}` | Rewritten for US customers: US privacy, state privacy rights where they apply, US-style returns and shipping, and the LLC's governing state | **State of registration; returns window; refund method.** A lawyer should review. |
+| Home and marketing copy | "Shop Quality Products in Ghana" + flag; trust strip (Ghana delivery, MoMo, 7-day returns) | `src/config/market.ts` (`hero`, `promises`) | US wording once shipping, payment and returns are decided | Delivery and returns promises |
+| Language and dates | `en-GH`, Accra time zone | `<html lang>`, `src/lib/time/format.ts` | `en-US`, and the store's US time zone | Store time zone |
+| Ads | Meta Pixel and Google tag after consent; IDs not set | `features/marketing/ads.ts`, `NEXT_PUBLIC_META_PIXEL_ID`, `NEXT_PUBLIC_GOOGLE_TAG_ID` | No change: integration points and the consent banner are ready, and tracking stays off until the IDs are added | Pixel ID and Ads tag (later) |
+
+## Proposed sequence (one workflow at a time, each verified before the next)
+1. **Brand.** This PR. The Hug Choice identity is previewed on a branch, and production stays ESPR until the owner approves.
+2. **Market layer in code.** Add a US market to `src/config/market.ts`:
+   - US address form with state and ZIP validation;
+   - USD formatting;
+   - US phone format.
+
+   Behind configuration only; no production switch.
+3. **Database (owner-approved migration).**
+   - Allow USD in the currency checks.
+   - Store the currency on every price.
+   - Add US address validation and a shipping-rate function in `place_order`, using rates the owner supplies.
+   - Tested in an isolated database first.
+4. **Payments.** Connect the approved provider: hosted checkout, webhook verification, idempotent payment records.
+5. **Tax.** Once the owner and accountant decide, compute it through the provider's tax service or confirmed rates.
+6. **Policies and store details.** Rewrite with the owner's US details; legal review recommended.
+7. **Catalogue.** Owner publishes real products in USD; the starter products are removed.
+8. **Switch.** Set `NEXT_PUBLIC_BRAND=hugchoice` and the US market in production, then run the end-to-end checkout test.
+
+## Risks
+- **Logo quality.** We only have a 754-pixel image, not vector artwork. Print and large banners need the original.
+- **Name mismatch.** The artwork says "Hugchoice llc"; the registered name is "Hug Choice LLC".
+- **Sales-tax exposure.** Selling without the right tax setup can create liabilities. Get professional advice before launch.
+- **Payment provider.** Paid per transaction, needs owner approval and an account in the LLC's name. Until then checkout stays simulated.
+- **WhatsApp reach in the US** is lower than in Ghana. Email or SMS reminders may be needed (SMS is a paid service).
+- **Prices.** The current catalogue is in GHS and must not be converted. It needs a USD price list.

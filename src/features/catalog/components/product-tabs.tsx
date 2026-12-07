@@ -54,7 +54,7 @@ export function ProductTabs({ tabs }: { tabs: ProductTab[] }) {
             onKeyDown={(e) => move(e, i)}
             className={cn(
               "-mb-px min-h-12 shrink-0 border-b-2 px-4 text-sm font-semibold whitespace-nowrap transition-colors md:px-6 md:text-base",
-              active === t.id ? "border-orange text-navy" : "border-transparent text-muted hover:text-navy",
+              active === t.id ? "border-accent text-navy" : "border-transparent text-muted hover:text-navy",
             )}
           >
             {t.label}

@@ -36,40 +36,40 @@ export function StorefrontFooter() {
         <path d="M760 120C1050 112 1290 90 1440 30V120Z" fill="var(--color-orange)" />
       </svg>
 
-      <div className="container-page relative py-10 md:py-14">
+      <div className="container-page relative py-8 md:py-10">
         <Link href="/" aria-label={`${SITE.name} home`} className="mx-auto block w-fit">
           {/* The approved logo file, shown in monochrome white (colour filter only; shape unchanged). */}
-          <Image src="/brand/espr-logo.svg" alt="" width={208} height={66} unoptimized className="h-14 w-auto brightness-0 invert md:h-20" />
+          <Image src="/brand/espr-logo.svg" alt="" width={208} height={66} unoptimized className="h-10 w-auto brightness-0 invert lg:h-14" />
         </Link>
 
-        <ul className="mx-auto mt-8 grid max-w-4xl grid-cols-3 gap-2.5 sm:gap-4">
+        <ul className="mx-auto mt-6 grid max-w-3xl grid-cols-3 gap-2 sm:gap-3">
           {SHORTCUTS.map(({ href, label, Icon }) => (
             <li key={href}>
-              <Link href={href} className="flex h-full flex-col items-center justify-center gap-1.5 rounded-xl border border-white/25 px-2 py-3 text-center text-sm font-semibold hover:border-orange hover:bg-white/5 sm:flex-row sm:gap-3 sm:px-4 sm:py-3.5 sm:text-base">
-                <Icon aria-hidden className="size-7 shrink-0 text-orange sm:size-8" strokeWidth={1.7} />
+              <Link href={href} className="flex h-full min-h-11 flex-col items-center justify-center gap-1 rounded-lg border border-white/25 px-2 py-2.5 text-center text-xs font-semibold hover:border-orange hover:bg-white/5 sm:flex-row sm:gap-2.5 sm:px-3 sm:text-sm">
+                <Icon aria-hidden className="size-5 shrink-0 text-orange" strokeWidth={1.8} />
                 <span className="min-w-0 sm:flex-1 sm:text-left">{label}</span>
-                <ChevronRight aria-hidden className="hidden size-5 shrink-0 sm:block" />
+                <ChevronRight aria-hidden className="hidden size-4 shrink-0 sm:block" />
               </Link>
             </li>
           ))}
         </ul>
 
-        <nav aria-label="Store" className="mt-7">
-          <ul className="flex flex-wrap items-center justify-center gap-y-2 text-[0.8125rem] font-semibold min-[360px]:text-sm sm:text-base">
+        <nav aria-label="Store" className="mt-5">
+          <ul className="flex flex-wrap items-center justify-center gap-y-2 text-[0.8125rem] font-semibold min-[360px]:text-sm">
             {LINKS.map(({ href, label }) => (
-              <li key={href} className="border-l-2 border-orange px-2 leading-none first:border-l-0 min-[360px]:px-3 sm:px-6">
+              <li key={href} className="border-l-2 border-orange px-2 leading-none first:border-l-0 min-[360px]:px-3 sm:px-5">
                 <Link href={href} className="hover:text-orange hover:underline">{label}</Link>
               </li>
             ))}
           </ul>
         </nav>
 
-        <nav aria-label="Policies" className="mt-7 border-y border-white/20 py-5">
-          <ul className="grid grid-cols-2 gap-x-3 gap-y-4 text-sm lg:flex lg:justify-between lg:gap-0">
+        <nav aria-label="Policies" className="mt-5 border-y border-white/20 py-4">
+          <ul className="grid grid-cols-2 gap-x-3 gap-y-3 text-[0.8125rem] min-[360px]:text-sm lg:flex lg:justify-between lg:gap-0">
             {POLICIES.map(({ href, label, Icon }) => (
               <li key={href} className="lg:flex-1 lg:border-l lg:border-white/20 lg:first:border-l-0">
-                <Link href={href} className="flex items-center gap-2.5 hover:text-orange hover:underline lg:justify-center">
-                  <Icon aria-hidden className="size-6 shrink-0 text-orange" strokeWidth={1.7} />
+                <Link href={href} className="flex min-h-9 items-center gap-2 hover:text-orange hover:underline lg:justify-center">
+                  <Icon aria-hidden className="size-4.5 shrink-0 text-orange" strokeWidth={1.8} />
                   <span>{label}</span>
                 </Link>
               </li>
@@ -77,11 +77,11 @@ export function StorefrontFooter() {
           </ul>
         </nav>
 
-        <div className="mt-6 space-y-2 pb-8 text-center text-sm text-white/85 md:pb-12">
+        <div className="mt-4 space-y-1.5 pb-8 text-center text-xs text-white/85 sm:text-sm md:pb-10">
           <p>© <CopyrightYear fallback={new Date().getUTCFullYear()} /> {SITE.name}. All rights reserved.</p>
-          <p>
-            Designed &amp; Engineered by{" "}
-            <a href={CREDIT_URL} target="_blank" rel="noopener noreferrer" className="font-semibold text-orange underline underline-offset-4 hover:text-orange">
+          <p className="text-[0.6875rem] text-white/55">
+            Developed by{" "}
+            <a href={CREDIT_URL} target="_blank" rel="noopener noreferrer" className="underline decoration-white/30 underline-offset-2 hover:text-white">
               Nicholas Kioko<span className="sr-only"> (opens WhatsApp)</span>
             </a>
           </p>

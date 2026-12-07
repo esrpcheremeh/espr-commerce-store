@@ -6,8 +6,7 @@ import { Notice } from "@/components/ui/notice";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
 import { formatGhs, lineTotal } from "@/lib/money/format";
-import { deliveryFee, zoneForRegion } from "@/config/delivery";
-import { shortLocation } from "@/features/delivery/location";
+import { quoteFor, shortLocation } from "@/features/delivery/location";
 import { useDeliveryLocation } from "@/features/delivery/use-delivery-location";
 import { MAX_LINE_QUANTITY } from "../cart-model";
 import { useCartCheck } from "../use-cart-check";
@@ -15,8 +14,8 @@ import { useCartCheck } from "../use-cart-check";
 export function CartView() {
   const { hydrated, setQuantity, remove, state, check, lines, payable, subtotal, changed } = useCartCheck();
   const { location } = useDeliveryLocation();
-  const zone = zoneForRegion(location.region);
-  const fee = payable.length ? deliveryFee(location.region, subtotal) : 0n;
+  const quote = quoteFor(location);
+  const fee = payable.length ? BigInt(quote.feePesewas) : 0n;
 
   if (!hydrated) {
     return <div aria-busy className="space-y-3"><Skeleton className="h-24 w-full" /><Skeleton className="h-24 w-full" /></div>;
@@ -67,10 +66,10 @@ export function CartView() {
         <h2 id="summary" className="text-lg font-bold">Order summary</h2>
         <dl className="mt-4 space-y-2 text-sm">
           <div className="flex justify-between"><dt>Subtotal</dt><dd className="font-semibold">{check === "loading" ? <Loader2 aria-label="Checking prices" className="size-4 animate-spin" /> : formatGhs(subtotal)}</dd></div>
-          <div className="flex justify-between"><dt>Delivery to {shortLocation(location)}</dt><dd className="font-semibold">{fee === 0n ? "Free" : formatGhs(fee)}</dd></div>
+          <div className="flex justify-between"><dt>Delivery to {shortLocation(location)}</dt><dd className="font-semibold">{formatGhs(fee)}</dd></div>
           <div className="flex justify-between border-t border-line pt-2 text-base"><dt className="font-bold">Total</dt><dd className="font-bold">{formatGhs(subtotal + fee)}</dd></div>
         </dl>
-        <p className="mt-2 text-xs text-muted">Arrives in {zone.days[0]}–{zone.days[1]} days. You can change the address at checkout.</p>
+        <p className="mt-2 text-xs text-muted">Arrives in {quote.days[0]}–{quote.days[1]} days. You can change the address at checkout.</p>
         {payable.length && check !== "loading" ? (
           <Button asChild size="lg" className="mt-5 w-full"><Link href="/checkout">Checkout <ArrowRight aria-hidden /></Link></Button>
         ) : (

@@ -15,16 +15,16 @@ describe("order to cash", () => {
     expect(momoNetwork("+233271234567")).toBe("AirtelTigo");
   });
 
-  it("charges delivery by zone with free delivery from GHS 1,000", () => {
-    expect(orderTotals([line], "Greater Accra").delivery).toBe(2500n);
-    expect(orderTotals([line], "Ashanti").delivery).toBe(4500n);
-    expect(orderTotals([line], "Upper West").delivery).toBe(6500n);
-    expect(orderTotals([{ ...line, quantity: 10 }], "Upper West").delivery).toBe(0n);
+  it("charges delivery by distance, never free", () => {
+    expect(orderTotals([line], accra).delivery).toBe(1900n);
+    expect(orderTotals([{ ...line, quantity: 10 }], accra).delivery).toBe(1900n);
+    expect(orderTotals([line], { place: "Kumasi", city: "Kumasi", region: "Ashanti" }).delivery).toBe(5700n);
+    expect(orderTotals([], accra).delivery).toBe(0n);
   });
 
   it("moves a prepaid order from paid to delivered", () => {
     const o = createOrder({ name: "Ama", phone: "+233241234567", location: accra, lines: [line], payment: { method: "momo", network: "MTN" } });
-    expect(o.totalPesewas).toBe("22500");
+    expect(o.totalPesewas).toBe("21900");
     expect(o.number).toMatch(/^ES\d{10}$/);
     expect(orderProgress(o, at(o, 0)).status).toBe("confirmed");
     expect(orderProgress(o, at(o, 0)).payment).toBe("paid");

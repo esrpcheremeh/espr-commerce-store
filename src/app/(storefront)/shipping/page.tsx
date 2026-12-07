@@ -2,18 +2,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Pending } from "@/components/shared/pending-approval";
 import { PolicyPage, StoreContact } from "@/components/shared/policy-page";
-import { DELIVERY_ZONES, FREE_DELIVERY_FROM_PESEWAS } from "@/config/delivery";
+import { DELIVERY_ORIGIN, DELIVERY_RATE } from "@/config/delivery";
+import { GHANA_PLACES } from "@/config/ghana-places";
+import { quoteFor } from "@/features/delivery/location";
 import { GHANA_REGIONS } from "@/config/locale";
 import { SITE } from "@/config/site";
 import { formatGhs } from "@/lib/money/format";
 
 export const metadata: Metadata = { title: "Shipping & Delivery", description: "Delivery areas, fees and times across Ghana." };
 
-const ZONE_REGIONS: Record<string, string> = {
-  accra: "Greater Accra",
-  south: "Ashanti, Central, Eastern, Western, Western North, Volta, Oti, Bono, Bono East, Ahafo",
-  north: "Northern, Savannah, North East, Upper East, Upper West",
-};
+const EXAMPLES = ["East Legon", "Madina", "Tema", "Kasoa", "Cape Coast", "Kumasi", "Tamale", "Bolgatanga"];
+
+function examples() {
+  return EXAMPLES.map((name) => {
+    const p = GHANA_PLACES.find((x) => x.place === name)!;
+    return { name, region: p.region, ...quoteFor({ place: p.place, city: p.city, region: p.region }) };
+  });
+}
 
 export default function ShippingPage() {
   return (
@@ -29,25 +34,31 @@ export default function ShippingPage() {
         { id: "processing", title: "Order Processing Time", body: <p>Orders are prepared within 1 working day of being placed (Monday to Saturday, excluding public holidays). Orders placed on Sundays or public holidays are prepared the next working day. You will see each step on your order page as it happens.</p> },
         { id: "fees", title: "Delivery Rates and Estimates", body: (
           <>
+            <p>Delivery is priced by distance, the way a ride fare is. Your fee is worked out at checkout from where your order is going, measured from our dispatch point in {DELIVERY_ORIGIN.label}:</p>
+            <ul>
+              <li><Pending note="courier rates">{formatGhs(DELIVERY_RATE.basePesewas)} base fee, plus {formatGhs(DELIVERY_RATE.perKmCityPesewas)} per km for the first {DELIVERY_RATE.cityKm} km and {formatGhs(DELIVERY_RATE.perKmLongPesewas)} per km after that;</Pending></li>
+              <li>never less than {formatGhs(DELIVERY_RATE.minPesewas)} and never more than {formatGhs(DELIVERY_RATE.maxPesewas)}, rounded up to a whole cedi.</li>
+            </ul>
+            <p>Some examples:</p>
             <div className="overflow-x-auto rounded-lg border border-line">
-              <table className="w-full min-w-[32rem] text-left text-sm">
-                <caption className="sr-only">Delivery fees and times by area</caption>
+              <table className="w-full min-w-[26rem] text-left text-sm">
+                <caption className="sr-only">Example delivery fees and times</caption>
                 <thead className="bg-canvas text-navy">
-                  <tr><th scope="col" className="p-3">Area</th><th scope="col" className="p-3">Regions</th><th scope="col" className="p-3">Fee</th><th scope="col" className="p-3">Arrives in</th></tr>
+                  <tr><th scope="col" className="p-3">Delivering to</th><th scope="col" className="p-3">About</th><th scope="col" className="p-3">Fee</th><th scope="col" className="p-3">Arrives in</th></tr>
                 </thead>
                 <tbody className="divide-y divide-line">
-                  {Object.values(DELIVERY_ZONES).map((z) => (
-                    <tr key={z.id}>
-                      <th scope="row" className="p-3 font-semibold">{z.label}</th>
-                      <td className="p-3">{ZONE_REGIONS[z.id]}</td>
-                      <td className="p-3"><Pending note="courier rates">{formatGhs(z.feePesewas)}</Pending></td>
-                      <td className="p-3"><Pending note="delivery times">{z.days[0]}–{z.days[1]} working days</Pending></td>
+                  {examples().map((e) => (
+                    <tr key={e.name}>
+                      <th scope="row" className="p-3 font-semibold">{e.name}<span className="block text-xs font-normal text-muted">{e.region}</span></th>
+                      <td className="p-3 whitespace-nowrap">{e.km} km</td>
+                      <td className="p-3 whitespace-nowrap">{formatGhs(e.feePesewas)}</td>
+                      <td className="p-3 whitespace-nowrap">{e.days[0]}–{e.days[1]} days</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <p>Delivery is free on orders of <Pending note="free-delivery threshold">{formatGhs(FREE_DELIVERY_FROM_PESEWAS)}</Pending> or more.</p>
+            <p>Times are in working days. Your exact fee and arrival date are shown in your cart and at checkout before you pay.</p>
           </>
         ) },
         { id: "how", title: "How Delivery Works", body: (
@@ -58,7 +69,16 @@ export default function ShippingPage() {
             <li>Follow every step on <Link href="/track">My orders</Link>.</li>
           </ul>
         ) },
-        { id: "missed", title: "Missed Deliveries", body: <p>If the rider cannot reach you, we will call or message to arrange a new time. <Pending note="missed-delivery rule">After two missed attempts, the order is returned to us and refunded, minus the delivery fee.</Pending></p> },
+        { id: "missed", title: "Missed Deliveries", body: (
+          <>
+            <p>A delivery can be missed if the address or phone number on the order is wrong or incomplete, if no one is available to receive it, or if the rider cannot reach you by phone.</p>
+            <ul>
+              <li>Please check your address, landmark and phone number before placing your order. If you notice a mistake, <Link href="/contact">contact us</Link> straight away and we will update it before dispatch.</li>
+              <li>If the rider cannot find you or reach you, we will call or message to confirm the details and arrange a new delivery time.</li>
+              <li><Pending note="missed-delivery rule">If a second attempt also fails, or we cannot reach you within 3 days, the order is returned to us and refunded, minus the delivery fee. A new delivery to a corrected address is charged at the usual rate for that address.</Pending></li>
+            </ul>
+          </>
+        ) },
         { id: "pod", title: "Pay on Delivery", body: <p>Choose &quot;Pay on delivery&quot; at checkout and pay the rider in cash or by Mobile Money when your order arrives. Please check your items before paying.</p> },
         { id: "status", title: "How Do I Check the Status of My Order?", body: <p>Open <Link href="/track">My orders</Link> to follow your order from confirmation to delivery. If you cannot find your order or have a question about it, contact us with your order number.</p> },
         { id: "damage", title: "Damaged or Missing Items", body: <p>Please check your order when it arrives. If anything is damaged, missing or wrong, tell us within <Pending note="reporting window">48 hours</Pending> and we will put it right. See <Link href="/returns">Returns &amp; Refunds</Link>.</p> },

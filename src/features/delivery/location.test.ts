@@ -4,7 +4,7 @@ import { fromPhoton, normaliseDigitalAddress, normaliseRegion, searchLocalPlaces
 describe("delivery location", () => {
   it("suggests places by prefix with their city and region", () => {
     const [first] = searchLocalPlaces("east le");
-    expect(first).toEqual({ place: "East Legon", city: "Accra", region: "Greater Accra" });
+    expect(first).toEqual({ place: "East Legon", city: "Accra", region: "Greater Accra", lat: 5.6357, lon: -0.1618 });
     expect(searchLocalPlaces("kum")[0]?.region).toBe("Ashanti");
     expect(searchLocalPlaces("")).toEqual([]);
   });

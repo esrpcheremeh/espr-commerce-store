@@ -20,7 +20,7 @@ DECLARE v_id uuid; v_replay uuid; v_total bigint; addr jsonb := '{"recipient_nam
 BEGIN
   v_id := public.place_order('k-b-000001', '[{"variant_id":"30000000-0000-0000-0000-000000000001","quantity":1},{"variant_id":"30000000-0000-0000-0000-000000000001","quantity":1}]', addr, 'momo');
   SELECT total_pesewas INTO v_total FROM public.orders WHERE id = v_id;
-  IF v_total <> 4500 THEN RAISE EXCEPTION 'FAIL T22: total % (expected 2000 + 2500 delivery)', v_total; END IF;
+  IF v_total <> 3000 THEN RAISE EXCEPTION 'FAIL T22: total % (expected 2000 + 1000 delivery)', v_total; END IF;
   IF (SELECT stock_quantity FROM public.product_variants WHERE id = '30000000-0000-0000-0000-000000000001') <> 3 THEN RAISE EXCEPTION 'FAIL T22: stock not deducted'; END IF;
   IF (SELECT count(*) FROM public.payment_transactions WHERE order_id = v_id AND status = 'succeeded' AND provider = 'simulated') <> 1 THEN RAISE EXCEPTION 'FAIL T22: payment not recorded'; END IF;
   IF (SELECT delivery_address ? 'extra' FROM public.orders WHERE id = v_id) THEN RAISE EXCEPTION 'FAIL T22: unknown address field stored'; END IF;

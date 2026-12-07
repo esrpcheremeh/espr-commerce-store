@@ -1,6 +1,5 @@
 import { lineTotal } from "@/lib/money/format";
-import { deliveryFee, zoneForRegion } from "@/config/delivery";
-import { parseLocation, type DeliveryLocation } from "@/features/delivery/location";
+import { parseLocation, quoteFor, type DeliveryLocation } from "@/features/delivery/location";
 import type { CartLine } from "@/features/cart/cart-model";
 import type { OrderStatus } from "./status";
 
@@ -63,9 +62,10 @@ export function momoNetwork(e164: string): MomoNetwork | null {
   return null;
 }
 
-export function orderTotals(lines: Pick<CartLine, "pricePesewas" | "quantity">[], region: string) {
+/** Subtotal, delivery (by distance to the location) and total. */
+export function orderTotals(lines: Pick<CartLine, "pricePesewas" | "quantity">[], location: DeliveryLocation) {
   const subtotal = lines.reduce((s, l) => s + lineTotal(l.pricePesewas, l.quantity), 0n);
-  const delivery = lines.length ? deliveryFee(region, subtotal) : 0n;
+  const delivery = lines.length ? BigInt(quoteFor(location).feePesewas) : 0n;
   return { subtotal, delivery, total: subtotal + delivery };
 }
 
@@ -79,7 +79,7 @@ export function createOrder(input: {
   name: string; phone: string; location: DeliveryLocation; lines: CartLine[];
   payment: { method: PaymentMethod; network?: MomoNetwork; account?: string };
 }, now = new Date()): LocalOrder {
-  const { subtotal, delivery, total } = orderTotals(input.lines, input.location.region);
+  const { subtotal, delivery, total } = orderTotals(input.lines, input.location);
   const ymd = now.toISOString().slice(2, 10).replace(/-/g, "");
   return {
     number: `ES${ymd}${randomDigits(4)}`,
@@ -112,8 +112,8 @@ const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 86_400_000);
 export function orderProgress(order: LocalOrder, now = new Date()): Progress {
   const t0 = new Date(order.createdAt);
   const prepaid = order.payment.method !== "cod";
-  const zone = zoneForRegion(order.location.region);
-  const eta: [Date, Date] = [addDays(t0, zone.days[0]), addDays(t0, zone.days[1])];
+  const { days } = quoteFor(order.location);
+  const eta: [Date, Date] = [addDays(t0, days[0]), addDays(t0, days[1])];
   const cancelled = order.cancelledAt ? new Date(order.cancelledAt) : null;
   const end = cancelled && cancelled < now ? cancelled : now;
   const at = {

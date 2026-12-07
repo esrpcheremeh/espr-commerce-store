@@ -2,7 +2,7 @@
 
 Every agent reads this file before starting work and updates it in the same commit/PR as the work (rules: AGENTS.md "Coordination and handover"). Dates are UTC. If this file disagrees with the repository, open PRs or the live systems, stop and record the mismatch under "Contradictions" instead of guessing.
 
-Last updated: 2026-12-06 by Claude Code (cloud session, branch `claude/phase1-app-foundation`)
+Last updated: 2026-12-07 by Claude Code (cloud session, branch `claude/pdp-redesign`)
 
 ## Active work (claims)
 One row per agent task. Claim scope here and push **before** starting. Do not work inside another agent's claimed scope. A claim not updated for 3 days is stale: flag it under "Contradictions" for the owner to release; never take it over silently.
@@ -23,6 +23,7 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 | Claude Code | `claude/auth-contact-refresh` | Owner 2026-12-07: delivery address chosen at checkout only (header "Deliver to" removed); modern sign-in/sign-up with show-password, forgot/reset password; simpler Contact (WhatsApp/call/email cards, map, Accra Central CBD address), About, plain-language policy summaries; floating WhatsApp chat (+1 717 885 4416) | Merging on green (standing approval) | 2026-12-07 |
 | Claude Code | `claude/distance-delivery` | Owner 2026-12-07: no free delivery; delivery priced by distance (ride-fare style, slightly below Ghana courier rates); missed-delivery wording; footer "Developed by" and sized like the rest of the site. Migration `20261207090000` | Approved by owner ("approve delivery migration"); migration applied 2026-12-07; merged | 2026-12-07 |
 | Claude Code | `claude/policy-details` | Owner: store phone/email/name/address on policy and contact pages; policies in the standard online-store format | Merging on green (standing approval) | 2026-12-06 |
+| Claude Code | `claude/pdp-redesign` | Owner 2026-12-07: product page redesign to the mockup (gallery with thumbnails/swipe/zoom/full screen/share/save, options from variants, delivery estimate by area, Buy now, tabs, Similar products, Recently viewed, Quick View). Real data only: no reviews table yet, so "No reviews yet"; Frequently Bought Together not built (needs approved co-purchase data). No database changes | Preview for owner review; **do not merge until the owner approves** | 2026-12-07 |
 | Claude Code | `claude/database-o2c` | Owner: "approve database plan": migration `20261206180000` (starter catalogue seeded in the database, orders/payments/tracking stored in the database with simulated payments, guest checkout via anonymous sign-in, admin "Remove starter products" button); applied to production 2026-12-06 | Merged, PR #11 | 2026-12-06 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.

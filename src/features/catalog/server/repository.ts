@@ -27,13 +27,15 @@ const readLiveCatalog = unstable_cache(
     const env = getSupabasePublicEnv();
     if (!env) return { products: [], categories: [], source: "live" };
     const supabase = createClient<Database>(env.url, env.publishableKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    const [cats, rows] = await Promise.all([
+    const [cats, rows, photos] = await Promise.all([
       supabase.from("categories").select("id,name,slug,description,parent_id,image_path").eq("is_active", true).order("sort_order").order("name"),
       supabase
         .from("v_product_catalog")
         .select("product_id,name,slug,description,brand,category_name,variant_id,variant_name,sku,attributes,price_pesewas,compare_at_price_pesewas,in_stock,primary_image")
         .order("name")
         .limit(CATALOG_ROW_LIMIT),
+      // Extra photos for the gallery. Public read is limited by RLS to active products.
+      supabase.from("product_images").select("product_id,storage_path,alt_text,sort_order,is_primary").order("sort_order").limit(CATALOG_ROW_LIMIT * 4),
     ]);
     if (cats.error || rows.error) {
       throw new Error("The catalogue is temporarily unavailable.");
@@ -42,11 +44,30 @@ const readLiveCatalog = unstable_cache(
       id: c.id, name: c.name, slug: c.slug, description: c.description, parentId: c.parent_id, imageUrl: safeImageUrl(c.image_path),
     }));
     const slugByName = new Map(categories.map((c) => [c.name, c.slug]));
-    return { products: groupCatalogRows((rows.data ?? []) as unknown as CatalogRow[], slugByName), categories, source: "live" };
+    const products = groupCatalogRows((rows.data ?? []) as unknown as CatalogRow[], slugByName);
+    // Photos are an enhancement: if they cannot be read, the primary photo from the view still shows.
+    if (!photos.error) attachPhotos(products, photos.data ?? []);
+    return { products, categories, source: "live" };
   },
   ["catalog-v1"],
   { revalidate: CATALOG_REVALIDATE_SECONDS, tags: ["catalog"] },
 );
+
+type PhotoRow = { product_id: string; storage_path: string; alt_text: string | null; sort_order: number; is_primary: boolean };
+
+/** Adds every stored photo to its product: primary first, then by sort order. Unsafe URLs are skipped. */
+export function attachPhotos(products: CatalogProduct[], rows: PhotoRow[]) {
+  const byProduct = new Map<string, PhotoRow[]>();
+  for (const r of rows) byProduct.set(r.product_id, [...(byProduct.get(r.product_id) ?? []), r]);
+  for (const p of products) {
+    const list = (byProduct.get(p.id) ?? []).sort((a, b) => Number(b.is_primary) - Number(a.is_primary) || a.sort_order - b.sort_order);
+    const images = list.flatMap((r) => {
+      const src = safeImageUrl(r.storage_path);
+      return src ? [{ src, alt: r.alt_text?.trim() || p.name }] : [];
+    });
+    if (images.length) p.images = images;
+  }
+}
 
 /**
  * Published catalogue. Falls back to the starter catalogue while the live catalogue is empty.
@@ -107,9 +128,20 @@ export async function getDeals(limit = 8): Promise<{ products: CatalogProduct[];
   return { products: deals.slice(0, limit), source };
 }
 
+/** Same-category products, in-stock first, then the catalogue order. */
 export async function getRelatedProducts(product: CatalogProduct, limit = 4): Promise<CatalogProduct[]> {
   const { products } = await loadCatalog();
-  return products.filter((p) => p.categorySlug === product.categorySlug && p.id !== product.id).slice(0, limit);
+  return products
+    .filter((p) => p.categorySlug === product.categorySlug && p.id !== product.id)
+    .sort((a, b) => Number(isInStock(b)) - Number(isInStock(a)))
+    .slice(0, limit);
+}
+
+/** Published products for the given slugs, in the order asked (e.g. "Recently viewed"). Unknown slugs are skipped. */
+export async function getProductsBySlugs(slugs: string[]): Promise<CatalogProduct[]> {
+  const { products } = await loadCatalog();
+  const bySlug = new Map(products.map((p) => [p.slug, p]));
+  return slugs.slice(0, 24).flatMap((s) => bySlug.get(s) ?? []);
 }
 
 /** Current server prices and stock for cart revalidation. Unknown ids are omitted. */

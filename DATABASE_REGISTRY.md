@@ -8,7 +8,7 @@ Status: approved lean direction; all objects below are planned, not verified liv
 - `categories` — planned
 - `products` — planned
 - `product_variants` — planned
-- `product_images` — planned
+- `product_images` — planned (live table exists; read-only by the storefront gallery through its public-read RLS policy since 2026-12-07)
 - `inventory_movements` — planned
 - `carts` — planned
 - `cart_items` — planned

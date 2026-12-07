@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Check, ChevronRight, Home, MessageSquareText, RotateCcw, Star, Truck } from "lucide-react";
 import { DeliveryInfo } from "@/components/shared/delivery-info";
-import { ProductImage } from "@/features/catalog/components/product-image";
+import { ProductGallery } from "@/features/catalog/components/product-gallery";
 import { PurchasePanel } from "@/features/catalog/components/purchase-panel";
 import { ProductGrid } from "@/features/catalog/components/product-card";
+import { ProductTabs } from "@/features/catalog/components/product-tabs";
+import { RecentlyViewed } from "@/features/catalog/components/recently-viewed";
 import { getProductBySlug, getRelatedProducts, loadCatalog } from "@/features/catalog/server/repository";
+import { cardPrice, productPhotos, type CatalogProduct } from "@/features/catalog/types";
+import { optionGroups } from "@/features/catalog/options";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -23,42 +28,150 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return product ? { title: product.name, description: product.description ?? undefined } : { title: "Product not found" };
 }
 
+/** Description text; lines starting with "-", "•" or "*" become a checklist. */
+function Description({ text }: { text: string | null }) {
+  if (!text?.trim()) return <p className="text-sm text-muted">The seller has not added a description yet. Ask us on WhatsApp and we will gladly help.</p>;
+  const blocks: { bullets: boolean; lines: string[] }[] = [];
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const bullet = /^[-•*]\s+/.test(line);
+    const clean = line.replace(/^[-•*]\s+/, "");
+    const last = blocks.at(-1);
+    if (last && last.bullets === bullet && bullet) last.lines.push(clean);
+    else blocks.push({ bullets: bullet, lines: [clean] });
+  }
+  return (
+    <div className="max-w-3xl space-y-3 text-sm leading-relaxed text-ink md:text-base">
+      {blocks.map((b, i) =>
+        b.bullets ? (
+          <ul key={i} className="space-y-2">
+            {b.lines.map((l) => <li key={l} className="flex gap-2"><Check aria-hidden className="mt-1 size-4 shrink-0 text-success" />{l}</li>)}
+          </ul>
+        ) : (
+          b.lines.map((l) => <p key={l}>{l}</p>)
+        ),
+      )}
+    </div>
+  );
+}
+
+/** Facts held in the database only: brand, category, options, SKUs and variant attributes. */
+function Specifications({ product }: { product: CatalogProduct }) {
+  const groups = optionGroups(product.variants);
+  const attrs = new Map<string, Set<string>>();
+  for (const v of product.variants) for (const [k, val] of Object.entries(v.attributes)) attrs.set(k, (attrs.get(k) ?? new Set()).add(val));
+  const rows: [string, string][] = [
+    ...(product.brand ? [["Brand", product.brand] as [string, string]] : []),
+    ["Category", product.categoryName],
+    ...[...attrs].map(([k, vals]) => [k, [...vals].join(", ")] as [string, string]),
+    ...(groups.length && !attrs.size ? [["Options", product.variants.map((v) => v.name).join(", ")] as [string, string]] : []),
+    [product.variants.length > 1 ? "SKUs" : "SKU", product.variants.map((v) => v.sku).join(", ")],
+  ];
+  return (
+    <dl className="max-w-3xl divide-y divide-line overflow-hidden rounded-lg border border-line text-sm">
+      {rows.map(([k, v]) => (
+        <div key={k} className="grid grid-cols-[minmax(7rem,35%)_1fr] gap-3 px-4 py-3 odd:bg-canvas">
+          <dt className="font-medium text-navy">{k}</dt>
+          <dd className="min-w-0 break-words text-ink">{v}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function ShippingReturns() {
+  return (
+    <div className="grid gap-6 md:grid-cols-2">
+      <div>
+        <h3 className="mb-3 flex items-center gap-2 text-base font-semibold"><Truck aria-hidden className="size-5" />Delivery</h3>
+        <DeliveryInfo compact />
+        <Link href="/shipping" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-navy underline underline-offset-4">How delivery is priced</Link>
+      </div>
+      <div>
+        <h3 className="mb-3 flex items-center gap-2 text-base font-semibold"><RotateCcw aria-hidden className="size-5" />Returns</h3>
+        <ul className="space-y-2 text-sm text-ink">
+          {[
+            "Changed your mind? Ask for a return within 7 days of delivery.",
+            "Item damaged or wrong? Tell us within 48 hours and we will fix it at no cost to you.",
+            "Your money goes back the way you paid, within 5 working days.",
+            "You can cancel any order before it leaves for delivery.",
+          ].map((t) => <li key={t} className="flex gap-2"><Check aria-hidden className="mt-0.5 size-4 shrink-0 text-success" />{t}</li>)}
+        </ul>
+        <Link href="/returns" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-navy underline underline-offset-4">Read the returns policy</Link>
+      </div>
+    </div>
+  );
+}
+
+/** Reviews appear only from real customers. Until reviews are collected, say so plainly. */
+function Reviews() {
+  return (
+    <div className="flex max-w-xl items-start gap-3 rounded-lg border border-dashed border-line p-5">
+      <MessageSquareText aria-hidden className="mt-0.5 size-6 shrink-0 text-navy/50" />
+      <div className="text-sm">
+        <p className="font-semibold text-navy">No reviews yet</p>
+        <p className="mt-1 text-muted">Reviews will show here from customers who bought this product, with their rating and photos.</p>
+      </div>
+    </div>
+  );
+}
+
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
   const { product } = await getProductBySlug(slug);
   if (!product) notFound();
-  const related = await getRelatedProducts(product);
+  const related = await getRelatedProducts(product, 4);
+  const { discountPercent } = cardPrice(product);
+
   return (
-    <div className="container-page py-6 md:py-10">
+    <div className="container-page py-4 md:py-8">
       <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted">
-        <Link href="/" className="hover:underline">Home</Link> /{" "}
-        {product.categorySlug ? <Link href={`/categories/${product.categorySlug}`} className="hover:underline">{product.categoryName}</Link> : product.categoryName} /{" "}
-        <span aria-current="page">{product.name}</span>
+        <ol className="flex min-w-0 items-center gap-1">
+          <li><Link href="/" className="inline-flex min-h-8 items-center hover:text-navy" aria-label="Home"><Home aria-hidden className="size-4" /></Link></li>
+          <li aria-hidden><ChevronRight className="size-4" /></li>
+          <li className="shrink-0">{product.categorySlug ? <Link href={`/categories/${product.categorySlug}`} className="hover:text-navy hover:underline">{product.categoryName}</Link> : product.categoryName}</li>
+          <li aria-hidden><ChevronRight className="size-4" /></li>
+          <li className="min-w-0 truncate" aria-current="page">{product.name}</li>
+        </ol>
       </nav>
-      <div className="grid gap-6 md:grid-cols-2 md:gap-10">
-        <ProductImage src={product.imageUrl} alt={product.name} priority className="rounded-lg border border-line" />
+
+      <div className="grid gap-6 md:grid-cols-2 md:gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-12">
+        <div className="md:sticky md:top-24 md:self-start">
+          <ProductGallery photos={productPhotos(product)} name={product.name} slug={product.slug} badge={discountPercent ? `Save ${discountPercent}%` : null} />
+        </div>
         <div className="min-w-0">
           {product.brand ? <p className="text-sm font-medium text-muted">{product.brand}</p> : null}
-          <h1 className="mt-1 text-2xl font-bold md:text-3xl">{product.name}</h1>
-          <div className="mt-5"><PurchasePanel product={product} /></div>
-          {product.description ? (
-            <section className="mt-8" aria-labelledby="desc">
-              <h2 id="desc" className="mb-2 text-base font-semibold">Description</h2>
-              <p className="text-sm leading-relaxed whitespace-pre-line text-ink">{product.description}</p>
-            </section>
-          ) : null}
-          <section className="mt-8 rounded-lg border border-line p-4" aria-labelledby="delivery">
-            <h2 id="delivery" className="mb-3 text-base font-semibold">Delivery and payment</h2>
-            <DeliveryInfo compact />
-          </section>
+          <h1 className="mt-1 text-2xl leading-tight font-bold md:text-3xl">{product.name}</h1>
+          <a href="#reviews" className="mt-2 inline-flex min-h-8 items-center gap-1.5 text-sm text-muted hover:text-navy hover:underline">
+            <Star aria-hidden className="size-4" /> No reviews yet
+          </a>
+          <div className="mt-4"><PurchasePanel product={product} /></div>
         </div>
       </div>
+
+      <section className="mt-8 md:mt-12" aria-label="Product details">
+        <ProductTabs
+          tabs={[
+            { id: "description", label: "Description", content: <Description text={product.description} /> },
+            { id: "specifications", label: "Specifications", content: <Specifications product={product} /> },
+            { id: "shipping", label: "Shipping & Returns", content: <ShippingReturns /> },
+            { id: "reviews", label: "Reviews", content: <Reviews /> },
+          ]}
+        />
+      </section>
+
       {related.length ? (
-        <section className="mt-12" aria-labelledby="related">
-          <h2 id="related" className="mb-4 text-xl font-bold">More in {product.categoryName}</h2>
-          <ProductGrid products={related} />
+        <section className="mt-10 md:mt-12" aria-labelledby="related">
+          <div className="mb-4 flex items-baseline justify-between gap-4">
+            <h2 id="related" className="text-lg font-bold md:text-xl">Similar products</h2>
+            {product.categorySlug ? <Link href={`/categories/${product.categorySlug}`} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-navy hover:underline">See more<ChevronRight aria-hidden className="size-4" /></Link> : null}
+          </div>
+          <ProductGrid products={related} fourUp quickView label={`Similar to ${product.name}`} />
         </section>
       ) : null}
+
+      <RecentlyViewed current={product.slug} />
     </div>
   );
 }

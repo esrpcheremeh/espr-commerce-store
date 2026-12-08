@@ -1,11 +1,11 @@
-# Hug Choice LLC — brand guide (draft for owner approval, 2026-12-07)
+# Hug Choice LLC — brand guide (owner-approved 2026-12-07; updated 2026-12-08)
 
 The owner's decision on 2026-12-07: the company is now **Hug Choice LLC**, registered in the USA and selling to the US market first. It may move to Ghana later; the ESPR Ghana identity is archived in `design-archive/ESPR-Ghana/`.
 
 ## Name
 - **Registered company name (owner):** Hug Choice LLC. Used in policies and the footer copyright.
 - **Store name on the site:** Hug Choice.
-- **Logo artwork:** reads **"Hugchoice llc"** (one word, lower-case "llc"). This differs from the registered name. The owner should confirm which spelling is correct. If the registration says "Hug Choice LLC", the designer should update the artwork, because we do not edit the logo.
+- **Logo artwork:** reads **"Hugchoice llc"** (one word, lower-case "llc"). The owner confirmed on 2026-12-08 that **Hug Choice LLC** is the company name, so all text uses "Hug Choice LLC". The artwork is kept as supplied, because we do not edit the logo. A designer can update the ribbon lettering if the owner wants it to match.
 
 ## Logo files (`public/brand/hugchoice/`)
 
@@ -17,15 +17,24 @@ All files are made from the single image supplied: a phone screenshot, cropped t
 | `hugchoice-logo.svg` | Header logo | The PNG above inside an SVG frame. **Not true vector artwork.** |
 | `hugchoice-logo-white.png` / `.svg` | Monochrome logo for the footer and dark panels | All colour is turned white. The ribbon lettering and the thin gaps are cut out, so the background shows through them. |
 | `hugchoice-mark.png` (512) | "HC" letters for small spaces | The top of the logo (the letters H and C) on a transparent background. |
-| `hugchoice-favicon.ico` (16/32/48) | Browser tab icon | From the HC mark. |
-| `hugchoice-apple-icon.png` (180) and `hugchoice-icon-192.png`, `-512.png`, `-maskable-512.png` | Phone home screen and installed-app icons | From the HC mark, on white. |
+| `hugchoice-favicon.ico` (16/32/48/64) | Browser tab icon | **Owner-supplied** (2026-12-08), unchanged. |
+| `hugchoice-apple-icon.png` (180) and `hugchoice-icon-192.png`, `-512.png`, `-maskable-512.png` | Phone home screen and installed-app icons | Resized from the owner's 512 px favicon. The apple and maskable icons are placed on white; the maskable one is at 80% to stay inside the safe zone. |
 | `../../docs/design/hugchoice/hugchoice-logo-source.png` | The supplied image, cropped | Unchanged pixels. |
 
+### Owner's brand pack (2026-12-08)
+Kept unchanged in `docs/design/hugchoice/originals/`: `hugchoice-logo.svg`, `hugchoice-logo.png` (472 × 258), `hugchoice-favicon.svg`, `hugchoice-favicon.png` (512) and `hugchoice-favicon.ico`.
+
+What we found:
+- **Logo and favicon SVGs:** each wraps a PNG image. They are not vector drawings.
+- **`hugchoice-logo-vector-traced.svg`:** an automatic trace that broke the shapes into fragments. We did not use or keep it.
+- **Logo PNG:** smaller than the 754 px version the site already uses, so the site keeps its own copy. Both come from the same artwork.
+- **Favicon:** adopted, because it fills the icon square better than our HC-letters crop.
+
 ### Still needed from the owner or designer
-1. **Original vector logo** (SVG, AI or EPS). The current SVG wraps a 754-pixel image, so it can't scale up cleanly for print, banners or large screens.
+1. **Original vector logo** (SVG, AI or EPS) **from the designer's source file**. The SVGs supplied on 2026-12-08 also wrap images. A real vector file is made of paths and stays sharp at any size.
 2. **High-resolution master** (at least 3000 px wide, transparent PNG). The largest version we can honestly make from a phone screenshot is 754 px. We do not upscale, because that would invent detail.
 3. **A square icon mark** designed for small sizes. The HC letters are wide, so the tab icon is small and thin.
-4. **Confirmation of the spelling** (see "Name" above).
+4. ~~Confirmation of the spelling~~: done 2026-12-08, Hug Choice LLC.
 
 ## Colours
 

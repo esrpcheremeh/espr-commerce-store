@@ -40,6 +40,8 @@ export type Market = {
   /** Short phrase used in page titles, e.g. "Shop online in Ghana". */
   titleSuffix: string;
   hero: { headline: string; place: string; showFlag: boolean };
+  /** Published store details. A null address hides the address and map until the owner supplies it. */
+  store: { address: string | null; location: { lat: number; lon: number } | null; hours: string };
   /** Trust-strip promises; null hides the line until the owner confirms the policy. */
   promises: { delivery: string | null; payments: string; returns: string | null };
 };
@@ -62,6 +64,12 @@ export const MARKETS: Record<MarketId, Market> = {
     databaseReady: true,
     titleSuffix: "Shop online in Ghana",
     hero: { headline: "Shop Quality Products", place: "Ghana", showFlag: true },
+    store: {
+      address: "Kwame Nkrumah Avenue, Accra Central (CBD), Accra, Ghana",
+      // Map pin for the address (approximate, street level).
+      location: { lat: 5.5525, lon: -0.2075 },
+      hours: "Monday to Saturday, 8am to 6pm",
+    },
     promises: { delivery: "Across Ghana", payments: "Mobile Money, Card & More", returns: "Hassle-free within 7 days" },
   },
   us: {
@@ -74,7 +82,7 @@ export const MARKETS: Record<MarketId, Market> = {
     currencyLongName: "US dollars",
     currencySymbol: "$",
     currencyDisplay: "symbol",
-    // Owner: confirm the business's home time zone (state of registration). Eastern until then.
+    // Owner 2026-12-08: based in New York.
     timeZone: "America/New_York",
     phone: { prefix: "+1", placeholder: "(212) 555-0123", example: "(212) 555-0123" },
     address: "us-postal",
@@ -83,8 +91,14 @@ export const MARKETS: Record<MarketId, Market> = {
     databaseReady: false,
     titleSuffix: "Shop online in the USA",
     hero: { headline: "Shop Quality Products", place: "the USA", showFlag: false },
-    // Owner: states served, shipping speed and the returns window are not confirmed yet.
-    promises: { delivery: null, payments: "Secure card checkout", returns: null },
+    store: {
+      // Owner: New York street address to publish (not yet supplied).
+      address: null,
+      location: null,
+      hours: "Monday to Saturday, 8:00am to 5:30pm Eastern time",
+    },
+    // Owner 2026-12-08: ships to all states. Shipping speed and the returns window are not confirmed yet.
+    promises: { delivery: "Ships to all 50 states", payments: "Secure card checkout", returns: null },
   },
 };
 

@@ -41,6 +41,39 @@ Status: **plan for owner approval** (2026-12-07). Nothing here has been changed 
 | Language and dates | `en-GH`, Accra time zone | `<html lang>`, `src/lib/time/format.ts` | `en-US`, and the store's US time zone | Store time zone |
 | Ads | Meta Pixel and Google tag after consent; IDs not set | `features/marketing/ads.ts`, `NEXT_PUBLIC_META_PIXEL_ID`, `NEXT_PUBLIC_GOOGLE_TAG_ID` | No change: integration points and the consent banner are ready, and tracking stays off until the IDs are added | Pixel ID and Ads tag (later) |
 
+## Owner decisions (2026-12-08)
+
+| Topic | Owner's answer | Applied | Still open |
+|---|---|---|---|
+| Company name | **Hug Choice LLC** | Footer, policies and copy use it. The logo artwork ("Hugchoice llc") is unchanged. | — |
+| Logo and favicon | Brand pack supplied | Favicon and app icons replaced. The logo SVGs wrap images, so the site keeps its sharper 754 px logo. Originals are in `docs/design/hugchoice/originals/`. | A true vector logo from the designer's source file |
+| Shipping area | **All states** | US market promise: "Ships to all 50 states". The address form offers the 50 states and DC. | Shipping methods, rates and delivery times |
+| Base and time zone | **New York** | Time zone `America/New_York` | — |
+| Store address | "Use an address in New York" | Not published: the US contact page hides the address and map until a real street address is given | **The New York street address to publish.** It must be a real address where the LLC receives mail. We will not invent one. |
+| Phone, WhatsApp, email | Keep the current ones | Unchanged: phone +1 717 800 7732, WhatsApp +1 (717) 885-4416, email. The 717 area code is Pennsylvania. | — |
+| Opening hours | **Monday to Saturday, 8:00 am to 5:30 pm** | US market: "Monday to Saturday, 8:00am to 5:30pm Eastern time" | — |
+| Sales tax | **Use the Departments of Revenue (DOR)** | Plan below | Which states the LLC is registered with for sales tax |
+| Prices | "Compare to each state's top sellers" | Plan below | Real products (name, brand, model, cost) |
+| Meta Pixel, Google Ads | Later | Still off | IDs later |
+
+### Sales tax plan (step 5)
+- **Where tax is collected.** A seller collects sales tax only in states where it must register with that state's Department of Revenue (it has "nexus" there).
+  - **New York:** the home state, so it starts here. The DOR is the NYS Department of Taxation and Finance.
+  - **Other states:** a state is added when the LLC registers there. That happens when the store passes that state's sales threshold, or if it has staff, stock or an office there.
+  - **Pennsylvania:** a PA phone number alone does not create nexus. Stock or a person working in PA would.
+  - Collecting tax in a state where the LLC is not registered is not allowed. So the default is no tax outside registered states.
+- **Rates.** Rates come from each DOR's published rate tables and are stored in a small rate table keyed by state and locality.
+  - New York rates depend on the delivery address: the 4% state rate plus a local rate that differs by county and city.
+  - The tax is calculated when the order is placed, stored in `orders.tax_pesewas`, and shown before payment.
+  - Rates change, so the table records each rate's source and date.
+- **Alternative.** The payment provider's tax service (e.g. Stripe Tax) does this automatically, but it is paid per transaction and needs owner approval.
+- **Before launch:** the owner's accountant confirms the registrations. A rate table is only as right as its upkeep.
+
+### Prices plan (step 7)
+- **One national price per product.** US stores normally charge the same price in every state; shipping and tax are added by destination.
+- **Market research for each product.** Once real products are added (name, brand, model, cost), we compare each one with the price on leading US marketplaces and suggest a USD price. The owner sets the final price.
+- **The 20 starter products are placeholders.** They are not priced or converted; they are removed before launch.
+
 ## Proposed sequence (one workflow at a time, each verified before the next)
 1. **Brand.** This PR. The Hug Choice identity is previewed on a branch, and production stays ESPR until the owner approves.
 2. **Market layer in code.** *Done 2026-12-07, behind `NEXT_PUBLIC_MARKET=us` (Ghana remains the default).* Add a US market to `src/config/market.ts`:

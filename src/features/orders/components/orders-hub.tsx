@@ -16,12 +16,13 @@ import { formatLocation } from "@/features/delivery/location";
 import { CUSTOMER_STATUS_LABEL } from "../status";
 import { orderKey, orderProgress, PAYMENT_LABEL, type LocalOrder } from "../local-orders";
 import { formatPhone } from "@/lib/phone";
+import { LOCALE, TIME_ZONE } from "@/config/locale";
 import { useNow } from "../use-local-orders";
 import { useOrders } from "../use-orders";
 import { OrderStatusBadge } from "./order-status-badge";
 
-const time = (d: Date) => d.toLocaleTimeString("en-GH", { hour: "numeric", minute: "2-digit", timeZone: "Africa/Accra" });
-const day = (d: Date) => d.toLocaleDateString("en-GH", { weekday: "short", day: "numeric", month: "short", timeZone: "Africa/Accra" });
+const time = (d: Date) => d.toLocaleTimeString(LOCALE, { hour: "numeric", minute: "2-digit", timeZone: TIME_ZONE });
+const day = (d: Date) => d.toLocaleDateString(LOCALE, { weekday: "short", day: "numeric", month: "short", timeZone: TIME_ZONE });
 
 /** The shopper's orders: list, find by number, and one order's progress and receipt. */
 export function OrdersHub() {

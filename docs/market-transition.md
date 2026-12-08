@@ -49,12 +49,30 @@ Status: **plan for owner approval** (2026-12-07). Nothing here has been changed 
 | Logo and favicon | Brand pack supplied | Favicon and app icons replaced. The logo SVGs wrap images, so the site keeps its sharper 754 px logo. Originals are in `docs/design/hugchoice/originals/`. | A true vector logo from the designer's source file |
 | Shipping area | **All states** | US market promise: "Ships to all 50 states". The address form offers the 50 states and DC. | Shipping methods, rates and delivery times |
 | Base and time zone | **New York** | Time zone `America/New_York` | — |
-| Store address | "Use an address in New York" | Not published: the US contact page hides the address and map until a real street address is given | **The New York street address to publish.** It must be a real address where the LLC receives mail. We will not invent one. |
+| Store address | "Publish any street address"; the business operates remotely | No street address is published, because a made-up address would mislead customers. Pages say "based in New York, United States". | A real mailing address, if the owner wants one shown |
 | Phone, WhatsApp, email | Keep the current ones | Unchanged: phone +1 717 800 7732, WhatsApp +1 (717) 885-4416, email. The 717 area code is Pennsylvania. | — |
 | Opening hours | **Monday to Saturday, 8:00 am to 5:30 pm** | US market: "Monday to Saturday, 8:00am to 5:30pm Eastern time" | — |
-| Sales tax | **Use the Departments of Revenue (DOR)** | Plan below | Which states the LLC is registered with for sales tax |
-| Prices | "Compare to each state's top sellers" | Plan below | Real products (name, brand, model, cost) |
+| Sales tax | **Registered in New York only** | Policies: New York sales tax on orders shipped to New York; no tax collected for other states | — |
+| Products and prices | Auto accessories, women's and kids' fashion, water bottles, activewear; prices within US norms | 53-product proposal with suggested USD prices in `docs/catalog/` | Supplier costs and photos; approval of step 3 |
 | Meta Pixel, Google Ads | Later | Still off | IDs later |
+
+### Step 3 proposal: database changes for USD (needs owner approval before it is applied)
+
+The live database accepts only GHS: `product_variants`, `orders` and `payment_transactions` each have `CHECK (currency = 'GHS')`. Proposed migration `20261208120000_usd_currency.sql`:
+
+1. Replace each of the three checks with `CHECK (currency IN ('GHS', 'USD'))`. Existing rows are unaffected, and no table is added.
+2. No change to `place_order` yet. US orders stay closed until payments (step 4) and New York sales tax (step 5) are built. The site shows "Online ordering opens soon".
+
+Data changes, also only with approval:
+- add the five US categories;
+- hide the five Ghana categories;
+- archive the 20 starter products;
+- load the US catalogue as drafts (`docs/catalog/`).
+
+How it is checked:
+- validated on an isolated database first;
+- applied in one transaction and recorded in the migration history;
+- types regenerated afterwards.
 
 ### Sales tax plan (step 5)
 - **Where tax is collected.** A seller collects sales tax only in states where it must register with that state's Department of Revenue (it has "nexus" there).

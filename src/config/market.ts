@@ -40,8 +40,8 @@ export type Market = {
   /** Short phrase used in page titles, e.g. "Shop online in Ghana". */
   titleSuffix: string;
   hero: { headline: string; place: string; showFlag: boolean };
-  /** Published store details. A null address hides the address and map until the owner supplies it. */
-  store: { address: string | null; location: { lat: number; lon: number } | null; hours: string };
+  /** Published store details. A null address hides the street address and map; `area` says where the business is based. */
+  store: { address: string | null; area: string; location: { lat: number; lon: number } | null; hours: string; policiesUpdated: string };
   /** Trust-strip promises; null hides the line until the owner confirms the policy. */
   promises: { delivery: string | null; payments: string; returns: string | null };
 };
@@ -66,9 +66,11 @@ export const MARKETS: Record<MarketId, Market> = {
     hero: { headline: "Shop Quality Products", place: "Ghana", showFlag: true },
     store: {
       address: "Kwame Nkrumah Avenue, Accra Central (CBD), Accra, Ghana",
+      area: "Accra Central, Ghana",
       // Map pin for the address (approximate, street level).
       location: { lat: 5.5525, lon: -0.2075 },
       hours: "Monday to Saturday, 8am to 6pm",
+      policiesUpdated: "6 December 2026",
     },
     promises: { delivery: "Across Ghana", payments: "Mobile Money, Card & More", returns: "Hassle-free within 7 days" },
   },
@@ -92,13 +94,16 @@ export const MARKETS: Record<MarketId, Market> = {
     titleSuffix: "Shop online in the USA",
     hero: { headline: "Shop Quality Products", place: "the USA", showFlag: false },
     store: {
-      // Owner: New York street address to publish (not yet supplied).
+      // Owner 2026-12-08: the business operates remotely (online sales, shipped nationwide). No street
+      // address is published: a made-up address would mislead customers. Add a real mailing address here.
       address: null,
+      area: "New York, United States",
       location: null,
       hours: "Monday to Saturday, 8:00am to 5:30pm Eastern time",
+      policiesUpdated: "December 8, 2026",
     },
-    // Owner 2026-12-08: ships to all states. Shipping speed and the returns window are not confirmed yet.
-    promises: { delivery: "Ships to all 50 states", payments: "Secure card checkout", returns: null },
+    // Owner 2026-12-08: ships to all states. Returns: 30 days, the US norm (owner may change).
+    promises: { delivery: "Ships to all 50 states", payments: "Secure card checkout", returns: "Within 30 days" },
   },
 };
 

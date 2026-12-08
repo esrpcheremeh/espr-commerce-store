@@ -4,7 +4,8 @@ import { unstable_cache } from "next/cache";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/lib/supabase/database.types";
 import { getSupabasePublicEnv } from "@/lib/supabase/env";
-import { starterCatalogEnabled } from "@/server/config/flags";
+import { previewFixturesEnabled, starterCatalogEnabled } from "@/server/config/flags";
+import { MARKET } from "@/config/market";
 import { FIXTURE_CATEGORIES, FIXTURE_PRODUCTS } from "../fixtures";
 import { applyProductQuery, groupCatalogRows, safeImageUrl, type CatalogRow } from "../query";
 import { isDeal, isInStock, type CatalogCategory, type CatalogProduct, type DataSource, type ProductPage, type ProductQuery } from "../types";
@@ -32,6 +33,8 @@ const readLiveCatalog = unstable_cache(
       supabase
         .from("v_product_catalog")
         .select("product_id,name,slug,description,brand,category_name,variant_id,variant_name,sku,attributes,price_pesewas,compare_at_price_pesewas,in_stock,primary_image")
+        // Only prices in this market's currency: a GHS price is never shown with a dollar sign.
+        .eq("currency", MARKET.currency)
         .order("name")
         .limit(CATALOG_ROW_LIMIT),
       // Extra photos for the gallery. Public read is limited by RLS to active products.
@@ -74,7 +77,9 @@ export function attachPhotos(products: CatalogProduct[], rows: PhotoRow[]) {
  */
 export const loadCatalog = cache(async (): Promise<Catalog> => {
   const live = await readLiveCatalog();
-  if (live.products.length === 0 && starterCatalogEnabled()) {
+  // The starter catalogue is priced in cedis: outside Ghana it is only for previews and tests.
+  const startersFit = MARKET.currency === "GHS" || previewFixturesEnabled();
+  if (live.products.length === 0 && starterCatalogEnabled() && startersFit) {
     return { products: FIXTURE_PRODUCTS, categories: FIXTURE_CATEGORIES, source: "preview-fixture" };
   }
   return live;

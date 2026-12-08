@@ -10,11 +10,13 @@ export const SITE = {
   url: "https://esprstore.vercel.app",
   description: `Shop quality everyday products online and get them delivered anywhere in ${MARKET.country}.`,
   /** Date shown as "Last updated" on the policy pages. */
-  policiesUpdated: "6 December 2026",
+  policiesUpdated: MARKET.store.policiesUpdated,
   /** Business details shown on the contact, about and policy pages (owner-supplied, 2026-12-07). */
   legalName: BRAND.legalName,
   /** Address, map pin and opening hours follow the market (src/config/market.ts). */
   address: MARKET.store.address,
+  /** Where the business is based, for pages that show no street address. */
+  area: MARKET.store.area,
   location: MARKET.store.location,
   phone: { display: "+1 717 800 7732", tel: "+17178007732" },
   whatsapp: { display: "+1 (717) 885-4416", number: "17178854416" },

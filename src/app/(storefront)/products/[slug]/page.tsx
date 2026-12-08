@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, ChevronRight, Home, MessageSquareText, RotateCcw, Star, Truck } from "lucide-react";
 import { DeliveryInfo } from "@/components/shared/delivery-info";
+import { MARKET } from "@/config/market";
 import { ProductGallery } from "@/features/catalog/components/product-gallery";
 import { PurchasePanel } from "@/features/catalog/components/purchase-panel";
 import { ProductGrid } from "@/features/catalog/components/product-card";
@@ -84,19 +85,24 @@ function ShippingReturns() {
   return (
     <div className="grid gap-6 md:grid-cols-2">
       <div>
-        <h3 className="mb-3 flex items-center gap-2 text-base font-semibold"><Truck aria-hidden className="size-5" />Delivery</h3>
+        <h3 className="mb-3 flex items-center gap-2 text-base font-semibold"><Truck aria-hidden className="size-5" />{MARKET.id === "us" ? "Shipping" : "Delivery"}</h3>
         <DeliveryInfo compact />
-        <Link href="/shipping" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-navy underline underline-offset-4">How delivery is priced</Link>
+        <Link href="/shipping" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-navy underline underline-offset-4">{MARKET.id === "us" ? "Read the shipping policy" : "How delivery is priced"}</Link>
       </div>
       <div>
         <h3 className="mb-3 flex items-center gap-2 text-base font-semibold"><RotateCcw aria-hidden className="size-5" />Returns</h3>
         <ul className="space-y-2 text-sm text-ink">
-          {[
+          {(MARKET.id === "us" ? [
+            "Changed your mind? Start a return within 30 days of delivery.",
+            "Item damaged, defective or wrong? Tell us within 7 days and we will fix it at no cost to you.",
+            "Refunds go back to your card within 5 business days of approval.",
+            "You can cancel any order before it ships.",
+          ] : [
             "Changed your mind? Ask for a return within 7 days of delivery.",
             "Item damaged or wrong? Tell us within 48 hours and we will fix it at no cost to you.",
             "Your money goes back the way you paid, within 5 working days.",
             "You can cancel any order before it leaves for delivery.",
-          ].map((t) => <li key={t} className="flex gap-2"><Check aria-hidden className="mt-0.5 size-4 shrink-0 text-success" />{t}</li>)}
+          ]).map((t) => <li key={t} className="flex gap-2"><Check aria-hidden className="mt-0.5 size-4 shrink-0 text-success" />{t}</li>)}
         </ul>
         <Link href="/returns" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-navy underline underline-offset-4">Read the returns policy</Link>
       </div>

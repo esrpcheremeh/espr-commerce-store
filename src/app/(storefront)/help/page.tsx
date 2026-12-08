@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ChevronRight, CreditCard, PackageSearch, RefreshCw, Truck, User } from "lucide-react";
 import { GHANA_REGIONS } from "@/config/locale";
 import { SITE } from "@/config/site";
+import { MARKET } from "@/config/market";
 
 export const metadata: Metadata = { title: "Help" };
 
@@ -12,7 +13,11 @@ export default function HelpPage() {
     { href: "/track", Icon: PackageSearch, title: "Track an order", text: "Check the status of an order with your order number." },
     { href: "/account/orders", Icon: User, title: "Your orders and account", text: "See past orders, addresses and profile details." },
   ];
-  const topics = [
+  const topics = MARKET.id === "us" ? [
+    { Icon: Truck, title: "Shipping", text: "We ship to all 50 states and Washington, D.C. Your shipping charge and delivery date are shown before you pay." },
+    { Icon: CreditCard, title: "Payments", text: "Pay securely by credit or debit card. New York orders include New York sales tax." },
+    { Icon: RefreshCw, title: "Returns", text: "Changed your mind? Most items can be returned within 30 days of delivery." },
+  ] : [
     { Icon: Truck, title: "Delivery", text: `We deliver to all ${GHANA_REGIONS.length} regions of Ghana. Your delivery fee and arrival date are shown before you pay.` },
     { Icon: CreditCard, title: "Payments", text: "Pay with Mobile Money (MTN, Telecel, AirtelTigo), card, or cash on delivery." },
     { Icon: RefreshCw, title: "Returns", text: "Changed your mind? Most items can be returned within 7 days of delivery." },

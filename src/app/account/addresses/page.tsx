@@ -4,6 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/shared/empty-state";
 import { listMyAddresses } from "@/features/customers/server/profile";
 import { requireViewer } from "@/server/auth/viewer";
+import { MARKET } from "@/config/market";
 
 export const metadata: Metadata = { title: "My addresses" };
 
@@ -13,7 +14,7 @@ export default async function AddressesPage() {
   if (!addresses.length) {
     return (
       <EmptyState icon={MapPin} title="No saved addresses">
-        You will add your delivery address (region, city, street and GhanaPost digital address) at checkout, and it will be saved here.
+        {MARKET.id === "us" ? "You will add your shipping address at checkout, and it will be saved here." : "You will add your delivery address (region, city, street and GhanaPost digital address) at checkout, and it will be saved here."}
       </EmptyState>
     );
   }

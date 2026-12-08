@@ -14,7 +14,7 @@ test("US market: dollar prices, US address and phone, ordering not yet open", as
   await expect(page.getByRole("heading", { name: "Shipping address" })).toBeVisible();
   await expect(page.getByText("Mobile Money")).toHaveCount(0);
   await expect(page.getByText("Send me deals and reminders on WhatsApp")).toHaveCount(0);
-  await expect(page.getByText("Sales tax")).toBeVisible();
+  await expect(page.getByText("Sales tax", { exact: true })).toBeVisible();
 
   await page.getByRole("button", { name: "Place order" }).click();
   for (const msg of ["Enter the street address, e.g. 123 Main St", "Enter the city", "Choose the state", "Enter a 5-digit ZIP code, e.g. 10001", "Enter a US phone number, e.g. (212) 555-0123"]) {

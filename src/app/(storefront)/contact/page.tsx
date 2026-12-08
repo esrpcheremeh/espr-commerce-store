@@ -5,7 +5,7 @@ import { ContactOptions } from "@/components/shared/contact-options";
 import { StoreMap } from "@/components/shared/store-map";
 import { SITE } from "@/config/site";
 
-export const metadata: Metadata = { title: "Contact us", description: `Chat, call or email ${SITE.name}. Find us in Accra Central.` };
+export const metadata: Metadata = { title: "Contact us", description: `Chat, call or email ${SITE.name}.${SITE.address ? ` Find us at ${SITE.address}.` : ""}` };
 
 const QUICK = [
   { href: "/track", Icon: PackageSearch, title: "Where is my order?", text: "See every step of your order." },
@@ -38,10 +38,12 @@ export default function ContactPage() {
         </ul>
       </section>
 
-      <section aria-labelledby="visit-h" className="mx-auto mt-10 max-w-4xl">
-        <h2 id="visit-h" className="mb-3 text-lg font-bold">Where to find us</h2>
-        <StoreMap />
-      </section>
+      {SITE.address ? (
+        <section aria-labelledby="visit-h" className="mx-auto mt-10 max-w-4xl">
+          <h2 id="visit-h" className="mb-3 text-lg font-bold">Where to find us</h2>
+          <StoreMap />
+        </section>
+      ) : null}
     </div>
   );
 }

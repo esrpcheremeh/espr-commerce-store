@@ -1,7 +1,6 @@
 /**
- * US states and the District of Columbia with their USPS codes. Which of these the store ships to
- * is an owner decision (docs/market-transition.md); until then all are offered in the address form.
- * Territories and military addresses (APO/FPO) are not included.
+ * US states and the District of Columbia with their USPS codes. The store ships to all of them
+ * (owner, 2026-12-08). Territories and military addresses (APO/FPO) are not included.
  */
 export const US_STATES = [
   ["AL", "Alabama"], ["AK", "Alaska"], ["AZ", "Arizona"], ["AR", "Arkansas"], ["CA", "California"],

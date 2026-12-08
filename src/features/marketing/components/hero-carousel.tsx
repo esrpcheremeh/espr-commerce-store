@@ -31,8 +31,8 @@ export function HeroCarousel({ showDeals }: { showDeals: boolean }) {
           <span className="hidden md:inline"><span className="block xl:whitespace-nowrap">{MARKET.hero.headline}</span> in <span className="text-accent">{MARKET.hero.place}</span>{MARKET.hero.showFlag ? <> <GhanaFlag className="inline-block h-[0.75em] w-auto align-baseline" /></> : null}</span>
         </h1>
         <p className="mt-2 text-xs text-ink md:mt-3 md:text-sm md:text-white/90 xl:text-lg">
-          <span className="md:hidden">Electronics • Home • Fashion • Beauty</span>
-          <span className="hidden md:inline">Electronics • Home &amp; Living • Fashion • Beauty • More</span>
+          <span className="md:hidden">{MARKET.hero.lineup.short}</span>
+          <span className="hidden md:inline">{MARKET.hero.lineup.full}</span>
         </p>
         <Link href="/products" className={cn(cta, "mt-4 md:mt-6")}>Shop Now <ArrowRight aria-hidden className="size-4" /></Link>
       </div>

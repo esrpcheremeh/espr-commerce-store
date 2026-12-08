@@ -39,7 +39,8 @@ export type Market = {
   databaseReady: boolean;
   /** Short phrase used in page titles, e.g. "Shop online in Ghana". */
   titleSuffix: string;
-  hero: { headline: string; place: string; showFlag: boolean };
+  /** `lineup`: short and full category lists under the banner headline. */
+  hero: { headline: string; place: string; showFlag: boolean; lineup: { short: string; full: string } };
   /** Published store details. A null address hides the street address and map; `area` says where the business is based. */
   store: { address: string | null; area: string; location: { lat: number; lon: number } | null; hours: string; policiesUpdated: string };
   /** Trust-strip promises; null hides the line until the owner confirms the policy. */
@@ -63,7 +64,7 @@ export const MARKETS: Record<MarketId, Market> = {
     payments: ["momo", "card", "cod"],
     databaseReady: true,
     titleSuffix: "Shop online in Ghana",
-    hero: { headline: "Shop Quality Products", place: "Ghana", showFlag: true },
+    hero: { headline: "Shop Quality Products", place: "Ghana", showFlag: true, lineup: { short: "Electronics • Home • Fashion • Beauty", full: "Electronics • Home & Living • Fashion • Beauty • More" } },
     store: {
       address: "Kwame Nkrumah Avenue, Accra Central (CBD), Accra, Ghana",
       area: "Accra Central, Ghana",
@@ -92,7 +93,7 @@ export const MARKETS: Record<MarketId, Market> = {
     payments: ["card"],
     databaseReady: false,
     titleSuffix: "Shop online in the USA",
-    hero: { headline: "Shop Quality Products", place: "the USA", showFlag: false },
+    hero: { headline: "Shop Quality Products", place: "the USA", showFlag: false, lineup: { short: "Auto • Fashion • Kids • Activewear", full: "Auto • Women & Kids Fashion • Water Bottles • Activewear" } },
     store: {
       // Owner 2026-12-08: the business operates remotely (online sales, shipped nationwide). No street
       // address is published: a made-up address would mislead customers. Add a real mailing address here.

@@ -1,8 +1,12 @@
 import { createElement } from "react";
-import { BookOpen, Headphones, LayoutGrid, type LucideIcon, Shirt, ShoppingBasket, Smartphone, Sofa, Sparkles } from "lucide-react";
+import { Baby, BookOpen, Car, Dumbbell, GlassWater, Headphones, LayoutGrid, type LucideIcon, Shirt, ShoppingBasket, Smartphone, Sofa, Sparkles } from "lucide-react";
 
 /** Line icon for a category, matched on its slug. Unknown categories get a neutral grid icon. */
 const RULES: [RegExp, LucideIcon][] = [
+  [/auto|car-|vehicle/, Car],
+  [/active|gym|sport|fitness/, Dumbbell],
+  [/bottle|drink|hydration/, GlassWater],
+  [/kid|baby|child|toddler/, Baby],
   [/phone|mobile|accessor/, Smartphone],
   [/electron|audio|computer|tech/, Headphones],
   [/home|living|kitchen|furniture/, Sofa],

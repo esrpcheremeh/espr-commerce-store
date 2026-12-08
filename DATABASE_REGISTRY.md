@@ -18,6 +18,7 @@ Status: approved lean direction; all objects below are planned, not verified liv
 - `order_events` — planned
 - `store_settings` — planned
 - `marketing_contacts` — **approved addition** (owner 2026-12-07, "approve reminders table + free version"): WhatsApp deals and checkout-reminder consent (phone, optional name, source, consent/unsubscribe dates, cart item names and quantities). No existing table holds marketing consent. RLS: admins read and may set only `last_contacted_at`, `unsubscribed_at`, `updated_at`; no direct customer access; writes only via `save_marketing_consent`. Migration 20261207120000; tests T50–T57. Live (applied 2026-12-07)
+- **Currency checks** (owner 2026-12-08, "Approve USD database change"): `product_variants`, `orders` and `payment_transactions` accept `currency IN ('GHS','USD')` (was GHS only). No new table or column; `*_pesewas` columns hold minor units (cents for USD). Migration 20261208120000; tests T60–T62. Live (applied 2026-12-08). Data, same approval: US categories and 53 products (380 variants, opening stock recorded in `inventory_movements`) loaded; Ghana categories hidden; the 20 starter products archived (`docs/catalog/`).
 
 ## Reference view register
 | Name | Purpose / access | Status |
@@ -78,7 +79,7 @@ Definitions: **Implemented** = exists live; **Verified** = live and covered by r
 | Signup creates profile + `customer` role | Implemented (isolated smoke test passed) | baseline |
 | Manual stock adjustment with actor, role check, idempotency, ledger | Implemented (function + `public.adjust_inventory` entry point, applied 2026-12-06; isolated tests passed) | 20261206120200 |
 | Restrict `rls_auto_enable` execution | Implemented (applied 2026-12-06; security advisor: 0 findings) | 20261206120100 |
-| Migration history / baseline | Implemented (`supabase_migrations.schema_migrations`: 20261206120000 recorded, 20261206120100, 20261206120200 and 20261206180000 applied 2026-12-06; 20261207090000 and 20261207120000 applied 2026-12-07) | 20261206120000 |
+| Migration history / baseline | Implemented (`supabase_migrations.schema_migrations`: 20261206120000 recorded, 20261206120100, 20261206120200 and 20261206180000 applied 2026-12-06; 20261207090000 and 20261207120000 applied 2026-12-07; 20261208120000 applied 2026-12-08) | 20261206120000 |
 | Atomic checkout and order creation (DB-priced, idempotent, stock-locked; payments simulated until Paystack) | Implemented (applied 2026-12-06; isolated tests T20–T36 passed; rolled-back production smoke test passed) | 20261206180000 |
 | Starter catalogue (20 products, 5 categories) + admin removal | Implemented (seeded 2026-12-06, owner-approved) | 20261206180000 |
 | Stock reservation and expiry | Planned (needs `pg_cron` approval) | §3.2 |

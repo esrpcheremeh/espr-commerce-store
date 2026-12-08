@@ -1,4 +1,4 @@
-# Hug Choice US catalogue (proposal, 2026-12-08)
+# Hug Choice US catalogue (loaded 2026-12-08)
 
 `hugchoice-us-catalog.csv` lists 53 products in the five areas the owner asked for:
 - Auto Accessories (14);
@@ -19,3 +19,11 @@
 3. **Stock.** Enter stock, or the supplier's availability, so the store never sells what it cannot ship.
 4. **Fit details.** Each auto accessory needs its fit stated (wiper length, bulb type, windshield size).
 5. **Loading.** Once the database accepts USD (step 3 in `docs/market-transition.md`), the products are entered as drafts, and the owner publishes each one when items 1–4 are done.
+
+## Loaded on 2026-12-08 (owner: "Approve USD database change. Go on as you recommend. Costs just put yours based on market.")
+- `catalog_data.py` holds the products, options and prices. `make_sql.py` turns it into `hugchoice-us-catalog-load.sql`, which was applied in one transaction:
+  - 5 categories, 53 products and 380 variants (one per size and color);
+  - opening stock of 25 per variant, recorded as `restock` movements.
+- **No "compare at" prices.** A crossed-out price is only shown when the product was really sold at that price; US advertising rules require this.
+- **Stock of 25 per variant is a placeholder.** Replace it with real availability before card payments are switched on.
+- **Photos:** the cards show "Photo coming soon" until licensed photos are added.

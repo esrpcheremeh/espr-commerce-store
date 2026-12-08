@@ -56,7 +56,7 @@ Status: **plan for owner approval** (2026-12-07). Nothing here has been changed 
 | Products and prices | Auto accessories, women's and kids' fashion, water bottles, activewear; prices within US norms | 53-product proposal with suggested USD prices in `docs/catalog/` | Supplier costs and photos; approval of step 3 |
 | Meta Pixel, Google Ads | Later | Still off | IDs later |
 
-### Step 3 proposal: database changes for USD (needs owner approval before it is applied)
+### Step 3: database changes for USD (owner-approved and applied 2026-12-08)
 
 The live database accepts only GHS: `product_variants`, `orders` and `payment_transactions` each have `CHECK (currency = 'GHS')`. Proposed migration `20261208120000_usd_currency.sql`:
 

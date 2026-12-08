@@ -1,12 +1,14 @@
 "use client";
 import { useCallback, useSyncExternalStore } from "react";
 
-/** The visitor's answer to the cookie banner, kept on this device. */
+/** The visitor's answer to the cookie banner, kept on this device. A browser GPC signal always means "denied". */
 export type Consent = "granted" | "denied" | null;
 const KEY = "espr.ads-consent.v1";
 const listeners = new Set<() => void>();
 
 function read(): Consent {
+  // A Global Privacy Control signal from the browser is an opt-out of advertising cookies.
+  if ((navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true) return "denied";
   const v = window.localStorage.getItem(KEY);
   return v === "granted" || v === "denied" ? v : null;
 }

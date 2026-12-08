@@ -4,11 +4,12 @@ import { PackageSearch, ShieldCheck, Truck } from "lucide-react";
 import { BrandMark } from "@/components/layout/brand-mark";
 import { SITE } from "@/config/site";
 import { BRAND } from "@/config/brand";
+import { MARKET } from "@/config/market";
 
 const POINTS = [
-  { Icon: Truck, text: "Delivery to all 16 regions of Ghana" },
+  { Icon: Truck, text: MARKET.id === "us" ? "Shipping to all 50 states" : "Delivery to all 16 regions of Ghana" },
   { Icon: PackageSearch, text: "Follow every order, step by step" },
-  { Icon: ShieldCheck, text: "Pay safely with Mobile Money, card or on delivery" },
+  { Icon: ShieldCheck, text: MARKET.id === "us" ? "Secure card checkout" : "Pay safely with Mobile Money, card or on delivery" },
 ];
 
 /** Layout for sign-in, sign-up and password pages: brand panel on large screens, form card. */

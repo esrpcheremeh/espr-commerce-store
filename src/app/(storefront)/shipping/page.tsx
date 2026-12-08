@@ -7,9 +7,10 @@ import { GHANA_PLACES } from "@/config/ghana-places";
 import { quoteFor } from "@/features/delivery/location";
 import { GHANA_REGIONS } from "@/config/locale";
 import { SITE } from "@/config/site";
+import { MARKET } from "@/config/market";
 import { formatMoney } from "@/lib/money/format";
 
-export const metadata: Metadata = { title: "Shipping & Delivery", description: "Delivery areas, fees and times across Ghana." };
+export const metadata: Metadata = { title: "Shipping & Delivery", description: MARKET.id === "us" ? "Where we ship, shipping charges and delivery times in the United States." : "Delivery areas, fees and times across Ghana." };
 
 const EXAMPLES = ["East Legon", "Madina", "Tema", "Kasoa", "Cape Coast", "Kumasi", "Tamale", "Bolgatanga"];
 
@@ -20,7 +21,7 @@ function examples() {
   });
 }
 
-export default function ShippingPage() {
+function GhanaShipping() {
   return (
     <PolicyPage
       title="Shipping & Delivery"
@@ -91,4 +92,35 @@ export default function ShippingPage() {
       ]}
     />
   );
+}
+
+/** United States shipping policy: all 50 states and DC. Rates come from the checkout once carriers are set. */
+function UsShipping() {
+  return (
+    <PolicyPage
+      title="Shipping & Delivery"
+      updated={SITE.policiesUpdated}
+      keyPoints={[
+        "We ship to all 50 states and Washington, D.C.",
+        "Your shipping charge and estimated delivery date are shown at checkout before you pay.",
+        "You get a tracking number by email when your order ships.",
+        "Lost or damaged in transit? We replace it or refund you.",
+      ]}
+      intro={<p>{SITE.legalName} is an online store based in {SITE.area}. We sell online and ship to customers across the United States.</p>}
+      sections={[
+        { id: "where", title: "Where We Ship", body: <p>We ship to addresses in all 50 states and Washington, D.C. We do not currently ship to US territories, military (APO/FPO/DPO) addresses or outside the United States.</p> },
+        { id: "cost", title: "Shipping Charges", body: <p>Shipping charges depend on the size and weight of your order and where it is going. The exact charge is shown at checkout before you pay, and is listed on your order confirmation.</p> },
+        { id: "processing", title: "Processing and Delivery Times", body: <p>We process orders Monday to Saturday. Your estimated delivery date is shown at checkout. Delivery times are estimates from the carrier and can be affected by weather, holidays and carrier delays; we will keep you informed if your order is delayed.</p> },
+        { id: "tracking", title: "Tracking Your Order", body: <p>When your order ships, we email you a tracking number. You can also see your order status in <Link href="/track">My orders</Link>.</p> },
+        { id: "address", title: "Shipping Address", body: <p>Please check your shipping address carefully at checkout. If you notice a mistake, contact us as soon as possible; we can change the address until your order ships. Orders returned to us because of an incorrect address can be reshipped at your cost or refunded, less the original shipping charge.</p> },
+        { id: "issues", title: "Lost, Late or Damaged Packages", body: <p>If tracking shows your order as delivered but you cannot find it, please check with neighbors and your building&apos;s mail area, then contact us within 7 days. If a package is lost in transit or arrives damaged, we will send a replacement or refund you in full. See our <Link href="/returns">Returns &amp; Refunds</Link> policy for details.</p> },
+        { id: "tax", title: "Sales Tax", body: <p>Orders shipped to New York addresses are charged New York State and local sales tax at the rate for the delivery address. We do not currently collect sales tax on orders shipped to other states.</p> },
+        { id: "contact", title: "Questions", body: <p>Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> or call <a href={`tel:${SITE.phone.tel}`}>{SITE.phone.display}</a>, {SITE.hours}.</p> },
+      ]}
+    />
+  );
+}
+
+export default function ShippingPage() {
+  return MARKET.id === "us" ? <UsShipping /> : <GhanaShipping />;
 }

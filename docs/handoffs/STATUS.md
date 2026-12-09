@@ -69,6 +69,8 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 
 ## Recently completed
 
+- 2026-12-09: 10 more product photos added (49 of 53 now). Tire inflator, car sun shade, tumbler and water jug have no fitting Unsplash photo yet.
+
 - 2026-12-09: 39 live US products got representative Unsplash photos (rows in `product_images`), with the photographer credit on each product page. 14 products still show "Photo coming soon".
 | Date | Agent | What | Evidence |
 |---|---|---|---|

@@ -26,4 +26,4 @@
   - opening stock of 25 per variant, recorded as `restock` movements.
 - **No "compare at" prices.** A crossed-out price is only shown when the product was really sold at that price; US advertising rules require this.
 - **Stock of 25 per variant is a placeholder.** Replace it with real availability before card payments are switched on.
-- **Photos:** the cards show "Photo coming soon" until licensed photos are added.
+- **Photos:** 39 products show a representative photo from Unsplash (free licence, hotlinked from images.unsplash.com as Unsplash requires). Each product page credits the photographer: "Photo by NAME on Unsplash" (`src/config/photo-credits.ts`). The other 14 show "Photo coming soon" for now. Replace these with the real supplier photos before payments go live. The Unsplash API key lives only in the cloud session, never in this repository.

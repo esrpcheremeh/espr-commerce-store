@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight, Expand, Minus, Package, Plus, Share2, X } fr
 import { cn } from "@/lib/cn";
 import { SaveButton } from "@/features/saved/components/save-button";
 import type { ProductPhoto } from "../types";
+import { photoCredit } from "@/config/photo-credits";
 
 const SWIPE_PX = 40;
 
@@ -58,6 +59,7 @@ export function ProductGallery({ photos, name, slug, badge }: { photos: ProductP
   const swipe = useSwipe(() => go(-1), () => go(1), many);
   const frame = useRef<HTMLDivElement>(null);
   const photo = photos[index];
+  const credit = photoCredit(photo?.src);
 
   // Subtle depth: tilt a few degrees toward the pointer. Mouse only; respects reduced motion.
   function tilt(e: ReactPointerEvent<HTMLDivElement>) {
@@ -130,6 +132,12 @@ export function ProductGallery({ photos, name, slug, badge }: { photos: ProductP
             </li>
           ))}
         </ul>
+      ) : null}
+      {credit ? (
+        <p className="mt-2 text-xs text-muted">
+          Photo by <a href={credit.profileUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-navy">{credit.name}</a> on{" "}
+          <a href={credit.unsplashUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-navy">Unsplash</a>
+        </p>
       ) : null}
       <p className="sr-only" aria-live="polite">{many ? `Photo ${index + 1} of ${photos.length}` : ""}</p>
 

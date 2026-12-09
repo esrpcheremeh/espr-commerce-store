@@ -68,6 +68,8 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 - Applied or recorded migrations: never edit; fix forward.
 
 ## Recently completed
+
+- 2026-12-09: 39 live US products got representative Unsplash photos (rows in `product_images`), with the photographer credit on each product page. 14 products still show "Photo coming soon".
 | Date | Agent | What | Evidence |
 |---|---|---|---|
 | 2026-12-06 | Claude Code | Read-only database and security audit; registry reconciliation | `docs/handoffs/2026-12-06-database-audit.md` |

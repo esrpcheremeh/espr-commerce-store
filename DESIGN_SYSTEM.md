@@ -81,6 +81,15 @@ One search field, `SearchBox` (header and home page), built from modular parts: 
 - **Storage:** files in Supabase Storage, one row per photo in `product_images` (`storage_path`, `alt_text`, `sort_order`, `is_primary`). Alt text describes the product.
 - **Never shown:** empty cards, broken images or "Photo coming soon" text. Applies to every category, now and in future.
 
+## Policy pages (owner 2026-12-11)
+One layout, `PolicyPage` (`src/components/shared/policy-page.tsx`), for Privacy Policy, Terms & Conditions, Shipping & Delivery, Returns & Refunds and the ESPR Limited Warranty. Pages supply content only; terms and figures come from `src/config` (`us-policies.ts`, `site.ts`, `market.ts`).
+- **Header:** breadcrumb (Home / Help / page), navy extra-bold H1 with a 4px red left rule, one-sentence summary, then "Effective date: <date>" (`SITE.policiesUpdated`) and "Questions? Contact us" linking to `/contact`. A thin rule separates it from the body. No hero art, boxes or illustrations.
+- **Body:** white page, one reading column (max 48rem), 15–16px text at relaxed line height, ink text, navy links underlined (red on hover). Optional "At a glance" box (light canvas fill, 1px border, small red dots) with 3–5 plain points, then optional intro paragraphs.
+- **Sections:** every section is numbered: a 28px red square with the white number, then a navy bold heading (20px desktop, 18px phone). Sections are divided by a 1px rule; paragraphs, bullet and numbered lists, and tables (light header row, 1px borders, horizontal scroll on phones) only. No cards, icons or decorative elements inside sections. The last section is Contact Us; a one-line "Questions about this policy?" note closes the page.
+- **Table of contents:** from 1024px a sticky list (top 96px) to the left of the text, numbered like the sections; the section being read is marked with a red left border, red text and a faint red fill (`aria-current="location"`). Links scroll smoothly (instantly with reduced motion), update the address bar and move focus to the heading. Below 1024px a compact "On this page" toggle above the text opens the same list and closes after a choice.
+- **Content rules:** plain, professional US English. Only verified business terms; never invent company details, conditions, timelines or legal commitments. Missing information is recorded internally (`docs/market-transition.md`), never shown to customers as a notice.
+- The site header, footer and mobile bottom navigation stay as on every storefront page.
+
 ## Admin
 Desktop sidebar: Overview, Orders, Products, Inventory, Customers, Sales & Reports, Deliveries, Team, Settings, Logout; Marketing only when implemented. Mobile uses compact bottom navigation and More menu. Dashboard prioritizes actionable metrics, not decorative cards. Distinguish revenue, net sales and profit. Charts show real periods, units, source and empty states; no fabricated trends or decorative gradients. AI Insights is a distinct view with concise actionable cards and evidence links, not a generic chatbot dominating the dashboard.
 

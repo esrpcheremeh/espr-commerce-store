@@ -140,3 +140,13 @@ How it is checked:
 - **Payment provider.** Paid per transaction, needs owner approval and an account in the LLC's name. Until then checkout stays simulated.
 - **WhatsApp reach in the US** is lower than in Ghana. Email or SMS reminders may be needed (SMS is a paid service).
 - **Prices.** The current catalogue is in GHS and must not be converted. It needs a USD price list.
+
+## Policy pages: information still needed (internal, 2026-12-11)
+The US policy pages use only the terms in `src/config/us-policies.ts`, `site.ts` and `market.ts`. Still to be confirmed by the owner (and a lawyer, as recommended above) before these can be extended:
+- **Return address and return carrier:** pages say we send instructions and a label; no return address is published (`MARKET.store.address` is null).
+- **Change-of-mind return label price** (pages say "a discounted label") and who pays freight pickup for a change-of-mind return of a large TV.
+- **Refund method for payments other than card** (card is the only method today) and whether gift cards exist (Returns lists them as non-returnable).
+- **WhatsApp for US customers** (Returns links to WhatsApp; the decision is open, see Store details above).
+- **Sales tax outside New York** and the California e-waste fee wording, once the tax provider is chosen.
+- **Removed 2026-12-11:** the Terms sentence about auto accessories (not part of the ESPR catalogue).
+

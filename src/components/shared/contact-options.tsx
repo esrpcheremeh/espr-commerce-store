@@ -32,12 +32,3 @@ export function ContactOptions({ className }: { className?: string }) {
     </div>
   );
 }
-
-/** One friendly line at the end of a policy instead of repeating every contact detail. */
-export function PolicyHelp() {
-  return (
-    <p className="mt-8 rounded-xl bg-navy-50 p-4 text-[0.9375rem]">
-      Still have a question? <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer">Chat with us on WhatsApp</a> or see <a href="/contact">all the ways to reach us</a>. We are happy to help.
-    </p>
-  );
-}

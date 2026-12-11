@@ -12,6 +12,7 @@ function GhanaPrivacy() {
   return (
     <PolicyPage
       title="Privacy Policy"
+      summary="What personal information we collect, how we use and protect it, and the choices you have."
       updated={SITE.policiesUpdated}
       keyPoints={[
         "We only ask for what we need to deliver your order: your name, phone number and address.",
@@ -26,7 +27,7 @@ function GhanaPrivacy() {
         </>
       }
       sections={[
-        { id: "changes", title: "Changes to This Privacy Policy", body: <p>We may update this Privacy Policy from time to time, including to reflect changes in our practices or for legal or regulatory reasons. We will post the updated version on this page and change the &quot;Last updated&quot; date above.</p> },
+        { id: "changes", title: "Changes to This Privacy Policy", body: <p>We may update this Privacy Policy from time to time, including to reflect changes in our practices or for legal or regulatory reasons. We will post the updated version on this page and change the effective date at the top.</p> },
         { id: "collect", title: "Personal Information We Collect", body: (
           <>
             <p>&quot;Personal information&quot; means information that identifies you or can reasonably be linked to you. Depending on how you use the Services, we may collect:</p>
@@ -101,6 +102,7 @@ function UsPrivacy() {
   return (
     <PolicyPage
       title="Privacy Policy"
+      summary="What personal information we collect, how we use and protect it, and the choices you have."
       updated={SITE.policiesUpdated}
       keyPoints={[
         "We only ask for what we need to process and ship your order.",
@@ -175,7 +177,7 @@ function UsPrivacy() {
         ) },
         { id: "children", title: "Children", body: <p>The Services are not directed to children under 13, and we do not knowingly collect personal information from them. If you believe a child has given us personal information, please contact us and we will delete it.</p> },
         { id: "security", title: "Security and Retention", body: <p>We protect your information with encrypted connections and by limiting access to the people who need it. No method of transmission or storage is completely secure, so please keep your password private. We keep order and payment records for as long as tax and accounting rules require, account details while your account is open, and other information only as long as we need it for the purposes above.</p> },
-        { id: "changes", title: "Changes to This Privacy Policy", body: <p>We may update this Privacy Policy from time to time. We will post the updated version on this page and change the &quot;Last updated&quot; date above.</p> },
+        { id: "changes", title: "Changes to This Privacy Policy", body: <p>We may update this Privacy Policy from time to time. We will post the updated version on this page and change the effective date at the top.</p> },
         { id: "contact", title: "Contact Us", body: <p>{SITE.legalName}, {SITE.area}. Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> or call <a href={`tel:${SITE.phone.tel}`}>{SITE.phone.display}</a>.</p> },
       ]}
     />

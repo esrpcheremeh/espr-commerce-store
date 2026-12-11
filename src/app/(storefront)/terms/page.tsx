@@ -10,6 +10,7 @@ function GhanaTerms() {
   return (
     <PolicyPage
       title="Terms & Conditions"
+      summary={`The terms that apply when you use this website or buy from ${SITE.legalName}.`}
       updated={SITE.policiesUpdated}
       keyPoints={[
         "Prices are in Ghana cedis and include taxes. Delivery is shown before you pay.",
@@ -17,15 +18,13 @@ function GhanaTerms() {
         "You can cancel before your order leaves for delivery.",
         "If we make a mistake with your order, we will put it right or refund you.",
       ]}
-      numbered
-      intro={
-        <>
-          <h2 className="text-lg font-bold md:text-xl">Overview</h2>
-          <p>This website is operated by {SITE.legalName}. Throughout the site, the terms &quot;we&quot;, &quot;us&quot; and &quot;our&quot; refer to {SITE.legalName}. We offer this website, including all information, tools and services available from it, to you on the condition that you accept all the terms, conditions, policies and notices stated here.</p>
-          <p>By visiting our site or buying from us, you agree to these Terms &amp; Conditions (&quot;Terms&quot;), including the policies they refer to: our <Link href="/privacy">Privacy Policy</Link>, <Link href="/shipping">Shipping &amp; Delivery</Link> and <Link href="/returns">Returns &amp; Refunds</Link> policies. Please read these Terms carefully before using the site. If you do not agree with them, please do not use the site.</p>
-        </>
-      }
       sections={[
+        { id: "overview", title: "Overview", body: (
+          <>
+            <p>This website is operated by {SITE.legalName}. Throughout the site, the terms &quot;we&quot;, &quot;us&quot; and &quot;our&quot; refer to {SITE.legalName}. We offer this website, including all information, tools and services available from it, to you on the condition that you accept all the terms, conditions, policies and notices stated here.</p>
+            <p>By visiting our site or buying from us, you agree to these Terms &amp; Conditions (&quot;Terms&quot;), including the policies they refer to: our <Link href="/privacy">Privacy Policy</Link>, <Link href="/shipping">Shipping &amp; Delivery</Link> and <Link href="/returns">Returns &amp; Refunds</Link> policies. Please read these Terms carefully before using the site. If you do not agree with them, please do not use the site.</p>
+          </>
+        ) },
         { id: "store", title: "Online Store Terms", body: <p>By agreeing to these Terms, you confirm that you are at least 18 years old, or that you have the consent of a parent or guardian to use this site. You may not use our products for any illegal or unauthorised purpose, and you must not break any law in your use of the site.</p> },
         { id: "general", title: "General Conditions", body: <p>We may refuse service to anyone for any reason at any time. Your information, except card details, may be sent unencrypted between networks and devices; card details are always encrypted and handled only by our payment partner. You agree not to copy, sell or exploit any part of the site without our written permission.</p> },
         { id: "accuracy", title: "Accuracy of Information", body: <p>We work to keep the information on this site accurate and up to date, but it is provided for general information and may not always be complete or current. We may change the content of the site at any time.</p> },
@@ -53,6 +52,7 @@ function UsTerms() {
   return (
     <PolicyPage
       title="Terms & Conditions"
+      summary={`The terms that apply when you use this website or buy from ${SITE.legalName}.`}
       updated={SITE.policiesUpdated}
       keyPoints={[
         "Prices are in US dollars. Shipping and any sales tax are shown at checkout before you pay.",
@@ -60,15 +60,13 @@ function UsTerms() {
         "TVs ship to the 48 contiguous states; other items to all 50 states and Washington, D.C.",
         "If we make a mistake with your order, we will put it right or refund you.",
       ]}
-      numbered
-      intro={
-        <>
-          <h2 className="text-lg font-bold md:text-xl">Overview</h2>
-          <p>This website is operated by {SITE.legalName}, based in {SITE.area}. Throughout the site, the terms &quot;we&quot;, &quot;us&quot; and &quot;our&quot; refer to {SITE.legalName}. We offer this website, including all information, tools and services available from it, to you on the condition that you accept all the terms, conditions, policies and notices stated here.</p>
-          <p>By visiting our site or buying from us, you agree to these Terms &amp; Conditions (&quot;Terms&quot;), including the policies they refer to: our <Link href="/privacy">Privacy Policy</Link>, <Link href="/shipping">Shipping &amp; Delivery</Link> and <Link href="/returns">Returns &amp; Refunds</Link> policies. Please read these Terms carefully. If you do not agree with them, please do not use the site.</p>
-        </>
-      }
       sections={[
+        { id: "overview", title: "Overview", body: (
+          <>
+            <p>This website is operated by {SITE.legalName}, based in {SITE.area}. Throughout the site, the terms &quot;we&quot;, &quot;us&quot; and &quot;our&quot; refer to {SITE.legalName}. We offer this website, including all information, tools and services available from it, to you on the condition that you accept all the terms, conditions, policies and notices stated here.</p>
+            <p>By visiting our site or buying from us, you agree to these Terms &amp; Conditions (&quot;Terms&quot;), including the policies they refer to: our <Link href="/privacy">Privacy Policy</Link>, <Link href="/shipping">Shipping &amp; Delivery</Link> and <Link href="/returns">Returns &amp; Refunds</Link> policies. Please read these Terms carefully. If you do not agree with them, please do not use the site.</p>
+          </>
+        ) },
         { id: "store", title: "Online Store Terms", body: <p>By agreeing to these Terms, you confirm that you are at least 18 years old, or that you are using the site with the involvement of a parent or guardian. You may not use our products for any illegal or unauthorized purpose, and you must not break any law in your use of the site.</p> },
         { id: "general", title: "General Conditions", body: <p>We may refuse service to anyone for any lawful reason at any time. Card details are always encrypted and handled only by our payment processor; we never see or store your full card number. You agree not to copy, sell or exploit any part of the site without our written permission.</p> },
         { id: "accuracy", title: "Accuracy of Information", body: <p>We work to keep the information on this site accurate and up to date, but it is provided for general information and may not always be complete or current. We may change the content of the site at any time.</p> },
@@ -78,7 +76,7 @@ function UsTerms() {
             <p>We are registered to collect sales tax in New York. Orders shipped to a New York address are charged New York State and local sales tax at the rate for the delivery address, as published by the New York State Department of Taxation and Finance. We do not currently collect sales tax on orders shipped to other states. Depending on where you live, you may owe use tax to your state on those purchases.</p>
           </>
         ) },
-        { id: "products", title: "Products", body: <p>We describe and photograph our products as accurately as we can, but colors and details may look slightly different on your screen. Sizes are listed on each product page; please check them before you order. Auto accessories are sold by the fit stated on the product page (for example, wiper blade length or bulb type); please confirm the fit for your vehicle before ordering. Some products are available in limited quantities. If an item you ordered is no longer available, we will tell you and refund anything you paid for it.</p> },
+        { id: "products", title: "Products", body: <p>We describe and photograph our products as accurately as we can, but colors and details may look slightly different on your screen. Sizes are listed on each product page; please check them before you order. Some products are available in limited quantities. If an item you ordered is no longer available, we will tell you and refund anything you paid for it.</p> },
         { id: "orders", title: "Orders, Billing and Account Information", body: <p>When you place an order, you will see a confirmation with your order number. We may cancel or limit an order, for example if an item is out of stock, a price was clearly wrong, or we suspect fraud. If that happens, we will contact you and refund any payment in full. You agree to give accurate contact, shipping and payment details, and to keep your account details up to date.</p> },
         { id: "payment", title: "Payment", body: <p>We accept major credit and debit cards. Payments are processed securely by our payment processor. Your card is charged when you place your order.</p> },
         { id: "delivery", title: "Shipping, Cancellations and Returns", body: <p>Shipping areas, charges and times are set out in our <Link href="/shipping">Shipping &amp; Delivery</Link> policy. You can cancel an order until it ships. Returns and refunds are covered by our <Link href="/returns">Returns &amp; Refunds</Link> policy, and product defects by the <Link href="/warranty">ESPR Limited Warranty</Link>. Risk of loss passes to you when your order is delivered to the carrier-confirmed delivery address.</p> },

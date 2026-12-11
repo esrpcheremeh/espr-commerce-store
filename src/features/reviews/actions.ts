@@ -1,11 +1,14 @@
 "use server";
 import { revalidatePath, updateTag } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { getAdminContext, getViewer } from "@/server/auth/viewer";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import type { TablesInsert } from "@/lib/supabase/database.types";
 import { defaultAuthorName } from "./rating";
 import { ReviewInput } from "./schema";
+import { verifyUnsubscribeToken } from "./unsubscribe-token";
+import { optOutOfReviewEmails } from "./server/review-requests";
 
 export type ReviewActionResult = { ok: boolean; message: string; fieldErrors?: Partial<Record<keyof ReviewInput, string>> };
 
@@ -103,4 +106,14 @@ export async function getMyReview(productId: string): Promise<MyReview> {
     defaultName: defaultAuthorName(profile?.full_name),
     review: mine ? { rating: mine.rating, title: mine.title, body: mine.body, authorName: mine.author_name, isHidden: mine.is_hidden } : null,
   };
+}
+
+/**
+ * Unsubscribe button on /unsubscribe (link from a review request email). The signed token decides
+ * whose emails stop; nothing else from the visitor is trusted.
+ */
+export async function unsubscribeFromReviewEmails(token: string): Promise<void> {
+  const userId = verifyUnsubscribeToken(token, process.env.CRON_SECRET);
+  const done = userId ? await optOutOfReviewEmails(userId) : false;
+  redirect(done ? "/unsubscribe?done=1" : `/unsubscribe?t=${encodeURIComponent(token)}&error=1`);
 }

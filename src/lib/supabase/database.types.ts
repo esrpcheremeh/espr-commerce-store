@@ -1396,6 +1396,21 @@ export type Database = {
         Returns: string
       }
       cancel_my_order: { Args: { p_order_id: string }; Returns: undefined }
+      espr_claim_review_request: { Args: { p_order_id: string }; Returns: boolean }
+      espr_opt_out_review_emails: { Args: { p_user_id: string }; Returns: undefined }
+      espr_release_review_request: { Args: { p_order_id: string }; Returns: undefined }
+      espr_review_requests_due: {
+        Args: { p_limit: number; p_max_age: unknown; p_min_age: unknown }
+        Returns: {
+          delivered_at: string
+          email: string
+          full_name: string
+          items: Json
+          order_id: string
+          order_number: string
+          user_id: string
+        }[]
+      }
       place_order: {
         Args: {
           p_address: Json

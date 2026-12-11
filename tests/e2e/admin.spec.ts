@@ -44,3 +44,19 @@ test("desktop sidebar collapses and keeps logout reachable", async ({ page, isMo
   await expect(page.getByRole("button", { name: "Expand sidebar" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Sales & Reports" })).toHaveAttribute("aria-current", "page");
 });
+
+test("review request emails: off until set up, previewable, and protected", async ({ page, request }) => {
+  await page.goto("/admin/reviews");
+  const panel = page.getByRole("region", { name: "Review request emails" });
+  await expect(panel.getByText("Off until set up")).toBeVisible();
+  await expect(panel.getByText("Gmail app password (GMAIL_APP_PASSWORD)")).toBeVisible();
+  await panel.getByText("Preview the email (sample data)").click();
+  await expect(panel.getByTitle("Review request email preview")).toBeVisible();
+  // Only Vercel Cron (with CRON_SECRET) can start the job; a bad unsubscribe link changes nothing.
+  expect((await request.get("/api/cron/review-requests")).status()).toBe(401);
+  expect((await request.get("/api/cron/review-requests", { headers: { authorization: "Bearer guess" } })).status()).toBe(401);
+  expect((await request.post("/api/email/unsubscribe?t=00000000-0000-0000-0000-000000000001.forged")).status()).toBe(400);
+  await page.goto("/unsubscribe?t=00000000-0000-0000-0000-000000000001.forged");
+  await expect(page.getByRole("heading", { name: "This link isn't valid" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Unsubscribe" })).toHaveCount(0);
+});

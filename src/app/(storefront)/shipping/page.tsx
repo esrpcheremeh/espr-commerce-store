@@ -9,7 +9,7 @@ import { GHANA_REGIONS } from "@/config/locale";
 import { SITE } from "@/config/site";
 import { MARKET } from "@/config/market";
 import { formatMoney } from "@/lib/money/format";
-import { US_SHIPPING, US_WARRANTY } from "@/config/us-policies";
+import { US_SHIPPING, US_TV_SHIPPING_ZONES, US_WARRANTY } from "@/config/us-policies";
 
 export const metadata: Metadata = { title: "Shipping & Delivery", description: MARKET.id === "us" ? "Where we ship, shipping charges and delivery times in the United States." : "Delivery areas, fees and times across Ghana." };
 
@@ -98,10 +98,13 @@ function GhanaShipping() {
 /** United States shipping policy for the ESPR line. Rates and times come from src/config/us-policies.ts. */
 function UsShipping() {
   const s = US_SHIPPING;
+  const zones = US_TV_SHIPPING_ZONES;
+  const tvParcelFrom = zones[0].parcelCents, tvParcelTo = zones[3].parcelCents;
+  const tvFreightFrom = zones[0].freightCents, tvFreightTo = zones[3].freightCents;
   const rows = [
     { what: "Audio, TV accessories and charging", how: "USPS, UPS or FedEx Ground", cost: `Free when these items total ${formatMoney(s.freeOverCents)} or more; otherwise ${formatMoney(s.flatRateCents)}`, days: s.smallItemDays },
-    { what: `TVs up to ${s.tvParcelMaxInches} inches`, how: "UPS or FedEx Ground, signature required", cost: "By size and address, shown at checkout", days: s.tvParcelDays },
-    { what: `TVs larger than ${s.tvParcelMaxInches} inches`, how: "Curbside freight delivery by appointment", cost: "By size and address, shown at checkout", days: s.tvFreightDays },
+    { what: `TVs up to ${s.tvParcelMaxInches} inches`, how: "UPS or FedEx Ground, signature required", cost: `${formatMoney(tvParcelFrom)}–${formatMoney(tvParcelTo)} per TV by zone (below)`, days: s.tvParcelDays },
+    { what: `TVs larger than ${s.tvParcelMaxInches} inches`, how: "Curbside freight delivery by appointment", cost: `${formatMoney(tvFreightFrom)}–${formatMoney(tvFreightTo)} per TV by zone (below)`, days: s.tvFreightDays },
   ];
   return (
     <PolicyPage
@@ -109,7 +112,7 @@ function UsShipping() {
       updated={SITE.policiesUpdated}
       keyPoints={[
         `Audio, TV accessories and charging ship free when they total ${formatMoney(s.freeOverCents)} or more.`,
-        "TV shipping is charged by TV size and delivery address and shown at checkout before you pay.",
+        `TV shipping is charged per TV by delivery zone: ${formatMoney(tvParcelFrom)}–${formatMoney(tvParcelTo)} up to ${s.tvParcelMaxInches} inches, ${formatMoney(tvFreightFrom)}–${formatMoney(tvFreightTo)} for larger TVs.`,
         "We ship from our US warehouse. You get a tracking number by email when your order ships.",
         "TVs ship to the 48 contiguous states; other items ship to all 50 states and Washington, D.C.",
       ]}
@@ -135,7 +138,29 @@ function UsShipping() {
                 </tbody>
               </table>
             </div>
-            <p>Times are counted from when your order ships and are estimates from the carrier. Weather, holidays and carrier delays can affect them; we will keep you informed if your order is delayed. Your shipping charge is shown at checkout before you pay.</p>
+            <div className="mt-6 space-y-3">
+            <h3 id="tv-zones">TV Shipping by Zone</h3>
+            <p>TV shipping is charged per TV and depends on how far the delivery address is from our East Coast warehouse.</p>
+            <div className="overflow-x-auto rounded-lg border border-line">
+              <table className="w-full min-w-[30rem] text-left text-sm">
+                <caption className="sr-only">TV shipping charge per TV by delivery zone</caption>
+                <thead className="bg-canvas text-navy">
+                  <tr><th scope="col" className="p-3">Zone</th><th scope="col" className="p-3">States</th><th scope="col" className="p-3 whitespace-nowrap">Up to {s.tvParcelMaxInches}&Prime;</th><th scope="col" className="p-3 whitespace-nowrap">Larger TVs</th></tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {zones.map((z) => (
+                    <tr key={z.id}>
+                      <th scope="row" className="p-3 font-semibold">{z.name}</th>
+                      <td className="p-3">{z.states.join(", ")}</td>
+                      <td className="p-3 whitespace-nowrap">{formatMoney(z.parcelCents)}</td>
+                      <td className="p-3 whitespace-nowrap">{formatMoney(z.freightCents)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            </div>
+            <p className="mt-3">Times are counted from when your order ships and are estimates from the carrier. Weather, holidays and carrier delays can affect them; we will keep you informed if your order is delayed. Your shipping charge is shown at checkout before you pay.</p>
           </>
         ) },
         { id: "where", title: "Where We Ship", body: (

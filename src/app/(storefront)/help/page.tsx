@@ -4,6 +4,8 @@ import { ChevronRight, CreditCard, PackageSearch, RefreshCw, Truck, User } from 
 import { GHANA_REGIONS } from "@/config/locale";
 import { SITE } from "@/config/site";
 import { MARKET } from "@/config/market";
+import { US_SHIPPING, US_TV_SHIPPING_ZONES } from "@/config/us-policies";
+import { formatMoney } from "@/lib/money/format";
 
 export const metadata: Metadata = { title: "Help" };
 
@@ -14,7 +16,7 @@ export default function HelpPage() {
     { href: "/account/orders", Icon: User, title: "Your orders and account", text: "See past orders, addresses and profile details." },
   ];
   const topics = MARKET.id === "us" ? [
-    { Icon: Truck, title: "Shipping", text: "Audio, accessories and charging ship free over $35. TV shipping depends on size and address and is shown at checkout. TVs go to the 48 contiguous states; other items to all 50 states and D.C." },
+    { Icon: Truck, title: "Shipping", text: `Audio, accessories and charging ship free over ${formatMoney(US_SHIPPING.freeOverCents)}. TV shipping is priced per TV by delivery zone, from ${formatMoney(US_TV_SHIPPING_ZONES[0].parcelCents)}. TVs go to the 48 contiguous states; other items to all 50 states and D.C.` },
     { Icon: CreditCard, title: "Payments", text: "Pay securely by credit or debit card. New York orders include New York sales tax." },
     { Icon: RefreshCw, title: "Returns", text: "Changed your mind? Most items can be returned within 30 days of delivery." },
   ] : [

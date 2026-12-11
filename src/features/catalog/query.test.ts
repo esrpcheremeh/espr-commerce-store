@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { FIXTURE_PRODUCTS } from "./fixtures";
-import { applyProductQuery, groupCatalogRows, isFullFrame, normaliseQuery, safeImageUrl, scoreProduct } from "./query";
+import { applyProductQuery, groupCatalogRows, isFullFrame, normaliseQuery, productFacets, safeImageUrl, scoreProduct } from "./query";
+import type { CatalogProduct } from "./types";
 
 describe("catalog query", () => {
   it("normalises and bounds search input", () => {
@@ -56,5 +57,44 @@ describe("catalog query", () => {
     expect(isFullFrame("https://images.unsplash.com/photo-1-a?w=1200&h=900&fit=crop&q=80")).toBe(true);
     expect(isFullFrame("https://images.unsplash.com/photo-1-a?w=1200")).toBe(false);
     expect(isFullFrame("/products/illustrations/a.webp")).toBe(true);
+  });
+});
+
+describe("listing filters and facets", () => {
+  const make = (slug: string, cat: string, brand: string, price: number, opts: { compare?: number; rating?: number; inStock?: boolean } = {}): CatalogProduct => ({
+    id: slug, slug, name: slug, description: null, brand, categoryName: cat, categorySlug: cat, imageUrl: null,
+    rating: opts.rating ? { average: opts.rating, count: 3 } : undefined,
+    variants: [{ id: `${slug}-v`, name: "V", sku: slug, pricePesewas: String(price), compareAtPesewas: opts.compare ? String(opts.compare) : null, inStock: opts.inStock ?? true, attributes: {} }],
+  });
+  const items = [
+    make("a", "tvs", "ESPR", 50000, { compare: 60000, rating: 4.5 }),
+    make("b", "tvs", "Acme", 30000, { rating: 3.2 }),
+    make("c", "audio", "ESPR", 9900, { inStock: false }),
+    make("d", "audio", "Acme", 4900, { compare: 9900 }),
+  ];
+  const names = new Map([["tvs", "TVs"], ["audio", "Audio"]]);
+
+  it("filters by brand, price range and rating", () => {
+    expect(applyProductQuery(items, { brands: ["Acme"] }, "live").items.map((p) => p.slug)).toEqual(["b", "d"]);
+    expect(applyProductQuery(items, { minPrice: 9000n, maxPrice: 30099n }, "live").items.map((p) => p.slug)).toEqual(["b", "c"]);
+    expect(applyProductQuery(items, { minRating: 4 }, "live").items.map((p) => p.slug)).toEqual(["a"]);
+  });
+
+  it("sorts by rating (unrated last) and by biggest genuine discount", () => {
+    expect(applyProductQuery(items, { sort: "rating" }, "live").items.map((p) => p.slug)).toEqual(["a", "b", "c", "d"]);
+    expect(applyProductQuery(items, { sort: "discount" }, "live").items.map((p) => p.slug).slice(0, 2)).toEqual(["d", "a"]);
+  });
+
+  it("counts each option against the other active filters", () => {
+    const f = productFacets(items, { category: "tvs", brands: ["ESPR"] }, names);
+    // Category counts ignore the category filter but keep the brand filter.
+    expect(f.categories).toEqual([{ value: "audio", label: "Audio", count: 1 }, { value: "tvs", label: "TVs", count: 1 }]);
+    // Brand counts ignore the brand filter but keep the category filter.
+    expect(f.brands).toEqual([{ value: "Acme", label: "Acme", count: 1 }, { value: "ESPR", label: "ESPR", count: 1 }]);
+    expect(f.price).toEqual({ min: 50000n, max: 50000n });
+    expect(f.ratings.find((r) => r.stars === 4)?.count).toBe(1);
+    expect(f.anyRated).toBe(true);
+    expect(f.deals).toBe(1);
+    expect(f.inStock).toBe(1);
   });
 });

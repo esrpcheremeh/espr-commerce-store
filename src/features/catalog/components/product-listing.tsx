@@ -3,43 +3,51 @@ import Link from "next/link";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Pagination } from "@/components/shared/pagination";
 import { Button } from "@/components/ui/button";
-import type { ProductPage, ProductSort } from "../types";
-import { listCategories, listProducts } from "../server/repository";
-import { ProductGrid } from "./product-card";
-import { ProductFilters } from "./product-filters";
+import { listProductsWithFacets } from "../server/repository";
+import { DEFAULT_PAGE_SIZE } from "../query";
+import { hasFilters, listingQuery, type ListingParams } from "../listing-params";
+import { ProductGrid, ProductList } from "./product-card";
+import { ListingSidebar, ListingToolbar } from "./listing-controls";
 
-export type ListingParams = { q?: string; category?: string; sort?: string; stock?: string; page?: string };
+export type { ListingParams };
 
-const SORTS: ProductSort[] = ["relevance", "price-asc", "price-desc", "name"];
-
-/** One listing used by /products and /categories/[slug] (no duplicate workflows). */
+/**
+ * One listing used by /products and /categories/[slug] (no duplicate workflows), DESIGN_SYSTEM.md
+ * "Product listing": filter sidebar (a drawer below 1024px), results bar with sort and grid/list
+ * toggle, then the products. Everything lives in the URL.
+ */
 export async function ProductListing({ params, basePath, fixedCategory }: { params: ListingParams; basePath: string; fixedCategory?: string }) {
-  const sort = SORTS.includes(params.sort as ProductSort) ? (params.sort as ProductSort) : undefined;
-  const [page, { categories }]: [ProductPage, Awaited<ReturnType<typeof listCategories>>] = await Promise.all([
-    listProducts({ q: params.q, category: fixedCategory ?? params.category, sort, inStockOnly: params.stock === "in", page: Number(params.page) || 1 }),
-    listCategories(),
-  ]);
-  const filtered = Boolean(params.q || params.category || params.stock);
+  const query = listingQuery(params, fixedCategory);
+  const { page, facets } = await listProductsWithFacets(query);
+  const filtered = Boolean(params.q) || hasFilters({ ...params, category: fixedCategory ? undefined : params.category });
+  const from = page.total ? (page.page - 1) * DEFAULT_PAGE_SIZE + 1 : 0;
+  const to = Math.min(page.page * DEFAULT_PAGE_SIZE, page.total);
+  const filterCount = [!fixedCategory && params.category, params.brand, params.min || params.max, params.rating, params.stock === "in", params.deals === "1"].filter(Boolean).length;
+  const list = params.view === "list";
+
   return (
-    <>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <ProductFilters categories={categories.map((c) => ({ value: c.slug, label: c.name }))} showCategory={!fixedCategory} />
-        <p className="text-sm text-muted" aria-live="polite">{page.total} product{page.total === 1 ? "" : "s"}</p>
+    <div className="lg:grid lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:items-start lg:gap-6 xl:grid-cols-[17rem_minmax(0,1fr)]">
+      <aside aria-label="Filters" className="overflow-hidden rounded-lg border border-line bg-surface max-lg:hidden lg:sticky lg:top-24">
+        <p className="bg-navy px-4 py-2.5 text-sm font-bold text-white">Filters</p>
+        <ListingSidebar facets={facets} basePath={basePath} fixedCategory={fixedCategory} />
+      </aside>
+      <div className="min-w-0">
+        <ListingToolbar total={page.total} from={from} to={to} facets={facets} basePath={basePath} fixedCategory={fixedCategory} filterCount={filterCount} />
+        {page.items.length ? (
+          <>
+            {list ? <ProductList products={page.items} priorityCount={3} label="Products" /> : <ProductGrid products={page.items} priorityCount={4} sidebar label="Products" />}
+            <Pagination page={page.page} pageCount={page.pageCount} basePath={basePath} params={{ ...params }} />
+          </>
+        ) : (
+          <EmptyState
+            icon={PackageSearch}
+            title={filtered ? "No products match your search" : "No products yet"}
+            action={filtered ? <Button asChild variant="outline"><Link href={basePath}>Clear search and filters</Link></Button> : undefined}
+          >
+            {filtered ? "Try a different word, check the spelling or remove a filter." : "Products will appear here as soon as they are published."}
+          </EmptyState>
+        )}
       </div>
-      {page.items.length ? (
-        <>
-          <ProductGrid products={page.items} priorityCount={4} />
-          <Pagination page={page.page} pageCount={page.pageCount} basePath={basePath} params={{ ...params }} />
-        </>
-      ) : (
-        <EmptyState
-          icon={PackageSearch}
-          title={filtered ? "No products match your search" : "No products yet"}
-          action={filtered ? <Button asChild variant="outline"><Link href={basePath}>Clear search and filters</Link></Button> : undefined}
-        >
-          {filtered ? "Try a different word, check the spelling or remove a filter." : "Products will appear here as soon as they are published."}
-        </EmptyState>
-      )}
-    </>
+    </div>
   );
 }

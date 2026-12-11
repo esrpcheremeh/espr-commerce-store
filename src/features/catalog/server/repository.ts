@@ -7,7 +7,7 @@ import { getSupabasePublicEnv } from "@/lib/supabase/env";
 import { previewFixturesEnabled, starterCatalogEnabled } from "@/server/config/flags";
 import { MARKET } from "@/config/market";
 import { FIXTURE_CATEGORIES, FIXTURE_PRODUCTS } from "../fixtures";
-import { applyProductQuery, groupCatalogRows, safeImageUrl, type CatalogRow } from "../query";
+import { applyProductQuery, productFacets, groupCatalogRows, type ListingFacets, safeImageUrl, type CatalogRow } from "../query";
 import { isDeal, isInStock, type CatalogCategory, type CatalogProduct, type DataSource, type ProductPage, type ProductQuery } from "../types";
 
 /** Upper bound on catalogue rows read per request (published variants). Revisit with server-side pagination. */
@@ -103,6 +103,13 @@ export const loadCatalog = cache(async (): Promise<Catalog> => {
 export async function listProducts(query: ProductQuery): Promise<ProductPage> {
   const { products, source } = await loadCatalog();
   return applyProductQuery(products, query, source);
+}
+
+/** A listing page with the sidebar's filter counts, from one catalogue read. */
+export async function listProductsWithFacets(query: ProductQuery): Promise<{ page: ProductPage; facets: ListingFacets }> {
+  const { products, categories, source } = await loadCatalog();
+  const names = new Map(categories.map((c) => [c.slug, c.name]));
+  return { page: applyProductQuery(products, query, source), facets: productFacets(products, query, names) };
 }
 
 export async function listCategories(): Promise<{ categories: CatalogCategory[]; source: DataSource }> {

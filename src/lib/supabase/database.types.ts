@@ -510,6 +510,7 @@ export type Database = {
           id: string
           is_simulated: boolean
           order_number: number
+          review_requested_at: string | null
           status: string
           subtotal_pesewas: number
           tax_pesewas: number
@@ -531,6 +532,7 @@ export type Database = {
           id?: string
           is_simulated?: boolean
           order_number?: never
+          review_requested_at?: string | null
           status?: string
           subtotal_pesewas: number
           tax_pesewas?: number
@@ -551,6 +553,7 @@ export type Database = {
           id?: string
           is_simulated?: boolean
           order_number?: never
+          review_requested_at?: string | null
           status?: string
           subtotal_pesewas?: number
           tax_pesewas?: number
@@ -959,6 +962,7 @@ export type Database = {
           full_name: string
           id: string
           phone: string | null
+          review_emails_opt_out_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -966,12 +970,14 @@ export type Database = {
           full_name?: string
           id: string
           phone?: string | null
+          review_emails_opt_out_at?: string | null
         }
         Update: {
           created_at?: string
           full_name?: string
           id?: string
           phone?: string | null
+          review_emails_opt_out_at?: string | null
         }
         Relationships: []
       }
@@ -1396,11 +1402,20 @@ export type Database = {
         Returns: string
       }
       cancel_my_order: { Args: { p_order_id: string }; Returns: undefined }
-      espr_claim_review_request: { Args: { p_order_id: string }; Returns: boolean }
-      espr_opt_out_review_emails: { Args: { p_user_id: string }; Returns: undefined }
-      espr_release_review_request: { Args: { p_order_id: string }; Returns: undefined }
+      espr_claim_review_request: {
+        Args: { p_order_id: string }
+        Returns: boolean
+      }
+      espr_opt_out_review_emails: {
+        Args: { p_user_id: string }
+        Returns: undefined
+      }
+      espr_release_review_request: {
+        Args: { p_order_id: string }
+        Returns: undefined
+      }
       espr_review_requests_due: {
-        Args: { p_limit: number; p_max_age: unknown; p_min_age: unknown }
+        Args: { p_limit: number; p_max_age: string; p_min_age: string }
         Returns: {
           delivered_at: string
           email: string

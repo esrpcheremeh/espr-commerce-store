@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Check, ChevronRight, Home, MessageSquareText, RotateCcw, Star, Truck } from "lucide-react";
 import { DeliveryInfo } from "@/components/shared/delivery-info";
 import { MARKET } from "@/config/market";
+import { US_RETURNS, US_WARRANTY } from "@/config/us-policies";
 import { ProductGallery } from "@/features/catalog/components/product-gallery";
 import { PurchasePanel } from "@/features/catalog/components/purchase-panel";
 import { ProductGrid } from "@/features/catalog/components/product-card";
@@ -93,10 +94,10 @@ function ShippingReturns() {
         <h3 className="mb-3 flex items-center gap-2 text-base font-semibold"><RotateCcw aria-hidden className="size-5" />Returns</h3>
         <ul className="space-y-2 text-sm text-ink">
           {(MARKET.id === "us" ? [
-            "Changed your mind? Start a return within 30 days of delivery.",
-            "Item damaged, defective or wrong? Tell us within 7 days and we will fix it at no cost to you.",
-            "Refunds go back to your card within 5 business days of approval.",
-            "You can cancel any order before it ships.",
+            `Changed your mind? Start a return within ${US_RETURNS.days} days of delivery.`,
+            `Opened TVs that work: ${US_RETURNS.tvRestockingPercent}% restocking fee. Unopened items: full refund.`,
+            `Damaged, defective or wrong? Tell us within ${US_RETURNS.problemReportDays} days and we will fix it at no cost to you.`,
+            `ESPR ${US_WARRANTY.years}-year limited warranty on parts and labor.`,
           ] : [
             "Changed your mind? Ask for a return within 7 days of delivery.",
             "Item damaged or wrong? Tell us within 48 hours and we will fix it at no cost to you.",
@@ -104,7 +105,10 @@ function ShippingReturns() {
             "You can cancel any order before it leaves for delivery.",
           ]).map((t) => <li key={t} className="flex gap-2"><Check aria-hidden className="mt-0.5 size-4 shrink-0 text-success" />{t}</li>)}
         </ul>
-        <Link href="/returns" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-navy underline underline-offset-4">Read the returns policy</Link>
+        <div className="mt-3 flex flex-wrap gap-x-5">
+          <Link href="/returns" className="inline-flex min-h-11 items-center text-sm font-semibold text-navy underline underline-offset-4">Read the returns policy</Link>
+          {MARKET.id === "us" ? <Link href="/warranty" className="inline-flex min-h-11 items-center text-sm font-semibold text-navy underline underline-offset-4">Read the full warranty</Link> : null}
+        </div>
       </div>
     </div>
   );

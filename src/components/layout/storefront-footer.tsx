@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronRight, FileText, Headset, PackageSearch, RefreshCw, ShieldCheck, Truck, UserRound } from "lucide-react";
+import { BadgeCheck, ChevronRight, FileText, Headset, PackageSearch, RefreshCw, ShieldCheck, Truck, UserRound } from "lucide-react";
 import { SITE } from "@/config/site";
 import { BRAND } from "@/config/brand";
+import { MARKET } from "@/config/market";
 import { CopyrightYear } from "./copyright-year";
 
 const SHORTCUTS = [
@@ -21,6 +22,8 @@ const POLICIES = [
   { href: "/terms", label: "Terms & Conditions", Icon: FileText },
   { href: "/shipping", label: "Shipping & Delivery", Icon: Truck },
   { href: "/returns", label: "Returns & Refunds", Icon: RefreshCw },
+  // The ESPR warranty applies to the US store only (/warranty is not found elsewhere).
+  ...(MARKET.id === "us" ? [{ href: "/warranty", label: "Warranty", Icon: BadgeCheck }] : []),
 ];
 
 const CREDIT_MESSAGE =

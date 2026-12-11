@@ -2,7 +2,7 @@
 
 Every agent reads this file before starting work and updates it in the same commit/PR as the work (rules: AGENTS.md "Coordination and handover"). Dates are UTC. If this file disagrees with the repository, open PRs or the live systems, stop and record the mismatch under "Contradictions" instead of guessing.
 
-Last updated: 2026-12-11 by Claude Code (cloud session, branch `claude/espr-catalog-applied`)
+Last updated: 2026-12-11 by Claude Code (cloud session, branch `claude/espr-policy-pages`)
 
 ## Active work (claims)
 One row per agent task. Claim scope here and push **before** starting. Do not work inside another agent's claimed scope. A claim not updated for 3 days is stale: flag it under "Contradictions" for the owner to release; never take it over silently.
@@ -34,6 +34,7 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 | Claude Code | `claude/usd-launch` | Owner approval 2026-12-08 ("Approved. Switch live site. Approve USD database change"): migration 20261208120000 (USD allowed in currency checks) validated locally (50 assertions) and applied; US catalogue loaded (5 categories, 53 products, 380 variants, opening stock recorded); Ghana categories hidden, starters archived; production switched to Hug Choice + US market. Photos need an Unsplash API key | Merged, PR #23; live site verified as Hug Choice, en-US, USD, 53 products, no Ghana text. Banner category line fixed in the follow-up PR | 2026-12-08 |
 | Claude Code | `claude/espr-brand-decision` | Owner decision 2026-12-11: Hug Choice stays the store; ESPR becomes its own product brand (private-label electronics such as TVs) for the US. ADR 0003. Docs only; no code, database or deployment change | Merged by Claude Code on owner instruction ("merge"), PR #27 | 2026-12-11 |
 | Claude Code | `claude/espr-electronics-catalog` | Owner 2026-12-11: "hide the other categories, keep only ESPR"; market-based product list, shipping and warranty. `docs/catalog/espr/` (15 products, 29 variants, load + undo SQL, tested on disposable PostgreSQL); US banner lineup and TV/cable/charging category icons. Production data load NOT applied | Owner 2026-12-11 "approve and apply": merged, PR #28; `espr-catalog-load.sql` applied to production in one transaction. Verified: 4 ESPR categories active, 15 ESPR products, 29 USD variants, 29 opening movements, 53 previous US products archived (not deleted); live site shows ESPR only, old product URLs 404. Undo: `espr-catalog-undo.sql` | 2026-12-11 |
+| Claude Code | `claude/espr-policy-pages` | Owner 2026-12-11 ("do the policy pages"): US Shipping (free TV shipping, $5.99 under $35, parcel/freight, 48 contiguous states for TVs), Returns (electronics: 15% restocking on opened working TVs), new Warranty page (ESPR 1-year limited, US only), footer link, product-page Shipping & Returns tab, Terms, Help, trust strip. Terms in `src/config/us-policies.ts`. No database change | awaiting owner review | 2026-12-11 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 
@@ -72,7 +73,7 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 
 ## Recently completed
 
-- 2026-12-11: ESPR catalogue live (owner-approved): 15 products, 29 variants; previous 53 US products archived. Next: Shipping, Returns and Warranty pages to match `docs/catalog/espr/README.md`; real photos, specs and stock from the manufacturer.
+- 2026-12-11: ESPR catalogue live (owner-approved): 15 products, 29 variants; previous 53 US products archived. Shipping, Returns and Warranty pages drafted (PR pending). Next: real photos, specs and stock from the manufacturer.
 - 2026-12-11: Owner decision recorded: Hug Choice sells ESPR-branded electronics (ADR 0003, option A; storefront brand unchanged).
 
 - 2026-12-09: 10 more product photos added (49 of 53 now). Tire inflator, car sun shade, tumbler and water jug have no fitting Unsplash photo yet.

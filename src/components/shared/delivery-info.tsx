@@ -2,12 +2,13 @@ import { MapPin, Truck, Wallet } from "lucide-react";
 import { DELIVERY_RATE } from "@/config/delivery";
 import { formatMoney } from "@/lib/money/format";
 import { MARKET } from "@/config/market";
+import { US_SHIPPING } from "@/config/us-policies";
 
 /** Delivery information for the market: Ghana from the same pricing checkout uses (src/config/delivery.ts); US shipping summary. */
 export function DeliveryInfo({ compact = false }: { compact?: boolean }) {
   const rows = MARKET.id === "us" ? [
-    { Icon: MapPin, title: "Shipping to all 50 states", text: "Plus Washington, D.C. You get a tracking number by email when your order ships." },
-    { Icon: Truck, title: "Shipping shown before you pay", text: "Your shipping charge and estimated delivery date are shown at checkout." },
+    { Icon: Truck, title: "Free shipping on every ESPR TV", text: `Other items ship free over ${formatMoney(US_SHIPPING.freeOverCents)}, otherwise ${formatMoney(US_SHIPPING.flatRateCents)}. Tracking by email when your order ships.` },
+    { Icon: MapPin, title: "Ships from our US warehouse", text: `TVs to the 48 contiguous states in ${US_SHIPPING.tvParcelDays[0]}–${US_SHIPPING.tvFreightDays[1]} business days; other items to all 50 states and D.C. in ${US_SHIPPING.smallItemDays[0]}–${US_SHIPPING.smallItemDays[1]}.` },
     { Icon: Wallet, title: "Secure card payment", text: "Visa, Mastercard, American Express and Discover. New York orders include New York sales tax." },
   ] : [
     { Icon: MapPin, title: "Delivery across Ghana", text: "All 16 regions. 1–2 days in and around Accra, 2–5 days elsewhere." },

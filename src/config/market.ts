@@ -101,10 +101,11 @@ export const MARKETS: Record<MarketId, Market> = {
       area: "New York, United States",
       location: null,
       hours: "Monday to Saturday, 8:00am to 5:30pm Eastern time",
-      policiesUpdated: "December 8, 2026",
+      policiesUpdated: "December 11, 2026",
     },
     // Owner 2026-12-08: ships to all states. Returns: 30 days, the US norm (owner may change).
-    promises: { delivery: "Ships to all 50 states", payments: "Secure card checkout", returns: "Within 30 days" },
+    // ESPR line (2026-12-11): free TV shipping; terms in src/config/us-policies.ts.
+    promises: { delivery: "Free shipping on every TV", payments: "Secure card checkout", returns: "Within 30 days" },
   },
 };
 

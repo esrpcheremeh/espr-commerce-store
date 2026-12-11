@@ -4,11 +4,14 @@
  * and, once US checkout opens, the shipping charge. Amounts in cents.
  */
 export const US_SHIPPING = {
-  /** Small items (audio, accessories, charging): free at or above this subtotal, otherwise the flat rate. */
+  /** Small items (audio, accessories, charging): free when they total at least this, otherwise the flat rate. TVs never count. */
   freeOverCents: 3500,
   flatRateCents: 599,
   smallItemDays: [3, 5] as const,
-  /** TVs ship free: parcel up to this size, curbside freight above it. */
+  /**
+   * TVs are not free (owner 2026-12-11). Shipping is charged per TV, by size and delivery address, and
+   * shown at checkout: parcel up to this size, curbside freight above it. Rates are set before US checkout opens.
+   */
   tvParcelMaxInches: 55,
   tvParcelDays: [3, 7] as const,
   tvFreightDays: [5, 10] as const,
@@ -29,9 +32,10 @@ export const US_RETURNS = {
 };
 
 /**
- * Shipping charge in cents for an order subtotal. Every ESPR TV costs more than the free-shipping
- * threshold, so any order with a TV ships free.
+ * Shipping in cents for the small items in an order (audio, accessories, charging), from their
+ * subtotal alone: TVs never count towards free shipping and their shipping is charged separately.
  */
-export function usShippingCents(subtotalCents: number): number {
-  return subtotalCents >= US_SHIPPING.freeOverCents ? 0 : US_SHIPPING.flatRateCents;
+export function usSmallItemShippingCents(smallItemsSubtotalCents: number): number {
+  if (smallItemsSubtotalCents <= 0) return 0;
+  return smallItemsSubtotalCents >= US_SHIPPING.freeOverCents ? 0 : US_SHIPPING.flatRateCents;
 }

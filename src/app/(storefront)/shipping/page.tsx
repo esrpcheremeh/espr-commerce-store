@@ -11,7 +11,7 @@ import { MARKET } from "@/config/market";
 import { formatMoney } from "@/lib/money/format";
 import { US_SHIPPING, US_WARRANTY } from "@/config/us-policies";
 
-export const metadata: Metadata = { title: "Shipping & Delivery", description: MARKET.id === "us" ? "Free shipping on ESPR TVs. Where we ship, shipping charges and delivery times in the United States." : "Delivery areas, fees and times across Ghana." };
+export const metadata: Metadata = { title: "Shipping & Delivery", description: MARKET.id === "us" ? "Where we ship, shipping charges and delivery times in the United States." : "Delivery areas, fees and times across Ghana." };
 
 const EXAMPLES = ["East Legon", "Madina", "Tema", "Kasoa", "Cape Coast", "Kumasi", "Tamale", "Bolgatanga"];
 
@@ -99,17 +99,17 @@ function GhanaShipping() {
 function UsShipping() {
   const s = US_SHIPPING;
   const rows = [
-    { what: "Audio, TV accessories and charging", how: "USPS, UPS or FedEx Ground", cost: `Free on orders of ${formatMoney(s.freeOverCents)} or more; otherwise ${formatMoney(s.flatRateCents)}`, days: s.smallItemDays },
-    { what: `TVs up to ${s.tvParcelMaxInches} inches`, how: "UPS or FedEx Ground, signature required", cost: "Free", days: s.tvParcelDays },
-    { what: `TVs larger than ${s.tvParcelMaxInches} inches`, how: "Curbside freight delivery by appointment", cost: "Free", days: s.tvFreightDays },
+    { what: "Audio, TV accessories and charging", how: "USPS, UPS or FedEx Ground", cost: `Free when these items total ${formatMoney(s.freeOverCents)} or more; otherwise ${formatMoney(s.flatRateCents)}`, days: s.smallItemDays },
+    { what: `TVs up to ${s.tvParcelMaxInches} inches`, how: "UPS or FedEx Ground, signature required", cost: "By size and address, shown at checkout", days: s.tvParcelDays },
+    { what: `TVs larger than ${s.tvParcelMaxInches} inches`, how: "Curbside freight delivery by appointment", cost: "By size and address, shown at checkout", days: s.tvFreightDays },
   ];
   return (
     <PolicyPage
       title="Shipping & Delivery"
       updated={SITE.policiesUpdated}
       keyPoints={[
-        "Every ESPR TV ships free.",
-        `Other items ship free on orders of ${formatMoney(s.freeOverCents)} or more.`,
+        `Audio, TV accessories and charging ship free when they total ${formatMoney(s.freeOverCents)} or more.`,
+        "TV shipping is charged by TV size and delivery address and shown at checkout before you pay.",
         "We ship from our US warehouse. You get a tracking number by email when your order ships.",
         "TVs ship to the 48 contiguous states; other items ship to all 50 states and Washington, D.C.",
       ]}

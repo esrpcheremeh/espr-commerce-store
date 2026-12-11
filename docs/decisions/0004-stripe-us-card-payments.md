@@ -15,7 +15,7 @@ Date: 2026-12-11 | Status: accepted (owner decision: "set up the payment provide
 
 ## Integration plan (each step needs owner approval; database steps follow DATABASE_REGISTRY.md)
 1. **Database batch** (ADR 0001 item 7, now for Stripe): stock reservation with expiry at checkout; payment event deduplication on Stripe event IDs (unique provider/event identity); real (non-simulated) order path alongside the existing simulated one; receipt numbers. Validated on disposable PostgreSQL and CI before any production apply.
-2. **Server:** create a Checkout Session from server-validated prices, shipping (`usShippingCents`, `src/config/us-policies.ts`) and New York sales tax; idempotency key per checkout; webhook route verifying the `Stripe-Signature` header with `STRIPE_WEBHOOK_SECRET`, then confirming the order and payment in one transaction. Browser redirects never mark an order paid.
+2. **Server:** create a Checkout Session from server-validated prices, shipping (`usSmallItemShippingCents` plus the per-TV shipping charge, `src/config/us-policies.ts`) and New York sales tax; idempotency key per checkout; webhook route verifying the `Stripe-Signature` header with `STRIPE_WEBHOOK_SECRET`, then confirming the order and payment in one transaction. Browser redirects never mark an order paid.
 3. **Refunds and cancellations** through the Stripe Refunds API, recorded as linked refund transactions; never more than the settled amount; no implicit restock.
 4. **Preview in test mode** with Stripe test cards, then owner approval to open US checkout (`databaseReady`) in production, first with test keys, then live keys.
 

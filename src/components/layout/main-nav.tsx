@@ -2,17 +2,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { DropdownMenu } from "radix-ui";
-import { ChevronDown, Headset, House, Layers, Package, ShoppingBag, Tag } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 type NavCategory = { name: string; slug: string };
 
-const item = "relative inline-flex h-16 items-center gap-1.5 px-1 text-[0.9375rem] font-semibold whitespace-nowrap text-navy hover:text-accent-700 2xl:h-20 2xl:gap-2 2xl:text-[1.0625rem]";
+const item = "relative inline-flex h-16 items-center gap-1 px-1 text-[0.9375rem] font-semibold whitespace-nowrap text-navy hover:text-accent-700 2xl:h-20 2xl:text-[1.0625rem]";
 const activeBar = "after:absolute after:-inset-x-1 after:bottom-3 after:h-[3px] after:rounded-full after:bg-accent 2xl:after:bottom-4";
-/** Icons appear from 1280px; below that the labels alone keep the bar on one line. */
-const icon = "hidden size-5 shrink-0 xl:block 2xl:size-[1.375rem]";
 
-/** Desktop primary navigation with active state and a categories menu. */
+/** Desktop primary navigation: text labels only (owner 2026-12-11), active state and a categories menu. */
 export function MainNav({ categories }: { categories: NavCategory[] }) {
   const path = usePathname();
   const isActive = (href: string) => (href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`));
@@ -23,13 +21,13 @@ export function MainNav({ categories }: { categories: NavCategory[] }) {
   );
   return (
     <nav aria-label="Main" className="hidden lg:block">
-      <ul className="flex items-center gap-4 xl:gap-5 2xl:gap-9">
-        {link("/", <><House aria-hidden className={icon} strokeWidth={1.8} /> Home</>)}
-        {link("/products", <><ShoppingBag aria-hidden className={icon} strokeWidth={1.8} /> Shop</>)}
+      <ul className="flex items-center gap-5 xl:gap-7 2xl:gap-9">
+        {link("/", "Home")}
+        {link("/products", "Shop")}
         <li>
           <DropdownMenu.Root modal={false}>
             <DropdownMenu.Trigger className={cn(item, isActive("/categories") && cn("text-accent-700", activeBar), "outline-none focus-visible:outline-3")}>
-              <Layers aria-hidden className={icon} strokeWidth={1.8} /> Categories <ChevronDown aria-hidden className="size-4" />
+              Categories <ChevronDown aria-hidden className="size-4" />
             </DropdownMenu.Trigger>
             <DropdownMenu.Portal>
               <DropdownMenu.Content align="start" sideOffset={-4} className="z-50 min-w-60 rounded-lg border border-line bg-surface p-1.5 shadow-raised">
@@ -46,9 +44,9 @@ export function MainNav({ categories }: { categories: NavCategory[] }) {
             </DropdownMenu.Portal>
           </DropdownMenu.Root>
         </li>
-        {link("/deals", <><Tag aria-hidden className={cn(icon, "fill-accent text-accent")} strokeWidth={1.8} /> Deals</>)}
-        {link("/track", <><Package aria-hidden className={icon} strokeWidth={1.8} /> Track Order</>)}
-        {link("/help", <><Headset aria-hidden className={icon} strokeWidth={1.8} /> Help</>)}
+        {link("/deals", "Deals")}
+        {link("/track", "Track Order")}
+        {link("/help", "Help")}
       </ul>
     </nav>
   );

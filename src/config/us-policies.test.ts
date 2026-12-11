@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { US_SHIPPING, usShippingCents } from "./us-policies";
+import { US_SHIPPING, usSmallItemShippingCents } from "./us-policies";
 
-describe("US shipping charge", () => {
+describe("US small-item shipping", () => {
   it("charges the flat rate below the threshold and nothing at or above it", () => {
-    expect(usShippingCents(1299)).toBe(US_SHIPPING.flatRateCents);
-    expect(usShippingCents(3499)).toBe(599);
-    expect(usShippingCents(3500)).toBe(0);
-    expect(usShippingCents(21999)).toBe(0);
+    expect(usSmallItemShippingCents(1299)).toBe(US_SHIPPING.flatRateCents);
+    expect(usSmallItemShippingCents(3499)).toBe(599);
+    expect(usSmallItemShippingCents(3500)).toBe(0);
+  });
+
+  it("charges nothing when there are no small items (TV-only orders pay TV shipping instead)", () => {
+    expect(usSmallItemShippingCents(0)).toBe(0);
   });
 });

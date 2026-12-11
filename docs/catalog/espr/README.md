@@ -19,7 +19,7 @@ Owner, 2026-12-11: "Hide the other categories, keep only ESPR. Assume it's your 
 ## Shipping plan (market default)
 - **Ships from:** a US third-party fulfilment warehouse (3PL) on the East Coast (New Jersey or Pennsylvania, close to New York), receiving container stock from the factory. Hug Choice does not hold stock at home.
 - **Small items** (audio, accessories, charging): USPS, UPS or FedEx Ground, 3–5 business days. Free over $35, otherwise $5.99.
-- **TV shipping is charged** (owner 2026-12-11: no free TV shipping), per TV by size and delivery address, shown at checkout; rates to be set before US checkout opens.
+- **TV shipping is charged** (owner 2026-12-11: no free TV shipping), per TV by delivery zone from the East Coast warehouse (owner 2026-12-11), in `US_TV_SHIPPING_ZONES` (`src/config/us-policies.ts`): Northeast/Mid-Atlantic $29.99 parcel (up to 55") / $79.99 freight; Southeast/Great Lakes $39.99 / $99.99; Central/South $49.99 / $119.99; Mountain/West Coast $59.99 / $149.99.
 - **TVs up to 55 inches:** UPS/FedEx Ground in double-wall boxes, 3–7 business days, signature on delivery.
 - **TVs 65 inches and larger:** curbside freight (LTL) delivery with an appointment, 5–10 business days. In-home setup is not offered at launch.
 - **Where:** all 48 contiguous states. TVs are not shipped to Alaska, Hawaii, PO boxes or APO/FPO addresses at launch; small items are.

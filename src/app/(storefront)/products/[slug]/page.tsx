@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Check, ChevronRight, Home, MessageSquareText, RotateCcw, Star, Truck } from "lucide-react";
+import { Check, ChevronRight, Home, RotateCcw, Truck } from "lucide-react";
 import { DeliveryInfo } from "@/components/shared/delivery-info";
 import { MARKET } from "@/config/market";
 import { US_RETURNS, US_WARRANTY } from "@/config/us-policies";
@@ -13,6 +13,9 @@ import { RecentlyViewed } from "@/features/catalog/components/recently-viewed";
 import { getProductBySlug, getRelatedProducts, loadCatalog } from "@/features/catalog/server/repository";
 import { cardPrice, productPhotos, type CatalogProduct } from "@/features/catalog/types";
 import { optionGroups } from "@/features/catalog/options";
+import { CardRating } from "@/features/reviews/components/card-rating";
+import { ProductReviews } from "@/features/reviews/components/product-reviews";
+import { listProductReviews } from "@/features/reviews/server/queries";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -114,24 +117,11 @@ function ShippingReturns() {
   );
 }
 
-/** Reviews appear only from real customers. Until reviews are collected, say so plainly. */
-function Reviews() {
-  return (
-    <div className="flex max-w-xl items-start gap-3 rounded-lg border border-dashed border-line p-5">
-      <MessageSquareText aria-hidden className="mt-0.5 size-6 shrink-0 text-navy/50" />
-      <div className="text-sm">
-        <p className="font-semibold text-navy">No reviews yet</p>
-        <p className="mt-1 text-muted">Reviews will show here from customers who bought this product, with their rating and photos.</p>
-      </div>
-    </div>
-  );
-}
-
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
   const { product } = await getProductBySlug(slug);
   if (!product) notFound();
-  const related = await getRelatedProducts(product, 4);
+  const [related, reviews] = await Promise.all([getRelatedProducts(product, 4), listProductReviews(product.id)]);
   const { discountPercent } = cardPrice(product);
 
   return (
@@ -153,9 +143,7 @@ export default async function ProductPage({ params }: Props) {
         <div className="min-w-0">
           {product.brand ? <p className="text-sm font-medium text-muted">{product.brand}</p> : null}
           <h1 className="mt-1 text-2xl leading-tight font-bold md:text-3xl">{product.name}</h1>
-          <a href="#reviews" className="mt-2 inline-flex min-h-8 items-center gap-1.5 text-sm text-muted hover:text-navy hover:underline">
-            <Star aria-hidden className="size-4" /> No reviews yet
-          </a>
+          <div className="mt-2 flex min-h-8 items-center"><CardRating rating={reviews.length ? { average: reviews.reduce((s, r) => s + r.rating, 0) / reviews.length, count: reviews.length } : undefined} href="#reviews" /></div>
           <div className="mt-4"><PurchasePanel product={product} /></div>
         </div>
       </div>
@@ -166,7 +154,7 @@ export default async function ProductPage({ params }: Props) {
             { id: "description", label: "Description", content: <Description text={product.description} /> },
             { id: "specifications", label: "Specifications", content: <Specifications product={product} /> },
             { id: "shipping", label: "Shipping & Returns", content: <ShippingReturns /> },
-            { id: "reviews", label: "Reviews", content: <Reviews /> },
+            { id: "reviews", label: reviews.length ? `Reviews (${reviews.length})` : "Reviews", content: <ProductReviews reviews={reviews} productId={product.id} slug={product.slug} productName={product.name} /> },
           ]}
         />
       </section>

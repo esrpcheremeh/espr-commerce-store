@@ -28,7 +28,7 @@ const readLiveCatalog = unstable_cache(
     const env = getSupabasePublicEnv();
     if (!env) return { products: [], categories: [], source: "live" };
     const supabase = createClient<Database>(env.url, env.publishableKey, { auth: { persistSession: false, autoRefreshToken: false } });
-    const [cats, rows, photos] = await Promise.all([
+    const [cats, rows, photos, ratings] = await Promise.all([
       supabase.from("categories").select("id,name,slug,description,parent_id,image_path").eq("is_active", true).order("sort_order").order("name"),
       supabase
         .from("v_product_catalog")
@@ -39,6 +39,8 @@ const readLiveCatalog = unstable_cache(
         .limit(CATALOG_ROW_LIMIT),
       // Extra photos for the gallery. Public read is limited by RLS to active products.
       supabase.from("product_images").select("product_id,storage_path,alt_text,sort_order,is_primary").order("sort_order").limit(CATALOG_ROW_LIMIT * 4),
+      // Star ratings from customer reviews (visible reviews only).
+      supabase.from("v_product_ratings").select("product_id,review_count,average_rating").limit(CATALOG_ROW_LIMIT),
     ]);
     if (cats.error || rows.error) {
       throw new Error("The catalogue is temporarily unavailable.");
@@ -50,9 +52,11 @@ const readLiveCatalog = unstable_cache(
     const products = groupCatalogRows((rows.data ?? []) as unknown as CatalogRow[], slugByName);
     // Photos are an enhancement: if they cannot be read, the primary photo from the view still shows.
     if (!photos.error) attachPhotos(products, photos.data ?? []);
+    // Ratings are an enhancement too: without them cards show "No reviews yet".
+    if (!ratings.error) attachRatings(products, ratings.data ?? []);
     return { products, categories, source: "live" };
   },
-  ["catalog-v1"],
+  ["catalog-v2"],
   { revalidate: CATALOG_REVALIDATE_SECONDS, tags: ["catalog"] },
 );
 
@@ -69,6 +73,17 @@ export function attachPhotos(products: CatalogProduct[], rows: PhotoRow[]) {
       return src ? [{ src, alt: r.alt_text?.trim() || p.name }] : [];
     });
     if (images.length) p.images = images;
+  }
+}
+
+type RatingRow = { product_id: string | null; review_count: number | null; average_rating: number | null };
+
+/** Adds each product's star rating from its visible reviews. Products without reviews get none. */
+export function attachRatings(products: CatalogProduct[], rows: RatingRow[]) {
+  const byProduct = new Map(rows.filter((r) => r.product_id && r.review_count && r.average_rating != null).map((r) => [r.product_id!, r]));
+  for (const p of products) {
+    const r = byProduct.get(p.id);
+    if (r) p.rating = { average: Number(r.average_rating), count: r.review_count! };
   }
 }
 

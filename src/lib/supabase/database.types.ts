@@ -731,6 +731,57 @@ export type Database = {
           },
         ]
       }
+      product_reviews: {
+        Row: {
+          author_name: string
+          body: string
+          created_at: string
+          id: string
+          is_hidden: boolean
+          product_id: string
+          rating: number
+          title: string
+          updated_at: string
+          user_id: string
+          verified_purchase: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          author_name: string
+          body: string
+          created_at?: string
+          id?: string
+          is_hidden?: boolean
+          product_id: string
+          rating: number
+          title: string
+          updated_at?: string
+          user_id?: string
+          verified_purchase?: boolean
+        }
+        Update: {
+          author_name?: string
+          body?: string
+          created_at?: string
+          id?: string
+          is_hidden?: boolean
+          product_id?: string
+          rating?: number
+          title?: string
+          updated_at?: string
+          user_id?: string
+          verified_purchase?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_reviews_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       product_variants: {
         Row: {
           attributes: NonNullable<Json>
@@ -1201,6 +1252,14 @@ export type Database = {
           variant_name: string | null
         }
         ComputedFields: never
+        Relationships: []
+      }
+      v_product_ratings: {
+        Row: {
+          average_rating: number | null
+          product_id: string | null
+          review_count: number | null
+        }
         Relationships: []
       }
       v_sales_by_category: {

@@ -24,6 +24,8 @@ export type CatalogProduct = {
   images?: ProductPhoto[];
   /** Shows a "New" badge. Live data sets this only once the catalogue exposes a publish date. */
   isNew?: boolean;
+  /** Star rating from visible customer reviews; absent until the first review. Never invented. */
+  rating?: { average: number; count: number };
   variants: CatalogVariant[];
 };
 

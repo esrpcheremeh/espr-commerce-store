@@ -1,6 +1,6 @@
 // Renders the ESPR Smart TV illustration (public/products/illustrations/espr-*-smart-tv.webp) as vector art.
-// Usage: node scripts/render-tv-illustration.js <out.webp>. Owner-approved interim art; see DESIGN_SYSTEM.md "Product imagery".
-const sharp = require("sharp");
+// Usage: node scripts/render-tv-illustration.mjs <out.webp>. Owner-approved interim art; see DESIGN_SYSTEM.md "Product imagery".
+import sharp from "sharp";
 const W = 1600, H = 1200;
 const sx = 170, sy = 230, sw = 1260, sh = 709; // screen 16:9
 const bez = 14, chin = 22;

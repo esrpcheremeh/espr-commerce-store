@@ -121,7 +121,10 @@ test("product cards add to cart, save items and show real discounts", async ({ p
   const featured = page.getByRole("region", { name: "Electronics" });
   await featured.getByRole("button", { name: "Add Wireless Headphones (Bluetooth) to cart" }).click();
   await expect(page.getByRole("link", { name: "Cart, 1 item" })).toBeVisible();
-  await expect(featured.getByText("-10%").first()).toBeVisible(); // GHS 500.00 -> GHS 450.00 compare-at price
+  // GHS 500.00 -> GHS 450.00 compare-at price: one red badge on the photo, the original struck through.
+  const headphones = featured.getByRole("article").filter({ has: page.getByRole("link", { name: "Wireless Headphones (Bluetooth)" }) }).first();
+  await expect(headphones.getByText("-10%")).toHaveCount(1);
+  await expect(headphones.locator("s")).toHaveText(/Was\s*GHS\s500\.00/);
   // Ratings come only from customer reviews: none yet, so every card says so.
   await expect(featured.getByRole("link", { name: "No reviews yet" }).first()).toHaveAttribute("href", /\/products\/.+#reviews$/);
   const save = featured.getByRole("button", { name: "Save Smart Watch (Fitness & Calls)" });
@@ -224,6 +227,25 @@ test("policy pages: numbered sections with a table of contents that tracks the s
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await toggle.click();
   await expect(mobile.getByRole("link").first()).toBeVisible();
+});
+
+test("discount pricing: product page and cart use the verified original price; no discount, no badge", async ({ page }) => {
+  await page.goto("/products/wireless-headphones-bluetooth");
+  const product = page.getByRole("region", { name: "Wireless Headphones (Bluetooth)" });
+  await expect(product.getByText("10% off")).toHaveCount(1); // the photo badge, read as "10% off"
+  await expect(product.locator("s")).toHaveText(/Was\s*GHS\s500\.00/);
+  await expect(product.getByText("You save GHS 50.00 (10%)")).toBeVisible();
+  await product.getByRole("button", { name: "Add to cart" }).click();
+  await page.goto("/cart");
+  await expect(page.getByRole("list").locator("s")).toHaveText(/Was\s*GHS\s500\.00/);
+  await expect(page.getByRole("complementary").getByText("You save")).toBeVisible();
+  await expect(page.getByRole("complementary")).toContainText("GHS 50.00");
+  // Regular price only when there is no genuine discount.
+  await page.goto("/products/smart-watch-fitness-calls");
+  const watch = page.getByRole("region", { name: "Smart Watch (Fitness & Calls)" });
+  await expect(watch.getByText(/% off$/)).toHaveCount(0);
+  await expect(watch.locator("s")).toHaveCount(0);
+  await expect(watch.getByText(/^You save/)).toHaveCount(0);
 });
 
 test("product page: tabs, honest reviews, delivery check, photo viewer, quick view, buy now", async ({ page }) => {

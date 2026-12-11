@@ -32,4 +32,8 @@ describe("cart model", () => {
     expect(r[0]?.pricePesewas).toBe("22000");
     expect(r[0]?.previousPricePesewas).toBe("21000");
   });
+  it("carries the server's verified original price onto the line for display", () => {
+    const r = reconcile(addLine(EMPTY_CART, line, 1), [{ variantId: "v1", pricePesewas: "21000", compareAtPesewas: "25000", inStock: true, productName: "Pan", variantName: "28 cm", productSlug: "pan" }]);
+    expect(r[0]).toMatchObject({ status: "ok", compareAtPesewas: "25000" });
+  });
 });

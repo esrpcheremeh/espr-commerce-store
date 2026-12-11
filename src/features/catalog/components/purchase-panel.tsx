@@ -5,31 +5,31 @@ import { useRouter } from "next/navigation";
 import { Check, Minus, Plus, ShoppingBag, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
-import { formatMoney } from "@/lib/money/format";
 import { MAX_LINE_QUANTITY } from "@/features/cart/cart-model";
 import { useCart } from "@/features/cart/use-cart";
 import { trackAd } from "@/features/marketing/ads";
 import type { CatalogProduct } from "../types";
 import { optionGroups, selectionOf, valueAvailable, variantFor, type Selection } from "../options";
 import { StockBadge } from "./stock-badge";
+import { PriceTag, SavingsNote } from "./price";
+import { useSelectedVariant } from "./selected-variant";
 import { DeliveryEstimate } from "./delivery-estimate";
 import { MARKET } from "@/config/market";
 
 /**
  * Price, stock, delivery, options and the buy actions. Options come from the variants in the
- * database; price and stock follow the chosen variant. `compact` is used in Quick View.
+ * database; price, original price, savings and stock follow the chosen variant. `compact` is used in Quick View.
  */
 export function PurchasePanel({ product, compact = false }: { product: CatalogProduct; compact?: boolean }) {
   const router = useRouter();
   const { add } = useCart();
   const groups = useMemo(() => optionGroups(product.variants), [product.variants]);
   const firstAvailable = product.variants.find((v) => v.inStock) ?? product.variants[0]!;
-  const [variantId, setVariantId] = useState(firstAvailable.id);
+  const [variantId, setVariantId] = useSelectedVariant(firstAvailable.id);
   const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const variant = product.variants.find((v) => v.id === variantId) ?? firstAvailable;
   const selection = selectionOf(variant, groups);
-  const compare = variant.compareAtPesewas !== null && BigInt(variant.compareAtPesewas) > BigInt(variant.pricePesewas) ? variant.compareAtPesewas : null;
 
   useEffect(() => {
     trackAd({ name: "view_item", item: { id: product.slug, name: product.name, pricePesewas: firstAvailable.pricePesewas } });
@@ -48,10 +48,12 @@ export function PurchasePanel({ product, compact = false }: { product: CatalogPr
 
   return (
     <div className={cn("space-y-4", !compact && "md:space-y-5")}>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <p className="text-2xl font-bold text-ink md:text-3xl">{formatMoney(variant.pricePesewas)}</p>
-        {compare ? <s className="text-base text-muted"><span className="sr-only">Was </span>{formatMoney(compare)}</s> : null}
-        <StockBadge inStock={variant.inStock} />
+      <div>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <PriceTag size="detail" pesewas={variant.pricePesewas} compareAtPesewas={variant.compareAtPesewas} />
+          <StockBadge inStock={variant.inStock} />
+        </div>
+        <SavingsNote pesewas={variant.pricePesewas} compareAtPesewas={variant.compareAtPesewas} className="mt-1" />
       </div>
 
       {!compact && MARKET.address === "gh-place" ? <DeliveryEstimate /> : null}

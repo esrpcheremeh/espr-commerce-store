@@ -8,9 +8,10 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { formatMoney, lineTotal } from "@/lib/money/format";
 import { MAX_LINE_QUANTITY } from "../cart-model";
 import { useCartCheck } from "../use-cart-check";
+import { WasPrice } from "@/features/catalog/components/price";
 
 export function CartView() {
-  const { hydrated, setQuantity, remove, state, check, lines, payable, subtotal, changed } = useCartCheck();
+  const { hydrated, setQuantity, remove, state, check, lines, payable, subtotal, savings, changed } = useCartCheck();
 
   if (!hydrated) {
     return <div aria-busy className="space-y-3"><Skeleton className="h-24 w-full" /><Skeleton className="h-24 w-full" /></div>;
@@ -38,7 +39,10 @@ export function CartView() {
             <li key={l.variantId} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
               <div className="min-w-0 flex-1">
                 <Link href={`/products/${l.productSlug}`} className="font-semibold text-navy hover:underline">{l.productName}</Link>
-                <p className="text-sm text-muted">{l.variantName} · {formatMoney(l.pricePesewas)} each</p>
+                <p className="text-sm text-muted">
+                  {l.variantName} · <span className="font-semibold text-navy">{formatMoney(l.pricePesewas)}</span> each
+                  {" "}<WasPrice pesewas={l.pricePesewas} compareAtPesewas={l.compareAtPesewas} className="text-xs" />
+                </p>
                 {l.status === "price-changed" && l.previousPricePesewas ? <p className="text-xs font-medium text-warning">Price changed from {formatMoney(l.previousPricePesewas)}</p> : null}
                 {l.status === "out-of-stock" ? <p className="text-xs font-medium text-danger">Out of stock: not included in the total</p> : null}
                 {l.status === "unavailable" ? <p className="text-xs font-medium text-danger">No longer available: please remove</p> : null}
@@ -61,6 +65,7 @@ export function CartView() {
         <h2 id="summary" className="text-lg font-bold">Order summary</h2>
         <dl className="mt-4 space-y-2 text-sm">
           <div className="flex justify-between"><dt>Subtotal</dt><dd className="font-semibold">{check === "loading" ? <Loader2 aria-label="Checking prices" className="size-4 animate-spin" /> : formatMoney(subtotal)}</dd></div>
+          {savings > 0n ? <div className="flex justify-between font-semibold text-danger"><dt>You save</dt><dd>{formatMoney(savings)}</dd></div> : null}
           <div className="flex justify-between"><dt>Delivery</dt><dd className="text-muted">Added at checkout</dd></div>
         </dl>
         <p className="mt-2 text-xs text-muted">At checkout you choose where to deliver. The delivery fee depends on the distance, like a ride fare.</p>

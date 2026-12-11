@@ -1,3 +1,5 @@
+import { discountOf } from "./pricing";
+
 /** Where catalogue data came from. "preview-fixture" data is sample data and must be labelled. */
 export type DataSource = "live" | "preview-fixture";
 
@@ -79,17 +81,17 @@ export function isInStock(product: CatalogProduct): boolean {
   return product.variants.some((v) => v.inStock);
 }
 
-/** Price shown on cards: the lowest-priced variant, with its compare-at price when that is higher. */
+/**
+ * Price shown on cards: the lowest-priced variant, with its original price and percentage only when
+ * that variant has a genuine discount (`discountOf`).
+ */
 export function cardPrice(product: CatalogProduct): { pricePesewas: string; comparePesewas: string | null; discountPercent: number | null } {
   const v = product.variants.reduce<CatalogVariant | undefined>((min, x) => (!min || BigInt(x.pricePesewas) < BigInt(min.pricePesewas) ? x : min), undefined);
   if (!v) return { pricePesewas: "0", comparePesewas: null, discountPercent: null };
-  const price = BigInt(v.pricePesewas);
-  const compare = v.compareAtPesewas === null ? null : BigInt(v.compareAtPesewas);
-  if (compare === null || compare <= price) return { pricePesewas: v.pricePesewas, comparePesewas: null, discountPercent: null };
-  const pct = Number(((compare - price) * 100n) / compare);
-  return { pricePesewas: v.pricePesewas, comparePesewas: v.compareAtPesewas, discountPercent: pct >= 1 ? pct : null };
+  const d = discountOf(v.pricePesewas, v.compareAtPesewas);
+  return { pricePesewas: v.pricePesewas, comparePesewas: d?.comparePesewas ?? null, discountPercent: d?.percent ?? null };
 }
 
 export function isDeal(product: CatalogProduct): boolean {
-  return product.variants.some((v) => v.compareAtPesewas !== null && BigInt(v.compareAtPesewas) > BigInt(v.pricePesewas));
+  return product.variants.some((v) => discountOf(v.pricePesewas, v.compareAtPesewas) !== null);
 }

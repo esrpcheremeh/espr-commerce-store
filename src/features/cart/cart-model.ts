@@ -69,9 +69,10 @@ export function parseCart(raw: string | null): CartState {
   }
 }
 
-export type ServerVariant = { variantId: string; pricePesewas: string; inStock: boolean; productName: string; variantName: string; productSlug: string };
+/** Current server data for a cart line. `compareAtPesewas` is the verified original price (display only). */
+export type ServerVariant = { variantId: string; pricePesewas: string; compareAtPesewas?: string | null; inStock: boolean; productName: string; variantName: string; productSlug: string };
 
-export type ReconciledLine = CartLine & { status: "ok" | "price-changed" | "out-of-stock" | "unavailable"; previousPricePesewas?: string };
+export type ReconciledLine = CartLine & { status: "ok" | "price-changed" | "out-of-stock" | "unavailable"; previousPricePesewas?: string; compareAtPesewas?: string | null };
 
 /** Compare cart lines with current server data. */
 export function reconcile(state: CartState, server: ServerVariant[]): ReconciledLine[] {
@@ -79,7 +80,7 @@ export function reconcile(state: CartState, server: ServerVariant[]): Reconciled
   return state.lines.map((l) => {
     const s = byId.get(l.variantId);
     if (!s) return { ...l, status: "unavailable" };
-    const updated = { ...l, productName: s.productName, variantName: s.variantName, productSlug: s.productSlug, pricePesewas: s.pricePesewas };
+    const updated = { ...l, productName: s.productName, variantName: s.variantName, productSlug: s.productSlug, pricePesewas: s.pricePesewas, compareAtPesewas: s.compareAtPesewas ?? null };
     if (!s.inStock) return { ...updated, status: "out-of-stock" };
     if (s.pricePesewas !== l.pricePesewas) return { ...updated, status: "price-changed", previousPricePesewas: l.pricePesewas };
     return { ...updated, status: "ok" };

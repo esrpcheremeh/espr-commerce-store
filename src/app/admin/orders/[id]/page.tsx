@@ -38,7 +38,8 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
             </ul>
             <dl className="mt-3 space-y-1 border-t border-line pt-3 text-sm">
               <div className="flex justify-between"><dt>Subtotal</dt><dd className="tabular-nums">{formatMoney(o.subtotalPesewas)}</dd></div>
-              <div className="flex justify-between"><dt>Delivery</dt><dd className="tabular-nums">{formatMoney(o.deliveryPesewas)}</dd></div>
+              <div className="flex justify-between"><dt>{o.address.country === "US" ? "Shipping" : "Delivery"}</dt><dd className="tabular-nums">{formatMoney(o.deliveryPesewas)}</dd></div>
+              {o.taxPesewas !== "0" ? <div className="flex justify-between"><dt>Sales tax</dt><dd className="tabular-nums">{formatMoney(o.taxPesewas)}</dd></div> : null}
               {o.discountPesewas !== "0" ? <div className="flex justify-between"><dt>Discount</dt><dd className="tabular-nums">-{formatMoney(o.discountPesewas)}</dd></div> : null}
               <div className="flex justify-between text-base font-bold"><dt>Total</dt><dd className="tabular-nums">{formatMoney(o.totalPesewas)}</dd></div>
             </dl>
@@ -48,7 +49,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
           <Card>
             <CardHeader><CardTitle>Delivery</CardTitle></CardHeader>
             <CardContent className="text-sm">
-              <address className="not-italic">{[o.address.recipient_name, o.address.address_line, o.address.city, o.address.region, o.address.digital_address, o.address.phone].filter(Boolean).map((v) => <span key={v} className="block">{v}</span>)}</address>
+              <address className="not-italic">{[o.address.recipient_name, o.address.address_line, o.address.address_line2, o.address.country === "US" ? [o.address.city, [o.address.region, o.address.postal_code].filter(Boolean).join(" ")].join(", ") : null, o.address.country === "US" ? null : o.address.city, o.address.country === "US" ? null : o.address.region, o.address.digital_address, o.address.phone].filter(Boolean).map((v) => <span key={v} className="block">{v}</span>)}</address>
               <p className="mt-2 text-muted">Tracking reference: {o.trackingNumber ?? "not assigned"}</p>
             </CardContent>
           </Card>

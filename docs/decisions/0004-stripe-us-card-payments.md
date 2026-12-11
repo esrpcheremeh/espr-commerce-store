@@ -21,3 +21,7 @@ Date: 2026-12-11 | Status: accepted (owner decision: "set up the payment provide
 
 ## Open items
 New York sales tax calculation (own rate table or paid Stripe Tax: owner decision), California e-waste fee on screens, fraud settings, statement descriptor ("HUG CHOICE"), dispute handling contact.
+
+## Interim: test mode (owner 2026-12-11)
+Until the store moves to its own domain and Stripe is connected, US orders run end to end in **test mode**: real order records, stock, shipping by zone, New York sales tax, tracking, cancellation and refunds, with a simulated card payment (`provider = 'simulated'`, `orders.is_simulated = true`). No card details are collected and no money moves; checkout and order pages say "test mode". Migration `20261211120000_us_test_mode_checkout.sql`. Before launch: connect Stripe (this ADR), replace the New York tax estimate with Stripe Tax or the accountant's rates, and clear test orders with the admin "remove starter data" action.
+

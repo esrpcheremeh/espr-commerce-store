@@ -4,8 +4,8 @@
  * (src/config/brand.ts) so the store can move between markets without a rebuild.
  *
  * Chosen at build time by NEXT_PUBLIC_MARKET ("gh" by default, "us"). The United States market is
- * prepared in code only: the database accepts Ghana orders only until the owner approves the USD
- * migration, so `databaseReady` is false: checkout does not submit and the WhatsApp sign-up is hidden (docs/market-transition.md).
+ * live in test mode: US orders are stored and tracked with simulated payments (no money moves) until
+ * Stripe is connected (docs/decisions/0004-stripe-us-card-payments.md).
  * Values marked "owner" are business decisions that must not be assumed; they stay null until
  * the owner confirms them.
  */
@@ -37,6 +37,8 @@ export type Market = {
   payments: PaymentMethodId[];
   /** Whether the database accepts this market's orders, phone numbers and addresses (checkout, WhatsApp sign-up). */
   databaseReady: boolean;
+  /** Whether to offer WhatsApp deals and checkout reminders (needs databaseReady). */
+  whatsAppSignUp: boolean;
   /** Short phrase used in page titles, e.g. "Shop online in Ghana". */
   titleSuffix: string;
   /**
@@ -67,6 +69,7 @@ export const MARKETS: Record<MarketId, Market> = {
     address: "gh-place",
     payments: ["momo", "card", "cod"],
     databaseReady: true,
+    whatsAppSignUp: true,
     titleSuffix: "Shop online in Ghana",
     hero: { eyebrow: null, headline: "Shop Quality Products", placePrefix: "", place: "Ghana", mobileHeadline: "Quality General Merchandise", showFlag: true, lineup: { short: "Electronics • Home • Fashion • Beauty", full: "Electronics • Home & Living • Fashion • Beauty • More" } },
     store: {
@@ -95,7 +98,11 @@ export const MARKETS: Record<MarketId, Market> = {
     address: "us-postal",
     // Owner: the card provider (and any wallets such as PayPal) needs approval; card only until then.
     payments: ["card"],
-    databaseReady: false,
+    // Owner 2026-12-11: orders open in test mode (simulated payments) until the store moves to its own
+    // domain and Stripe; supabase/migrations/20261211120000_us_test_mode_checkout.sql.
+    databaseReady: true,
+    // WhatsApp for US customers is an open owner decision (docs/market-transition.md).
+    whatsAppSignUp: false,
     titleSuffix: "Shop online in the USA",
     hero: { eyebrow: "Premium Electronics", headline: "Shop Quality Products", placePrefix: "the ", place: "USA", mobileHeadline: "Premium ESPR Electronics", showFlag: false, lineup: { short: "ESPR TVs • Audio • Charging", full: "ESPR TVs • Audio • TV Accessories • Charging" } },
     store: {

@@ -16,7 +16,7 @@ export function DealsSignup() {
   const [state, setState] = useState<"idle" | "saving" | "done">("idle");
   const [error, setError] = useState("");
   // Hidden during checkout, and in a market the database does not accept numbers for yet.
-  if (path?.startsWith("/checkout") || !MARKET.databaseReady) return null;
+  if (path?.startsWith("/checkout") || !MARKET.databaseReady || !MARKET.whatsAppSignUp) return null;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();

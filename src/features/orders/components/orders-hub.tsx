@@ -17,6 +17,7 @@ import { CUSTOMER_STATUS_LABEL } from "../status";
 import { orderKey, orderProgress, PAYMENT_LABEL, type LocalOrder } from "../local-orders";
 import { formatPhone } from "@/lib/phone";
 import { LOCALE, TIME_ZONE } from "@/config/locale";
+import { MARKET } from "@/config/market";
 import { useNow } from "../use-local-orders";
 import { useOrders } from "../use-orders";
 import { OrderStatusBadge } from "./order-status-badge";
@@ -121,7 +122,7 @@ function OrderDetail({ number, isNew }: { number: string; isNew: boolean }) {
       <Link href="/track" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-navy hover:underline print:hidden"><ArrowLeft aria-hidden className="size-4" /> All orders</Link>
       {isNew && p.status !== "cancelled" ? (
         <Notice tone="success" role="status" title={`Thank you, ${first}! Your order is confirmed.`}>
-          Order #{order.number}. {order.payment.method === "cod" ? `Pay ${formatMoney(order.totalPesewas)} when it arrives.` : `${formatMoney(order.totalPesewas)} paid by ${PAYMENT_LABEL[order.payment.method]}.`} Follow each step below.
+          Order #{order.number}. {order.payment.method === "cod" ? `Pay ${formatMoney(order.totalPesewas)} when it arrives.` : `${formatMoney(order.totalPesewas)} paid by ${PAYMENT_LABEL[order.payment.method]}${MARKET.id === "us" ? " (test mode: no money was taken)" : ""}.`} Follow each step below.
         </Notice>
       ) : null}
 
@@ -203,9 +204,10 @@ function Receipt({ order, paymentState }: { order: LocalOrder; paymentState: Ret
       </ul>
       <dl className="mt-2 space-y-1.5 border-t border-line pt-2">
         <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatMoney(order.subtotalPesewas)}</dd></div>
-        <div className="flex justify-between"><dt>Delivery</dt><dd>{formatMoney(order.deliveryPesewas)}</dd></div>
+        <div className="flex justify-between"><dt>{MARKET.id === "us" ? "Shipping" : "Delivery"}</dt><dd>{formatMoney(order.deliveryPesewas)}</dd></div>
+        {order.taxPesewas ? <div className="flex justify-between"><dt>Sales tax</dt><dd>{formatMoney(order.taxPesewas)}</dd></div> : null}
         <div className="flex justify-between text-base font-bold"><dt>Total</dt><dd>{formatMoney(order.totalPesewas)}</dd></div>
-        <div className="flex justify-between border-t border-line pt-1.5"><dt>Payment</dt><dd className="text-right">{PAYMENT_LABEL[order.payment.method]}{order.payment.network ? ` · ${order.payment.network}` : ""}</dd></div>
+        <div className="flex justify-between border-t border-line pt-1.5"><dt>Payment</dt><dd className="text-right">{PAYMENT_LABEL[order.payment.method]}{order.payment.network ? ` · ${order.payment.network}` : ""}{MARKET.id === "us" ? " (test mode)" : ""}</dd></div>
         <div className="flex justify-between"><dt>Status</dt><dd className="font-semibold">{paid}</dd></div>
         {order.payment.reference ? <div className="flex justify-between text-xs text-muted"><dt>Reference</dt><dd>{order.payment.reference}</dd></div> : null}
         <div className="flex justify-between text-xs text-muted"><dt>Placed</dt><dd>{formatAccraDate(order.createdAt, true)}</dd></div>

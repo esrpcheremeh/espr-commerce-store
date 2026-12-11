@@ -3,6 +3,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { getAdminContext, getViewer } from "@/server/auth/viewer";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import type { TablesInsert } from "@/lib/supabase/database.types";
 import { defaultAuthorName } from "./rating";
 import { ReviewInput } from "./schema";
 
@@ -41,10 +42,18 @@ export async function saveReview(input: unknown): Promise<ReviewActionResult> {
   const fields = { rating, title, body, author_name: authorName };
   const { error } = mine
     ? await supabase.from("product_reviews").update(fields).eq("id", mine.id)
-    : await supabase.from("product_reviews").insert({ product_id: productId, ...fields });
+    : await supabase.from("product_reviews").insert(newReview({ product_id: productId, ...fields }));
   if (error) return { ok: false, message: "Your review was not saved. Please try again." };
   refresh(slug);
   return { ok: true, message: mine ? "Your review has been updated." : "Thank you! Your review is now live." };
+}
+
+/**
+ * The reviewer is never sent by the app: the database trigger `espr_product_review_guard` sets
+ * `user_id` to the signed-in customer, and customers may not write that column at all.
+ */
+function newReview(row: Omit<TablesInsert<"product_reviews">, "user_id">) {
+  return row as TablesInsert<"product_reviews">;
 }
 
 /** Deletes the signed-in customer's own review of a product. */

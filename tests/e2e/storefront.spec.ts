@@ -203,7 +203,8 @@ test("footer: shortcuts, links, policy pages and the designer credit", async ({ 
   }
 });
 
-test("policy pages: numbered sections with a table of contents that tracks the section being read", async ({ page }) => {
+test("policy pages: numbered sections with a table of contents that tracks the section being read", async ({ page, isMobile }) => {
+  test.skip(isMobile, "starts on the desktop layout, then resizes to a phone itself");
   await page.goto("/returns");
   const toc = page.getByRole("navigation", { name: "On this page" }).filter({ visible: true });
   const links = toc.getByRole("link");

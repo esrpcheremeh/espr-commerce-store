@@ -26,6 +26,8 @@ describe("product search", () => {
     expect(scoreSearch(charger, "c")).toBeGreaterThan(0);
     expect(scoreSearch(cable, "c")).toBeGreaterThan(0);
     expect(scoreSearch(tv, "c")).toBe(0);
+    expect(scoreSearch(tv, "e")).toBe(0); // the brand word alone does not count
+    expect(scoreSearch(bank, "c")).toBeGreaterThan(0); // category "Charging"
   });
 
   it("matches partial words, plurals, typos and synonyms", () => {

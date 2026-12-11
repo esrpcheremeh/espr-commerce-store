@@ -69,7 +69,7 @@ function field(raw: string): Field {
 }
 
 /** Searchable fields of a product, built once per product. */
-export type SearchIndex = { name: Field; meta: Field; desc: Field };
+export type SearchIndex = { name: Field; meta: Field; desc: Field; /** Name and category words without the brand, for one-letter input. */ initials: Field };
 
 export function indexProduct(p: CatalogProduct): SearchIndex {
   const variants = p.variants.map((v) => `${v.name} ${v.sku} ${Object.values(v.attributes ?? {}).join(" ")}`).join(" ");
@@ -77,7 +77,12 @@ export function indexProduct(p: CatalogProduct): SearchIndex {
     name: field(p.name),
     meta: field(`${p.brand ?? ""} ${p.categoryName} ${variants}`),
     desc: field(p.description ?? ""),
+    initials: field(`${p.name} ${p.categoryName}`.replace(new RegExp(`\\b${escapeRe(p.brand ?? "")}\\b`, "gi"), " ")),
   };
+}
+
+function escapeRe(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") || "(?!)";
 }
 
 /** Score of one search term (or phrase) in one field: 0 = no match. */
@@ -118,6 +123,8 @@ export function scoreSearch(index: SearchIndex, query: string): number {
   if (!q) return 1;
   const terms = q.split(" ");
   const single = q.length === 1;
+  // One letter: words of the name or category that start with it (the brand name aside), nothing else.
+  if (single) return matchField(index.initials, q, true) ? (index.name.words[1]?.startsWith(q) ? 12 : 8) : 0;
   let score = index.name.text.startsWith(q) ? 6 : 0;
   // Two shopper words that are one catalogue word ("power bank" vs "powerbank", "sound bar") still match.
   for (let i = 0; i < terms.length; i++) {

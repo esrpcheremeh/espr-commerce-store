@@ -6,6 +6,7 @@ import { cn } from "@/lib/cn";
 import { SaveButton } from "@/features/saved/components/save-button";
 import type { ProductPhoto } from "../types";
 import { photoCredit } from "@/config/photo-credits";
+import { categoryTone } from "@/features/marketing/home-art";
 
 const SWIPE_PX = 40;
 
@@ -51,7 +52,7 @@ function ShareButton({ name, className }: { name: string; className?: string }) 
  * uniform thumbnails, swipe, arrow keys, and a full-screen viewer with zoom.
  * Shows only real photos; with none, a neutral "photo coming soon" tile.
  */
-export function ProductGallery({ photos, name, slug, badge }: { photos: ProductPhoto[]; name: string; slug: string; badge?: string | null }) {
+export function ProductGallery({ photos, name, slug, badge, categorySlug }: { photos: ProductPhoto[]; name: string; slug: string; badge?: string | null; categorySlug?: string | null }) {
   const [index, setIndex] = useState(0);
   const [open, setOpen] = useState(false);
   const many = photos.length > 1;
@@ -83,17 +84,16 @@ export function ProductGallery({ photos, name, slug, badge }: { photos: ProductP
           onPointerMove={tilt}
           onPointerLeave={untilt}
           {...swipe}
-          className="relative aspect-square touch-pan-y overflow-hidden rounded-lg bg-canvas transition-transform duration-300 ease-out will-change-transform"
+          className={cn("relative aspect-square touch-pan-y overflow-hidden rounded-lg transition-transform duration-300 ease-out will-change-transform", categoryTone(categorySlug ?? "", 0))}
         >
           {photo ? (
             <button type="button" onClick={() => setOpen(true)} className="block size-full cursor-zoom-in" aria-label={`View ${many ? `photo ${index + 1} of ${photos.length}` : "photo"} full screen`}>
               {/* eslint-disable-next-line @next/next/no-img-element -- remote host allow-list not configured until storage is approved */}
-              <img key={photo.src} src={photo.src} alt={photo.alt} loading="eager" fetchPriority="high" className="size-full animate-[photo-in_220ms_ease-out] object-cover" draggable={false} />
+              <img key={photo.src} src={photo.src} alt={photo.alt} loading="eager" fetchPriority="high" className="size-full animate-[photo-in_220ms_ease-out] object-contain p-[6%] drop-shadow-[0_10px_12px_rgb(8_45_85/0.28)]" draggable={false} />
             </button>
           ) : (
-            <div className="flex size-full flex-col items-center justify-center gap-2 text-muted" role="img" aria-label={`${name}: photo coming soon`}>
-              <Package aria-hidden className="size-12 text-navy/30" strokeWidth={1.5} />
-              <span className="text-sm">Photo coming soon</span>
+            <div className="flex size-full items-center justify-center" role="img" aria-label={name}>
+              <Package aria-hidden className="size-1/5 text-white drop-shadow-sm" strokeWidth={1.5} />
             </div>
           )}
         </div>

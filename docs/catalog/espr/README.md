@@ -44,3 +44,6 @@ FCC authorisation records from the factory (Supplier's Declaration of Conformity
 
 ## Verification (2026-12-11, disposable PostgreSQL 16, never Supabase)
 `scripts/validate-migrations.sh` passed (50 assertions). Then, on that database: previous US load → ESPR load (4 ESPR categories active; 15 active ESPR products, 29 variants, 29 opening movements; an existing `ESPR-001-1` starter SKU untouched) → undo (previous active product count restored exactly). Read-only check of production the same day: the 5 US categories and 53 products active, no ESPR categories or `ESPR-US-` SKUs, 0 orders. Applied to production 2026-12-11 after owner approval ("approve and apply"); post-check: 4 ESPR categories, 15 active ESPR products, 29 variants, 29 opening movements, 53 US products archived, 0 orders.
+
+## Photos (owner 2026-12-11)
+Every product needs at least one genuine photo before it is published (DESIGN_SYSTEM.md "Product imagery"; enforced by migration `20261211130000`). Audit 2026-12-11: all 15 published ESPR products have no photo. Load scripts must insert products as drafts, add `product_images` rows, then publish.

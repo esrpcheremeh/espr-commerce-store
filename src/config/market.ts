@@ -105,7 +105,7 @@ export const MARKETS: Record<MarketId, Market> = {
     },
     // Owner 2026-12-08: ships to all states. Returns: 30 days, the US norm (owner may change).
     // ESPR line (2026-12-11): free TV shipping; terms in src/config/us-policies.ts.
-    promises: { delivery: "Free shipping on every TV", payments: "Secure card checkout", returns: "Within 30 days" },
+    promises: { delivery: "Ships from the USA", payments: "Secure card checkout", returns: "Within 30 days" },
   },
 };
 

@@ -2,7 +2,7 @@
 
 Every agent reads this file before starting work and updates it in the same commit/PR as the work (rules: AGENTS.md "Coordination and handover"). Dates are UTC. If this file disagrees with the repository, open PRs or the live systems, stop and record the mismatch under "Contradictions" instead of guessing.
 
-Last updated: 2026-12-11 by Claude Code (cloud session, branch `claude/espr-policy-pages`)
+Last updated: 2026-12-11 by Claude Code (cloud session, branch `claude/stripe-setup`)
 
 ## Active work (claims)
 One row per agent task. Claim scope here and push **before** starting. Do not work inside another agent's claimed scope. A claim not updated for 3 days is stale: flag it under "Contradictions" for the owner to release; never take it over silently.
@@ -34,7 +34,8 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 | Claude Code | `claude/usd-launch` | Owner approval 2026-12-08 ("Approved. Switch live site. Approve USD database change"): migration 20261208120000 (USD allowed in currency checks) validated locally (50 assertions) and applied; US catalogue loaded (5 categories, 53 products, 380 variants, opening stock recorded); Ghana categories hidden, starters archived; production switched to Hug Choice + US market. Photos need an Unsplash API key | Merged, PR #23; live site verified as Hug Choice, en-US, USD, 53 products, no Ghana text. Banner category line fixed in the follow-up PR | 2026-12-08 |
 | Claude Code | `claude/espr-brand-decision` | Owner decision 2026-12-11: Hug Choice stays the store; ESPR becomes its own product brand (private-label electronics such as TVs) for the US. ADR 0003. Docs only; no code, database or deployment change | Merged by Claude Code on owner instruction ("merge"), PR #27 | 2026-12-11 |
 | Claude Code | `claude/espr-electronics-catalog` | Owner 2026-12-11: "hide the other categories, keep only ESPR"; market-based product list, shipping and warranty. `docs/catalog/espr/` (15 products, 29 variants, load + undo SQL, tested on disposable PostgreSQL); US banner lineup and TV/cable/charging category icons. Production data load NOT applied | Owner 2026-12-11 "approve and apply": merged, PR #28; `espr-catalog-load.sql` applied to production in one transaction. Verified: 4 ESPR categories active, 15 ESPR products, 29 USD variants, 29 opening movements, 53 previous US products archived (not deleted); live site shows ESPR only, old product URLs 404. Undo: `espr-catalog-undo.sql` | 2026-12-11 |
-| Claude Code | `claude/espr-policy-pages` | Owner 2026-12-11 ("do the policy pages"): US Shipping (free TV shipping, $5.99 under $35, parcel/freight, 48 contiguous states for TVs), Returns (electronics: 15% restocking on opened working TVs), new Warranty page (ESPR 1-year limited, US only), footer link, product-page Shipping & Returns tab, Terms, Help, trust strip. Terms in `src/config/us-policies.ts`. No database change | awaiting owner review | 2026-12-11 |
+| Claude Code | `claude/espr-policy-pages` | Owner 2026-12-11 ("do the policy pages"): US Shipping (free TV shipping, $5.99 under $35, parcel/freight, 48 contiguous states for TVs), Returns (electronics: 15% restocking on opened working TVs), new Warranty page (ESPR 1-year limited, US only), footer link, product-page Shipping & Returns tab, Terms, Help, trust strip. Terms in `src/config/us-policies.ts`. No database change | Merged on owner instruction ("merge 30"), PR #30; verified live | 2026-12-11 |
+| Claude Code | `claude/stripe-setup` | Owner 2026-12-11: Stripe for US card payments (ADR 0004, test mode first, Stripe Checkout, no paid add-ons); DEPLOYMENT.md Stripe variables; home trust strip "Free shipping on every TV" replaced by "Ships from the USA" (owner). No database, Vercel or payment change | awaiting owner review | 2026-12-11 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 
@@ -55,7 +56,7 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 2. Done 2026-12-06: approved logo and favicon SVGs supplied and in use (`docs/design/brand-assets.md`).
 3. Done 2026-12-06: Supabase Auth Site URL `https://esprstore.vercel.app`, redirect allow-list (production + `*-esrp.vercel.app` previews). Turnstile CAPTCHA deferred by the owner ("later"); it needs a Cloudflare site key/secret from the owner's Cloudflare account.
 4. Done 2026-12-06: esrpcheremeh@gmail.com and nicsdavid@gmail.com signed up and hold the `owner` role. Shared simple passwords declined for security.
-5. Paystack merchant account (owner, later): needed before payment keys can be configured (test keys first).
+5. US payments: Stripe (ADR 0004, 2026-12-11). Owner creates the Hug Choice LLC Stripe account (test mode first), saves the test secret key through the secure form and adds Stripe keys in Vercel. Paystack applies only to the archived Ghana market.
 6. Domain deferred until purchased; `*.vercel.app` in use. CAPTCHA: Cloudflare Turnstile approved.
 7. Approve the next database migration batch when drafted (checkout, reservations with `pg_cron`, `audit_events`, Paystack webhook/payment events, receipt numbers) per ADR 0001.
 8. Approve adding `SUPABASE_SECRET_KEY` to Vercel only when server code needs it (not needed now).
@@ -73,7 +74,7 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 
 ## Recently completed
 
-- 2026-12-11: ESPR catalogue live (owner-approved): 15 products, 29 variants; previous 53 US products archived. Shipping, Returns and Warranty pages drafted (PR pending). Next: real photos, specs and stock from the manufacturer.
+- 2026-12-11: ESPR catalogue live (owner-approved): 15 products, 29 variants; previous 53 US products archived. Shipping, Returns and Warranty pages live (PR #30). Next: real photos, specs and stock from the manufacturer.
 - 2026-12-11: Owner decision recorded: Hug Choice sells ESPR-branded electronics (ADR 0003, option A; storefront brand unchanged).
 
 - 2026-12-09: 10 more product photos added (49 of 53 now). Tire inflator, car sun shade, tumbler and water jug have no fitting Unsplash photo yet.

@@ -93,7 +93,7 @@ export const MARKETS: Record<MarketId, Market> = {
     payments: ["card"],
     databaseReady: false,
     titleSuffix: "Shop online in the USA",
-    hero: { headline: "Shop Quality Products", place: "the USA", showFlag: false, lineup: { short: "Auto • Fashion • Kids • Activewear", full: "Auto • Women & Kids Fashion • Water Bottles • Activewear" } },
+    hero: { headline: "Shop Quality Products", place: "the USA", showFlag: false, lineup: { short: "ESPR TVs • Audio • Charging", full: "ESPR TVs • Audio • TV Accessories • Charging" } },
     store: {
       // Owner 2026-12-08: the business operates remotely (online sales, shipped nationwide). No street
       // address is published: a made-up address would mislead customers. Add a real mailing address here.

@@ -2,7 +2,7 @@
 
 Every agent reads this file before starting work and updates it in the same commit/PR as the work (rules: AGENTS.md "Coordination and handover"). Dates are UTC. If this file disagrees with the repository, open PRs or the live systems, stop and record the mismatch under "Contradictions" instead of guessing.
 
-Last updated: 2026-12-11 by Claude Code (cloud session, branch `claude/espr-brand-decision`)
+Last updated: 2026-12-11 by Claude Code (cloud session, branch `claude/espr-electronics-catalog`)
 
 ## Active work (claims)
 One row per agent task. Claim scope here and push **before** starting. Do not work inside another agent's claimed scope. A claim not updated for 3 days is stale: flag it under "Contradictions" for the owner to release; never take it over silently.
@@ -32,7 +32,8 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 | Claude Code | `claude/hugchoice-us-details` | Owner answers 2026-12-08: name Hug Choice LLC confirmed; brand pack (favicon adopted; logo SVGs wrap images, so the sharper logo is kept; originals in `docs/design/hugchoice/originals/`); ships to all states; New York time zone; hours Mon–Sat 8:00–5:30; phone, WhatsApp and email unchanged. US store details moved to the market config; the US contact page hides address and map until a real NY street address is supplied. Tax (DOR) and price plans in `docs/market-transition.md`. Ghana site unchanged | Merged, PR #21. Waiting for the owner: NY street address, sales-tax registrations, real products | 2026-12-08 |
 | Claude Code | `claude/hugchoice-us-launch` | Owner request 2026-12-08: US policies (terms, privacy, shipping, returns: 30 days), about, help, product-page shipping and returns tab, sign-in perks: no Ghana text in the US build. No street address published (owner operates remotely; a made-up address would mislead). New York sales tax disclosed. GPC honoured as an ads opt-out. Catalogue shows only prices in the market currency; the US live site never falls back to cedi samples. 53-product US catalogue proposal (`docs/catalog/`). Step 3 USD migration proposed, not applied | Merged, PR #22 | 2026-12-08 |
 | Claude Code | `claude/usd-launch` | Owner approval 2026-12-08 ("Approved. Switch live site. Approve USD database change"): migration 20261208120000 (USD allowed in currency checks) validated locally (50 assertions) and applied; US catalogue loaded (5 categories, 53 products, 380 variants, opening stock recorded); Ghana categories hidden, starters archived; production switched to Hug Choice + US market. Photos need an Unsplash API key | Merged, PR #23; live site verified as Hug Choice, en-US, USD, 53 products, no Ghana text. Banner category line fixed in the follow-up PR | 2026-12-08 |
-| Claude Code | `claude/espr-brand-decision` | Owner decision 2026-12-11: Hug Choice stays the store; ESPR becomes its own product brand (private-label electronics such as TVs) for the US. ADR 0003. Docs only; no code, database or deployment change | awaiting owner review | 2026-12-11 |
+| Claude Code | `claude/espr-brand-decision` | Owner decision 2026-12-11: Hug Choice stays the store; ESPR becomes its own product brand (private-label electronics such as TVs) for the US. ADR 0003. Docs only; no code, database or deployment change | Merged by Claude Code on owner instruction ("merge"), PR #27 | 2026-12-11 |
+| Claude Code | `claude/espr-electronics-catalog` | Owner 2026-12-11: "hide the other categories, keep only ESPR"; market-based product list, shipping and warranty. `docs/catalog/espr/` (15 products, 29 variants, load + undo SQL, tested on disposable PostgreSQL); US banner lineup and TV/cable/charging category icons. Production data load NOT applied | awaiting owner review (merge, then separate approval to apply the load) | 2026-12-11 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 
@@ -71,6 +72,7 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 
 ## Recently completed
 
+- 2026-12-11: ESPR catalogue, shipping and warranty plan drafted (`docs/catalog/espr/README.md`); live load awaits owner approval.
 - 2026-12-11: Owner decision recorded: Hug Choice sells ESPR-branded electronics (ADR 0003, option A; storefront brand unchanged).
 
 - 2026-12-09: 10 more product photos added (49 of 53 now). Tire inflator, car sun shade, tumbler and water jug have no fitting Unsplash photo yet.

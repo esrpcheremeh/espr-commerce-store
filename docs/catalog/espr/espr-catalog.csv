@@ -1,0 +1,30 @@
+category,product,variant,sku,price_usd,brand
+espr-tvs,ESPR 4K UHD Smart TV,"43""",ESPR-US-001-01,219.99,ESPR
+espr-tvs,ESPR 4K UHD Smart TV,"50""",ESPR-US-001-02,269.99,ESPR
+espr-tvs,ESPR 4K UHD Smart TV,"55""",ESPR-US-001-03,299.99,ESPR
+espr-tvs,ESPR 4K UHD Smart TV,"65""",ESPR-US-001-04,429.99,ESPR
+espr-tvs,ESPR 4K UHD Smart TV,"75""",ESPR-US-001-05,599.99,ESPR
+espr-tvs,ESPR QLED 4K Smart TV,"55""",ESPR-US-002-01,379.99,ESPR
+espr-tvs,ESPR QLED 4K Smart TV,"65""",ESPR-US-002-02,499.99,ESPR
+espr-tvs,ESPR QLED 4K Smart TV,"75""",ESPR-US-002-03,699.99,ESPR
+espr-tvs,ESPR HD and Full HD Smart TV,"32"" HD 720p",ESPR-US-003-01,119.99,ESPR
+espr-tvs,ESPR HD and Full HD Smart TV,"40"" Full HD 1080p",ESPR-US-003-02,159.99,ESPR
+espr-audio,ESPR 2.1 Soundbar with Wireless Subwoofer,Default,ESPR-US-004-01,129.99,ESPR
+espr-audio,ESPR Compact 2.0 Soundbar,Default,ESPR-US-005-01,59.99,ESPR
+espr-audio,ESPR Wireless Noise-Cancelling Headphones,Black,ESPR-US-006-01,69.99,ESPR
+espr-audio,ESPR Wireless Noise-Cancelling Headphones,White,ESPR-US-006-02,69.99,ESPR
+espr-audio,ESPR True Wireless Earbuds with ANC,Black,ESPR-US-007-01,49.99,ESPR
+espr-audio,ESPR True Wireless Earbuds with ANC,White,ESPR-US-007-02,49.99,ESPR
+espr-audio,ESPR Portable Waterproof Bluetooth Speaker,Black,ESPR-US-008-01,44.99,ESPR
+espr-audio,ESPR Portable Waterproof Bluetooth Speaker,Blue,ESPR-US-008-02,44.99,ESPR
+espr-audio,ESPR Portable Waterproof Bluetooth Speaker,Red,ESPR-US-008-03,44.99,ESPR
+espr-tv-accessories,ESPR Full-Motion TV Wall Mount,Default,ESPR-US-009-01,39.99,ESPR
+espr-tv-accessories,ESPR Tilting TV Wall Mount,Default,ESPR-US-010-01,24.99,ESPR
+espr-tv-accessories,ESPR Ultra High Speed HDMI 2.1 Cable (2-Pack),6 ft,ESPR-US-011-01,14.99,ESPR
+espr-tv-accessories,ESPR Ultra High Speed HDMI 2.1 Cable (2-Pack),10 ft,ESPR-US-011-02,19.99,ESPR
+espr-tv-accessories,"ESPR Surge Protector Power Strip (8 Outlets, 2 USB)",Default,ESPR-US-012-01,24.99,ESPR
+espr-charging,ESPR 65W USB-C GaN Fast Charger,Default,ESPR-US-013-01,32.99,ESPR
+espr-charging,ESPR Braided USB-C to USB-C Cable (2-Pack),3 ft,ESPR-US-014-01,12.99,ESPR
+espr-charging,ESPR Braided USB-C to USB-C Cable (2-Pack),6 ft,ESPR-US-014-02,14.99,ESPR
+espr-charging,"ESPR 10,000 mAh Portable Power Bank",Black,ESPR-US-015-01,21.99,ESPR
+espr-charging,"ESPR 10,000 mAh Portable Power Bank",White,ESPR-US-015-02,21.99,ESPR

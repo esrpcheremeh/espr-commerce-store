@@ -30,8 +30,8 @@ export function OrdersHub() {
   const hydrated = useHydrated();
   const params = useSearchParams();
   const number = params.get("order");
-  if (!hydrated) return <div aria-busy className="space-y-3"><Skeleton className="h-28 w-full" /><Skeleton className="h-28 w-full" /></div>;
-  return number ? <OrderDetail number={number} isNew={params.get("new") === "1"} /> : <OrderList />;
+  if (!hydrated) return <div aria-busy className="mx-auto max-w-3xl space-y-3"><Skeleton className="h-28 w-full" /><Skeleton className="h-28 w-full" /></div>;
+  return number ? <OrderDetail number={number} isNew={params.get("new") === "1"} /> : <div className="mx-auto max-w-3xl"><OrderList /></div>;
 }
 
 export function OrderList({ empty }: { empty?: React.ReactNode }) {

@@ -7,6 +7,7 @@ import { SaveButton } from "@/features/saved/components/save-button";
 import type { ProductPhoto } from "../types";
 import { photoCredit } from "@/config/photo-credits";
 import { categoryTone } from "@/features/marketing/home-art";
+import { isIllustration } from "../query";
 
 const SWIPE_PX = 40;
 
@@ -60,6 +61,7 @@ export function ProductGallery({ photos, name, slug, badge, categorySlug }: { ph
   const swipe = useSwipe(() => go(-1), () => go(1), many);
   const frame = useRef<HTMLDivElement>(null);
   const photo = photos[index];
+  const illustration = isIllustration(photo?.src);
   const credit = photoCredit(photo?.src);
 
   // Subtle depth: tilt a few degrees toward the pointer. Mouse only; respects reduced motion.
@@ -84,12 +86,12 @@ export function ProductGallery({ photos, name, slug, badge, categorySlug }: { ph
           onPointerMove={tilt}
           onPointerLeave={untilt}
           {...swipe}
-          className={cn("relative aspect-square touch-pan-y overflow-hidden rounded-lg transition-transform duration-300 ease-out will-change-transform", categoryTone(categorySlug ?? "", 0))}
+          className={cn("relative touch-pan-y", illustration ? "aspect-[4/3]" : "aspect-square", "overflow-hidden rounded-lg transition-transform duration-300 ease-out will-change-transform", categoryTone(categorySlug ?? "", 0))}
         >
           {photo ? (
             <button type="button" onClick={() => setOpen(true)} className="block size-full cursor-zoom-in" aria-label={`View ${many ? `photo ${index + 1} of ${photos.length}` : "photo"} full screen`}>
               {/* eslint-disable-next-line @next/next/no-img-element -- remote host allow-list not configured until storage is approved */}
-              <img key={photo.src} src={photo.src} alt={photo.alt} loading="eager" fetchPriority="high" className="size-full animate-[photo-in_220ms_ease-out] object-contain p-[6%] drop-shadow-[0_10px_12px_rgb(8_45_85/0.28)]" draggable={false} />
+              <img key={photo.src} src={photo.src} alt={photo.alt} loading="eager" fetchPriority="high" className={cn("size-full animate-[photo-in_220ms_ease-out]", illustration ? "object-cover" : "object-contain p-[6%] drop-shadow-[0_10px_12px_rgb(8_45_85/0.28)]")} draggable={false} />
             </button>
           ) : (
             <div className="flex size-full items-center justify-center" role="img" aria-label={name}>
@@ -132,6 +134,9 @@ export function ProductGallery({ photos, name, slug, badge, categorySlug }: { ph
             </li>
           ))}
         </ul>
+      ) : null}
+      {illustration ? (
+        <p className="mt-2 text-xs text-muted">Illustration of the ESPR product. The item you receive may look slightly different.</p>
       ) : null}
       {credit ? (
         <p className="mt-2 text-xs text-muted">

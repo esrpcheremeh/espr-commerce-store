@@ -112,10 +112,17 @@ export function groupCatalogRows(rows: CatalogRow[], categorySlugs: Map<string, 
 }
 
 /** Only absolute https image URLs are rendered until the product-image storage design is approved. */
+/** Full-frame 4:3 illustration composed from the owner's renders (see DESIGN_SYSTEM.md, Product imagery). */
+export function isIllustration(path: string | null | undefined): boolean {
+  return !!path && /^\/products\/illustrations\/[a-z0-9-]+\.webp$/.test(path);
+}
+
 export function safeImageUrl(path: string | null): string | null {
   if (!path) return null;
   // Starter catalogue photos ship with the site.
   if (/^\/preview\/products\/[a-z0-9-]+\.(?:jpg|png|webp)$/.test(path)) return path;
+  // Owner-approved interim illustrations, built from the owner's own product renders.
+  if (isIllustration(path)) return path;
   try {
     const u = new URL(path);
     return u.protocol === "https:" ? u.toString() : null;

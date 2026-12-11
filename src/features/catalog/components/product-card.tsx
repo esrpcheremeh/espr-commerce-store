@@ -8,6 +8,7 @@ import { AddToCartButton } from "@/features/cart/components/add-to-cart-button";
 import { SaveButton } from "@/features/saved/components/save-button";
 import { categoryTone } from "@/features/marketing/home-art";
 import { QuickViewButton } from "./quick-view";
+import { isIllustration } from "../query";
 
 /**
  * The universal product card (DESIGN_SYSTEM.md "Product card"), used on the home page, category,
@@ -30,7 +31,7 @@ export function ProductCard({ product, priority, className, quickView }: { produ
               src={product.imageUrl}
               alt=""
               loading={priority ? "eager" : "lazy"}
-              className="size-full object-contain p-[7%] drop-shadow-[0_10px_12px_rgb(8_45_85/0.28)] transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+              className={cn("size-full transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100", isIllustration(product.imageUrl) ? "object-cover" : "object-contain p-[7%] drop-shadow-[0_10px_12px_rgb(8_45_85/0.28)]")}
             />
           ) : (
             <span className="flex size-full items-center justify-center"><CategoryIcon slug={product.categorySlug ?? ""} className="size-1/4 text-white drop-shadow-sm" /></span>

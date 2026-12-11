@@ -50,5 +50,8 @@ describe("catalog query", () => {
     expect(safeImageUrl("/preview/products/../x.jpg")).toBeNull();
     expect(safeImageUrl("javascript:alert(1)")).toBeNull();
     expect(safeImageUrl("https://example.com/a.jpg")).toBe("https://example.com/a.jpg");
+    expect(safeImageUrl("/products/illustrations/espr-4k-uhd-smart-tv.webp")).toBe("/products/illustrations/espr-4k-uhd-smart-tv.webp");
+    expect(safeImageUrl("/products/illustrations/../x.webp")).toBeNull();
+    expect(safeImageUrl("/products/illustrations/x.jpg")).toBeNull();
   });
 });

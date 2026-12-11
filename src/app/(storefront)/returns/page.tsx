@@ -3,6 +3,7 @@ import Link from "next/link";
 import { PolicyPage } from "@/components/shared/policy-page";
 import { SITE, whatsappUrl } from "@/config/site";
 import { MARKET } from "@/config/market";
+import { US_RETURNS, US_WARRANTY } from "@/config/us-policies";
 
 export const metadata: Metadata = { title: "Returns & Refunds", description: "How to return an item and get your money back." };
 
@@ -51,45 +52,42 @@ function GhanaReturns() {
   );
 }
 
-/** United States returns policy. The 30-day window is the US norm and the default until the owner sets another. */
+/** United States returns policy for ESPR electronics. Terms come from src/config/us-policies.ts. */
 function UsReturns() {
+  const r = US_RETURNS;
   return (
     <PolicyPage
       title="Returns & Refunds"
       updated={SITE.policiesUpdated}
       keyPoints={[
-        "Changed your mind? Start a return within 30 days of delivery.",
-        "Item damaged, defective or wrong? Tell us within 7 days and we will fix it at no cost to you.",
+        `Changed your mind? Start a return within ${r.days} days of delivery.`,
+        `Unopened items: full refund. Opened TVs that work: ${r.tvRestockingPercent}% restocking fee.`,
+        `Damaged, defective or wrong? Tell us within ${r.problemReportDays} days and we fix it at no cost to you.`,
         "Refunds go back to your original payment method within 5 business days of approval.",
-        "You can cancel any order before it ships.",
       ]}
       intro={
         <>
-          <p>You have 30 days after your order is delivered to request a return.</p>
-          <p>To be eligible, your item must be in the same condition you received it: unworn or unused, with tags attached, and in its original packaging. You will also need your order number as proof of purchase.</p>
-          <p>To start a return, email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> or <a href={whatsappUrl(`Hello ${SITE.shortName}, I would like to return an item. My order number is `)} target="_blank" rel="noopener noreferrer">message us on WhatsApp</a> with your order number. If your return is accepted, we will send you instructions and a return address. Items sent back without first requesting a return will not be accepted.</p>
+          <p>You have {r.days} days after your order is delivered to request a return.</p>
+          <p>To start a return, email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> or <a href={whatsappUrl(`Hello ${SITE.shortName}, I would like to return an item. My order number is `)} target="_blank" rel="noopener noreferrer">message us on WhatsApp</a> with your order number. If your return is accepted, we will send you instructions and a return label or, for large TVs, arrange a freight pickup. Items sent back without first requesting a return will not be accepted.</p>
         </>
       }
       sections={[
-        { id: "damages", title: "Damaged, Defective or Wrong Items", body: <p>Please inspect your order when it arrives and contact us within 7 days of delivery if an item is damaged, defective or not what you ordered. A photo helps us resolve it quickly. We will send a prepaid return label and replace the item or refund you in full, including the original shipping charge.</p> },
-        { id: "exceptions", title: "Non-returnable Items", body: (
-          <>
-            <p>For hygiene and safety reasons, the following cannot be returned unless they arrive damaged, defective or incorrect:</p>
-            <ul>
-              <li>underwear, socks and swimwear;</li>
-              <li>opened personal care products;</li>
-              <li>auto parts that have been installed or used;</li>
-              <li>items marked &quot;final sale&quot; and gift cards.</li>
-            </ul>
-            <p>Please get in touch if you have questions about a specific item.</p>
-          </>
+        { id: "condition", title: "Condition of Returned Items", body: (
+          <ul>
+            <li><strong>Unopened</strong> items in their sealed original box: full refund of the item price.</li>
+            <li><strong>Opened</strong> items must be undamaged and returned in the original box with all accessories, remote, stand, cables, manuals and packing materials.</li>
+            <li><strong>Opened TVs</strong> that are not defective are refunded less a {r.tvRestockingPercent}% restocking fee. There is no restocking fee on audio, accessories or charging products, or on any item that is defective or that we sent in error.</li>
+            <li>Items with physical damage after delivery (such as a cracked screen), missing parts or signs of misuse cannot be accepted for a change-of-mind return.</li>
+          </ul>
         ) },
-        { id: "exchanges", title: "Exchanges", body: <p>The fastest way to get a different size or color is to return the item you have and, once the return is accepted, place a new order.</p> },
+        { id: "damages", title: "Damaged, Defective or Wrong Items", body: <p>Please inspect your order when it arrives. If an item is damaged, does not work or is not what you ordered, contact us within {r.problemReportDays} days of delivery (within {US_WARRANTY.deadOnArrivalHours} hours for a TV that arrives damaged or not working). Photos help us resolve it quickly. We will send a prepaid label or arrange a pickup and replace the item or refund you in full, including any shipping charge. After that, defects are covered by the <Link href="/warranty">ESPR {US_WARRANTY.years}-year limited warranty</Link>.</p> },
+        { id: "exceptions", title: "Non-returnable Items", body: <p>Items marked &quot;final sale&quot; and gift cards cannot be returned unless they arrive damaged, defective or incorrect. For hygiene reasons, earbuds can only be returned unopened unless they are defective.</p> },
+        { id: "exchanges", title: "Exchanges", body: <p>The fastest way to get a different model or size is to return the item you have and, once the return is accepted, place a new order.</p> },
         { id: "cancellations", title: "Cancellations", body: <p>You can cancel an order at any time before it ships by contacting us with your order number. If you have already paid, we refund you in full.</p> },
         { id: "refunds", title: "Refunds", body: (
           <>
             <p>We will let you know once we have received and inspected your return, and whether the refund is approved. Approved refunds go back to your original payment method within 5 business days. Your bank or card issuer may take a few more days to post it.</p>
-            <p>For change-of-mind returns, return shipping is paid by you, and the original shipping charge is not refunded. Sales tax is refunded with the item. If more than 10 business days have passed since we approved your return, please contact us.</p>
+            <p>For change-of-mind returns, return shipping is paid by you (we can provide a discounted label), and any original shipping charge is not refunded. Sales tax is refunded with the item. If more than 10 business days have passed since we approved your return, please contact us.</p>
           </>
         ) },
       ]}

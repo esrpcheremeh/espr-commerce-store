@@ -14,7 +14,7 @@ export default function HelpPage() {
     { href: "/account/orders", Icon: User, title: "Your orders and account", text: "See past orders, addresses and profile details." },
   ];
   const topics = MARKET.id === "us" ? [
-    { Icon: Truck, title: "Shipping", text: "We ship to all 50 states and Washington, D.C. Your shipping charge and delivery date are shown before you pay." },
+    { Icon: Truck, title: "Shipping", text: "Every ESPR TV ships free. Other items ship free over $35. TVs go to the 48 contiguous states; other items to all 50 states and D.C." },
     { Icon: CreditCard, title: "Payments", text: "Pay securely by credit or debit card. New York orders include New York sales tax." },
     { Icon: RefreshCw, title: "Returns", text: "Changed your mind? Most items can be returned within 30 days of delivery." },
   ] : [

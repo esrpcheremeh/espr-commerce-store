@@ -9,8 +9,9 @@ import { GHANA_REGIONS } from "@/config/locale";
 import { SITE } from "@/config/site";
 import { MARKET } from "@/config/market";
 import { formatMoney } from "@/lib/money/format";
+import { US_SHIPPING, US_WARRANTY } from "@/config/us-policies";
 
-export const metadata: Metadata = { title: "Shipping & Delivery", description: MARKET.id === "us" ? "Where we ship, shipping charges and delivery times in the United States." : "Delivery areas, fees and times across Ghana." };
+export const metadata: Metadata = { title: "Shipping & Delivery", description: MARKET.id === "us" ? "Free shipping on ESPR TVs. Where we ship, shipping charges and delivery times in the United States." : "Delivery areas, fees and times across Ghana." };
 
 const EXAMPLES = ["East Legon", "Madina", "Tema", "Kasoa", "Cape Coast", "Kumasi", "Tamale", "Bolgatanga"];
 
@@ -94,27 +95,68 @@ function GhanaShipping() {
   );
 }
 
-/** United States shipping policy: all 50 states and DC. Rates come from the checkout once carriers are set. */
+/** United States shipping policy for the ESPR line. Rates and times come from src/config/us-policies.ts. */
 function UsShipping() {
+  const s = US_SHIPPING;
+  const rows = [
+    { what: "Audio, TV accessories and charging", how: "USPS, UPS or FedEx Ground", cost: `Free on orders of ${formatMoney(s.freeOverCents)} or more; otherwise ${formatMoney(s.flatRateCents)}`, days: s.smallItemDays },
+    { what: `TVs up to ${s.tvParcelMaxInches} inches`, how: "UPS or FedEx Ground, signature required", cost: "Free", days: s.tvParcelDays },
+    { what: `TVs larger than ${s.tvParcelMaxInches} inches`, how: "Curbside freight delivery by appointment", cost: "Free", days: s.tvFreightDays },
+  ];
   return (
     <PolicyPage
       title="Shipping & Delivery"
       updated={SITE.policiesUpdated}
       keyPoints={[
-        "We ship to all 50 states and Washington, D.C.",
-        "Your shipping charge and estimated delivery date are shown at checkout before you pay.",
-        "You get a tracking number by email when your order ships.",
-        "Lost or damaged in transit? We replace it or refund you.",
+        "Every ESPR TV ships free.",
+        `Other items ship free on orders of ${formatMoney(s.freeOverCents)} or more.`,
+        "We ship from our US warehouse. You get a tracking number by email when your order ships.",
+        "TVs ship to the 48 contiguous states; other items ship to all 50 states and Washington, D.C.",
       ]}
-      intro={<p>{SITE.legalName} is an online store based in {SITE.area}. We sell online and ship to customers across the United States.</p>}
+      intro={<p>{SITE.legalName} sells ESPR electronics online and ships them from a fulfillment warehouse in the United States. This policy explains where we ship, what shipping costs and how long it takes.</p>}
       sections={[
-        { id: "where", title: "Where We Ship", body: <p>We ship to addresses in all 50 states and Washington, D.C. We do not currently ship to US territories, military (APO/FPO/DPO) addresses or outside the United States.</p> },
-        { id: "cost", title: "Shipping Charges", body: <p>Shipping charges depend on the size and weight of your order and where it is going. The exact charge is shown at checkout before you pay, and is listed on your order confirmation.</p> },
-        { id: "processing", title: "Processing and Delivery Times", body: <p>We process orders Monday to Saturday. Your estimated delivery date is shown at checkout. Delivery times are estimates from the carrier and can be affected by weather, holidays and carrier delays; we will keep you informed if your order is delayed.</p> },
+        { id: "cost", title: "Shipping Charges and Times", body: (
+          <>
+            <div className="overflow-x-auto rounded-lg border border-line">
+              <table className="w-full min-w-[30rem] text-left text-sm">
+                <caption className="sr-only">Shipping charges and delivery times</caption>
+                <thead className="bg-canvas text-navy">
+                  <tr><th scope="col" className="p-3">Item</th><th scope="col" className="p-3">Ships by</th><th scope="col" className="p-3">Cost</th><th scope="col" className="p-3">Arrives in</th></tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {rows.map((r) => (
+                    <tr key={r.what}>
+                      <th scope="row" className="p-3 font-semibold">{r.what}</th>
+                      <td className="p-3">{r.how}</td>
+                      <td className="p-3">{r.cost}</td>
+                      <td className="p-3 whitespace-nowrap">{r.days[0]}–{r.days[1]} business days</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p>Times are counted from when your order ships and are estimates from the carrier. Weather, holidays and carrier delays can affect them; we will keep you informed if your order is delayed. Your shipping charge is shown at checkout before you pay.</p>
+          </>
+        ) },
+        { id: "where", title: "Where We Ship", body: (
+          <ul>
+            <li>Audio, TV accessories and charging products: all 50 states and Washington, D.C., including PO boxes.</li>
+            <li>TVs: the 48 contiguous states and Washington, D.C., to a street address. We cannot currently ship TVs to Alaska, Hawaii or PO boxes.</li>
+            <li>We do not currently ship to US territories, military (APO/FPO/DPO) addresses or outside the United States.</li>
+          </ul>
+        ) },
+        { id: "processing", title: "Order Processing", body: <p>Orders are processed Monday to Saturday, usually within 1 business day. Orders placed on Sundays or holidays are processed the next business day.</p> },
+        { id: "freight", title: "Large TV Freight Delivery", body: (
+          <>
+            <p>The carrier will call or text to book a delivery appointment. Freight delivery is to the curb or the ground floor entrance; it does not include carrying the TV inside, unpacking or setup.</p>
+            <p>Please inspect the box before you sign. If it is visibly damaged, write &quot;damaged&quot; on the delivery receipt, take photos and contact us within {US_WARRANTY.deadOnArrivalHours} hours.</p>
+          </>
+        ) },
+        { id: "batteries", title: "Products with Batteries", body: <p>Headphones, earbuds, speakers and power banks contain lithium-ion batteries and ship by ground only. Express air shipping is not available for these items.</p> },
         { id: "tracking", title: "Tracking Your Order", body: <p>When your order ships, we email you a tracking number. You can also see your order status in <Link href="/track">My orders</Link>.</p> },
-        { id: "address", title: "Shipping Address", body: <p>Please check your shipping address carefully at checkout. If you notice a mistake, contact us as soon as possible; we can change the address until your order ships. Orders returned to us because of an incorrect address can be reshipped at your cost or refunded, less the original shipping charge.</p> },
-        { id: "issues", title: "Lost, Late or Damaged Packages", body: <p>If tracking shows your order as delivered but you cannot find it, please check with neighbors and your building&apos;s mail area, then contact us within 7 days. If a package is lost in transit or arrives damaged, we will send a replacement or refund you in full. See our <Link href="/returns">Returns &amp; Refunds</Link> policy for details.</p> },
-        { id: "tax", title: "Sales Tax", body: <p>Orders shipped to New York addresses are charged New York State and local sales tax at the rate for the delivery address. We do not currently collect sales tax on orders shipped to other states.</p> },
+        { id: "address", title: "Shipping Address", body: <p>Please check your shipping address carefully at checkout. If you notice a mistake, contact us as soon as possible; we can change the address until your order ships. Orders returned to us because of an incorrect address can be reshipped at your cost or refunded, less any shipping charge.</p> },
+        { id: "issues", title: "Lost, Late or Damaged Packages", body: <p>If tracking shows your order as delivered but you cannot find it, please check with neighbors and your building&apos;s mail area, then contact us within 7 days. If a package is lost in transit or arrives damaged, we will send a replacement or refund you in full. See our <Link href="/returns">Returns &amp; Refunds</Link> and <Link href="/warranty">Warranty</Link> pages.</p> },
+        { id: "tax", title: "Sales Tax", body: <p>Orders shipped to New York addresses are charged New York State and local sales tax at the rate for the delivery address. We do not currently collect sales tax on orders shipped to other states. TVs shipped to California include the state&apos;s electronic waste recycling fee, shown at checkout.</p> },
         { id: "contact", title: "Questions", body: <p>Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> or call <a href={`tel:${SITE.phone.tel}`}>{SITE.phone.display}</a>, {SITE.hours}.</p> },
       ]}
     />

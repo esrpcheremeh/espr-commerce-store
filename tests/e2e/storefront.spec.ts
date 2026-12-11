@@ -121,7 +121,9 @@ test("product cards add to cart, save items and show real discounts", async ({ p
   const featured = page.getByRole("region", { name: "Electronics" });
   await featured.getByRole("button", { name: "Add Wireless Headphones (Bluetooth) to cart" }).click();
   await expect(page.getByRole("link", { name: "Cart, 1 item" })).toBeVisible();
-  await expect(featured.getByText("-10%")).toBeVisible(); // GHS 500.00 -> GHS 450.00 compare-at price
+  await expect(featured.getByText("-10%").first()).toBeVisible(); // GHS 500.00 -> GHS 450.00 compare-at price
+  // Ratings come only from customer reviews: none yet, so every card says so.
+  await expect(featured.getByRole("link", { name: "No reviews yet" }).first()).toHaveAttribute("href", /\/products\/.+#reviews$/);
   const save = featured.getByRole("button", { name: "Save Smart Watch (Fitness & Calls)" });
   await save.click();
   await expect(featured.getByRole("button", { name: "Remove Smart Watch (Fitness & Calls) from saved items" })).toHaveAttribute("aria-pressed", "true");
@@ -208,6 +210,7 @@ test("policy pages: numbered sections with a table of contents that tracks the s
   await page.goto("/returns");
   const toc = page.getByRole("navigation", { name: "On this page" }).filter({ visible: true });
   const links = toc.getByRole("link");
+  await expect(links.first()).toBeVisible();
   expect(await links.count()).toBeGreaterThan(3);
   const second = links.nth(1);
   const target = (await second.getAttribute("href"))!;
@@ -232,10 +235,11 @@ test("product page: tabs, honest reviews, delivery check, photo viewer, quick vi
   await page.keyboard.press("ArrowRight");
   await expect(tabs.getByRole("tab", { name: "Specifications" })).toHaveAttribute("aria-selected", "true");
   await expect(page.getByRole("tabpanel")).toContainText("ESPR-004-1");
-  // No invented ratings: the rating link opens the Reviews tab with an honest empty state.
-  await page.getByRole("link", { name: "No reviews yet" }).click();
+  // No invented ratings: the rating link opens the Reviews tab with an honest empty state and a way to review.
+  await page.getByRole("link", { name: "No reviews yet" }).first().click();
   await expect(tabs.getByRole("tab", { name: "Reviews" })).toHaveAttribute("aria-selected", "true");
-  await expect(page.getByRole("tabpanel")).toContainText("Reviews will show here from customers who bought this product");
+  await expect(page.getByRole("tabpanel")).toContainText("Be the first to review this product.");
+  await expect(page.getByRole("tabpanel").getByRole("link", { name: "Sign in to write a review" })).toHaveAttribute("href", "/login?next=%2Fproducts%2Fsmart-watch-fitness-calls");
   // Delivery: nothing promised until an area is chosen, then the real distance price.
   await page.getByRole("button", { name: "Check" }).click();
   await page.getByRole("combobox", { name: /Your area/ }).fill("east le");

@@ -31,6 +31,7 @@
   --color-danger-50: #fdecea;
   --color-warning: #8a5300;
   --color-warning-50: #fff6e0;
+  --color-star: #f5a400; /* review stars; always shown with the number beside them */
 
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
 

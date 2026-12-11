@@ -10,12 +10,14 @@ import { categoryTone } from "@/features/marketing/home-art";
 import { QuickViewButton } from "./quick-view";
 import { isFullFrame } from "../query";
 import { ProductPhotoImg } from "./product-photo-img";
+import { CardRating } from "@/features/reviews/components/card-rating";
 
 /**
  * The universal product card (DESIGN_SYSTEM.md "Product card"), used on the home page, category,
  * search, deals and related-product grids. The cut-out photo sits on its category's tone with a soft
  * shadow that follows its shape; the white body keeps name, price and button on the same lines across a row.
- * Shows real data only: no ratings until reviews exist, discounts only from a real compare-at price.
+ * Shows real data only: the star rating comes from customer reviews ("No reviews yet" until the first
+ * one), discounts only from a real compare-at price.
  * `quickView` adds a Quick View button (product page sections).
  */
 export function ProductCard({ product, priority, className, quickView }: { product: CatalogProduct; priority?: boolean; className?: string; quickView?: boolean }) {
@@ -49,10 +51,12 @@ export function ProductCard({ product, priority, className, quickView }: { produ
         <h3 className="line-clamp-2 min-h-10 text-sm leading-5 font-bold text-navy md:min-h-11 md:text-base md:leading-[1.375rem]">
           <Link href={href} className="hover:underline">{product.name}</Link>
         </h3>
-        <p className="flex min-h-7 flex-wrap items-baseline gap-x-1.5">
+        <CardRating rating={product.rating} href={`${href}#reviews`} />
+        <p className="flex min-h-7 flex-wrap items-center gap-x-1.5 gap-y-0.5">
           {multiPrice ? <span className="text-xs font-medium text-muted md:text-sm">from</span> : null}
           <span className="text-lg leading-7 font-extrabold text-navy md:text-xl">{formatMoney(pricePesewas)}</span>
-          {comparePesewas ? <s className="text-xs text-muted"><span className="sr-only">Was </span>{formatMoney(comparePesewas)}</s> : null}
+          {comparePesewas ? <s className="text-xs text-muted md:text-sm"><span className="sr-only">Was </span>{formatMoney(comparePesewas)}</s> : null}
+          {discountPercent ? <span className="rounded-full bg-accent px-1.5 py-px text-[0.6875rem] leading-4 font-bold text-white md:text-xs"><span className="sr-only">Save </span>-{discountPercent}%</span> : null}
         </p>
         <div className="mt-auto pt-1"><AddToCartButton product={product} className="h-10 rounded-lg shadow-card md:h-11" /></div>
       </div>

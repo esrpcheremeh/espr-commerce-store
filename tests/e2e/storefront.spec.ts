@@ -30,6 +30,18 @@ test("smart search suggests products and opens the product page", async ({ page 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Jasmine Rice 5 kg");
 });
 
+test("search suggests from the first letter and tolerates typos and plurals", async ({ page }) => {
+  await page.goto("/");
+  const box = page.getByRole("combobox", { name: "Search products" }).filter({ visible: true }).first();
+  await box.pressSequentially("j");
+  await expect(page.getByRole("option", { name: /Jasmine Rice/ })).toBeVisible();
+  await box.fill("ryce");
+  await expect(page.getByRole("option", { name: /Jasmine Rice/ })).toBeVisible();
+  await expect(page.getByRole("option", { name: /See all \d+ results? for “ryce”/ })).toBeVisible();
+  await page.goto("/products?q=serums");
+  await expect(page.getByText("1 product")).toBeVisible();
+});
+
 test("search results page, filters and empty state", async ({ page }) => {
   await page.goto("/products?q=serum");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("serum");

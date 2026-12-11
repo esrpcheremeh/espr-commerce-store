@@ -1,15 +1,16 @@
 "use client";
-import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Loader2, Search } from "lucide-react";
-import { formatMoney } from "@/lib/money/format";
 import { cn } from "@/lib/cn";
-
-type Suggestion = { slug: string; name: string; categoryName: string; pricePesewas: string };
+import { useSearchSuggestions } from "../search-suggestions";
+import { SearchSuggestionList, suggestionOptions } from "./search-suggestion-list";
 
 /**
- * Smart search: debounced, cancellable server suggestions (name, brand, category, SKU), keyboard
- * navigation (ARIA combobox) and Enter to see all results. Navigation is client-side.
+ * The one search field (DESIGN_SYSTEM.md "Search"), used in the header and on the home page.
+ * Suggestions appear from the first letter as you type (`useSearchSuggestions`, matching in
+ * `search.ts`), with keyboard navigation (ARIA combobox); Enter opens the highlighted suggestion
+ * or all results. Navigation is client-side.
  */
 /** `detached`: the Search button sits beside the field instead of inside it (home page design). */
 export function SearchBox({ defaultValue = "", className, autoFocus, size = "md", withButton = false, detached = false }: { defaultValue?: string; className?: string; autoFocus?: boolean; size?: "md" | "lg"; withButton?: boolean; detached?: boolean }) {
@@ -17,46 +18,19 @@ export function SearchBox({ defaultValue = "", className, autoFocus, size = "md"
   const router = useRouter();
   const listId = useId();
   const [q, setQ] = useState(defaultValue);
-  const [items, setItems] = useState<Suggestion[]>([]);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
-  const [loading, setLoading] = useState(false);
   const [, startTransition] = useTransition();
-  const abortRef = useRef<AbortController | null>(null);
-
-  useEffect(() => {
-    const term = q.trim();
-    if (term.length < 2) {
-      abortRef.current?.abort();
-      return;
-    }
-    const timer = setTimeout(async () => {
-      abortRef.current?.abort();
-      const ctrl = new AbortController();
-      abortRef.current = ctrl;
-      setLoading(true);
-      try {
-        const res = await fetch(`/api/catalog/search?q=${encodeURIComponent(term)}`, { signal: ctrl.signal });
-        if (!res.ok) throw new Error(String(res.status));
-        const data = (await res.json()) as { items: Suggestion[] };
-        setItems(data.items);
-        setActive(-1);
-        setOpen(true);
-      } catch (e) {
-        if ((e as Error).name !== "AbortError") setItems([]);
-      } finally {
-        if (!ctrl.signal.aborted) setLoading(false);
-      }
-    }, 200);
-    return () => clearTimeout(timer);
-  }, [q]);
+  const term = q.trim();
+  const { data, loading } = useSearchSuggestions(term);
+  const options = suggestionOptions(data, term);
 
   const go = (href: string) => {
     setOpen(false);
     startTransition(() => router.push(href));
   };
 
-  const showList = open && q.trim().length >= 2;
+  const showList = open && term.length >= 1;
 
   return (
     <form
@@ -64,8 +38,8 @@ export function SearchBox({ defaultValue = "", className, autoFocus, size = "md"
       className={cn("relative w-full", detached && "flex gap-3 xl:gap-4", className)}
       onSubmit={(e) => {
         e.preventDefault();
-        const item = active >= 0 ? items[active] : undefined;
-        go(item ? `/products/${item.slug}` : `/products?q=${encodeURIComponent(q.trim())}`);
+        const option = active >= 0 ? options[active] : undefined;
+        go(option ? option.href : `/products?q=${encodeURIComponent(term)}`);
       }}
     >
       <label htmlFor={`${listId}-input`} className="sr-only">Search products</label>
@@ -91,13 +65,14 @@ export function SearchBox({ defaultValue = "", className, autoFocus, size = "md"
         )}
         onChange={(e) => {
           setQ(e.target.value);
-          if (e.target.value.trim().length < 2) setItems([]);
+          setActive(-1);
+          setOpen(true);
         }}
-        onFocus={() => items.length && setOpen(true)}
+        onFocus={() => setOpen(true)}
         onBlur={() => setTimeout(() => setOpen(false), 120)}
         onKeyDown={(e) => {
           if (!showList) return;
-          if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(a + 1, items.length - 1)); }
+          if (e.key === "ArrowDown") { e.preventDefault(); setActive((a) => Math.min(a + 1, options.length - 1)); }
           else if (e.key === "ArrowUp") { e.preventDefault(); setActive((a) => Math.max(a - 1, -1)); }
           else if (e.key === "Escape") { setOpen(false); }
         }}
@@ -111,33 +86,7 @@ export function SearchBox({ defaultValue = "", className, autoFocus, size = "md"
         <button type="submit" className="h-12 shrink-0 rounded-xl bg-accent px-8 text-base font-semibold text-white shadow-card hover:bg-accent-600 xl:h-14 xl:w-52 xl:text-lg">Search</button>
       ) : null}
       {showList ? (
-        <ul id={listId} role="listbox" aria-label="Product suggestions" className="absolute inset-x-0 top-full z-40 mt-1 max-h-80 overflow-y-auto rounded-md border border-line bg-surface py-1 shadow-raised">
-          {items.length === 0 && !loading ? (
-            <li className="px-3 py-2.5 text-sm text-muted" role="option" aria-selected={false} aria-disabled>No matching products</li>
-          ) : (
-            items.map((item, i) => (
-              <li
-                key={item.slug}
-                id={`${listId}-${i}`}
-                role="option"
-                aria-selected={i === active}
-                className={cn("flex cursor-pointer items-center justify-between gap-3 px-3 py-2.5 text-sm", i === active ? "bg-navy-50" : "hover:bg-canvas")}
-                onMouseDown={(e) => { e.preventDefault(); go(`/products/${item.slug}`); }}
-              >
-                <span className="min-w-0">
-                  <span className="block truncate font-medium text-navy">{item.name}</span>
-                  <span className="block truncate text-xs text-muted">{item.categoryName}</span>
-                </span>
-                <span className="shrink-0 font-semibold text-ink">{formatMoney(item.pricePesewas)}</span>
-              </li>
-            ))
-          )}
-          {items.length > 0 ? (
-            <li role="option" aria-selected={false} className="border-t border-line px-3 py-2.5 text-sm font-semibold text-navy hover:bg-canvas" onMouseDown={(e) => { e.preventDefault(); go(`/products?q=${encodeURIComponent(q.trim())}`); }}>
-              See all results for “{q.trim()}”
-            </li>
-          ) : null}
-        </ul>
+        <SearchSuggestionList id={listId} data={data} query={term} active={active} loading={loading} onPick={go} />
       ) : null}
     </form>
   );

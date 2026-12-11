@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FIXTURE_PRODUCTS } from "./fixtures";
-import { applyProductQuery, groupCatalogRows, normaliseQuery, safeImageUrl, scoreProduct } from "./query";
+import { applyProductQuery, groupCatalogRows, isFullFrame, normaliseQuery, safeImageUrl, scoreProduct } from "./query";
 
 describe("catalog query", () => {
   it("normalises and bounds search input", () => {
@@ -53,5 +53,8 @@ describe("catalog query", () => {
     expect(safeImageUrl("/products/illustrations/espr-4k-uhd-smart-tv.webp")).toBe("/products/illustrations/espr-4k-uhd-smart-tv.webp");
     expect(safeImageUrl("/products/illustrations/../x.webp")).toBeNull();
     expect(safeImageUrl("/products/illustrations/x.jpg")).toBeNull();
+    expect(isFullFrame("https://images.unsplash.com/photo-1-a?w=1200&h=900&fit=crop&q=80")).toBe(true);
+    expect(isFullFrame("https://images.unsplash.com/photo-1-a?w=1200")).toBe(false);
+    expect(isFullFrame("/products/illustrations/a.webp")).toBe(true);
   });
 });

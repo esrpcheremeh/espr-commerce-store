@@ -11,7 +11,9 @@ type Suggestion = { slug: string; name: string; categoryName: string; pricePesew
  * Smart search: debounced, cancellable server suggestions (name, brand, category, SKU), keyboard
  * navigation (ARIA combobox) and Enter to see all results. Navigation is client-side.
  */
-export function SearchBox({ defaultValue = "", className, autoFocus, size = "md", withButton = false }: { defaultValue?: string; className?: string; autoFocus?: boolean; size?: "md" | "lg"; withButton?: boolean }) {
+/** `detached`: the Search button sits beside the field instead of inside it (home page design). */
+export function SearchBox({ defaultValue = "", className, autoFocus, size = "md", withButton = false, detached = false }: { defaultValue?: string; className?: string; autoFocus?: boolean; size?: "md" | "lg"; withButton?: boolean; detached?: boolean }) {
+  const inside = withButton && !detached;
   const router = useRouter();
   const listId = useId();
   const [q, setQ] = useState(defaultValue);
@@ -59,7 +61,7 @@ export function SearchBox({ defaultValue = "", className, autoFocus, size = "md"
   return (
     <form
       role="search"
-      className={cn("relative w-full", className)}
+      className={cn("relative w-full", detached && "flex gap-3 xl:gap-4", className)}
       onSubmit={(e) => {
         e.preventDefault();
         const item = active >= 0 ? items[active] : undefined;
@@ -67,6 +69,7 @@ export function SearchBox({ defaultValue = "", className, autoFocus, size = "md"
       }}
     >
       <label htmlFor={`${listId}-input`} className="sr-only">Search products</label>
+      <div className="relative min-w-0 flex-1">
       <Search aria-hidden className={cn("pointer-events-none absolute top-1/2 -translate-y-1/2 text-navy", size === "lg" ? "left-4 size-5" : "left-3 size-4 text-muted")} />
       <input
         id={`${listId}-input`}
@@ -83,8 +86,8 @@ export function SearchBox({ defaultValue = "", className, autoFocus, size = "md"
         aria-activedescendant={active >= 0 ? `${listId}-${active}` : undefined}
         className={cn(
           "w-full border border-line bg-surface text-base text-ink placeholder:text-muted md:text-sm",
-          size === "lg" ? "h-12 rounded-xl pl-12 shadow-card" : "h-11 rounded-md pl-9",
-          withButton ? "pr-24 md:pr-28 md:text-base" : "pr-10",
+          size === "lg" ? cn("rounded-xl pl-12 shadow-card", detached ? "h-12 xl:h-14 md:text-base xl:text-lg" : "h-12") : "h-11 rounded-md pl-9",
+          inside ? "pr-24 md:pr-28 md:text-base" : "pr-10",
         )}
         onChange={(e) => {
           setQ(e.target.value);
@@ -99,9 +102,13 @@ export function SearchBox({ defaultValue = "", className, autoFocus, size = "md"
           else if (e.key === "Escape") { setOpen(false); }
         }}
       />
-      {loading ? <Loader2 aria-hidden className={cn("absolute top-1/2 size-4 -translate-y-1/2 animate-spin text-muted", withButton ? "right-24 md:right-28" : "right-3")} /> : null}
-      {withButton ? (
+      {loading ? <Loader2 aria-hidden className={cn("absolute top-1/2 size-4 -translate-y-1/2 animate-spin text-muted", inside ? "right-24 md:right-28" : "right-3")} /> : null}
+      {inside ? (
         <button type="submit" className="absolute inset-y-1 right-1 rounded-lg bg-accent px-4 text-base md:px-6 font-semibold text-white hover:bg-accent-600">Search</button>
+      ) : null}
+      </div>
+      {withButton && detached ? (
+        <button type="submit" className="h-12 shrink-0 rounded-xl bg-accent px-8 text-base font-semibold text-white shadow-card hover:bg-accent-600 xl:h-14 xl:w-52 xl:text-lg">Search</button>
       ) : null}
       {showList ? (
         <ul id={listId} role="listbox" aria-label="Product suggestions" className="absolute inset-x-0 top-full z-40 mt-1 max-h-80 overflow-y-auto rounded-md border border-line bg-surface py-1 shadow-raised">

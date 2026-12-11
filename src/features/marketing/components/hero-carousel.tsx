@@ -11,10 +11,11 @@ import heroMobile from "../../../../public/preview/hero-mobile.webp";
 // Same photo without the ESPR orange swoosh at its left edge (cropped, not edited), for other brands.
 import heroDesktopPlain from "../../../../public/preview/hero-desktop-plain.webp";
 import { BRAND } from "@/config/brand";
+import { HERO_ART_US } from "../home-art";
 
 const heroWide = BRAND.id === "espr" ? heroDesktop : heroDesktopPlain;
 
-const cta = "inline-flex h-11 items-center gap-2 rounded-lg bg-accent px-5 text-base font-semibold text-white shadow-card hover:bg-accent-600 md:h-12 md:px-6 md:text-lg";
+const cta = "inline-flex h-11 items-center gap-2 rounded-lg bg-accent px-5 text-base font-semibold text-white shadow-[0_6px_16px_-4px_rgb(0_0_0/0.35)] hover:bg-accent-600 md:h-[3.25rem] md:px-7 md:text-lg";
 
 /**
  * Home banner: swipeable slides with dot controls (no auto-advance, so nothing moves on its own).
@@ -23,21 +24,39 @@ const cta = "inline-flex h-11 items-center gap-2 rounded-lg bg-accent px-5 text-
 export function HeroCarousel({ showDeals }: { showDeals: boolean }) {
   const track = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
+  const h = MARKET.hero;
+  /** Premium banner layout (eyebrow, two-line headline, place tag): markets that set an eyebrow. */
+  const premium = h.eyebrow !== null;
+  const wide = MARKET.id === "us" ? HERO_ART_US : heroWide;
+  const narrow = MARKET.id === "us" ? HERO_ART_US : heroMobile;
   const slides = [
-    <div key="main" className="relative grid h-full grid-cols-[1.15fr_1fr] items-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#f3f4f6] to-[#e6e9ee] md:block md:bg-[linear-gradient(120deg,var(--color-royal)_0%,var(--color-navy)_100%)]">
-      <div className="relative z-10 p-4 pr-0 sm:p-6 md:max-w-[60%] md:p-8 xl:px-10">
-        <h1 className="text-[1.375rem] leading-tight font-extrabold text-navy sm:text-3xl md:text-[1.75rem] md:text-white xl:text-[2.6rem]">
-          <span className="md:hidden">Quality General Merchandise</span>
-          <span className="hidden md:inline"><span className="block xl:whitespace-nowrap">{MARKET.hero.headline}</span> in <span className="text-accent">{MARKET.hero.place}</span>{MARKET.hero.showFlag ? <> <GhanaFlag className="inline-block h-[0.75em] w-auto align-baseline" /></> : null}</span>
+    <div key="main" className={cn("relative grid h-full grid-cols-[1.15fr_1fr] items-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#f3f4f6] to-[#e6e9ee] md:block", premium ? "md:bg-[linear-gradient(115deg,var(--color-navy)_0%,var(--color-royal)_55%,var(--color-navy)_100%)]" : "md:bg-[linear-gradient(120deg,var(--color-royal)_0%,var(--color-navy)_100%)]")}>
+      <div className={cn("relative z-10 p-4 pr-0 sm:p-6 md:p-8 xl:px-10", premium ? "md:max-w-[58%] xl:max-w-[52%] xl:pt-9" : "md:max-w-[60%]")}>
+        {h.eyebrow ? (
+          <p className="mb-2 hidden items-center gap-3 text-sm font-medium tracking-wide text-white/95 uppercase md:flex xl:mb-3 xl:text-base">
+            <span aria-hidden className="h-5 w-1 rounded-full bg-accent" />{h.eyebrow}
+          </p>
+        ) : null}
+        <h1 className={cn("text-[1.375rem] leading-tight font-extrabold text-navy sm:text-3xl md:text-[1.625rem] md:text-white xl:text-[2.375rem] xl:leading-[1.12] 2xl:text-[2.75rem]", premium ? "md:italic" : "md:text-[1.75rem] xl:text-[2.6rem] xl:leading-tight")}>
+          <span className="md:hidden">{h.mobileHeadline}</span>
+          {premium ? (
+            // Premium layout (US): "Shop Quality / Products in the [USA]" with the place in a red tag.
+            <span className="hidden md:inline">
+              <span className="block xl:whitespace-nowrap">{h.headline.split(" ").slice(0, -1).join(" ")}</span>
+              <span className="block xl:whitespace-nowrap">{h.headline.split(" ").at(-1)} in {h.placePrefix}<span className="ml-1 inline-block -skew-x-6 rounded-lg bg-accent px-2.5 text-white shadow-card">{h.place}</span></span>
+            </span>
+          ) : (
+            <span className="hidden md:inline"><span className="block xl:whitespace-nowrap">{h.headline}</span> in <span className="text-accent">{h.placePrefix}{h.place}</span>{h.showFlag ? <> <GhanaFlag className="inline-block h-[0.75em] w-auto align-baseline" /></> : null}</span>
+          )}
         </h1>
-        <p className="mt-2 text-xs text-ink md:mt-3 md:text-sm md:text-white/90 xl:text-lg">
-          <span className="md:hidden">{MARKET.hero.lineup.short}</span>
-          <span className="hidden md:inline">{MARKET.hero.lineup.full}</span>
+        <p className="mt-2 text-xs text-ink md:mt-3 md:text-sm md:text-white/90 xl:text-base 2xl:text-lg">
+          <span className="md:hidden">{h.lineup.short}</span>
+          <span className="hidden md:inline">{h.lineup.full}</span>
         </p>
         <Link href="/products" className={cn(cta, "mt-4 md:mt-6")}>Shop Now <ArrowRight aria-hidden className="size-4" /></Link>
       </div>
-      <Image src={heroMobile} alt="" priority sizes="45vw" className="h-full w-full object-cover object-left md:hidden" />
-      <Image src={heroWide} alt="" priority sizes="(min-width: 1024px) 50vw, 60vw" className="absolute inset-y-0 right-0 hidden h-full w-[52%] object-cover object-left [mask-image:linear-gradient(90deg,transparent,#000_14%)] md:block" />
+      <Image src={narrow} alt="" priority sizes="45vw" className={cn("h-full w-full object-cover md:hidden", MARKET.id === "us" ? "object-[72%_center]" : "object-left")} />
+      <Image src={wide} alt="" priority sizes="(min-width: 1024px) 55vw, 60vw" className={cn("absolute inset-y-0 right-0 hidden h-full object-cover object-left md:block", MARKET.id === "us" ? "w-[50%] [mask-image:linear-gradient(90deg,transparent,#000_10%)] xl:w-[60%]" : "w-[52%] [mask-image:linear-gradient(90deg,transparent,#000_14%)]")} />
     </div>,
     ...(showDeals
       ? [
@@ -75,7 +94,7 @@ export function HeroCarousel({ showDeals }: { showDeals: boolean }) {
     <section aria-roledescription="carousel" aria-label="Highlights" className="relative">
       <div ref={track} className="flex snap-x snap-mandatory overflow-x-auto rounded-2xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {slides.map((slide, i) => (
-          <div key={i} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`} className="h-44 w-full shrink-0 snap-start sm:h-52 md:h-72 xl:h-[17.5rem]">
+          <div key={i} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${slides.length}`} className={cn("h-44 w-full shrink-0 snap-start sm:h-52 md:h-72", premium ? "xl:h-[20.5rem]" : "xl:h-[17.5rem]")}>
             {slide}
           </div>
         ))}

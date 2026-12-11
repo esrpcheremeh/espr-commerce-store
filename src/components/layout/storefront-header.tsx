@@ -14,14 +14,17 @@ export function StorefrontHeader({ categories }: { categories: NavCategory[] }) 
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-navy focus:px-3 focus:py-2 focus:text-white">
         Skip to content
       </a>
-      <div className="container-page grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-2 lg:flex lg:h-20 lg:gap-6">
+      <div className="container-page grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-2 lg:flex lg:h-20 lg:gap-4 xl:gap-6 2xl:h-24 2xl:gap-8">
         <div className="flex items-center lg:hidden">
           <MobileMenu categories={categories} />
         </div>
-        <BrandMark priority className="justify-self-center lg:mr-4" />
+        <BrandMark priority className="justify-self-center" />
+        <span aria-hidden className="hidden h-10 w-px bg-line lg:block" />
         <MainNav categories={categories} />
-        <div className="flex items-center justify-end gap-0.5 lg:ml-auto lg:gap-2">
+        <div className="flex items-center justify-end gap-0.5 lg:ml-auto lg:gap-2 xl:gap-3 2xl:gap-5">
+          <span aria-hidden className="hidden h-10 w-px bg-line lg:block" />
           <AccountLink />
+          <span aria-hidden className="hidden h-10 w-px bg-line lg:block" />
           <MobileSearchButton />
           <CartLink />
         </div>

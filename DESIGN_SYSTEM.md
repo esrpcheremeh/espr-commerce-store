@@ -26,6 +26,28 @@ Use semantic CSS tokens, not scattered hex values. Proposed font: system sans-se
 ## Storefront
 Search prominent below or within compact navigation depending on width; category menus progressively disclose options. Real product photography, clear GHS price, availability, delivery information and purchase action. No invented reviews, scarcity or discounts. Product cards consistent, images aspect ratio 1:1, lazy loading with reserved space. Use approved imagery only.
 
+## Layout standards (owner-approved home-page mockup, 2026-12-11)
+Permanent rules for the storefront frame and home page; every page shares the frame so edges line up.
+- **Frame:** `container-page`, max 1680px (105rem); side padding 16px phones, 24px from 768px, 28px from 1280px. Header and page content use the same frame.
+- **Header:** logo, divider, main nav (Home, Shop, Categories, Deals, Track Order, Help), divider, Sign In / or Register, divider, cart with red count badge (shows 0 on desktop). Nav labels never wrap; nav icons show from 1280px; larger sizes from 1536px. Active item: red text and a 3px red underline.
+- **Top block:** desktop grid of sidebar (256px; 320px from 1280px) + main column, 20px gap. The main column holds the search row (field plus a separate red Search button) and the banner. The sidebar stretches to the exact height of search + banner: top and bottom edges align. Sidebar: navy "All Categories" header, equal-height rows (icon, name, chevron), white space only at the bottom.
+- **Banner (US):** navy-royal-navy gradient, red-barred eyebrow ("Premium Electronics"), two-line italic headline with the place in a red tag, category lineup, red Shop Now button with soft shadow, product art on the right faded in from the left. Swipe slides and dot controls stay; no auto-advance. Height 288px tablet/desktop, 328px from 1280px.
+- **Trust strip:** full width under sidebar and banner; four equal cells with thin dividers; red outline icons; bold navy title, muted line from the market config.
+- **Section bars:** "Shop by Category" is a navy-to-royal bar with white title and "View All Categories" link; 12–16px below it, the cards.
+- **Category cards:** equal width and height in one row (2 columns on phones, 4 on desktop), identical 8:3 image areas, 12px radius, aligned left edges and equal gaps. Art from `src/features/marketing/home-art.ts` (2x, 768x288), else the category image, else a white icon. Never a plain grey image area.
+- **Category card tones** (from the approved mockup; utilities in `src/styles/globals.css`, mapping in `categoryTone()`):
+  - ESPR TVs: `card-tone-sky`, a soft sky-blue gradient (#6fb1f0 at the top to #e2eafe at the bottom).
+  - ESPR Audio: `card-tone-blue`, a cool blue gradient (#95c6f7 to #3591e4 across, easing to #d5e5ff).
+  - ESPR TV Accessories: `card-tone-lavender`, a subtle lavender gradient (#b0affc to #9490fa across, easing to #f1effd).
+  - ESPR Charging: `card-tone-ice`, a light ice-blue gradient (#90affb to #6087e5 across, easing to #d5e6fb).
+  - Other categories take these four tones in order. The tone sits behind the art so edges blend; a soft inner shadow at the bottom of the image gives depth.
+- **Card art:** realistic renders of the ESPR product on its tone, with natural contact shadows; no cut-outs on grey, no other brands.
+- **Card footer:** white, with the category icon and bold name in navy, and a red round arrow on the right.
+- **Card hover:** the card lifts 2px and moves from `shadow-card` to `shadow-raised` over 300ms; the art zooms to 104% over 500ms; the arrow nudges right. All motion is off with reduced-motion settings.
+- **Spacing and shape:** 16–20px gaps between blocks, 24–28px between sections; radius 12px for cards, bars and inputs, 16px for the banner; shadows `shadow-card` at rest, `shadow-raised` on hover. Icons 20–24px in lists, 36–40px in the trust strip.
+- **Imagery:** banner and category art may use approved renders of the store's own products (current files cut from the owner's mockup; replace with higher-resolution originals when supplied). Product listings use real photos of the item sold. Never other brands' product photos.
+- **Check at** 390, 1024, 1280, 1440 and 1672px wide before merging layout changes.
+
 ## Admin
 Desktop sidebar: Overview, Orders, Products, Inventory, Customers, Sales & Reports, Deliveries, Team, Settings, Logout; Marketing only when implemented. Mobile uses compact bottom navigation and More menu. Dashboard prioritizes actionable metrics, not decorative cards. Distinguish revenue, net sales and profit. Charts show real periods, units, source and empty states; no fabricated trends or decorative gradients. AI Insights is a distinct view with concise actionable cards and evidence links, not a generic chatbot dominating the dashboard.
 

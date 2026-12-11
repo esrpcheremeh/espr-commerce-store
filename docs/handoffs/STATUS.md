@@ -2,7 +2,7 @@
 
 Every agent reads this file before starting work and updates it in the same commit/PR as the work (rules: AGENTS.md "Coordination and handover"). Dates are UTC. If this file disagrees with the repository, open PRs or the live systems, stop and record the mismatch under "Contradictions" instead of guessing.
 
-Last updated: 2026-12-08 by Claude Code (cloud session, branch `claude/usd-launch`)
+Last updated: 2026-12-11 by Claude Code (cloud session, branch `claude/espr-brand-decision`)
 
 ## Active work (claims)
 One row per agent task. Claim scope here and push **before** starting. Do not work inside another agent's claimed scope. A claim not updated for 3 days is stale: flag it under "Contradictions" for the owner to release; never take it over silently.
@@ -32,6 +32,7 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 | Claude Code | `claude/hugchoice-us-details` | Owner answers 2026-12-08: name Hug Choice LLC confirmed; brand pack (favicon adopted; logo SVGs wrap images, so the sharper logo is kept; originals in `docs/design/hugchoice/originals/`); ships to all states; New York time zone; hours Mon–Sat 8:00–5:30; phone, WhatsApp and email unchanged. US store details moved to the market config; the US contact page hides address and map until a real NY street address is supplied. Tax (DOR) and price plans in `docs/market-transition.md`. Ghana site unchanged | Merged, PR #21. Waiting for the owner: NY street address, sales-tax registrations, real products | 2026-12-08 |
 | Claude Code | `claude/hugchoice-us-launch` | Owner request 2026-12-08: US policies (terms, privacy, shipping, returns: 30 days), about, help, product-page shipping and returns tab, sign-in perks: no Ghana text in the US build. No street address published (owner operates remotely; a made-up address would mislead). New York sales tax disclosed. GPC honoured as an ads opt-out. Catalogue shows only prices in the market currency; the US live site never falls back to cedi samples. 53-product US catalogue proposal (`docs/catalog/`). Step 3 USD migration proposed, not applied | Merged, PR #22 | 2026-12-08 |
 | Claude Code | `claude/usd-launch` | Owner approval 2026-12-08 ("Approved. Switch live site. Approve USD database change"): migration 20261208120000 (USD allowed in currency checks) validated locally (50 assertions) and applied; US catalogue loaded (5 categories, 53 products, 380 variants, opening stock recorded); Ghana categories hidden, starters archived; production switched to Hug Choice + US market. Photos need an Unsplash API key | Merged, PR #23; live site verified as Hug Choice, en-US, USD, 53 products, no Ghana text. Banner category line fixed in the follow-up PR | 2026-12-08 |
+| Claude Code | `claude/espr-brand-decision` | Owner decision 2026-12-11: Hug Choice stays the store; ESPR becomes its own product brand (private-label electronics such as TVs) for the US. ADR 0003. Docs only; no code, database or deployment change | awaiting owner review | 2026-12-11 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 
@@ -60,6 +61,7 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 11. Orders are stored in the database since 2026-12-06 with simulated payments (no money moves); they advance placed → delivered in 6 minutes. Admin → Products has "Remove starter products", which also deletes these test orders. Real orders need the orders/payments migration batch (item 7) and Paystack (item 5). Delivery is priced by distance from Osu, Accra (`src/config/delivery.ts`): GHS 7 + GHS 1/km for 20 km + GHS 0.12/km after, GHS 10–120; no free delivery (owner, 2026-12-07).
 12. Policy pages restyled to the standard online-store policy format (2026-12-06) with the owner's details: ESPR COMMERCE STORE, Oxford Street, Osu, Accra; +1 717 800 7732; esrpcheremeh@gmail.com. Still open: the Data Protection Commission registration number (not invented; the page says registration is in progress), courier rates and times, the free-delivery threshold, the missed-delivery rule, and the About story. These stay marked "Needs approval" on previews. Legal review recommended before trading.
 13. Win-back: owner chose ads retargeting (2026-12-07). Needs from the owner: Meta Pixel ID (Meta Events Manager) and Google tag ID (Google Ads, AW-…) to add as Vercel env vars; ad budget is the owner's decision. Language switcher: owner chose Twi; translations need a native-speaker check.
+14. ESPR electronics (ADR 0003): manufacturer product list (models, sizes, specs, prices), keep or hide current US categories, shipping model (freight for TVs), warranty terms, FCC/safety documents from the factory, product liability insurance, ESPR trademark search and USPTO filing.
 10. Confirm the store promises shown on the home page before launch, especially "Easy Returns: hassle-free within 7 days" (a returns policy must be published) and "Fast Delivery across Ghana".
 
 ## Do not touch without owner approval
@@ -68,6 +70,8 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 - Applied or recorded migrations: never edit; fix forward.
 
 ## Recently completed
+
+- 2026-12-11: Owner decision recorded: Hug Choice sells ESPR-branded electronics (ADR 0003, option A; storefront brand unchanged).
 
 - 2026-12-09: 10 more product photos added (49 of 53 now). Tire inflator, car sun shade, tumbler and water jug have no fitting Unsplash photo yet.
 

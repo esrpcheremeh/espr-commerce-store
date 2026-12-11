@@ -7,6 +7,8 @@ import { listAdminReviews } from "@/features/reviews/server/admin-reviews";
 import { ReviewVisibility } from "@/features/reviews/components/review-visibility";
 import { Stars } from "@/features/reviews/components/stars";
 import { getAdminContext } from "@/server/auth/viewer";
+import { emailStatus } from "@/server/config/email";
+import { ReviewEmailPanel } from "@/features/reviews/components/review-email-panel";
 
 export const metadata = { title: "Reviews" };
 
@@ -20,6 +22,7 @@ export default async function AdminReviewsPage() {
         description="Customer reviews appear in the store as soon as they are posted. Hide any review that breaks the rules (spam, abuse, personal details); you cannot change what a customer wrote."
         sample={ctx.mode === "preview"}
       />
+      <ReviewEmailPanel status={emailStatus()} />
       {reviews.length === 0 ? (
         <EmptyState icon={Star} title="No reviews yet">
           {ctx.mode === "preview" ? "Sign in with an admin account to see customer reviews." : "When customers review a product, their reviews appear here."}

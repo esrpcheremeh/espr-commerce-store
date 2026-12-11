@@ -19,3 +19,5 @@ GRANT EXECUTE ON FUNCTION auth.uid() TO anon, authenticated, service_role;
 CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS
 $$ SELECT coalesce(nullif(current_setting('request.jwt.claim', true), ''), nullif(current_setting('request.jwt.claims', true), ''))::jsonb $$;
 GRANT EXECUTE ON FUNCTION auth.jwt() TO anon, authenticated, service_role;
+-- Columns of Supabase's auth.users read by the review request email job.
+ALTER TABLE auth.users ADD COLUMN email varchar(255), ADD COLUMN email_confirmed_at timestamptz, ADD COLUMN is_anonymous boolean NOT NULL DEFAULT false;

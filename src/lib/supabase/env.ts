@@ -1,6 +1,6 @@
 /**
  * Public Supabase configuration. Both values are public by design (publishable key + project URL);
- * access is enforced by RLS and grants. No secret or service-role key is ever read by the app.
+ * access is enforced by RLS and grants. The one exception is `service.ts` (server-only system jobs).
  */
 export function getSupabasePublicEnv(): { url: string; publishableKey: string } | null {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

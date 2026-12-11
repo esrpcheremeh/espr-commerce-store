@@ -198,8 +198,29 @@ test("footer: shortcuts, links, policy pages and the designer credit", async ({ 
     await footer.getByRole("link", { name }).click();
     await expect(page).toHaveURL(new RegExp(`${path}$`));
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
-    await expect(page.getByText("Last updated:")).toBeVisible();
+    await expect(page.getByText("Effective date:")).toBeVisible();
+    await expect(page.getByRole("main").getByRole("link", { name: "Contact us" }).first()).toHaveAttribute("href", "/contact");
   }
+});
+
+test("policy pages: numbered sections with a table of contents that tracks the section being read", async ({ page, isMobile }) => {
+  test.skip(isMobile, "starts on the desktop layout, then resizes to a phone itself");
+  await page.goto("/returns");
+  const toc = page.getByRole("navigation", { name: "On this page" }).filter({ visible: true });
+  const links = toc.getByRole("link");
+  expect(await links.count()).toBeGreaterThan(3);
+  const second = links.nth(1);
+  const target = (await second.getAttribute("href"))!;
+  await second.click();
+  await expect(page).toHaveURL(new RegExp(`${target}$`));
+  await expect(second).toHaveAttribute("aria-current", "location");
+  // Phones: the contents list is collapsed until opened.
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobile = page.getByRole("navigation", { name: "On this page" }).filter({ visible: true });
+  const toggle = mobile.getByRole("button", { name: "On this page" });
+  await expect(toggle).toHaveAttribute("aria-expanded", "false");
+  await toggle.click();
+  await expect(mobile.getByRole("link").first()).toBeVisible();
 });
 
 test("product page: tabs, honest reviews, delivery check, photo viewer, quick view, buy now", async ({ page }) => {

@@ -9,7 +9,7 @@ export const SITE = {
   /** Public address of the live store, used in WhatsApp messages. */
   url: "https://esprstore.vercel.app",
   description: `Shop quality everyday products online and get them delivered anywhere in ${MARKET.country}.`,
-  /** Date shown as "Last updated" on the policy pages. */
+  /** Effective date shown at the top of every policy page. */
   policiesUpdated: MARKET.store.policiesUpdated,
   /** Business details shown on the contact, about and policy pages (owner-supplied, 2026-12-07). */
   legalName: BRAND.legalName,

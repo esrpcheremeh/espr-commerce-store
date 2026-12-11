@@ -26,6 +26,7 @@ function GhanaShipping() {
   return (
     <PolicyPage
       title="Shipping & Delivery"
+      summary="Where we ship, what shipping costs and how long delivery takes."
       updated={SITE.policiesUpdated}
       keyPoints={[
         "We deliver to all 16 regions of Ghana.",
@@ -109,6 +110,7 @@ function UsShipping() {
   return (
     <PolicyPage
       title="Shipping & Delivery"
+      summary="Where we ship, what shipping costs and how long delivery takes."
       updated={SITE.policiesUpdated}
       keyPoints={[
         `Audio, TV accessories and charging ship free when they total ${formatMoney(s.freeOverCents)} or more.`,

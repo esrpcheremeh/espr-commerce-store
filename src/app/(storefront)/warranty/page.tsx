@@ -19,6 +19,7 @@ export default function WarrantyPage() {
   return (
     <PolicyPage
       title="ESPR Limited Warranty"
+      summary="What the ESPR limited warranty covers and how to get service."
       updated={SITE.policiesUpdated}
       keyPoints={[
         `Every ESPR product has a ${term} limited warranty on parts and labor.`,

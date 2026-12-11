@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRight, PackageSearch, RefreshCw, Truck } from "lucide-react";
 import { ContactOptions } from "@/components/shared/contact-options";
+import { PageHeader } from "@/components/shared/page-header";
 import { StoreMap } from "@/components/shared/store-map";
 import { SITE } from "@/config/site";
 
@@ -15,35 +16,34 @@ const QUICK = [
 
 export default function ContactPage() {
   return (
-    <div className="container-page py-8 md:py-12">
-      <header className="mx-auto max-w-2xl text-center">
-        <h1 className="text-2xl font-bold md:text-4xl">We&apos;re here to help</h1>
-        <p className="mt-2 text-muted md:text-lg">Have a question about a product, your order or delivery? Talk to a real person. We are happy to help.</p>
-      </header>
+    <div className="container-page py-5 md:py-8">
+      <div className="mx-auto max-w-6xl">
+        <PageHeader current="Contact Us" title="We're here to help" summary="Have a question about a product, your order or delivery? Talk to a real person. We are happy to help." />
 
-      <ContactOptions className="mx-auto mt-8 max-w-4xl" />
+        <ContactOptions className="mx-auto max-w-4xl" />
 
-      <section aria-labelledby="quick-h" className="mx-auto mt-10 max-w-4xl">
-        <h2 id="quick-h" className="mb-3 text-lg font-bold">Quick answers</h2>
-        <ul className="grid gap-3 sm:grid-cols-3">
-          {QUICK.map(({ href, Icon, title, text }) => (
-            <li key={href}>
-              <Link href={href} className="flex items-center gap-3 rounded-xl border border-line bg-surface p-4 hover:border-navy/40">
-                <Icon aria-hidden className="size-6 shrink-0 text-accent" />
-                <span className="min-w-0 flex-1"><span className="block font-semibold text-navy">{title}</span><span className="block text-sm text-muted">{text}</span></span>
-                <ChevronRight aria-hidden className="size-4 shrink-0 text-muted" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {SITE.address ? (
-        <section aria-labelledby="visit-h" className="mx-auto mt-10 max-w-4xl">
-          <h2 id="visit-h" className="mb-3 text-lg font-bold">Where to find us</h2>
-          <StoreMap />
+        <section aria-labelledby="quick-h" className="mx-auto mt-8 max-w-4xl border-t border-line pt-6 md:mt-10 md:pt-8">
+          <h2 id="quick-h" className="mb-3 text-lg font-bold text-navy md:text-xl">Quick answers</h2>
+          <ul className="grid gap-3 sm:grid-cols-3">
+            {QUICK.map(({ href, Icon, title, text }) => (
+              <li key={href}>
+                <Link href={href} className="flex items-center gap-3 rounded-lg border border-line bg-surface p-4 hover:border-navy/40">
+                  <Icon aria-hidden className="size-6 shrink-0 text-accent" />
+                  <span className="min-w-0 flex-1"><span className="block font-semibold text-navy">{title}</span><span className="block text-sm text-muted">{text}</span></span>
+                  <ChevronRight aria-hidden className="size-4 shrink-0 text-muted" />
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
-      ) : null}
+
+        {SITE.address ? (
+          <section aria-labelledby="visit-h" className="mx-auto mt-8 max-w-4xl border-t border-line pt-6 md:mt-10 md:pt-8">
+            <h2 id="visit-h" className="mb-3 text-lg font-bold text-navy md:text-xl">Where to find us</h2>
+            <StoreMap />
+          </section>
+        ) : null}
+      </div>
     </div>
   );
 }

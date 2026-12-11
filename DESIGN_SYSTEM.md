@@ -34,7 +34,16 @@ Permanent rules for the storefront frame and home page; every page shares the fr
 - **Banner (US):** navy-royal-navy gradient, red-barred eyebrow ("Premium Electronics"), two-line italic headline with the place in a red tag, category lineup, red Shop Now button with soft shadow, product art on the right faded in from the left. Swipe slides and dot controls stay; no auto-advance. Height 288px tablet/desktop, 328px from 1280px.
 - **Trust strip:** full width under sidebar and banner; four equal cells with thin dividers; red outline icons; bold navy title, muted line from the market config.
 - **Section bars:** "Shop by Category" is a navy-to-royal bar with white title and "View All Categories" link; 12–16px below it, the cards.
-- **Category cards:** equal width and height in one row (2 columns on phones, 4 on desktop); image area ratio 8:3 with a light gradient; footer row with icon, bold name and a red round arrow. Art from `src/features/marketing/home-art.ts`, else the category image, else its icon.
+- **Category cards:** equal width and height in one row (2 columns on phones, 4 on desktop), identical 8:3 image areas, 12px radius, aligned left edges and equal gaps. Art from `src/features/marketing/home-art.ts` (2x, 768x288), else the category image, else a white icon. Never a plain grey image area.
+- **Category card tones** (from the approved mockup; utilities in `src/styles/globals.css`, mapping in `categoryTone()`):
+  - ESPR TVs: `card-tone-sky`, a soft sky-blue gradient (#6fb1f0 at the top to #e2eafe at the bottom).
+  - ESPR Audio: `card-tone-blue`, a cool blue gradient (#95c6f7 to #3591e4 across, easing to #d5e5ff).
+  - ESPR TV Accessories: `card-tone-lavender`, a subtle lavender gradient (#b0affc to #9490fa across, easing to #f1effd).
+  - ESPR Charging: `card-tone-ice`, a light ice-blue gradient (#90affb to #6087e5 across, easing to #d5e6fb).
+  - Other categories take these four tones in order. The tone sits behind the art so edges blend; a soft inner shadow at the bottom of the image gives depth.
+- **Card art:** realistic renders of the ESPR product on its tone, with natural contact shadows; no cut-outs on grey, no other brands.
+- **Card footer:** white, with the category icon and bold name in navy, and a red round arrow on the right.
+- **Card hover:** the card lifts 2px and moves from `shadow-card` to `shadow-raised` over 300ms; the art zooms to 104% over 500ms; the arrow nudges right. All motion is off with reduced-motion settings.
 - **Spacing and shape:** 16–20px gaps between blocks, 24–28px between sections; radius 12px for cards, bars and inputs, 16px for the banner; shadows `shadow-card` at rest, `shadow-raised` on hover. Icons 20–24px in lists, 36–40px in the trust strip.
 - **Imagery:** banner and category art may use approved renders of the store's own products (current files cut from the owner's mockup; replace with higher-resolution originals when supplied). Product listings use real photos of the item sold. Never other brands' product photos.
 - **Check at** 390, 1024, 1280, 1440 and 1672px wide before merging layout changes.

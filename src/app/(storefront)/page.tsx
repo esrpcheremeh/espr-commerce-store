@@ -10,7 +10,7 @@ import { SearchBox } from "@/features/catalog/components/search-box";
 import { getCategorySections, getDeals } from "@/features/catalog/server/repository";
 import { HeroCarousel } from "@/features/marketing/components/hero-carousel";
 import { TrustStrip } from "@/features/marketing/components/trust-strip";
-import { categoryArt } from "@/features/marketing/home-art";
+import { categoryArt, categoryTone } from "@/features/marketing/home-art";
 import { cn } from "@/lib/cn";
 
 const viewAll = "inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-accent-700 hover:underline md:text-base";
@@ -64,22 +64,22 @@ export default async function HomePage() {
               </Link>
             </div>
             <ul className={cn("grid grid-cols-2 gap-3 md:gap-4", categories.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3", categories.length > 4 && "xl:grid-cols-5")}>
-              {categories.map((c) => {
+              {categories.map((c, i) => {
                 const art = categoryArt(c.slug);
                 return (
                   <li key={c.id} className="min-w-0">
-                    <Link href={`/categories/${c.slug}`} className="group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-card transition-shadow hover:shadow-raised">
-                      <span className="relative block aspect-[8/3] overflow-hidden bg-[linear-gradient(135deg,var(--color-navy-50)_0%,#ffffff_100%)]">
+                    <Link href={`/categories/${c.slug}`} className="group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-white shadow-card transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:shadow-raised motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+                      <span className={cn("relative block aspect-[8/3] overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:shadow-[inset_0_-10px_14px_-12px_rgb(8_45_85/0.18)]", categoryTone(c.slug, i))}>
                         {art ? (
-                          <Image src={art} alt="" sizes="(min-width: 1024px) 25vw, 50vw" className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+                          <Image src={art} alt="" sizes="(min-width: 1024px) 25vw, 50vw" className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
                         ) : c.imageUrl ? (
                           // eslint-disable-next-line @next/next/no-img-element -- same images as product cards (see ProductImage)
-                          <img src={c.imageUrl} alt="" loading="lazy" className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+                          <img src={c.imageUrl} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
                         ) : (
-                          <span className="flex size-full items-center justify-center"><CategoryIcon slug={c.slug} className="size-10 text-navy" /></span>
+                          <span className="flex size-full items-center justify-center"><CategoryIcon slug={c.slug} className="size-10 text-white drop-shadow-sm" /></span>
                         )}
                       </span>
-                      <span className="flex min-h-14 flex-1 items-center gap-2.5 px-3 py-2 md:min-h-16 md:gap-3.5 md:px-5">
+                      <span className="flex min-h-14 flex-1 items-center gap-2.5 border-t border-white bg-white px-3 py-2 md:min-h-16 md:gap-3 md:px-4 xl:px-5">
                         <CategoryIcon slug={c.slug} className="hidden size-6 shrink-0 text-navy sm:block md:size-8" />
                         <span className="min-w-0 flex-1 text-sm leading-tight font-bold text-navy md:text-base xl:text-lg 2xl:text-xl">{c.name}</span>
                         <span aria-hidden className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-accent text-white shadow-card transition-transform group-hover:translate-x-0.5 md:size-8">

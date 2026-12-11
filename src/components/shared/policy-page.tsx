@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SITE } from "@/config/site";
+import { PageHeader } from "./page-header";
 import { PolicyToc } from "./policy-toc";
 
 export type PolicySection = { id: string; title: string; body: React.ReactNode };
@@ -24,25 +25,13 @@ export function PolicyPage({ title, summary, updated, keyPoints, intro, sections
   return (
     <div className="container-page py-5 md:py-8">
       <div className="mx-auto max-w-6xl">
-        <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted">
-          <ol className="flex flex-wrap items-center gap-1.5">
-            <li><Link href="/" className="hover:text-navy hover:underline">Home</Link></li>
-            <li aria-hidden>/</li>
-            <li><Link href="/help" className="hover:text-navy hover:underline">Help</Link></li>
-            <li aria-hidden>/</li>
-            <li aria-current="page" className="text-ink">{title}</li>
-          </ol>
-        </nav>
-
-        <header className="mb-6 border-b border-line pb-5 text-center md:mb-8 md:pb-7">
-          <h1 className="inline-block border-l-4 border-accent pl-3 text-2xl font-extrabold text-navy md:text-4xl">{title}</h1>
-          {summary ? <p className="mx-auto mt-3 max-w-2xl text-base text-ink md:text-lg">{summary}</p> : null}
+        <PageHeader title={title} summary={summary} crumbs={[{ href: "/help", label: "Help" }]}>
           <p className="mt-3 flex flex-wrap justify-center gap-x-3 gap-y-1 text-sm text-muted">
             <span>Effective date: <time className="font-semibold text-ink">{updated}</time></span>
             <span aria-hidden className="hidden text-line sm:inline">|</span>
             <span>Questions? <Link href="/contact" className="font-semibold text-accent underline hover:text-navy">Contact us</Link></span>
           </p>
-        </header>
+        </PageHeader>
 
         <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-10 xl:grid-cols-[16rem_minmax(0,1fr)] xl:gap-12">
           <aside className="lg:order-none"><PolicyToc items={sections.map(({ id, title: t }) => ({ id, title: t }))} /></aside>

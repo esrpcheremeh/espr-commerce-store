@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BadgeCheck, CreditCard, MapPinned, PackageSearch, ShoppingBag, Truck, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/shared/page-header";
 import { Pending } from "@/components/shared/pending-approval";
 import { SITE } from "@/config/site";
 import { MARKET } from "@/config/market";
@@ -28,35 +29,31 @@ const STEPS = [
 
 export default function AboutPage() {
   return (
-    <div className="pb-4">
-      <section className="bg-navy text-white">
-        <div className="container-page py-10 text-center md:py-16">
-          <h1 className="text-3xl font-bold text-white md:text-5xl">Shopping made simple</h1>
-          <p className="mx-auto mt-3 max-w-2xl text-white/85 md:text-lg">{MARKET.id === "us" ? `${SITE.name} brings quality everyday products together in one place, and ships them to your door anywhere in the United States.` : `${SITE.name} brings quality everyday products together in one place, and delivers them to your door anywhere in Ghana.`}</p>
-          <Button asChild size="lg" className="mt-6"><Link href="/products">Start shopping</Link></Button>
-        </div>
-      </section>
+    <div className="container-page py-5 md:py-8">
+      <div className="mx-auto max-w-6xl">
+        <PageHeader current="About Us" title="Shopping made simple" summary={MARKET.id === "us" ? `${SITE.name} brings quality everyday products together in one place, and ships them to your door anywhere in the United States.` : `${SITE.name} brings quality everyday products together in one place, and delivers them to your door anywhere in Ghana.`}>
+          <Button asChild size="lg" className="mt-5"><Link href="/products">Start shopping</Link></Button>
+        </PageHeader>
 
-      <section aria-labelledby="promise-h" className="container-page py-10 md:py-14">
-        <h2 id="promise-h" className="text-center text-xl font-bold md:text-3xl">Our promise to you</h2>
-        <ul className="mt-6 grid gap-4 md:grid-cols-3">
-          {PROMISES.map(({ Icon, title, text }) => (
-            <li key={title} className="rounded-xl border border-line bg-surface p-5 text-center shadow-card">
-              <span className="mx-auto flex size-12 items-center justify-center rounded-full bg-accent/10 text-accent"><Icon aria-hidden className="size-6" /></span>
-              <h3 className="mt-3 font-bold text-navy">{title}</h3>
-              <p className="mt-1 text-sm text-muted">{text}</p>
-            </li>
-          ))}
-        </ul>
-      </section>
+        <section aria-labelledby="promise-h">
+          <h2 id="promise-h" className="text-center text-xl font-bold text-navy md:text-2xl">Our promise to you</h2>
+          <ul className="mt-5 grid gap-4 md:grid-cols-3">
+            {PROMISES.map(({ Icon, title, text }) => (
+              <li key={title} className="rounded-lg border border-line bg-surface p-5 text-center">
+                <Icon aria-hidden className="mx-auto size-6 text-accent" />
+                <h3 className="mt-2 font-bold text-navy">{title}</h3>
+                <p className="mt-1 text-sm text-muted">{text}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      <section aria-labelledby="how-h" className="bg-canvas">
-        <div className="container-page py-10 md:py-14">
-          <h2 id="how-h" className="text-center text-xl font-bold md:text-3xl">How it works</h2>
-          <ol className="mt-6 grid gap-4 md:grid-cols-3">
+        <section aria-labelledby="how-h" className="mt-8 border-t border-line pt-6 md:mt-10 md:pt-8">
+          <h2 id="how-h" className="text-center text-xl font-bold text-navy md:text-2xl">How it works</h2>
+          <ol className="mt-5 grid gap-4 md:grid-cols-3">
             {STEPS.map(({ Icon, title, text }, i) => (
-              <li key={title} className="flex items-start gap-4 rounded-xl bg-surface p-5 shadow-card">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-navy font-bold text-white">{i + 1}</span>
+              <li key={title} className="flex items-start gap-3 rounded-lg border border-line bg-surface p-5">
+                <span aria-hidden className="inline-flex size-7 shrink-0 items-center justify-center rounded-md bg-accent text-sm font-bold text-white">{i + 1}</span>
                 <div>
                   <h3 className="flex items-center gap-2 font-bold text-navy"><Icon aria-hidden className="size-5 text-accent" />{title}</h3>
                   <p className="mt-1 text-sm text-muted">{text}</p>
@@ -64,20 +61,20 @@ export default function AboutPage() {
               </li>
             ))}
           </ol>
-        </div>
-      </section>
+        </section>
 
-      <section aria-labelledby="story-h" className="container-page py-10 md:py-14">
-        <div className="mx-auto max-w-2xl text-center">
-          <h2 id="story-h" className="text-xl font-bold md:text-3xl">Our story</h2>
-          {MARKET.id === "us" ? (
-            <p className="mt-3 text-muted md:text-lg">{SITE.legalName} is an online store based in New York. We bring together the things American families shop for most, from auto accessories to women&apos;s and kids&apos; fashion, activewear and drinkware, and ship them to every state.</p>
-          ) : (
-            <p className="mt-3 text-muted md:text-lg"><Pending note="owner's story: founding, location, team">{SITE.shortName} was started in Accra to make online shopping simple, honest and reliable for everyone in Ghana.</Pending></p>
-          )}
-          <p className="mt-6 flex items-center justify-center gap-2 text-sm text-muted"><MapPinned aria-hidden className="size-4 text-accent" /> Based in {SITE.area}. <Link href="/contact" className="font-semibold text-navy underline">Contact us</Link></p>
-        </div>
-      </section>
+        <section aria-labelledby="story-h" className="mt-8 border-t border-line pt-6 md:mt-10 md:pt-8">
+          <div className="mx-auto max-w-3xl text-center">
+            <h2 id="story-h" className="text-xl font-bold text-navy md:text-2xl">Our story</h2>
+            {MARKET.id === "us" ? (
+              <p className="mt-3 text-muted md:text-lg">{SITE.legalName} is an online store based in New York. We bring together the things American families shop for most, from auto accessories to women&apos;s and kids&apos; fashion, activewear and drinkware, and ship them to every state.</p>
+            ) : (
+              <p className="mt-3 text-muted md:text-lg"><Pending note="owner's story: founding, location, team">{SITE.shortName} was started in Accra to make online shopping simple, honest and reliable for everyone in Ghana.</Pending></p>
+            )}
+            <p className="mt-5 flex items-center justify-center gap-2 text-sm text-muted"><MapPinned aria-hidden className="size-4 text-accent" /> Based in {SITE.area}. <Link href="/contact" className="font-semibold text-navy underline">Contact us</Link></p>
+          </div>
+        </section>
+      </div>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ChevronRight, LayoutGrid, PackageSearch } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -9,6 +10,8 @@ import { SearchBox } from "@/features/catalog/components/search-box";
 import { getCategorySections, getDeals } from "@/features/catalog/server/repository";
 import { HeroCarousel } from "@/features/marketing/components/hero-carousel";
 import { TrustStrip } from "@/features/marketing/components/trust-strip";
+import { categoryArt } from "@/features/marketing/home-art";
+import { cn } from "@/lib/cn";
 
 const viewAll = "inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-accent-700 hover:underline md:text-base";
 
@@ -21,19 +24,21 @@ export default async function HomePage() {
     <>
       <Suspense fallback={null}><AdminOnlyNotice /></Suspense>
 
-      <div className="container-page grid gap-6 pt-3 lg:grid-cols-[15.5rem_minmax(0,1fr)] lg:pt-6 xl:grid-cols-[17rem_minmax(0,1fr)]">
+      {/* Top block (DESIGN_SYSTEM.md, Layout standards): the sidebar spans exactly the search bar plus the
+          banner, so their top and bottom edges line up; the trust strip runs the full width below both. */}
+      <div className={cn("container-page grid gap-4 pt-3 lg:gap-5 lg:pt-6", categories.length > 0 && "lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[20rem_minmax(0,1fr)]")}>
         {categories.length ? (
-          <nav aria-labelledby="all-cats" className="hidden self-start overflow-hidden rounded-xl border border-line bg-surface shadow-card lg:block">
-            <Link id="all-cats" href="/categories" className="flex h-12 items-center gap-3 bg-navy px-4 font-semibold text-white hover:bg-navy-700">
-              <LayoutGrid aria-hidden className="size-5" /> All Categories
+          <nav aria-labelledby="all-cats" className="hidden flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-card lg:flex">
+            <Link id="all-cats" href="/categories" className="flex h-[3.75rem] shrink-0 items-center gap-3 bg-navy px-5 text-lg font-bold text-white hover:bg-navy-700 xl:h-[4.25rem] xl:text-xl">
+              <LayoutGrid aria-hidden className="size-6" /> All Categories
             </Link>
-            <ul className="divide-y divide-line">
+            <ul className="flex flex-1 flex-col divide-y divide-line">
               {categories.slice(0, 9).map((c) => (
-                <li key={c.id}>
-                  <Link href={`/categories/${c.slug}`} className="flex min-h-11 items-center gap-3 px-4 text-[0.9375rem] text-ink hover:bg-navy-50 hover:text-navy">
-                    <CategoryIcon slug={c.slug} className="size-5 shrink-0 text-navy" />
-                    <span className="min-w-0 flex-1 truncate">{c.name}</span>
-                    <ChevronRight aria-hidden className="size-4 shrink-0 text-muted" />
+                <li key={c.id} className="flex max-h-[4.5rem] flex-1">
+                  <Link href={`/categories/${c.slug}`} className="flex min-h-12 w-full items-center gap-3 px-4 text-[0.9375rem] font-semibold text-navy hover:bg-navy-50 xl:gap-3.5 xl:px-5 xl:text-base 2xl:text-lg">
+                    <CategoryIcon slug={c.slug} className="size-6 shrink-0 text-navy xl:size-7" />
+                    <span className="min-w-0 flex-1 leading-tight">{c.name}</span>
+                    <ChevronRight aria-hidden className="size-5 shrink-0 text-navy" />
                   </Link>
                 </li>
               ))}
@@ -41,36 +46,50 @@ export default async function HomePage() {
           </nav>
         ) : null}
 
-        <div className="min-w-0 space-y-4">
-          <div className="hidden lg:block"><SearchBox size="lg" withButton /></div>
+        <div className="min-w-0 space-y-4 lg:space-y-5">
+          <div className="hidden lg:block"><SearchBox size="lg" withButton detached /></div>
           <HeroCarousel showDeals={deals.products.length > 0} />
-          <TrustStrip />
         </div>
+
+        <TrustStrip className={cn(categories.length > 0 && "lg:col-span-2")} />
       </div>
 
       {categories.length ? (
         <>
-          <section className="container-page pt-6 lg:pt-8" aria-labelledby="cat-heading">
-            <div className="mb-3 flex items-center justify-between gap-3 md:mb-4">
-              <h2 id="cat-heading" className="text-lg font-bold md:text-2xl">Shop by Category</h2>
-              <Link href="/categories" className={viewAll}>View All <ArrowRight aria-hidden className="size-4" /></Link>
+          <section className="container-page pt-6 lg:pt-7" aria-labelledby="cat-heading">
+            <div className="mb-3 flex items-center justify-between gap-3 rounded-xl bg-[linear-gradient(90deg,var(--color-navy)_0%,var(--color-royal)_100%)] px-4 py-2.5 shadow-card md:mb-4 md:px-6 md:py-3">
+              <h2 id="cat-heading" className="text-lg font-bold text-white md:text-2xl xl:text-[1.75rem]">Shop by Category</h2>
+              <Link href="/categories" className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-white hover:underline md:text-base xl:text-lg">
+                View All<span className="hidden sm:inline"> Categories</span> <ArrowRight aria-hidden className="size-4 md:size-5" />
+              </Link>
             </div>
-            <ul className="-mx-4 flex snap-x scroll-px-4 gap-2.5 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-5 sm:px-0 md:gap-4">
-              {categories.map((c) => (
-                <li key={c.id} className="w-[30%] max-w-32 min-w-24 shrink-0 snap-start sm:w-auto sm:max-w-none sm:min-w-0">
-                  <Link href={`/categories/${c.slug}`} className="group block overflow-hidden rounded-xl border border-line bg-surface shadow-card hover:shadow-raised">
-                    <span className="block aspect-square overflow-hidden bg-canvas">
-                      {c.imageUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element -- same images as product cards (see ProductImage)
-                        <img src={c.imageUrl} alt="" loading="lazy" className="size-full object-cover transition-transform group-hover:scale-105" />
-                      ) : (
-                        <span className="flex size-full items-center justify-center"><CategoryIcon slug={c.slug} className="size-10 text-navy" /></span>
-                      )}
-                    </span>
-                    <span className="block truncate px-2 py-2 text-center text-xs font-semibold text-ink md:text-sm">{c.name}</span>
-                  </Link>
-                </li>
-              ))}
+            <ul className={cn("grid grid-cols-2 gap-3 md:gap-4", categories.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3", categories.length > 4 && "xl:grid-cols-5")}>
+              {categories.map((c) => {
+                const art = categoryArt(c.slug);
+                return (
+                  <li key={c.id} className="min-w-0">
+                    <Link href={`/categories/${c.slug}`} className="group flex h-full flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-card transition-shadow hover:shadow-raised">
+                      <span className="relative block aspect-[8/3] overflow-hidden bg-[linear-gradient(135deg,var(--color-navy-50)_0%,#ffffff_100%)]">
+                        {art ? (
+                          <Image src={art} alt="" sizes="(min-width: 1024px) 25vw, 50vw" className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+                        ) : c.imageUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element -- same images as product cards (see ProductImage)
+                          <img src={c.imageUrl} alt="" loading="lazy" className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+                        ) : (
+                          <span className="flex size-full items-center justify-center"><CategoryIcon slug={c.slug} className="size-10 text-navy" /></span>
+                        )}
+                      </span>
+                      <span className="flex min-h-14 flex-1 items-center gap-2.5 px-3 py-2 md:min-h-16 md:gap-3.5 md:px-5">
+                        <CategoryIcon slug={c.slug} className="hidden size-6 shrink-0 text-navy sm:block md:size-8" />
+                        <span className="min-w-0 flex-1 text-sm leading-tight font-bold text-navy md:text-base xl:text-lg 2xl:text-xl">{c.name}</span>
+                        <span aria-hidden className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-accent text-white shadow-card transition-transform group-hover:translate-x-0.5 md:size-8">
+                          <ChevronRight className="size-4 md:size-5" strokeWidth={2.5} />
+                        </span>
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
             </ul>
           </section>
 

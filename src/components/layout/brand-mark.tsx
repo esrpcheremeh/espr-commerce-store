@@ -11,7 +11,7 @@ import { cn } from "@/lib/cn";
 export function BrandMark({ className, href = "/", priority, onDark }: { className?: string; href?: string; priority?: boolean; onDark?: boolean }) {
   return (
     <Link href={href} className={cn("inline-flex shrink-0 items-center", onDark && "rounded-md bg-white px-2.5 py-1.5", className)} aria-label={`${SITE.name} home`}>
-      <Image src={BRAND.logo.src} alt={SITE.name} width={BRAND.logo.width} height={BRAND.logo.height} priority={priority} unoptimized className="h-10 w-auto lg:h-14" />
+      <Image src={BRAND.logo.src} alt={SITE.name} width={BRAND.logo.width} height={BRAND.logo.height} priority={priority} unoptimized className="h-10 w-auto lg:h-14 2xl:h-[4.25rem]" />
     </Link>
   );
 }

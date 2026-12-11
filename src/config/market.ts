@@ -39,12 +39,16 @@ export type Market = {
   databaseReady: boolean;
   /** Short phrase used in page titles, e.g. "Shop online in Ghana". */
   titleSuffix: string;
-  /** `lineup`: short and full category lists under the banner headline. */
-  hero: { headline: string; place: string; showFlag: boolean; lineup: { short: string; full: string } };
+  /**
+   * Home banner text. `eyebrow`: small label above the headline (null hides it). The headline reads
+   * "<headline> in <placePrefix><place>", with `place` highlighted. `mobileHeadline`: shorter phone headline.
+   * `lineup`: short and full category lists under the headline.
+   */
+  hero: { eyebrow: string | null; headline: string; placePrefix: string; place: string; mobileHeadline: string; showFlag: boolean; lineup: { short: string; full: string } };
   /** Published store details. A null address hides the street address and map; `area` says where the business is based. */
   store: { address: string | null; area: string; location: { lat: number; lon: number } | null; hours: string; policiesUpdated: string };
   /** Trust-strip promises; null hides the line until the owner confirms the policy. */
-  promises: { delivery: string | null; payments: string; returns: string | null };
+  promises: { delivery: string | null; payments: string; trust: string; returns: string | null };
 };
 
 export const MARKETS: Record<MarketId, Market> = {
@@ -64,7 +68,7 @@ export const MARKETS: Record<MarketId, Market> = {
     payments: ["momo", "card", "cod"],
     databaseReady: true,
     titleSuffix: "Shop online in Ghana",
-    hero: { headline: "Shop Quality Products", place: "Ghana", showFlag: true, lineup: { short: "Electronics • Home • Fashion • Beauty", full: "Electronics • Home & Living • Fashion • Beauty • More" } },
+    hero: { eyebrow: null, headline: "Shop Quality Products", placePrefix: "", place: "Ghana", mobileHeadline: "Quality General Merchandise", showFlag: true, lineup: { short: "Electronics • Home • Fashion • Beauty", full: "Electronics • Home & Living • Fashion • Beauty • More" } },
     store: {
       address: "Kwame Nkrumah Avenue, Accra Central (CBD), Accra, Ghana",
       area: "Accra Central, Ghana",
@@ -73,7 +77,7 @@ export const MARKETS: Record<MarketId, Market> = {
       hours: "Monday to Saturday, 8am to 6pm",
       policiesUpdated: "6 December 2026",
     },
-    promises: { delivery: "Across Ghana", payments: "Mobile Money, Card & More", returns: "Hassle-free within 7 days" },
+    promises: { delivery: "Across Ghana", payments: "Mobile Money, Card & More", trust: "Shop with confidence", returns: "Hassle-free within 7 days" },
   },
   us: {
     id: "us",
@@ -93,7 +97,7 @@ export const MARKETS: Record<MarketId, Market> = {
     payments: ["card"],
     databaseReady: false,
     titleSuffix: "Shop online in the USA",
-    hero: { headline: "Shop Quality Products", place: "the USA", showFlag: false, lineup: { short: "ESPR TVs • Audio • Charging", full: "ESPR TVs • Audio • TV Accessories • Charging" } },
+    hero: { eyebrow: "Premium Electronics", headline: "Shop Quality Products", placePrefix: "the ", place: "USA", mobileHeadline: "Premium ESPR Electronics", showFlag: false, lineup: { short: "ESPR TVs • Audio • Charging", full: "ESPR TVs • Audio • TV Accessories • Charging" } },
     store: {
       // Owner 2026-12-08: the business operates remotely (online sales, shipped nationwide). No street
       // address is published: a made-up address would mislead customers. Add a real mailing address here.
@@ -105,7 +109,7 @@ export const MARKETS: Record<MarketId, Market> = {
     },
     // Owner 2026-12-08: ships to all states. Returns: 30 days, the US norm (owner may change).
     // ESPR line (2026-12-11): free TV shipping; terms in src/config/us-policies.ts.
-    promises: { delivery: "Ships from the USA", payments: "Secure card checkout", returns: "Within 30 days" },
+    promises: { delivery: "Across the USA", payments: "Safe and reliable checkout", trust: "Quality products you can trust", returns: "Hassle-free within 30 days" },
   },
 };
 

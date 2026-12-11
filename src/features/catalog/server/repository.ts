@@ -171,7 +171,7 @@ export async function getVariantsByIds(ids: string[]) {
   const result = [];
   for (const p of products) {
     for (const v of p.variants) {
-      if (wanted.has(v.id)) result.push({ variantId: v.id, productSlug: p.slug, productName: p.name, variantName: v.name, pricePesewas: v.pricePesewas, inStock: v.inStock });
+      if (wanted.has(v.id)) result.push({ variantId: v.id, productSlug: p.slug, productName: p.name, variantName: v.name, pricePesewas: v.pricePesewas, compareAtPesewas: v.compareAtPesewas, inStock: v.inStock });
     }
   }
   return { variants: result, source };

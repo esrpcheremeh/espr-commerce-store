@@ -65,7 +65,7 @@ function Section({ n, title, children, aside }: { n: number; title: string; chil
  */
 export function CheckoutForm() {
   const router = useRouter();
-  const { hydrated, check, payable, lines, clear } = useCartCheck();
+  const { hydrated, check, payable, lines, savings, clear } = useCartCheck();
   const { location, chosen, setLocation } = useDeliveryLocation();
   const { add } = useLocalOrders();
   const { orders, ready: ordersReady } = useOrders(600_000);
@@ -367,6 +367,7 @@ export function CheckoutForm() {
         </ul>
         <dl className="mt-3 space-y-2 border-t border-line pt-3 text-sm">
           <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatMoney(subtotal)}</dd></div>
+          {savings > 0n ? <div className="flex justify-between font-semibold text-danger"><dt>You save</dt><dd>{formatMoney(savings)}</dd></div> : null}
           {US ? (
             <>
               <div className="flex justify-between"><dt>Shipping</dt><dd>{usQuote.status === "ok" ? formatMoney(usQuote.quote.shipping) : <span className="text-muted">{usQuote.status === "loading" ? "Calculating…" : usQuote.status === "error" ? "—" : "Enter address"}</span>}</dd></div>

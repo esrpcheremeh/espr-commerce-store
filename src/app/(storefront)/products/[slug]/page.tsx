@@ -7,11 +7,12 @@ import { MARKET } from "@/config/market";
 import { US_RETURNS, US_WARRANTY } from "@/config/us-policies";
 import { ProductGallery } from "@/features/catalog/components/product-gallery";
 import { PurchasePanel } from "@/features/catalog/components/purchase-panel";
+import { SelectedDiscountBadge, SelectedVariantProvider } from "@/features/catalog/components/selected-variant";
 import { ProductGrid } from "@/features/catalog/components/product-card";
 import { ProductTabs } from "@/features/catalog/components/product-tabs";
 import { RecentlyViewed } from "@/features/catalog/components/recently-viewed";
 import { getProductBySlug, getRelatedProducts, loadCatalog } from "@/features/catalog/server/repository";
-import { cardPrice, productPhotos, type CatalogProduct } from "@/features/catalog/types";
+import { isDeal, productPhotos, type CatalogProduct } from "@/features/catalog/types";
 import { optionGroups } from "@/features/catalog/options";
 import { CardRating } from "@/features/reviews/components/card-rating";
 import { ProductReviews } from "@/features/reviews/components/product-reviews";
@@ -122,7 +123,7 @@ export default async function ProductPage({ params }: Props) {
   const { product } = await getProductBySlug(slug);
   if (!product) notFound();
   const [related, reviews] = await Promise.all([getRelatedProducts(product, 4), listProductReviews(product.id)]);
-  const { discountPercent } = cardPrice(product);
+  const initialVariant = (product.variants.find((v) => v.inStock) ?? product.variants[0])?.id ?? "";
 
   return (
     <div className="container-page py-4 md:py-8">
@@ -136,17 +137,19 @@ export default async function ProductPage({ params }: Props) {
         </ol>
       </nav>
 
-      <div className="grid gap-6 md:grid-cols-2 md:gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-12">
-        <div className="md:sticky md:top-24 md:self-start">
-          <ProductGallery photos={productPhotos(product)} name={product.name} slug={product.slug} categorySlug={product.categorySlug} badge={discountPercent ? `Save ${discountPercent}%` : null} />
-        </div>
-        <div className="min-w-0">
-          {product.brand ? <p className="text-sm font-medium text-muted">{product.brand}</p> : null}
-          <h1 className="mt-1 text-2xl leading-tight font-bold md:text-3xl">{product.name}</h1>
-          <div className="mt-2 flex min-h-8 items-center"><CardRating rating={reviews.length ? { average: reviews.reduce((s, r) => s + r.rating, 0) / reviews.length, count: reviews.length } : undefined} href="#reviews" /></div>
-          <div className="mt-4"><PurchasePanel product={product} /></div>
-        </div>
-      </div>
+      <SelectedVariantProvider initialId={initialVariant}>
+        <section aria-labelledby="product-title" className="grid gap-6 md:grid-cols-2 md:gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-12">
+          <div className="md:sticky md:top-24 md:self-start">
+            <ProductGallery photos={productPhotos(product)} name={product.name} slug={product.slug} categorySlug={product.categorySlug} badge={isDeal(product) ? <SelectedDiscountBadge product={product} initialId={initialVariant} /> : null} />
+          </div>
+          <div className="min-w-0">
+            {product.brand ? <p className="text-sm font-medium text-muted">{product.brand}</p> : null}
+            <h1 id="product-title" className="mt-1 text-2xl leading-tight font-bold md:text-3xl">{product.name}</h1>
+            <div className="mt-2 flex min-h-8 items-center"><CardRating rating={reviews.length ? { average: reviews.reduce((s, r) => s + r.rating, 0) / reviews.length, count: reviews.length } : undefined} href="#reviews" /></div>
+            <div className="mt-4"><PurchasePanel product={product} /></div>
+          </div>
+        </section>
+      </SelectedVariantProvider>
 
       <section className="mt-8 md:mt-12" aria-label="Product details">
         <ProductTabs

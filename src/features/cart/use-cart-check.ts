@@ -1,14 +1,16 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { lineTotal } from "@/lib/money/format";
-import { reconcile, type ServerVariant } from "./cart-model";
+import { totalSavings } from "@/features/catalog/pricing";
+import { reconcile, type ReconciledLine, type ServerVariant } from "./cart-model";
 import { useCart, useHydrated } from "./use-cart";
 
 type Check = { key: string; state: "ok" | "error"; variants: ServerVariant[] };
 
 /**
  * Cart lines checked against current server prices and stock (shared by cart and checkout).
- * `payable` excludes out-of-stock and unavailable lines.
+ * `payable` excludes out-of-stock and unavailable lines. `savings` is what the payable lines save
+ * against their verified original prices (already reflected in `subtotal`; display only).
  */
 export function useCartCheck() {
   const hydrated = useHydrated();
@@ -32,8 +34,9 @@ export function useCartCheck() {
     return () => ctrl.abort();
   }, [hydrated, idsKey]);
 
-  const lines = useMemo(() => (check.state === "ok" ? reconcile(state, check.variants) : state.lines.map((l) => ({ ...l, status: "ok" as const }))), [state, check]);
+  const lines = useMemo(() => (check.state === "ok" ? reconcile(state, check.variants) : state.lines.map((l): ReconciledLine => ({ ...l, status: "ok" }))), [state, check]);
   const payable = lines.filter((l) => l.status === "ok" || l.status === "price-changed");
   const subtotal = payable.reduce((sum, l) => sum + lineTotal(l.pricePesewas, l.quantity), 0n);
-  return { ...cart, hydrated, check: check.state, lines, payable, subtotal, changed: lines.some((l) => l.status !== "ok") };
+  const savings = check.state === "ok" ? totalSavings(payable) : 0n;
+  return { ...cart, hydrated, check: check.state, lines, payable, subtotal, savings, changed: lines.some((l) => l.status !== "ok") };
 }

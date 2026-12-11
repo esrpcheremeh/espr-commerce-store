@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { Package } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { SaveButton } from "@/features/saved/components/save-button";
@@ -30,10 +30,10 @@ function useSwipe(onPrev: () => void, onNext: () => void, enabled: boolean) {
 /**
  * Product photos (DESIGN_SYSTEM.md "Product gallery"): one clean image with a light 3D tilt on hover
  * (off for reduced motion and touch), clickable thumbnails, swipe and arrow keys. Only the wishlist
- * heart (and a real discount badge) sit on the photo: no share, full-screen or zoom controls.
+ * heart (and the red discount badge of the chosen variant) sit on the photo: no share, full-screen or zoom controls.
  * With no photo, the category icon on its tone.
  */
-export function ProductGallery({ photos, name, slug, badge, categorySlug }: { photos: ProductPhoto[]; name: string; slug: string; badge?: string | null; categorySlug?: string | null }) {
+export function ProductGallery({ photos, name, slug, badge, categorySlug }: { photos: ProductPhoto[]; name: string; slug: string; badge?: ReactNode; categorySlug?: string | null }) {
   const [index, setIndex] = useState(0);
   const many = photos.length > 1;
   const go = useCallback((d: number) => setIndex((i) => (i + d + photos.length) % photos.length), [photos.length]);
@@ -72,7 +72,7 @@ export function ProductGallery({ photos, name, slug, badge, categorySlug }: { ph
             </div>
           )}
         </div>
-        {badge ? <span className="absolute top-4 left-4 rounded-md bg-danger px-2.5 py-1 text-xs font-bold text-white shadow-card">{badge}</span> : null}
+        {badge ? <div className="absolute top-4 left-4">{badge}</div> : null}
         <SaveButton slug={slug} name={name} className="absolute top-4 right-4 shadow-card" />
       </div>
 

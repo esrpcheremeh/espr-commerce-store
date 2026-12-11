@@ -50,6 +50,14 @@ export const PHOTO_CREDITS: Record<string, { name: string; username: string }> =
   "photo-1765044006785-4b25587747c1": { name: "Reza Roshan", username: "rezamr2" },
   "photo-1766129486324-2d8894484750": { name: "Muhammad Huzaifa", username: "muhammadhuzaifa92" },
   "photo-1790514469972-a0b6be0524a7": { name: "Vlad Ciutacu", username: "vladieboi" },
+  // ESPR interim representative photos (owner 2026-12-11; see DESIGN_SYSTEM.md "Product imagery").
+  "photo-1525858907241-d230b66fb9fa": { name: "Zoltan Tasi", username: "zoltantasi" },
+  "photo-1518671678551-911467efe539": { name: "Phuc H.", username: "dshongphuc" },
+  "photo-1606220588913-b3aacb4d2f46": { name: "TheRegisti", username: "theregisti" },
+  "photo-1650501386688-41f6d0251875": { name: "David Thielen", username: "david_thielen" },
+  "photo-1770417999831-1c070eb628e6": { name: "Arturo A\u00f1ez", username: "americanaez225" },
+  "photo-1604914416956-38b08c516877": { name: "Jonas Leupe", username: "jonasleupe" },
+  "photo-1521607630287-ee2e81ad3ced": { name: "Thom Milkovic", username: "thommilkovic" },
 };
 
 const UTM = "utm_source=hug_choice&utm_medium=referral";

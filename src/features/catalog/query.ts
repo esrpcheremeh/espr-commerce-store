@@ -1,5 +1,6 @@
 import type { CatalogProduct, ProductPage, ProductQuery, DataSource } from "./types";
 import { isDeal, isInStock, lowestPrice } from "./types";
+import { indexProduct, scoreSearch } from "./search";
 
 export const DEFAULT_PAGE_SIZE = 12;
 export const MAX_QUERY_LENGTH = 80;
@@ -9,24 +10,9 @@ export function normaliseQuery(q: string | undefined | null): string {
   return (q ?? "").replace(/\s+/g, " ").trim().slice(0, MAX_QUERY_LENGTH);
 }
 
-/** Relevance score: name prefix > name word > brand/category > description. 0 = no match. */
+/** Relevance score (see `search.ts`): typo-, plural- and synonym-tolerant; every word must match. 0 = no match. */
 export function scoreProduct(product: CatalogProduct, q: string): number {
-  if (!q) return 1;
-  const terms = q.toLowerCase().split(" ").filter(Boolean);
-  const name = product.name.toLowerCase();
-  const meta = `${product.brand ?? ""} ${product.categoryName}`.toLowerCase();
-  const desc = (product.description ?? "").toLowerCase();
-  const skus = product.variants.map((v) => v.sku.toLowerCase()).join(" ");
-  let score = 0;
-  for (const term of terms) {
-    if (name.startsWith(term)) score += 8;
-    else if (name.split(/\W+/).some((w) => w.startsWith(term))) score += 5;
-    else if (name.includes(term)) score += 3;
-    else if (meta.includes(term) || skus.includes(term)) score += 2;
-    else if (desc.includes(term)) score += 1;
-    else return 0; // every term must match somewhere
-  }
-  return score;
+  return scoreSearch(indexProduct(product), q);
 }
 
 /** Filter, sort and paginate an in-memory product list (bounded upstream). */
@@ -115,6 +101,16 @@ export function groupCatalogRows(rows: CatalogRow[], categorySlugs: Map<string, 
 /** Full-frame 4:3 illustration composed from the owner's renders (see DESIGN_SYSTEM.md, Product imagery). */
 export function isIllustration(path: string | null | undefined): boolean {
   return !!path && /^\/products\/illustrations\/[a-z0-9-]+\.webp$/.test(path);
+}
+
+/** Representative photo: a licensed scene photo cropped to 4:3 by the image host (see DESIGN_SYSTEM.md, Product imagery). */
+export function isRepresentativePhoto(path: string | null | undefined): boolean {
+  return !!path && /^https:\/\/images\.unsplash\.com\/photo-[A-Za-z0-9-]+\?(?:[^#]*&)?fit=crop(?:&|$)/.test(path);
+}
+
+/** Full-frame 4:3 image shown edge to edge (illustrations and representative photos) rather than a cut-out. */
+export function isFullFrame(path: string | null | undefined): boolean {
+  return isIllustration(path) || isRepresentativePhoto(path);
 }
 
 export function safeImageUrl(path: string | null): string | null {

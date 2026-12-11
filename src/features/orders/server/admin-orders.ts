@@ -43,7 +43,7 @@ async function profileNames(ctx: Extract<AdminContext, { mode: "live" }>, ids: s
 
 export type AdminOrderDetail = {
   id: string; orderNumber: number; customer: string; status: OrderStatus; createdAt: string; address: Record<string, string>;
-  subtotalPesewas: string; deliveryPesewas: string; discountPesewas: string; totalPesewas: string; trackingNumber: string | null;
+  subtotalPesewas: string; deliveryPesewas: string; taxPesewas: string; discountPesewas: string; totalPesewas: string; trackingNumber: string | null;
   items: { name: string; variant: string; sku: string; qty: number; unitPesewas: string; linePesewas: string }[];
   events: { status: string; description: string | null; at: string; customerVisible: boolean }[];
   payments: { provider: string; method: string; type: string; status: string; amountPesewas: string; at: string }[];
@@ -58,7 +58,7 @@ export async function getAdminOrder(ctx: AdminContext, id: string): Promise<Admi
     return {
       id: o.id, orderNumber: o.orderNumber, customer: o.customer, status: o.status, createdAt: o.createdAt,
       address: { recipient_name: o.customer, city: o.city, region: o.region, address_line: "Sample address" },
-      subtotalPesewas: String(subtotal), deliveryPesewas: FIXTURE_DELIVERY_FEE_PESEWAS, discountPesewas: "0", totalPesewas: o.totalPesewas, trackingNumber: null,
+      subtotalPesewas: String(subtotal), deliveryPesewas: FIXTURE_DELIVERY_FEE_PESEWAS, taxPesewas: "0", discountPesewas: "0", totalPesewas: o.totalPesewas, trackingNumber: null,
       items, events: [{ status: o.status, description: "Sample event", at: o.createdAt, customerVisible: true }], payments: [],
     };
   }
@@ -77,7 +77,7 @@ export async function getAdminOrder(ctx: AdminContext, id: string): Promise<Admi
   return {
     id: o.id, orderNumber: o.order_number, customer: names.get(o.user_id) || recipient(o.delivery_address) || "Customer", status: o.status as OrderStatus, createdAt: o.created_at,
     address: (o.delivery_address ?? {}) as Record<string, string>,
-    subtotalPesewas: String(o.subtotal_pesewas), deliveryPesewas: String(o.delivery_fee_pesewas), discountPesewas: String(o.discount_pesewas), totalPesewas: String(o.total_pesewas), trackingNumber: o.tracking_number,
+    subtotalPesewas: String(o.subtotal_pesewas), deliveryPesewas: String(o.delivery_fee_pesewas), taxPesewas: String(o.tax_pesewas ?? 0), discountPesewas: String(o.discount_pesewas), totalPesewas: String(o.total_pesewas), trackingNumber: o.tracking_number,
     items: (items.data ?? []).map((i) => ({ name: i.product_name, variant: i.variant_name, sku: i.sku, qty: i.quantity, unitPesewas: String(i.unit_price_pesewas), linePesewas: String(i.line_total_pesewas) })),
     events: (events.data ?? []).map((e) => ({ status: e.status, description: e.description, at: e.created_at, customerVisible: e.customer_visible })),
     payments: (payments.data ?? []).map((p) => ({ provider: p.provider, method: p.payment_method, type: p.transaction_type, status: p.status, amountPesewas: String(p.amount_pesewas), at: p.created_at })),

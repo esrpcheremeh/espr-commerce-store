@@ -26,6 +26,8 @@ export type LocalOrder = {
   lines: CartLine[];
   subtotalPesewas: string;
   deliveryPesewas: string;
+  /** Sales tax (US orders to New York); absent when none. */
+  taxPesewas?: string;
   totalPesewas: string;
   payment: { method: PaymentMethod; network?: MomoNetwork; account?: string; reference: string };
   cancelledAt?: string;

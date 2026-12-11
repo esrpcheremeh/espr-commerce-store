@@ -55,7 +55,7 @@ export const PHOTO_CREDITS: Record<string, { name: string; username: string }> =
   "photo-1518671678551-911467efe539": { name: "Phuc H.", username: "dshongphuc" },
   "photo-1606220588913-b3aacb4d2f46": { name: "TheRegisti", username: "theregisti" },
   "photo-1650501386688-41f6d0251875": { name: "David Thielen", username: "david_thielen" },
-  "photo-1770417999831-1c070eb628e6": { name: "Arturo A\u00f1ez", username: "americanaez225" },
+  "photo-1577771487836-435449c81bce": { name: "I'M ZION", username: "ziontech" },
   "photo-1604914416956-38b08c516877": { name: "Jonas Leupe", username: "jonasleupe" },
   "photo-1521607630287-ee2e81ad3ced": { name: "Thom Milkovic", username: "thommilkovic" },
 };

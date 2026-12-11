@@ -52,7 +52,7 @@ export function PolicyToc({ items }: { items: PolicyTocItem[] }) {
   const [open, setOpen] = useState(false);
 
   const list = (onPick?: () => void) => (
-    <ol className="space-y-0.5">
+    <ol className="divide-y divide-line">
       {items.map((item, i) => (
         <li key={item.id}>
           <a
@@ -60,7 +60,7 @@ export function PolicyToc({ items }: { items: PolicyTocItem[] }) {
             onClick={(e) => jump(e, item.id, onPick)}
             aria-current={active === item.id ? "location" : undefined}
             className={cn(
-              "flex gap-2.5 rounded-md border-l-2 px-3 py-1.5 text-sm leading-snug transition-colors",
+              "flex gap-2.5 border-l-2 px-3 py-2 text-sm leading-snug transition-colors",
               active === item.id ? "border-accent bg-accent/5 font-semibold text-accent" : "border-transparent text-ink hover:bg-canvas hover:text-navy",
             )}
           >
@@ -74,9 +74,9 @@ export function PolicyToc({ items }: { items: PolicyTocItem[] }) {
 
   return (
     <>
-      <nav aria-label="On this page" className="hidden lg:sticky lg:top-24 lg:block lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
-        <p className="mb-2 px-3 text-xs font-bold tracking-wide text-navy uppercase">On this page</p>
-        {list()}
+      <nav aria-label="On this page" className="hidden overflow-hidden rounded-lg border border-line lg:sticky lg:top-24 lg:block">
+        <p className="bg-navy px-4 py-2.5 text-sm font-bold text-white">On this page</p>
+        <div className="max-h-[calc(100vh-10rem)] overflow-y-auto">{list()}</div>
       </nav>
       <nav aria-label="On this page" className="mb-6 rounded-lg border border-line bg-surface lg:hidden">
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center justify-between px-4 py-3 text-sm font-semibold text-navy">

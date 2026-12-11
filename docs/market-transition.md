@@ -148,5 +148,6 @@ The US policy pages use only the terms in `src/config/us-policies.ts`, `site.ts`
 - **Refund method for payments other than card** (card is the only method today) and whether gift cards exist (Returns lists them as non-returnable).
 - **WhatsApp for US customers** (Returns links to WhatsApp; the decision is open, see Store details above).
 - **Sales tax outside New York** and the California e-waste fee wording, once the tax provider is chosen.
+- **Warrantor mailing address:** the ESPR Limited Warranty names Hug Choice LLC, New York, United States, with email and phone. US written-warranty rules expect the warrantor's name and address, so a mailing address should be added once one is chosen (`MARKET.store.address`).
 - **Removed 2026-12-11:** the Terms sentence about auto accessories (not part of the ESPR catalogue).
 

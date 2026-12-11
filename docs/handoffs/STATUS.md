@@ -2,7 +2,7 @@
 
 Every agent reads this file before starting work and updates it in the same commit/PR as the work (rules: AGENTS.md "Coordination and handover"). Dates are UTC. If this file disagrees with the repository, open PRs or the live systems, stop and record the mismatch under "Contradictions" instead of guessing.
 
-Last updated: 2026-12-11 by Claude Code (cloud session, branch `claude/contact-about-centered`)
+Last updated: 2026-12-11 by Claude Code (cloud session, branch `claude/help-centered`)
 
 ## Active work (claims)
 One row per agent task. Claim scope here and push **before** starting. Do not work inside another agent's claimed scope. A claim not updated for 3 days is stale: flag it under "Contradictions" for the owner to release; never take it over silently.
@@ -46,7 +46,8 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 | Claude Code | `claude/fix-tv-script-lint` | PR #38 merged with a failing `app` check (lint: `require()` in the TV generator script). Script renamed to `.mjs` with an ES import; output byte-identical | Merged to main as PR #39 | 2026-12-11 |
 | Claude Code | `claude/policy-page-standard` | Owner 2026-12-11: one policy page standard (`PolicyPage`: summary, effective date, Contact link, At a glance, numbered sections, sticky contents with active section on desktop, expandable contents on mobile) for Privacy, Terms, Shipping, Returns and Warranty. Returns rewritten into 11 numbered sections from existing terms only; Terms Overview became section 1; Terms auto-accessories sentence removed (not sold). Missing information recorded in docs/market-transition.md, not on the site | Merged to main as PR #40 | 2026-12-11 |
 | Claude Code | `claude/warranty-policy-standard` | Owner 2026-12-11: Warranty page brought fully to the policy standard: intro became section 1 "Warranty Coverage", descriptive headings, last section "Contact Us" (warrantor named there, Contact Us link). Warranty terms unchanged. Missing warrantor mailing address recorded in docs/market-transition.md. Owner 2026-12-11 (same PR): all policy pages centered in one 72rem container, centered title/summary/effective date, TOC panel (navy title bar, divided entries) aligned with the text, At a glance label beside the points, closing note without a box; DESIGN_SYSTEM.md updated. Wording unchanged | Merged to main as PR #41 | 2026-12-11 |
-| Claude Code | `claude/contact-about-centered` | Owner 2026-12-11: Contact and About use the centered policy layout. Header extracted to shared `PageHeader` (also used by `PolicyPage`); About navy hero band and grey band removed, card shadows removed, steps numbered with the red policy badge. Wording unchanged. About US "Our story" still lists auto accessories and fashion (not ESPR electronics): reported to owner, not changed | Preview for owner; awaiting "merge" | 2026-12-11 |
+| Claude Code | `claude/contact-about-centered` | Owner 2026-12-11: Contact and About use the centered policy layout. Header extracted to shared `PageHeader` (also used by `PolicyPage`); About navy hero band and grey band removed, card shadows removed, steps numbered with the red policy badge. Wording unchanged. About US "Our story" wording approved by the owner as is (2026-12-11) | Merged to main as PR #42 | 2026-12-11 |
+| Claude Code | `claude/help-centered` | Owner 2026-12-11: Help page uses the centered policy layout (`PageHeader`, 72rem container, breadcrumb "Help"); link cards without shadows; "Shopping with" section under a thin rule with a centered navy heading. Wording unchanged | Preview for owner; awaiting "merge" | 2026-12-11 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 

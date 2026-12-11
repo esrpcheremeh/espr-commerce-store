@@ -1282,6 +1282,7 @@ export type Database = {
         Returns: string
       }
       progress_my_orders: { Args: Record<PropertyKey, never>; Returns: number }
+      quote_order: { Args: { p_address: Json; p_items: Json }; Returns: Json }
       remove_starter_data: { Args: Record<PropertyKey, never>; Returns: Json }
       save_marketing_consent: {
         Args: {

@@ -16,10 +16,11 @@ import { deliveryPoint, formatLocation, normaliseDigitalAddress, quoteFor } from
 import { useDeliveryLocation } from "@/features/delivery/use-delivery-location";
 import { createOrder, formatGhanaPhone, momoNetwork, normaliseGhanaPhone, orderTotals, type PaymentMethod } from "@/features/orders/local-orders";
 import { formatPhone, normalisePhone } from "@/lib/phone";
-import { validateUsAddress, type UsAddress, type UsAddressErrors } from "@/features/delivery/us-address";
+import { normaliseZip, validateUsAddress, type UsAddress, type UsAddressErrors } from "@/features/delivery/us-address";
+import { isUsStateCode } from "@/config/us-states";
 import { UsAddressFields } from "./us-address-fields";
 import { useLocalOrders } from "@/features/orders/use-local-orders";
-import { ordersClient, placeDbOrder } from "@/features/orders/db-orders";
+import { ordersClient, placeDbOrder, quoteUsOrder, type UsQuote } from "@/features/orders/db-orders";
 import { useOrders } from "@/features/orders/use-orders";
 import { trackAd } from "@/features/marketing/ads";
 import { saveWhatsAppOptIn } from "@/features/marketing/whatsapp-optin";
@@ -39,6 +40,7 @@ const EMPTY_US_ADDRESS: UsAddress = { line1: "", line2: "", city: "", state: "",
 
 type Errors = Partial<Record<"place" | "name" | "phone" | "details" | "gps" | "momo", string>> & UsAddressErrors;
 type Stage = "form" | "paying";
+type QuoteState = { status: "idle" | "loading" | "error"; message?: string } | { status: "ok"; quote: UsQuote };
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -84,6 +86,7 @@ export function CheckoutForm() {
   const [stage, setStage] = useState<Stage>("form");
   const [payStep, setPayStep] = useState(0);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [quoteResult, setQuoteResult] = useState<{ key: string; quote?: UsQuote; error?: string } | null>(null);
   const prefilled = useRef(false);
   const checkoutKey = useRef<string | null>(null);
   const tracked = useRef(false);
@@ -123,6 +126,30 @@ export function CheckoutForm() {
     trackAd({ name: "begin_checkout", valuePesewas: String(subtotal), items: adItems });
   }, [check, payable.length, subtotal, adItems]);
 
+  // US: shipping and sales tax come from the database (public.quote_order) once the state and ZIP are known.
+  const quoteZip = US ? normaliseZip(usAddress.zip) : null;
+  const quoteState = US && isUsStateCode(usAddress.state) ? usAddress.state : null;
+  const quoteItems = payable.map((l) => `${l.variantId}:${l.quantity}`).join(",");
+  const quoteKey = US && check === "ok" && quoteItems && quoteZip && quoteState ? `${quoteState}|${quoteZip}|${quoteItems}` : null;
+  useEffect(() => {
+    if (!quoteKey) return;
+    const sb = ordersClient();
+    if (!sb) return;
+    const [state, zip, list] = quoteKey.split("|") as [string, string, string];
+    const lines = list.split(",").map((x) => { const [variantId, q] = x.split(":"); return { variantId: variantId!, quantity: Number(q) }; });
+    let live = true;
+    const timer = setTimeout(() => {
+      quoteUsOrder(sb, lines, { state, zip })
+        .then((quote) => { if (live) setQuoteResult({ key: quoteKey, quote }); })
+        .catch((err: unknown) => { if (live) setQuoteResult({ key: quoteKey, error: err instanceof Error ? err.message : undefined }); });
+    }, 350);
+    return () => { live = false; clearTimeout(timer); };
+  }, [quoteKey]);
+  const usQuote: QuoteState = !quoteKey ? { status: "idle" }
+    : quoteResult?.key !== quoteKey ? { status: "loading" }
+    : quoteResult.quote ? { status: "ok", quote: quoteResult.quote }
+    : { status: "error", message: quoteResult.error };
+
   if (!hydrated || (check === "loading" && payable.length === 0 && lines.length > 0)) {
     return <div aria-busy className="grid gap-4 lg:grid-cols-[1fr_24rem]"><Skeleton className="h-96 w-full" /><Skeleton className="h-72 w-full" /></div>;
   }
@@ -160,21 +187,23 @@ export function CheckoutForm() {
     // Orders for this market are not accepted by the database yet (docs/market-transition.md).
     if (!MARKET.databaseReady) { setNotOpen(true); return; }
     const where = { ...location, ...deliveryPoint(location), details: details.trim(), digitalAddress: normaliseDigitalAddress(gps) ?? undefined };
+    const sb = ordersClient();
+    // US orders need the database for shipping and sales tax; without it the store is not open.
+    if (US && !sb) { setNotOpen(true); return; }
     setSubmitError(null);
     setStage("paying");
     setPayStep(0);
-    const sb = ordersClient();
     if (sb) {
       // Stored online: the database prices the order, takes the stock and records the payment.
       checkoutKey.current ??= crypto.randomUUID();
       try {
         const [id] = await Promise.all([
-          placeDbOrder(sb, { checkoutKey: checkoutKey.current, name, phone: phoneE164!, location: where, lines: payable, method }),
+          placeDbOrder(sb, { checkoutKey: checkoutKey.current, name, phone: phoneE164!, location: where, ...(US ? { usAddress } : {}), lines: payable, method }),
           method !== "cod" ? sleep(1200).then(() => setPayStep(1)).then(() => sleep(1600)) : Promise.resolve(),
         ]);
         setPayStep(2);
-        trackAd({ name: "purchase", orderId: id, valuePesewas: String(total), items: adItems });
-        setLocation(where);
+        trackAd({ name: "purchase", orderId: id, valuePesewas: String(US && usQuote.status === "ok" ? usQuote.quote.total : total), items: adItems });
+        if (!US) setLocation(where);
         clear();
         await sleep(500);
         router.replace(`/track?order=${id}&new=1`);
@@ -269,7 +298,7 @@ export function CheckoutForm() {
               </div>
               {errors.phone ? <FieldError id="err-phone">{errors.phone}</FieldError> : <FieldHint>{US ? "For delivery updates about this order." : "The rider calls this number on delivery."}</FieldHint>}
             </div>
-            {MARKET.databaseReady ? (
+            {MARKET.databaseReady && MARKET.whatsAppSignUp ? (
             <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-line p-3 sm:col-span-2 has-focus-visible:ring-2 has-focus-visible:ring-navy">
               <input
                 type="checkbox"
@@ -317,7 +346,9 @@ export function CheckoutForm() {
               <button type="button" className="mt-1 min-h-9 text-sm font-semibold text-navy underline" onClick={() => setOtherMomo((v) => !v)}>{otherMomo ? "Use my phone number" : "Use a different number"}</button>
             </div>
           ) : method === "card" ? (
-            <p className="mt-4 rounded-lg bg-canvas p-3 text-sm">You&apos;ll confirm the payment on your bank&apos;s secure page. {SITE.shortName} never sees your card number.</p>
+            <p className="mt-4 rounded-lg bg-canvas p-3 text-sm">{US
+              ? <>Test mode: card payments are not switched on yet, so no card details are needed and nothing is charged. Your order is processed and tracked like a real one.</>
+              : <>You&apos;ll confirm the payment on your bank&apos;s secure page. {SITE.shortName} never sees your card number.</>}</p>
           ) : (
             <p className="mt-4 rounded-lg bg-canvas p-3 text-sm">Pay {formatMoney(total)} in cash or Mobile Money when the rider arrives.</p>
           )}
@@ -338,9 +369,10 @@ export function CheckoutForm() {
           <div className="flex justify-between"><dt>Subtotal</dt><dd>{formatMoney(subtotal)}</dd></div>
           {US ? (
             <>
-              <div className="flex justify-between"><dt>Shipping</dt><dd className="text-muted">To be confirmed</dd></div>
-              <div className="flex justify-between"><dt>Sales tax</dt><dd className="text-muted">To be confirmed</dd></div>
-              <div className="flex justify-between border-t border-line pt-2 text-base font-bold"><dt>Estimated total</dt><dd data-testid="checkout-total">{formatMoney(subtotal)}</dd></div>
+              <div className="flex justify-between"><dt>Shipping</dt><dd>{usQuote.status === "ok" ? formatMoney(usQuote.quote.shipping) : <span className="text-muted">{usQuote.status === "loading" ? "Calculating…" : usQuote.status === "error" ? "—" : "Enter address"}</span>}</dd></div>
+              <div className="flex justify-between"><dt>Sales tax{quoteState === "NY" ? <span className="text-muted"> (New York)</span> : null}</dt><dd>{usQuote.status === "ok" ? formatMoney(usQuote.quote.tax) : <span className="text-muted">{usQuote.status === "loading" ? "Calculating…" : usQuote.status === "error" ? "—" : "Enter address"}</span>}</dd></div>
+              {usQuote.status === "error" ? <p role="alert" className="text-xs text-danger">{usQuote.message ?? "We couldn't calculate shipping. Check the address and try again."}</p> : null}
+              <div className="flex justify-between border-t border-line pt-2 text-base font-bold"><dt>{usQuote.status === "ok" ? "Total" : "Estimated total"}</dt><dd data-testid="checkout-total">{formatMoney(usQuote.status === "ok" ? usQuote.quote.total : subtotal)}</dd></div>
             </>
           ) : (
             <>
@@ -350,7 +382,7 @@ export function CheckoutForm() {
             </>
           )}
         </dl>
-        <p className="mt-4 text-xs text-muted">{MARKET.databaseReady ? <>We&apos;re opening soon. You won&apos;t be charged for this order, and you can follow it step by step.</> : <>We&apos;re opening soon. Shipping and sales tax are added before you pay.</>}</p>
+        <p className="mt-4 text-xs text-muted">{US && MARKET.databaseReady ? <>Test mode: your order is processed, shipped and tracked step by step, but no payment is taken.</> : MARKET.databaseReady ? <>We&apos;re opening soon. You won&apos;t be charged for this order, and you can follow it step by step.</> : <>We&apos;re opening soon. Shipping and sales tax are added before you pay.</>}</p>
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-raised lg:static lg:mt-4 lg:border-0 lg:p-0 lg:shadow-none">
           <Button type="submit" size="lg" className="w-full" disabled={check !== "ok" || stage !== "form"}>
             <Lock aria-hidden /> {payLabel}

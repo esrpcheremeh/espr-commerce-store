@@ -57,6 +57,14 @@ One component, `src/features/catalog/components/product-card.tsx` (`ProductCard`
 - **Hover:** the card lifts 2px and moves to `shadow-raised` (300ms); the photo zooms to 104% (500ms). Off with reduced-motion settings.
 - The product page gallery and quick view use the same tone and photo treatment (`ProductImage`, `ProductGallery`).
 
+## Product gallery (owner 2026-12-11)
+`ProductGallery` on the product page; the same rules apply to every product image on the storefront (cards, quick view, home category art).
+- **Clean image:** the photo is unobstructed. Only the white wishlist heart (top right) and a discount badge from a real compare-at price (top left) sit on it. No share, copy link, maximise, full-screen or zoom controls, no previous/next arrows and no other floating icons or overlays.
+- **Navigation:** clickable thumbnails below the image (current one outlined in navy), swipe on touch screens, and Left/Right arrow keys. The image changes with the 220ms `photo-in` fade.
+- **Premium 3D presentation:** the frame tilts up to 5° toward the mouse with a 1.5% lift (300ms ease-out); off for touch and reduced-motion settings. Cut-out photos keep their soft drop shadow on the category tone.
+- **Image protection:** every product image renders through `ProductPhotoImg`, which blocks dragging, the right-click menu and the long-press save callout where the browser allows. This deters casual copying only; the files are still public.
+- Illustration caption and photo credits show as plain text under the gallery, never on the image.
+
 ## Product imagery (mandatory before publication, owner 2026-12-11)
 - **No photo, no publication.** A product is published only with at least one genuine photo of the actual item sold, and keeps at least one while published. The database enforces this (migration `20261211130000_product_photo_required.sql`: new products start as drafts; publishing without a photo, or removing a published product's last photo, is refused).
 - **Genuine and accurate:** the manufacturer's or authorised supplier's photos, or the store's own photography of the item. The photo must match the listing (model, ports, outlets, colours, what is in the box). No generated, stock or other brands' images on product listings; the owner's renders only as interim illustrations (below).

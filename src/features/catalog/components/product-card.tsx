@@ -9,6 +9,7 @@ import { SaveButton } from "@/features/saved/components/save-button";
 import { categoryTone } from "@/features/marketing/home-art";
 import { QuickViewButton } from "./quick-view";
 import { isIllustration } from "../query";
+import { ProductPhotoImg } from "./product-photo-img";
 
 /**
  * The universal product card (DESIGN_SYSTEM.md "Product card"), used on the home page, category,
@@ -26,8 +27,7 @@ export function ProductCard({ product, priority, className, quickView }: { produ
       <div className={cn("relative aspect-[4/3] overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:shadow-[inset_0_-10px_14px_-12px_rgb(8_45_85/0.18)]", categoryTone(product.categorySlug ?? "", 0))}>
         <Link href={href} tabIndex={-1} aria-hidden className="absolute inset-0 block">
           {product.imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element -- Supabase Storage URLs; see ProductImage
-            <img
+            <ProductPhotoImg
               src={product.imageUrl}
               alt=""
               loading={priority ? "eager" : "lazy"}

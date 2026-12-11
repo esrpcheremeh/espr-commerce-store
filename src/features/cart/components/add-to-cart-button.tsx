@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { Check, ShoppingCart } from "lucide-react";
+import { Check, ShoppingCart, SlidersHorizontal } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { CatalogProduct } from "@/features/catalog/types";
 import { useCart } from "../use-cart";
@@ -21,7 +21,7 @@ export function AddToCartButton({ product, className }: { product: CatalogProduc
   if (product.variants.length > 1) {
     return (
       <Link href={`/products/${product.slug}`} className={cn(base, "bg-accent text-white hover:bg-accent-600", className)} aria-label={`Choose options for ${product.name}`}>
-        <ShoppingCart aria-hidden className="size-4" /> Choose options
+        <SlidersHorizontal aria-hidden className="size-4" /> Choose Options
       </Link>
     );
   }

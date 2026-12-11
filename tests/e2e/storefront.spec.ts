@@ -209,12 +209,11 @@ test("product page: tabs, honest reviews, delivery check, photo viewer, quick vi
   await page.getByRole("option", { name: /East Legon/ }).first().click();
   await expect(page.getByText("Delivery to East Legon, Accra")).toBeVisible();
   await expect(page.getByText(/Arrives in 1–2 days · GHS\s19\.00 delivery/)).toBeVisible();
-  // Full-screen photo viewer.
-  await page.getByRole("button", { name: "Open full screen" }).click();
-  await expect(page.getByRole("dialog")).toBeVisible();
-  await page.getByRole("button", { name: "Zoom in" }).click();
-  await page.keyboard.press("Escape");
-  await expect(page.getByRole("dialog")).toBeHidden();
+  // Clean gallery: no share or full-screen controls; photos cannot be dragged or right-click saved.
+  await expect(page.getByRole("button", { name: /Open full screen|^Share / })).toHaveCount(0);
+  const mainPhoto = page.locator("main img").first();
+  await expect(mainPhoto).toHaveAttribute("draggable", "false");
+  expect(await mainPhoto.evaluate((img) => !img.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true })))).toBe(true);
   // Quick view adds a similar product without leaving the page.
   await page.getByRole("button", { name: "Quick view: Wireless Headphones (Bluetooth)" }).click();
   const sheet = page.getByRole("dialog", { name: "Quick view" });

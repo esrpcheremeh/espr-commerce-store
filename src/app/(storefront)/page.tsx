@@ -5,6 +5,7 @@ import { ArrowRight, ChevronRight, LayoutGrid, PackageSearch } from "lucide-reac
 import { EmptyState } from "@/components/shared/empty-state";
 import { AdminOnlyNotice } from "@/components/shared/admin-only-notice";
 import { CategoryIcon } from "@/features/catalog/components/category-icon";
+import { ProductPhotoImg } from "@/features/catalog/components/product-photo-img";
 import { ProductGrid } from "@/features/catalog/components/product-card";
 import { SearchBox } from "@/features/catalog/components/search-box";
 import { getCategorySections, getDeals } from "@/features/catalog/server/repository";
@@ -73,8 +74,7 @@ export default async function HomePage() {
                         {art ? (
                           <Image src={art} alt="" sizes="(min-width: 1024px) 25vw, 50vw" className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
                         ) : c.imageUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element -- same images as product cards (see ProductImage)
-                          <img src={c.imageUrl} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
+                          <ProductPhotoImg src={c.imageUrl} alt="" loading="lazy" className="size-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100" />
                         ) : (
                           <span className="flex size-full items-center justify-center"><CategoryIcon slug={c.slug} className="size-10 text-white drop-shadow-sm" /></span>
                         )}

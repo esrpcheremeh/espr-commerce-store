@@ -12,7 +12,7 @@ Owner, 2026-12-11: "Hide the other categories, keep only ESPR. Assume it's your 
 
 - **Prices:** one national price in US dollars, in the lower half of the usual US retail range for comparable value brands (general market ranges, not a live price check), ending in .99. No "compare at" prices: a crossed-out price is only shown when the item really sold at that price.
 - **Specifications are target specs** for a value private-label line. Confirm every line (panel, refresh rate, ports, smart platform, wattage, battery size) with the manufacturer before card payments go live. Do not name a licensed smart-TV platform (for example Google TV or Roku TV) until the factory confirms the licence.
-- **Photos:** none yet, so products show "Photo coming soon". Use the manufacturer's photos of the actual ESPR product. Do not use stock photos of other brands' TVs; that would misrepresent the product.
+- **Photos:** see "Photos" below. Use the manufacturer's photos of the actual ESPR product. Do not use stock photos of other brands' products; that would misrepresent the product.
 - **Stock:** 10 per variant is a placeholder. Replace it with real warehouse quantities before payments go live.
 - **SKUs:** `ESPR-US-<product>-<variant>`. The prefix is distinct from the archived Ghana starter SKUs (`ESPR-001-1` …).
 
@@ -44,3 +44,10 @@ FCC authorisation records from the factory (Supplier's Declaration of Conformity
 
 ## Verification (2026-12-11, disposable PostgreSQL 16, never Supabase)
 `scripts/validate-migrations.sh` passed (50 assertions). Then, on that database: previous US load → ESPR load (4 ESPR categories active; 15 active ESPR products, 29 variants, 29 opening movements; an existing `ESPR-001-1` starter SKU untouched) → undo (previous active product count restored exactly). Read-only check of production the same day: the 5 US categories and 53 products active, no ESPR categories or `ESPR-US-` SKUs, 0 orders. Applied to production 2026-12-11 after owner approval ("approve and apply"); post-check: 4 ESPR categories, 15 active ESPR products, 29 variants, 29 opening movements, 53 US products archived, 0 orders.
+
+## Photos (owner 2026-12-11)
+Every product needs at least one genuine photo before it is published (DESIGN_SYSTEM.md "Product imagery"; enforced by migration `20261211130000`). Audit 2026-12-11: all 15 published ESPR products have no photo. Load scripts must insert products as drafts, add `product_images` rows, then publish.
+
+Interim illustrations (owner-approved, from the owner's renders, `public/products/illustrations/`), loaded 2026-12-11: the three Smart TV lines, wireless noise-cancelling headphones, braided USB-C cable 2-pack, full-motion and tilting wall mounts, and HDMI 2.1 cable 2-pack.
+
+Still need supplier photos (no render matches the listing): 2.1 channel soundbar, compact soundbar, wireless earbuds, rugged portable speaker, 8-outlet surge protector (render shows 6 outlets and 4 USB), 65W GaN charger (render shows 2 USB-A + 1 USB-C), power bank. They stay published (owner decision) and show the category icon on their tone until photos arrive.

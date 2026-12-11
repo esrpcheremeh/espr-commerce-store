@@ -25,7 +25,7 @@ export function QuickViewButton({ product, className }: { product: CatalogProduc
       {open ? (
         <SheetContent side="right" title="Quick view" description={product.name}>
           <div className="space-y-4 p-4">
-            <ProductImage src={product.imageUrl} alt={product.name} className="rounded-lg border border-line" />
+            <ProductImage src={product.imageUrl} alt={product.name} categorySlug={product.categorySlug} className="rounded-lg border border-line" />
             <div>
               {product.brand ? <p className="text-sm text-muted">{product.brand}</p> : null}
               <h2 className="text-lg font-bold">{product.name}</h2>

@@ -24,7 +24,7 @@ Colour tokens are named by role (`navy`, `royal`, `accent`, neutrals), and each 
 Use semantic CSS tokens, not scattered hex values. Proposed font: system sans-serif, with optional approved Inter. Base 16px storefront, 14–16px admin, headings 20–32px. Spacing scale 4,8,12,16,24,32,48px; radius 6–12px; restrained shadows. Meet WCAG 2.2 AA contrast, keyboard focus and accessible names. Never rely on color alone. Orange on white is not automatically accessible; test contrast.
 
 ## Storefront
-Search prominent below or within compact navigation depending on width; category menus progressively disclose options. Real product photography, clear GHS price, availability, delivery information and purchase action. No invented reviews, scarcity or discounts. Product cards consistent, images aspect ratio 1:1, lazy loading with reserved space. Use approved imagery only.
+Search prominent below or within compact navigation depending on width; category menus progressively disclose options. Real product photography, clear GHS price, availability, delivery information and purchase action. No invented reviews, scarcity or discounts. Product cards follow the universal product card standard below (4:3 image on the category tone, lazy loading with reserved space). Use approved imagery only.
 
 ## Layout standards (owner-approved home-page mockup, 2026-12-11)
 Permanent rules for the storefront frame and home page; every page shares the frame so edges line up.
@@ -45,8 +45,33 @@ Permanent rules for the storefront frame and home page; every page shares the fr
 - **Card footer:** white, with the category icon and bold name in navy, and a red round arrow on the right.
 - **Card hover:** the card lifts 2px and moves from `shadow-card` to `shadow-raised` over 300ms; the art zooms to 104% over 500ms; the arrow nudges right. All motion is off with reduced-motion settings.
 - **Spacing and shape:** 16–20px gaps between blocks, 24–28px between sections; radius 12px for cards, bars and inputs, 16px for the banner; shadows `shadow-card` at rest, `shadow-raised` on hover. Icons 20–24px in lists, 36–40px in the trust strip.
-- **Imagery:** banner and category art may use approved renders of the store's own products (current files cut from the owner's mockup; replace with higher-resolution originals when supplied). Product listings use real photos of the item sold. Never other brands' product photos.
+- **Imagery:** banner and category art may use approved renders of the store's own products (current files cut from the owner's mockup; replace with higher-resolution originals when supplied). Product listings use real photos of the item sold (see "Product imagery"). Never other brands' product photos.
 - **Check at** 390, 1024, 1280, 1440 and 1672px wide before merging layout changes.
+
+## Product card (universal standard, owner 2026-12-11)
+One component, `src/features/catalog/components/product-card.tsx` (`ProductCard`, `ProductGrid`, `ProductRail`), is used on the home page, categories, search results, deals, related products and recently viewed. Pages never build their own product card.
+- **Shape:** white card, 1px `line` border, 12px radius, `shadow-card`; every card in a row has identical width and height (grid rows stretch). Grid gaps 12px on phones, 16px from 768px; columns 2 (phones), 3 (tablet), 4 (desktop), as set by `ProductGrid`.
+- **Image area:** fixed 4:3 ratio on the product's category tone (`categoryTone()`; the same `card-tone-*` gradients as the home category cards), soft inner shadow at the bottom. The photo is fully visible (`object-contain`), centred with 7% padding, with a soft shadow that follows its shape. White round heart (save) at the top right; a discount badge (top left) only from a real compare-at price; "New" only when the catalogue says so.
+- **Body:** white. Name in bold navy, two lines reserved (clamped), price in extra-bold navy with "from" when options differ in price, then the red full-width button (Add to Cart, Choose Options for several options, Out of stock disabled). Name, price and button sit on the same lines across a row.
+- **Real data only:** no star ratings or review counts until genuine reviews exist; no invented discounts, scarcity or badges.
+- **Hover:** the card lifts 2px and moves to `shadow-raised` (300ms); the photo zooms to 104% (500ms). Off with reduced-motion settings.
+- The product page gallery and quick view use the same tone and photo treatment (`ProductImage`, `ProductGallery`).
+
+## Product gallery (owner 2026-12-11)
+`ProductGallery` on the product page; the same rules apply to every product image on the storefront (cards, quick view, home category art).
+- **Clean image:** the photo is unobstructed. Only the white wishlist heart (top right) and a discount badge from a real compare-at price (top left) sit on it. No share, copy link, maximise, full-screen or zoom controls, no previous/next arrows and no other floating icons or overlays.
+- **Navigation:** clickable thumbnails below the image (current one outlined in navy), swipe on touch screens, and Left/Right arrow keys. The image changes with the 220ms `photo-in` fade.
+- **Premium 3D presentation:** the frame tilts up to 5° toward the mouse with a 1.5% lift (300ms ease-out); off for touch and reduced-motion settings. Cut-out photos keep their soft drop shadow on the category tone.
+- **Image protection:** every product image renders through `ProductPhotoImg`, which blocks dragging, the right-click menu and the long-press save callout where the browser allows. This deters casual copying only; the files are still public.
+- Illustration caption and photo credits show as plain text under the gallery, never on the image.
+
+## Product imagery (mandatory before publication, owner 2026-12-11)
+- **No photo, no publication.** A product is published only with at least one genuine photo of the actual item sold, and keeps at least one while published. The database enforces this (migration `20261211130000_product_photo_required.sql`: new products start as drafts; publishing without a photo, or removing a published product's last photo, is refused).
+- **Genuine and accurate:** the manufacturer's or authorised supplier's photos, or the store's own photography of the item. The photo must match the listing (model, ports, outlets, colours, what is in the box). No generated, stock or other brands' images on product listings; the owner's renders only as interim illustrations (below).
+- **Format:** cut-out on a transparent background (PNG or WebP with transparency) so the category tone and shadow show around the product; pure white backgrounds are accepted until cut-outs are supplied. At least 1200px on the long side, product centred and fully in frame, no text overlays or watermarks.
+- **Interim illustrations (owner-approved 2026-12-11):** until supplier photos arrive, a product may use an illustration cut from the owner's own ESPR product renders, only where the render matches the listing (type, ports, count, what is in the box). Files live in `public/products/illustrations/<slug>.webp` (1200x900, 4:3, full frame on a tone background, no buttons or text) and show full-bleed (`object-cover`) on cards and in a 4:3 gallery, with the caption "Illustration of the ESPR product. The item you receive may look slightly different." Never use a render that differs from the listing, another brand's photo or a generated image. Replace each one with a genuine photo as soon as it is supplied.
+- **Storage:** files in Supabase Storage, one row per photo in `product_images` (`storage_path`, `alt_text`, `sort_order`, `is_primary`). Alt text describes the product.
+- **Never shown:** empty cards, broken images or "Photo coming soon" text. Applies to every category, now and in future.
 
 ## Admin
 Desktop sidebar: Overview, Orders, Products, Inventory, Customers, Sales & Reports, Deliveries, Team, Settings, Logout; Marketing only when implemented. Mobile uses compact bottom navigation and More menu. Dashboard prioritizes actionable metrics, not decorative cards. Distinguish revenue, net sales and profit. Charts show real periods, units, source and empty states; no fabricated trends or decorative gradients. AI Insights is a distinct view with concise actionable cards and evidence links, not a generic chatbot dominating the dashboard.

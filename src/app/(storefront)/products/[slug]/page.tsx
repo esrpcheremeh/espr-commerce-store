@@ -148,7 +148,7 @@ export default async function ProductPage({ params }: Props) {
 
       <div className="grid gap-6 md:grid-cols-2 md:gap-8 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:gap-12">
         <div className="md:sticky md:top-24 md:self-start">
-          <ProductGallery photos={productPhotos(product)} name={product.name} slug={product.slug} badge={discountPercent ? `Save ${discountPercent}%` : null} />
+          <ProductGallery photos={productPhotos(product)} name={product.name} slug={product.slug} categorySlug={product.categorySlug} badge={discountPercent ? `Save ${discountPercent}%` : null} />
         </div>
         <div className="min-w-0">
           {product.brand ? <p className="text-sm font-medium text-muted">{product.brand}</p> : null}

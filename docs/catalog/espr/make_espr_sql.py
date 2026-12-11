@@ -7,6 +7,7 @@ Nothing is applied by this script; applying the load is a production data change
 """
 import csv, json, pathlib, re, sys
 
+sys.dont_write_bytecode = True
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from espr_catalog import CATS, P  # noqa: E402

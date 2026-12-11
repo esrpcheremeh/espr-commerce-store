@@ -122,7 +122,7 @@ function OrderDetail({ number, isNew }: { number: string; isNew: boolean }) {
       <Link href="/track" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-navy hover:underline print:hidden"><ArrowLeft aria-hidden className="size-4" /> All orders</Link>
       {isNew && p.status !== "cancelled" ? (
         <Notice tone="success" role="status" title={`Thank you, ${first}! Your order is confirmed.`}>
-          Order #{order.number}. {order.payment.method === "cod" ? `Pay ${formatMoney(order.totalPesewas)} when it arrives.` : `${formatMoney(order.totalPesewas)} paid by ${PAYMENT_LABEL[order.payment.method]}.`} Follow each step below.
+          Order #{order.number}. {order.payment.method === "cod" ? `Pay ${formatMoney(order.totalPesewas)} when it arrives.` : `${formatMoney(order.totalPesewas)} paid by ${PAYMENT_LABEL[order.payment.method]}${MARKET.id === "us" ? " (test mode: no money was taken)" : ""}.`} Follow each step below.
         </Notice>
       ) : null}
 

@@ -49,7 +49,7 @@ export type CatalogCategory = {
   imageUrl?: string | null;
 };
 
-export type ProductSort = "relevance" | "price-asc" | "price-desc" | "name";
+export type ProductSort = "relevance" | "price-asc" | "price-desc" | "name" | "rating" | "discount";
 
 export type ProductQuery = {
   q?: string;
@@ -58,6 +58,13 @@ export type ProductQuery = {
   inStockOnly?: boolean;
   /** Only products with a real compare-at price above the selling price. */
   dealsOnly?: boolean;
+  /** Only these brands (exact names); empty or absent means any brand. */
+  brands?: string[];
+  /** Lowest ("from") price bounds in minor units, inclusive. */
+  minPrice?: bigint;
+  maxPrice?: bigint;
+  /** Only products whose customer rating average is at least this many stars (1–4). */
+  minRating?: number;
   page?: number;
   pageSize?: number;
 };

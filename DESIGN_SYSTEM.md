@@ -58,6 +58,14 @@ One component, `src/features/catalog/components/product-card.tsx` (`ProductCard`
 - **Hover:** the card lifts 2px and moves to `shadow-raised` (300ms); the photo zooms to 104% (500ms). Off with reduced-motion settings.
 - The product page gallery and quick view use the same tone and photo treatment (`ProductImage`, `ProductGallery`).
 
+## Product listing (owner 2026-12-11)
+`ProductListing` serves `/products` (all products and search results) and `/categories/[slug]`. Everything is in the URL (`category`, `brand`, `min`, `max` in whole dollars, `rating`, `stock=in`, `deals=1`, `sort`, `view=list`, `page`), so a filtered page can be shared, refreshed and navigated back to.
+- **Filter sidebar** (`ListingSidebar`): a white panel with a navy "Filters" title bar, sticky beside the results from 1024px; below that it opens as a left drawer from the "Filters" button (with the number of active filters), ending in "Show N products". Groups, divided by thin lines: Category (links with counts; the current one on navy-50), Price (min and max inputs, "Apply price", the current price span), Brand (only when there are two brands or more), Customer rating ("4 stars & up" … "1 star & up"; only once a product has a real customer rating), Availability (In stock), Offers (On sale; only when a product has a genuine discount). Every option shows how many products the shopper gets by choosing it, counted with the other active filters. Options with none are disabled.
+- **Results bar** (`ListingToolbar`): "Showing 1–12 of 29 products"; Sort by (Best match for searches, otherwise Name A–Z; Price low to high, Price high to low, Top rated, Biggest discount); the Grid/List toggle (navy when selected). Active filters show below as removable chips with "Clear all".
+- **Grid view:** the universal product card, two per row on phones, three from 640px, four from 1536px.
+- **List view** (`ProductRow`): one product per row with the photo on its category tone (discount badge top left, heart on the photo), category, name, rating line, two-line description (from 640px), and the price with Add to Cart on the right (below the text on phones).
+- No invented counts, ratings or offers: every number comes from the catalogue and customer reviews.
+
 ## Prices and discounts (owner 2026-12-11)
 One rule and one set of components, so cards, the product page, Quick View, cart and checkout always agree.
 - **Genuine discounts only:** `discountOf()` in `src/features/catalog/pricing.ts` decides. A discount exists only when the variant's verified original price (`compare_at_price` in the database) is above its selling price and the saving is at least 1%. Percentages round down, so the badge never overstates the saving. With no genuine discount only the regular price shows: no badge, no strikethrough, no savings line. Never type an original price that was not really charged; prices come from the database, never the code.

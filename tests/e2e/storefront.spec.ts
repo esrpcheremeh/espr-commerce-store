@@ -52,6 +52,45 @@ test("search results page, filters and empty state", async ({ page }) => {
   await expect(page.locator("main li a[href^='/products/']").first()).toHaveAttribute("href", "/products/bedside-table-lamp");
 });
 
+test("product listing: filter sidebar with counts, sort, grid and list views", async ({ page, isMobile }) => {
+  await page.goto("/products");
+  if (isMobile) {
+    // Phones: the sidebar opens as a drawer from the Filters button.
+    await page.getByRole("button", { name: "Filters" }).click();
+    const drawer = page.getByRole("dialog", { name: "Filters" });
+    await drawer.getByRole("link", { name: /^Electronics/ }).click();
+    await expect(page).toHaveURL(/category=electronics/);
+    await page.getByRole("button", { name: /^Show \d+ products?$/ }).click();
+  } else {
+    const sidebar = page.getByRole("complementary", { name: "Filters" });
+    await sidebar.getByRole("link", { name: /^Electronics/ }).click();
+    await expect(page).toHaveURL(/category=electronics/);
+    await sidebar.getByRole("checkbox", { name: /On sale/ }).check();
+    await expect(page).toHaveURL(/deals=1/);
+    await expect(page.getByRole("list", { name: "Active filters" }).getByRole("button", { name: "Remove filter On sale" })).toBeVisible();
+  }
+  await page.getByRole("combobox", { name: "Sort by" }).selectOption("price-asc");
+  await expect(page).toHaveURL(/sort=price-asc/);
+  await expect(page.getByText(/^Showing 1–\d+ of \d+ products?$/)).toBeVisible();
+  // Grid by default; the list view shows the same products in rows, and the choice is in the URL.
+  const view = page.getByRole("group", { name: "View" });
+  await expect(view.getByRole("button", { name: "Grid view" })).toHaveAttribute("aria-pressed", "true");
+  const cards = await page.getByRole("list", { name: "Products" }).getByRole("article").count();
+  await view.getByRole("button", { name: "List view" }).click();
+  await expect(page).toHaveURL(/view=list/);
+  await expect(view.getByRole("button", { name: "List view" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("list", { name: "Products" }).getByRole("article")).toHaveCount(cards);
+  // A price range from the sidebar narrows the results and shows as a removable filter.
+  if (!isMobile) {
+    const sidebar = page.getByRole("complementary", { name: "Filters" });
+    await sidebar.getByRole("textbox", { name: "Maximum price" }).fill("1");
+    await sidebar.getByRole("button", { name: "Apply price" }).click();
+    await expect(page.getByText("No products match your search")).toBeVisible();
+    await page.getByRole("button", { name: "Clear all" }).click();
+    await expect(page).not.toHaveURL(/max=|deals=|category=/);
+  }
+});
+
 test("add to cart, change quantity, totals revalidated, checkout locked", async ({ page }) => {
   await page.goto("/products/smart-watch-fitness-calls");
   await page.locator("label").filter({ hasText: "Metal strap" }).click();

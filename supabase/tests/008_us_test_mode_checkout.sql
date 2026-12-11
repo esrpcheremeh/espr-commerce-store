@@ -2,8 +2,13 @@
 -- USD fixtures: a 55" and a 65" TV in the ESPR TVs category, and a $12.99 small item.
 INSERT INTO public.categories(id, name, slug, is_active) VALUES ('10000000-0000-0000-0000-0000000000a1', 'ESPR TVs', 'espr-tvs', true);
 INSERT INTO public.products(id, category_id, name, slug, status) VALUES
- ('20000000-0000-0000-0000-0000000000a1', '10000000-0000-0000-0000-0000000000a1', 'US TV', 'us-tv', 'active'),
- ('20000000-0000-0000-0000-0000000000a2', '10000000-0000-0000-0000-000000000001', 'US Cable', 'us-cable', 'active');
+ ('20000000-0000-0000-0000-0000000000a1', '10000000-0000-0000-0000-0000000000a1', 'US TV', 'us-tv', 'draft'),
+ ('20000000-0000-0000-0000-0000000000a2', '10000000-0000-0000-0000-000000000001', 'US Cable', 'us-cable', 'draft');
+-- Photo first, then publish (works with or without the photo-required rule).
+INSERT INTO public.product_images(product_id, storage_path, is_primary) VALUES
+ ('20000000-0000-0000-0000-0000000000a1', 'https://example.test/us-tv.webp', true),
+ ('20000000-0000-0000-0000-0000000000a2', 'https://example.test/us-cable.webp', true);
+UPDATE public.products SET status = 'active' WHERE id IN ('20000000-0000-0000-0000-0000000000a1', '20000000-0000-0000-0000-0000000000a2');
 INSERT INTO public.product_variants(id, product_id, sku, name, price_pesewas, currency, stock_quantity, is_active, attributes) VALUES
  ('30000000-0000-0000-0000-0000000000a1', '20000000-0000-0000-0000-0000000000a1', 'US-TV-55', '55"', 29999, 'USD', 5, true, '{"Screen size":"55\""}'),
  ('30000000-0000-0000-0000-0000000000a2', '20000000-0000-0000-0000-0000000000a1', 'US-TV-65', '65"', 42999, 'USD', 5, true, '{"Screen size":"65\""}'),

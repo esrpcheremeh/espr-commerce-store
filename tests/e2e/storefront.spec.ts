@@ -210,6 +210,7 @@ test("policy pages: numbered sections with a table of contents that tracks the s
   await page.goto("/returns");
   const toc = page.getByRole("navigation", { name: "On this page" }).filter({ visible: true });
   const links = toc.getByRole("link");
+  await expect(links.first()).toBeVisible();
   expect(await links.count()).toBeGreaterThan(3);
   const second = links.nth(1);
   const target = (await second.getAttribute("href"))!;

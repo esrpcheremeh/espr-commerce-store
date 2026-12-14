@@ -4,7 +4,8 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 /**
  * Signed links for one record: `<uuid>.<signature>`, an HMAC of the id with a server secret and a
  * purpose, so a link only ever opens the record it was issued for, for that purpose, and cannot be
- * forged or edited. Used by review-email unsubscribe links and private order (receipt QR) links.
+ * forged or edited. Used by review-email unsubscribe links. `signedKey` is the short form for
+ * readable links (receipt links: the order number in the path, the key in `?k=`).
  */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -26,4 +27,18 @@ export function verifySignedIdToken(purpose: string, token: string | null | unde
   const expected = Buffer.from(sign(purpose, id, secret));
   const given = Buffer.from(signature);
   return expected.length === given.length && timingSafeEqual(expected, given) ? id : null;
+}
+
+/** Short key for a readable link: the first 22 characters (132 bits) of the HMAC of `value`. */
+export function signedKey(purpose: string, value: string, secret: string): string {
+  if (!value || !secret) throw new Error("Missing value or secret");
+  return sign(purpose, value, secret).slice(0, 22);
+}
+
+/** Whether `key` was issued for `value` (for this purpose) with `secret`. */
+export function verifySignedKey(purpose: string, value: string, key: string | null | undefined, secret: string | undefined): boolean {
+  if (!key || !secret || !value) return false;
+  const expected = Buffer.from(signedKey(purpose, value, secret));
+  const given = Buffer.from(key);
+  return expected.length === given.length && timingSafeEqual(expected, given);
 }

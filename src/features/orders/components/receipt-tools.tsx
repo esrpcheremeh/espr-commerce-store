@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
 import { Button } from "@/components/ui/button";
-import { IconDownload, IconPrint } from "@/components/ui/icons";
+import { IconDownload, IconLink, IconPrint, IconSelected } from "@/components/ui/icons";
 
 /** QR code for a private order link (drawn in the browser; the link itself is signed by the server). */
 export function OrderQr({ url }: { url: string }) {
@@ -13,7 +13,7 @@ export function OrderQr({ url }: { url: string }) {
     return () => { live = false; };
   }, [url]);
   return (
-    <a href={url} className="receipt-qr block size-24 shrink-0 rounded-md border border-line bg-surface p-1" aria-label="Open this order's private tracking link" data-testid="receipt-qr">
+    <a href={url} className="receipt-qr block size-24 shrink-0 rounded-md border border-line bg-surface p-1" aria-label="Open this order's receipt link" data-testid="receipt-qr">
       {svg?.url === url ? <span aria-hidden className="block size-full [&>svg]:size-full" dangerouslySetInnerHTML={{ __html: svg.svg }} /> : null}
     </a>
   );
@@ -42,6 +42,29 @@ export function ReceiptActions() {
       </div>
       <Button type="button" variant="ghost" size="sm" className="w-full" onClick={() => print("80mm")}><IconPrint aria-hidden /> Print on a receipt printer (80 mm)</Button>
       <p className="text-center text-xs text-muted">To save a PDF, choose &ldquo;Save as PDF&rdquo; in the print window.</p>
+    </div>
+  );
+}
+
+/**
+ * Share the receipt magic link: the phone's share sheet (WhatsApp, Messages, email) where the
+ * browser has one, otherwise copy it. Says what really happened ("Link copied").
+ */
+export function ShareReceiptLink({ url, number, className }: { url: string; number: string; className?: string }) {
+  const [done, setDone] = useState<"copied" | "failed" | null>(null);
+  async function share() {
+    const title = `Receipt for order ${number}`;
+    if (typeof navigator.share === "function") {
+      try { await navigator.share({ title, url }); return; } catch (e) { if ((e as Error).name === "AbortError") return; }
+    }
+    try { await navigator.clipboard.writeText(url); setDone("copied"); } catch { setDone("failed"); }
+  }
+  return (
+    <div className={className}>
+      <Button type="button" variant="outline" className="w-full" onClick={() => void share()} data-testid="share-receipt">
+        {done === "copied" ? <IconSelected aria-hidden /> : <IconLink aria-hidden />} {done === "copied" ? "Link copied" : "Share receipt link"}
+      </Button>
+      <p role="status" className="mt-1 break-all text-center text-xs text-muted">{done === "failed" ? <>Copy this link: <a href={url} className="underline">{url}</a></> : null}</p>
     </div>
   );
 }

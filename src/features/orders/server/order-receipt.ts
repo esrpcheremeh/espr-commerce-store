@@ -24,7 +24,8 @@ export async function orderReceipt(userDb: SupabaseServerClient, orderId: string
   const { data } = await userDb.from("orders").select(ORDER_SELECT).eq("id", orderId).maybeSingle();
   if (!data) return null;
   const row = data as unknown as OrderRow;
-  const url = orderLinkUrl(orderId);
+  const order = toOrder(row);
+  const url = orderLinkUrl(order);
   if (!send) return { url };
 
   const creds = receiptEmailCredentials();
@@ -32,7 +33,6 @@ export async function orderReceipt(userDb: SupabaseServerClient, orderId: string
   const to = (row.delivery_address as { email?: unknown } | null)?.email;
   if (typeof to !== "string" || !to.includes("@")) return { url, email: "no-email" };
 
-  const order = toOrder(row);
   const progress = dbProgress({ ...order, db: order.db! });
   const shipping = ["pending", "confirmed", "processing", "shipped"].includes(progress.status);
   const email = buildReceiptEmail({

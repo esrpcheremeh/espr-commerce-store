@@ -1,9 +1,11 @@
 import "server-only";
 import type { SupabaseServerClient } from "@/lib/supabase/server";
+import type { LocalOrder } from "../local-orders";
+import { ORDER_SELECT, toOrder, type OrderRow } from "../order-row";
 
 /**
- * Customer order reads through security_invoker views; RLS (orders_read_own, order_items_read_own,
- * order_events_read_own) restricts every row to the signed-in customer.
+ * Customer order reads (the history view and the orders table); RLS (orders_read_own,
+ * order_items_read_own, order_events_read_own) restricts every row to the signed-in customer.
  */
 export async function listMyOrders(supabase: SupabaseServerClient) {
   const { data, error } = await supabase
@@ -15,19 +17,10 @@ export async function listMyOrders(supabase: SupabaseServerClient) {
   return data ?? [];
 }
 
-export async function getMyOrder(supabase: SupabaseServerClient, orderId: string) {
+/** One of the customer's own orders in its customer-facing shape (the same as the order page and receipt). */
+export async function getMyOrder(supabase: SupabaseServerClient, orderId: string): Promise<LocalOrder | null> {
   if (!/^[0-9a-f-]{36}$/i.test(orderId)) return null;
-  const [receipt, tracking] = await Promise.all([
-    supabase.from("v_order_receipt").select("*").eq("order_id", orderId),
-    supabase.from("v_order_tracking").select("*").eq("order_id", orderId).order("event_time", { ascending: true }),
-  ]);
-  if (receipt.error || tracking.error) throw new Error("This order is temporarily unavailable.");
-  const lines = receipt.data ?? [];
-  const head = lines[0];
-  if (!head) return null;
-  return {
-    head,
-    lines,
-    tracking: tracking.data ?? [],
-  };
+  const { data, error } = await supabase.from("orders").select(ORDER_SELECT).eq("id", orderId).maybeSingle();
+  if (error) throw new Error("This order is temporarily unavailable.");
+  return data ? toOrder(data as unknown as OrderRow) : null;
 }

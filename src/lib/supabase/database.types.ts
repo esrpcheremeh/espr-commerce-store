@@ -514,6 +514,7 @@ export type Database = {
           status: string
           subtotal_pesewas: number
           tax_pesewas: number
+          recycling_fee_pesewas: number
           total_pesewas: number | null
           tracking_number: string | null
           updated_at: string
@@ -536,6 +537,7 @@ export type Database = {
           status?: string
           subtotal_pesewas: number
           tax_pesewas?: number
+          recycling_fee_pesewas?: number
           total_pesewas?: never
           tracking_number?: string | null
           updated_at?: string
@@ -557,6 +559,7 @@ export type Database = {
           status?: string
           subtotal_pesewas?: number
           tax_pesewas?: number
+          recycling_fee_pesewas?: number
           total_pesewas?: never
           tracking_number?: string | null
           updated_at?: string
@@ -1179,6 +1182,7 @@ export type Database = {
           status: string | null
           subtotal_pesewas: number | null
           tax_pesewas: number | null
+          recycling_fee_pesewas: number | null
           total_pesewas: number | null
           unit_price_pesewas: number | null
           user_id: string | null

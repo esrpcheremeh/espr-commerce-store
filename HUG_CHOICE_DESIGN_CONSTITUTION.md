@@ -1,6 +1,6 @@
 # Hug Choice LLC | Design & Experience Constitution
 
-**Status:** Adopted by the owner on 2026-12-14 as the permanent, binding design and experience standard (revision 1). Revision 2 (owner, 2026-12-14) makes the logo the source of truth for all colour (section 2, Annex B). Revision 3 (owner, 2026-12-14) adds the Instant Updates and Reactive UI Doctrine (section 13, Annex C). Changes need explicit owner approval and a recorded revision (section 1).  
+**Status:** Adopted by the owner on 2026-12-14 as the permanent, binding design and experience standard (revision 1). Revision 2 (owner, 2026-12-14) makes the logo the source of truth for all colour (section 2, Annex B). Revision 3 (owner, 2026-12-14) adds the Instant Updates and Reactive UI Doctrine (section 13, Annex C). Revision 4 (owner, 2026-12-14) adds the checkout and post-purchase standard (section 14, Annex D). Changes need explicit owner approval and a recorded revision (section 1).  
 **Scope:** Storefront, checkout, customer account, administration, AI, integrations and future applications  
 **Market:** United States; preserve the archived Ghana design separately  
 **Owner of implementation:** Engineering team
@@ -106,7 +106,7 @@ Filters: category, price, availability, brand and relevant attributes; counts re
 
 ## 7. Checkout, account and post-purchase
 
-Four focused steps: Cart, Delivery, Payment, Review & Place Order. Each step has its own view, progress indicator and ChevronLeft Back / Next ChevronRight controls. Validate before advancing, preserve input, support browser Back and move focus to the new step heading. Avoid long scrolling forms. Desktop persistent order summary; mobile expandable summary. Show items, quantities, discounts, shipping, tax and total before commitment. Guest checkout where supported; no forced account creation without business justification.
+Four focused steps after the cart: Contact, Delivery, Payment, Review & Place Order (revision 4; section 14 governs the details). The cart page has no step bar. Each step has its own view, progress indicator and ChevronLeft Back / Next ChevronRight controls. Validate before advancing, preserve input, support browser Back and move focus to the new step heading. Avoid long scrolling forms. Desktop persistent order summary; mobile expandable summary. Show items, quantities, discounts, shipping, tax and total before commitment. Guest checkout where supported; no forced account creation without business justification.
 
 US address fields: name, email, phone, street, optional apartment, city, state, ZIP; use verified shipping options and USD. Do not carry Ghana defaults into US checkout. Show only enabled payment methods. Never store raw card details; use approved payment provider flows. Revalidate price and inventory server-side before order creation; idempotent submissions and verified payment webhooks. Handle pending, failed, cancelled and successful payments accurately. Confirmation shows order reference, summary, tracking and support; never claim payment success prematurely.
 
@@ -144,7 +144,7 @@ Performance: optimize responsive images, lazy-load below fold, prioritize hero, 
 
 ## 12. Delivery and permanent acceptance gate
 
-Before merging any change: review this constitution and existing implementation; identify affected workflows; reuse tokens/components; verify no unrelated changes; run lint, typecheck, build, unit/integration and relevant browser tests; verify desktop/mobile screenshots, keyboard and accessibility; test loading/empty/error/success states and permission boundaries. For checkout test insufficient stock, duplicate submission, payment failure, Back/Next and refresh. For admin test unauthorized access, bulk actions and audit records. For AI test grounding, permissions, injection resistance and confirmation. Verify real data and no customer-facing development labels. Record evidence, commit/PR, preview, blockers and deployment status in existing handoff workflow. Merge only after required checks and approvals. Do not regress approved features.
+Before merging any change: review this constitution and existing implementation; identify affected workflows; reuse tokens/components; verify no unrelated changes; run lint, typecheck, build, unit/integration and relevant browser tests; verify desktop/mobile screenshots, keyboard and accessibility; test loading/empty/error/success states and permission boundaries. For checkout test insufficient stock, duplicate submission, payment failure, Back/Next and refresh, and the section 14 rules (phone and ZIP checks, PO boxes for TVs, receipt and order link). For admin test unauthorized access, bulk actions and audit records. For AI test grounding, permissions, injection resistance and confirmation. Verify real data and no customer-facing development labels. Record evidence, commit/PR, preview, blockers and deployment status in existing handoff workflow. Merge only after required checks and approvals. Do not regress approved features.
 
 Future features inherit this constitution automatically. Exceptions must be documented with reason, scope, approval and review date. This document is a living controlled standard, not permission to implement every future feature now.
 
@@ -168,6 +168,20 @@ Every successful change appears where it is relevant without a full or partial p
 - **Explicit confirmation stays.** Payments, order placement, cancellations, refunds, destructive admin actions and other sensitive operations still require a deliberate confirmation.
 - **Economy.** Reuse the shared tools: `useCartCheck` (cart and checkout), `useLiveProduct` (`src/features/catalog/live-variants.ts`, one batched request per page) and `useLiveTables` (`src/lib/supabase/realtime.ts`, one shared Realtime channel per table set). Checks run only on visible pages, and timed checks only where needed (cart and checkout 30 s, product page 60 s, Realtime fallback 60 s when disconnected). The storefront does not open Realtime connections, which keeps usage inside the included Supabase quota. New polling loops, duplicate subscriptions, extra infrastructure or paid services need owner approval. Tables are added to Realtime only by a reviewed migration, and only if they have RLS.
 - **Cache.** Cached catalogue pages are expired on demand whenever stock or prices change on the server (`catalogChanged()`, `updateTag("catalog")`).
+
+## 14. Checkout and post-purchase standard (revision 4, owner 2026-12-14)
+
+Applies to checkout, order confirmation, tracking and receipts in every market (MUST, permanent).
+
+- **One screen, one purpose.** Contact → Delivery → Payment → Review. Each step shows only what it needs. Review lists each completed step as a compact row (tick, what was entered, ChevronRight to change it). One order summary only: beside the step on desktop, one expandable summary on phones and tablets.
+- **Essential information only.** No express or carrier options that the store does not sell, no invented prices, no countdowns or pressure. Shipping, tax and fees come from the database quote (`public.quote_order`); delivery dates come from the policy's business days (`usDeliveryWindow` in `src/config/us-policies.ts`, processing day included).
+- **Verification labels only for checks that ran.** A phone that passes the numbering-plan checks (`usPhoneProblem` in `src/lib/phone.ts`) is a "Valid US number", never "verified". A ZIP code is "matches" only when the reference data says so (`checkPlace`); an unknown ZIP code is accepted without a claim. A receipt is "emailed" only after the mail server accepted it; until then the page says "Sending your receipt…", and on failure it says so. WhatsApp receipts are not offered until the WhatsApp Business Platform is connected.
+- **Address rules.** US phone numbers have a fixed +1 and format as typed. ZIP, city and state must agree (`/api/address/check`). TVs never ship to PO boxes: the database refuses them (`private.espr_is_po_box`), and the quote shows the reason on the Delivery step before payment.
+- **One receipt.** `OrderReceipt` (`src/features/orders/components/order-receipt.tsx`), from `receiptSummary` (`receipt.ts`), is the only receipt: receipt page, account order page, private order link, print (letter, A4 or 80 mm) and the receipt email all use it. It carries the approved logo file, never a redrawn wordmark. Fees such as the California e-waste fee are their own line.
+- **Private QR links.** A QR code or emailed link opens `/order/<signed id>` (`src/lib/signed-id.ts`, HMAC with a server secret): that one order's status and receipt, read only, with no street address or phone number. Never put order numbers alone, emails or phone numbers in a link.
+- **Tracking.** Four milestones (Ordered, Shipped, In transit, Delivered), payment, fulfilment and refund shown separately, and every recorded update behind "All updates". Only recorded events and policy estimates are shown; carrier details appear only when they come from the carrier or the database.
+- **Post-purchase actions** follow the order's state: cancel until it ships, then return, review and buy again after delivery, and help at every stage.
+- **Promises read from the central policy configuration** (`src/config/us-policies.ts`, `src/config/market.ts`). Pages, checkout, receipts and emails never hard-code a delivery time, fee, return window, support hours or cancellation rule.
 
 ## Annex A. Reconciliation with existing repository documents (revision 1, 2026-12-14)
 
@@ -231,3 +245,35 @@ The owner approved the recommended corrections ("do as you recommend"), includin
 
 **Deferred (separate approval).** Signed-in customers' carts across devices, using the existing `carts` and `cart_items` tables. Until then the cart syncs across tabs on one device.
 
+
+## Annex D. Revision 4: checkout and post-purchase (owner, 2026-12-14)
+
+**Decision.** The owner supplied four mockups (compact confirmation, review rows, combined confirmation and receipt, and the contact, delivery and payment form) and approved the recommended adaptations and policy resolutions ("Yes, start Phase 1 as you recommend").
+
+**Adaptations to the mockups.**
+- The approved logo file, not a text wordmark.
+- "Valid US number", never "WhatsApp verified".
+- No Express shipping or invented prices.
+- Delivery dates from the policy's business days.
+- The receipt is its own page reached by "View receipt".
+- Fixed +1 phone prefix.
+
+**Policy resolutions.**
+- California e-waste fee charged and shown (migration `20261215110000`).
+- New York tax "calculated at checkout from your address".
+- Self-service cancellation until shipped.
+- "30-day returns" and "Shipping across the US".
+- Real support hours on the chat.
+- TV zone prices described as the store's own rates.
+- PO-box refusal for TVs.
+- 48-hour damaged-TV window on product and returns pages.
+- Terms list the card brands accepted.
+
+**Not yet connected (owner to set up; keys go in Vercel, never in chat).**
+- Stripe test keys.
+- Gmail app password (receipt emails).
+- USPS Addresses API.
+- Stripe Tax before live payments.
+- WhatsApp Business Platform.
+
+**For the owner's accountant.** California's battery-embedded product fee (2026: 1.5%, capped at $15) is not charged; whether it applies to earbuds, speakers and power banks is a compliance decision.

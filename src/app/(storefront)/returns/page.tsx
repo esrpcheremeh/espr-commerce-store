@@ -3,7 +3,7 @@ import Link from "next/link";
 import { PolicyPage } from "@/components/shared/policy-page";
 import { SITE, whatsappUrl } from "@/config/site";
 import { MARKET } from "@/config/market";
-import { US_RETURNS, US_WARRANTY } from "@/config/us-policies";
+import { US_CANCELLATION, US_RETURNS, US_WARRANTY } from "@/config/us-policies";
 
 export const metadata: Metadata = { title: "Returns & Refunds", description: "How to return an item and get your money back." };
 
@@ -64,7 +64,8 @@ function UsReturns() {
       keyPoints={[
         `Start a return within ${r.days} days of delivery.`,
         `Unopened items get a full refund. Opened TVs that work are refunded less a ${r.tvRestockingPercent}% restocking fee.`,
-        `Damaged, defective or wrong item? Tell us within ${r.problemReportDays} days and we put it right at no cost to you.`,
+        `Damaged, defective or wrong item? Tell us within ${r.problemReportDays} days (${US_WARRANTY.deadOnArrivalHours} hours for a TV that arrives damaged) and we put it right at no cost to you.`,
+        US_CANCELLATION.text,
         "Approved refunds go back to your original payment method within 5 business days.",
       ]}
       sections={[
@@ -110,7 +111,7 @@ function UsReturns() {
           </>
         ) },
         { id: "exchanges", title: "Exchanges", body: <p>The fastest way to get a different model or size is to return the item you have and, once the return is accepted, place a new order.</p> },
-        { id: "cancellations", title: "Order Cancellations", body: <p>You can cancel an order at any time before it ships by contacting us with your order number. If you have already paid, we refund you in full.</p> },
+        { id: "cancellations", title: "Order Cancellations", body: <p>{US_CANCELLATION.text} Open the order in <Link href="/track">My orders</Link> and choose Cancel order; if you have already paid, the full amount is refunded to your original payment method. Once an order has shipped, return it under this policy instead.</p> },
         { id: "return-shipping", title: "Return Shipping", body: (
           <ul>
             <li><strong>Change of mind:</strong> return shipping is paid by you (we can provide a discounted label), and the original shipping charge is not refunded.</li>

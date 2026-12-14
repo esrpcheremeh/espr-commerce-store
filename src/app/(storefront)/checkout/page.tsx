@@ -4,6 +4,7 @@ import { ChevronRight, Lock } from "lucide-react";
 import { CheckoutForm } from "@/features/checkout/components/checkout-form";
 import { UsCheckout } from "@/features/checkout/components/us-checkout";
 import { stripeStatus } from "@/server/config/stripe";
+import { receiptEmailCredentials } from "@/server/config/email";
 import { MARKET } from "@/config/market";
 
 export const metadata: Metadata = { title: "Checkout", robots: { index: false } };
@@ -28,9 +29,9 @@ export default function CheckoutPage() {
           <h1 className="flex items-center gap-2 text-2xl font-bold md:text-3xl">
             Checkout <Lock aria-label="Secure checkout" className="size-5 text-success" />
           </h1>
-          <p className="text-sm text-muted">Complete your order in a few simple steps.</p>
+          <p className="text-sm text-muted">Contact, delivery, payment, then review: one short step at a time.</p>
         </div>
-        <UsCheckout stripeKey={stripeKey} />
+        <UsCheckout stripeKey={stripeKey} emailReceipts={!!receiptEmailCredentials() && !!process.env.NEXT_PUBLIC_SUPABASE_URL} />
       </div>
     );
   }

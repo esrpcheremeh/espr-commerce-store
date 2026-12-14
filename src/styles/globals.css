@@ -157,3 +157,16 @@
     linear-gradient(180deg, rgb(213 230 251 / 0) 50%, #d5e6fb 100%),
     linear-gradient(100deg, #90affb 0%, #a7c1fd 45%, #6087e5 100%);
 }
+
+/* Receipt printing (HUG_CHOICE_DESIGN_CONSTITUTION.md section 14): only the receipt is printed, on
+   letter/A4 or, with html[data-print="80mm"], on an 80 mm receipt printer (black on white). */
+@media print {
+  body:has([data-receipt]) * { visibility: hidden; }
+  body:has([data-receipt]) [data-receipt],
+  body:has([data-receipt]) [data-receipt] * { visibility: visible; }
+  body:has([data-receipt]) [data-receipt] { position: absolute; top: 0; left: 0; width: 100%; max-width: 40rem; border: 0; box-shadow: none; }
+  html[data-print="80mm"] [data-receipt] { width: 74mm; max-width: 74mm; padding: 0; font-size: 11px; color: black; }
+  html[data-print="80mm"] [data-receipt] * { color: black !important; background: transparent !important; border-color: black !important; }
+  html[data-print="80mm"] .receipt-logo { height: 2.25rem; filter: grayscale(1) contrast(1.4); }
+  html[data-print="80mm"] .receipt-qr { width: 22mm; height: 22mm; }
+}

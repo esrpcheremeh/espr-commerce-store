@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import data from "./data/us-places.json";
-import { suggestPlaces, type PlaceGroup } from "./us-places";
+import { checkPlace, suggestPlaces, type PlaceGroup } from "./us-places";
 
 const groups = data as PlaceGroup[];
 
@@ -29,5 +29,20 @@ describe("suggestPlaces", () => {
     expect(new Set(groups.map((g) => g[0])).size).toBe(51);
     expect(suggestPlaces(groups, "")).toEqual([]);
     expect(suggestPlaces(groups, "zzzzqq")).toEqual([]);
+  });
+});
+
+describe("checkPlace", () => {
+  const groups = data as PlaceGroup[];
+  it("matches a ZIP code to its city and state, ignoring case", () => {
+    expect(checkPlace(groups, { city: "new york", state: "NY", zip: "10001" })).toEqual({ status: "match" });
+    expect(checkPlace(groups, { city: "Beverly Hills", state: "CA", zip: "90210-1234" })).toEqual({ status: "match" });
+  });
+  it("names the place a ZIP code belongs to when it does not match", () => {
+    expect(checkPlace(groups, { city: "Boston", state: "MA", zip: "10001" })).toEqual({ status: "mismatch", city: "New York", state: "NY" });
+  });
+  it("never rejects a ZIP code it does not know", () => {
+    expect(checkPlace(groups, { city: "Anywhere", state: "NY", zip: "00000" })).toEqual({ status: "unknown" });
+    expect(checkPlace(groups, { city: "Anywhere", state: "NY", zip: "123" })).toEqual({ status: "unknown" });
   });
 });

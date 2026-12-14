@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { IconBack, IconLoading, IconNext, IconSelected } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
@@ -43,7 +44,7 @@ type BackProps = { backLabel?: string } & ({ backHref: string; onBack?: never } 
  * Back is outlined, Next is the primary button and fills the remaining width.
  */
 export function StepNav({ nextLabel, onNext, nextType = "button", busy, disabled, className, nextTestId, ...back }: {
-  nextLabel: string; onNext?: () => void; nextType?: "button" | "submit"; busy?: boolean; disabled?: boolean; className?: string; nextTestId?: string;
+  nextLabel: ReactNode; onNext?: () => void; nextType?: "button" | "submit"; busy?: boolean; disabled?: boolean; className?: string; nextTestId?: string;
 } & BackProps) {
   const backLabel = back.backLabel ?? "Back";
   return (
@@ -66,4 +67,4 @@ export function StepNav({ nextLabel, onNext, nextType = "button", busy, disabled
   );
 }
 
-export const CHECKOUT_STEPS = ["Cart", "Delivery", "Payment", "Review"] as const;
+export const CHECKOUT_STEPS = ["Contact", "Delivery", "Payment", "Review"] as const;

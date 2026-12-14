@@ -6,7 +6,7 @@ const { applyPaymentIntent, startStripeCheckout, checkoutInput } = await import(
 type StripeCheckout = import("./stripe-checkout").StripeCheckout;
 
 const input = checkoutInput.parse({
-  checkoutKey: "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed", name: "Pat Buyer", phone: "+12155550123",
+  checkoutKey: "1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed", name: "Pat Buyer", phone: "+12155551234",
   address: { line1: "1500 Market St", city: "Philadelphia", state: "PA", zip: "19102" },
   items: [{ variantId: "30000000-0000-4000-8000-0000000000f1", quantity: 2 }],
 });

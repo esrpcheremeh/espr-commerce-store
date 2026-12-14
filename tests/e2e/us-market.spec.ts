@@ -10,41 +10,66 @@ async function addToCart(page: Page, slug = "wireless-headphones-bluetooth", cou
   await expect(page.getByRole("link", { name: `Cart, ${count} item${count === 1 ? "" : "s"}` })).toBeVisible();
 }
 
-async function fillDelivery(page: Page) {
+async function fillContact(page: Page) {
   await page.getByLabel("Full name").fill("Jane Doe");
   await page.getByLabel("Email").fill("Jane.Doe@Example.com");
-  await page.getByLabel("Phone number").fill("2125550123");
+  await page.getByLabel("Phone number").fill("2125551234");
+}
+
+async function fillAddress(page: Page) {
   await page.getByLabel("Street address").fill("123 Main St");
   await page.getByRole("combobox", { name: "City" }).fill("Springfield");
   await page.getByLabel("State").selectOption("IL");
   await page.getByRole("combobox", { name: "ZIP code" }).fill("62701");
 }
 
+/** Contact, then the address: leaves the shopper on the Delivery step with everything filled in. */
+async function fillDelivery(page: Page) {
+  await fillContact(page);
+  await page.getByTestId("step-next").click();
+  await expect(page.locator("#step-title")).toHaveText("Delivery address");
+  await fillAddress(page);
+}
+
 const next = (page: Page) => page.getByTestId("step-next");
 const stepHeading = (page: Page) => page.locator("#step-title");
 const storedOrders = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("espr.orders.v1") ?? "[]") as { number: string }[]);
 
-test("guided checkout: cart → delivery → payment → review → order placed and tracked", async ({ page }) => {
+test("guided checkout: contact → delivery → payment → review → confirmation, receipt and tracking", async ({ page }) => {
   await addToCart(page);
   await page.goto("/cart");
-  await expect(page.getByRole("navigation", { name: "Checkout progress" })).toBeVisible();
-  await page.getByRole("link", { name: "Continue to delivery" }).click();
+  await expect(page.getByRole("navigation", { name: "Checkout progress" })).toHaveCount(0);
+  await page.getByRole("link", { name: "Continue to checkout" }).click();
 
   await expect(page).toHaveURL(/\/checkout$/);
-  await expect(stepHeading(page)).toHaveText("Delivery information");
-  await expect(page.getByText("Step 2 of 4")).toBeVisible();
-  await expect(page.locator("[aria-current=step]")).toContainText("Delivery");
+  await expect(stepHeading(page)).toHaveText("Contact information");
+  await expect(page.getByText("Step 1 of 4")).toBeVisible();
+  await expect(page.locator("[aria-current=step]")).toContainText("Contact");
   await expect(page.getByText("Mobile Money")).toHaveCount(0);
 
   // Next checks the step and points at the first problem.
   await next(page).click();
-  for (const msg of ["Enter the name of the person receiving the order", "Enter your email address, e.g. name@example.com", "Enter a US phone number, e.g. (212) 555-0123", "Enter the street address, e.g. 123 Main St", "Enter the city", "Choose the state", "Enter a 5-digit ZIP code, e.g. 10001"]) {
+  for (const msg of ["Enter the name of the person receiving the order", "Enter your email address, e.g. name@example.com", "Enter a 10-digit US phone number"]) {
     await expect(page.getByText(msg)).toBeVisible();
   }
   await expect(page.getByLabel("Full name")).toBeFocused();
 
-  await fillDelivery(page);
+  // The phone formats as it is typed; a valid number says only what was checked.
+  await fillContact(page);
+  await expect(page.getByLabel("Phone number")).toHaveValue("(212) 555-1234");
+  await expect(page.getByTestId("phone-valid")).toHaveText("Valid US number");
+  await next(page).click();
+
+  await expect(page).toHaveURL(/step=delivery$/);
+  await expect(stepHeading(page)).toHaveText("Delivery address");
+  await next(page).click();
+  for (const msg of ["Enter the street address, e.g. 123 Main St", "Enter the city", "Choose the state", "Enter a 5-digit ZIP code, e.g. 10001"]) {
+    await expect(page.getByText(msg)).toBeVisible();
+  }
+  await fillAddress(page);
+  await expect(page.getByTestId("zip-match")).toHaveText("ZIP code matches Springfield, IL");
   await expect(page.getByTestId("shipping-method")).toContainText("Free");
+  await expect(page.getByTestId("shipping-method")).toContainText("3–5 business days");
   await next(page).click();
 
   await expect(page).toHaveURL(/step=payment$/);
@@ -59,15 +84,56 @@ test("guided checkout: cart → delivery → payment → review → order placed
   await expect(stepHeading(page)).toHaveText("Review and place order");
   await expect(page.getByTestId("review-card")).toHaveText("Visa ending 4242");
   await expect(page.getByText("Springfield, IL 62701")).toBeVisible();
-  await expect(page.getByText("jane.doe@example.com")).toBeVisible();
+  await expect(page.getByText(/jane\.doe@example\.com/)).toBeVisible();
   await expect(page.getByTestId("checkout-total").first()).toHaveText("$450.00");
+  await expect(page.getByTestId("place-order")).toContainText("Place order · $450.00");
   await page.getByTestId("place-order").click();
 
   await expect(page.getByRole("dialog")).toContainText(/Contacting the card network|Authorizing Visa ending 4242|Payment approved/);
   await expect(page).toHaveURL(/\/track\?order=ES\d{10}&new=1/, { timeout: 15_000 });
-  await expect(page.getByText("Thank you, Jane! Your order is confirmed.")).toBeVisible();
+  const confirmation = page.getByTestId("order-confirmation");
+  await expect(confirmation).toContainText("Thank you, Jane! Your order is confirmed.");
+  await expect(confirmation).toContainText(/Arrives \w{3}, \w{3} \d{1,2} – \w{3}, \w{3} \d{1,2}/);
+  await expect(page.getByTestId("tracking-headline")).toHaveText(/^Arriving /);
+  await expect(page.getByTestId("order-statuses")).toContainText("Payment: Paid");
   expect(await storedOrders(page)).toHaveLength(1);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("espr.cart.v1") ?? "{}").lines ?? [])).toHaveLength(0);
+  expect(await page.evaluate(() => sessionStorage.getItem("espr.checkout.v1"))).toBeNull();
+
+  // The receipt is its own page: one receipt, print and PDF.
+  await confirmation.getByRole("link", { name: "View receipt" }).click();
+  await expect(page).toHaveURL(/\/track\/receipt\?order=ES\d{10}$/);
+  await expect(page.getByRole("heading", { name: "Receipt" })).toBeVisible();
+  await expect(page.getByTestId("receipt-total")).toHaveText("$450.00");
+  await expect(page.getByTestId("receipt-status")).toHaveText("Paid");
+  await expect(page.getByTestId("receipt-number")).toHaveText(/^R-ES\d{10}$/);
+  await expect(page.getByRole("button", { name: "Print", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save as PDF" })).toBeVisible();
+  await expect(page.getByRole("button", { name: /receipt printer \(80 mm\)/ })).toBeVisible();
+});
+
+test("contact and address checks: reserved phone numbers and a ZIP code from another city", async ({ page }) => {
+  await addToCart(page);
+  await page.goto("/checkout");
+  await page.getByLabel("Phone number").fill("2125550150");
+  await expect(page.getByText(/555-01XX numbers are reserved/)).toBeVisible();
+  await expect(page.getByTestId("phone-valid")).toHaveCount(0);
+  await page.getByLabel("Phone number").fill("9112345678");
+  await expect(page.getByText("That area code isn't in service in the US. Check the number")).toBeVisible();
+
+  await fillDelivery(page);
+  await page.getByRole("combobox", { name: "ZIP code" }).fill("10001");
+  await page.getByRole("combobox", { name: "ZIP code" }).press("Escape");
+  await expect(page.getByTestId("zip-mismatch")).toContainText("ZIP code 10001 is in New York, NY.");
+  await next(page).click();
+  await expect(page.getByText(/This ZIP code is in New York, NY/)).toBeVisible();
+  await expect(stepHeading(page)).toHaveText("Delivery address");
+  await page.getByRole("button", { name: "Use New York, NY" }).click();
+  await expect(page.getByRole("combobox", { name: "City" })).toHaveValue("New York");
+  await expect(page.getByLabel("State")).toHaveValue("NY");
+  await expect(page.getByTestId("zip-match")).toBeVisible();
+  await next(page).click();
+  await expect(stepHeading(page)).toHaveText("Payment");
 });
 
 test("navigation: Back, Next, browser back and reload keep what was entered", async ({ page }) => {
@@ -78,11 +144,14 @@ test("navigation: Back, Next, browser back and reload keep what was entered", as
   await expect(stepHeading(page)).toHaveText("Payment");
 
   await page.getByRole("button", { name: "Back" }).click();
-  await expect(stepHeading(page)).toHaveText("Delivery information");
+  await expect(stepHeading(page)).toHaveText("Delivery address");
+  await expect(page.getByLabel("State")).toHaveValue("IL");
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(stepHeading(page)).toHaveText("Contact information");
   await expect(page.getByLabel("Full name")).toHaveValue("Jane Doe");
   await expect(page.getByLabel("Email")).toHaveValue("Jane.Doe@Example.com");
-  await expect(page.getByLabel("Phone number")).toHaveValue("(212) 555-0123");
-  await expect(page.getByLabel("State")).toHaveValue("IL");
+  await expect(page.getByLabel("Phone number")).toHaveValue("(212) 555-1234");
+  await next(page).click();
 
   await next(page).click();
   await next(page).click();
@@ -92,9 +161,12 @@ test("navigation: Back, Next, browser back and reload keep what was entered", as
   await page.goForward();
   await expect(stepHeading(page)).toHaveText("Review and place order");
 
-  // Edit from Review goes straight to that step.
-  await page.getByRole("button", { name: "Edit" }).first().click();
-  await expect(stepHeading(page)).toHaveText("Delivery information");
+  // Each Review row goes straight to its step.
+  await page.getByRole("button", { name: /^Edit Contact/ }).click();
+  await expect(stepHeading(page)).toHaveText("Contact information");
+  await page.goBack();
+  await page.getByRole("button", { name: /^Edit Delivery/ }).click();
+  await expect(stepHeading(page)).toHaveText("Delivery address");
   await expect(page.getByRole("combobox", { name: "ZIP code" })).toHaveValue("62701");
 
   // A reload keeps the step and the details (card details are never stored).
@@ -104,7 +176,9 @@ test("navigation: Back, Next, browser back and reload keep what was entered", as
   await page.getByRole("button", { name: "Back" }).click();
   await expect(page.getByLabel("Street address")).toHaveValue("123 Main St");
 
-  // Back from Delivery returns to the cart.
+  // Back from Contact returns to the cart.
+  await page.getByRole("button", { name: "Back" }).click();
+  await expect(stepHeading(page)).toHaveText("Contact information");
   await page.getByRole("link", { name: "Cart" }).last().click();
   await expect(page).toHaveURL(/\/cart$/);
 });
@@ -191,6 +265,8 @@ test("duplicate submission: tapping Place order twice makes one order", async ({
 test("US checkout address: city, state and ZIP codes suggest as you type", async ({ page }) => {
   await addToCart(page);
   await page.goto("/checkout");
+  await fillContact(page);
+  await next(page).click();
 
   const city = page.getByRole("combobox", { name: "City" });
   await city.fill("p");

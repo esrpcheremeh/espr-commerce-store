@@ -36,3 +36,19 @@ export function emailCredentials(env: Record<string, string | undefined> = proce
   if (!s.ready) return null;
   return { user: s.sender, appPassword: env.GMAIL_APP_PASSWORD!.replace(/\s+/g, ""), cronSecret: env.CRON_SECRET!, mailingAddress: s.mailingAddress! };
 }
+
+/**
+ * Order receipt emails (transactional, sent when the customer asks at checkout): only the Gmail app
+ * password is needed. Null until it is set, so checkout never offers a receipt it cannot send.
+ */
+export function receiptEmailCredentials(env: Record<string, string | undefined> = process.env) {
+  const s = emailStatus(env);
+  if (s.appPassword !== "set") return null;
+  return { user: s.sender, appPassword: env.GMAIL_APP_PASSWORD!.replace(/\s+/g, "") };
+}
+
+/** Secret that signs private order links (receipt QR codes); the same Sensitive CRON_SECRET, with its own purpose. */
+export function orderLinkSecret(env: Record<string, string | undefined> = process.env): string | null {
+  const secret = real(env.CRON_SECRET);
+  return secret && secret.length >= 32 ? secret : null;
+}

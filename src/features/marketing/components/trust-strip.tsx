@@ -8,7 +8,7 @@ import { MARKET } from "@/config/market";
  * its title only. Full width under the sidebar and banner (DESIGN_SYSTEM.md, Layout standards).
  */
 const PROMISES = [
-  { Icon: Truck, title: "Fast Delivery", text: MARKET.promises.delivery },
+  { Icon: Truck, title: MARKET.id === "us" ? "Shipping" : "Fast Delivery", text: MARKET.promises.delivery },
   { Icon: ShieldCheck, title: "Secure Payments", text: MARKET.promises.payments },
   { Icon: BadgeCheck, title: "Trusted Store", text: MARKET.promises.trust },
   { Icon: PackageOpen, title: "Easy Returns", text: MARKET.promises.returns },

@@ -4,7 +4,8 @@ import type { DeliveryLocation } from "@/features/delivery/location";
 import type { CartLine } from "@/features/cart/cart-model";
 import { normaliseZip, type UsAddress } from "@/features/delivery/us-address";
 import type { LocalOrder, PaymentMethod } from "./local-orders";
-import { asOrderStatus } from "./status";
+import { refusalMessage } from "@/features/checkout/refusal";
+import { ORDER_SELECT, toOrder, type OrderRow } from "./order-row";
 
 /**
  * Orders stored in the database (when the site is connected to Supabase). Shoppers without an
@@ -15,17 +16,9 @@ type Client = NonNullable<ReturnType<typeof getSupabaseBrowserClient>>;
 
 export const ordersClient = (): Client | null => getSupabaseBrowserClient();
 
-const displayNumber = (n: number) => `ES${String(n).padStart(6, "0")}`;
-
 /** Customer-friendly message for a failed checkout. */
 export function checkoutErrorMessage(message: string | undefined): string {
-  const m = message ?? "";
-  const sold = /Out of stock: (.+)$/.exec(m);
-  if (sold) return `Sorry, ${sold[1]} has just sold out.`;
-  if (m.includes("Item unavailable")) return "An item in your cart is no longer available.";
-  if (m.includes("TVs do not ship")) return "TVs ship to the 48 contiguous states and Washington, D.C. only. Remove the TV or choose another address.";
-  if (m.includes("Invalid address")) return "Please check your delivery address and phone number.";
-  return "We couldn't place your order. Check your connection and try again.";
+  return refusalMessage(message, "We couldn't place your order. Check your connection and try again.");
 }
 
 async function userId(sb: Client, createGuest: boolean): Promise<string | null> {
@@ -64,71 +57,22 @@ export async function placeDbOrder(sb: Client, input: {
   return data;
 }
 
-export type UsQuote = { subtotal: bigint; shipping: bigint; tax: bigint; total: bigint };
+/** A US order's charges from the database; `tvInches` is the largest TV (0 when none), for the delivery estimate. */
+export type UsQuote = { subtotal: bigint; shipping: bigint; tax: bigint; recyclingFee: bigint; total: bigint; tvInches: number };
 
-/** Shipping and sales tax for a US address, from public.quote_order (the same rules checkout charges). */
-export async function quoteUsOrder(sb: Client, lines: Pick<CartLine, "variantId" | "quantity">[], to: { state: string; zip: string }): Promise<UsQuote> {
+/**
+ * Shipping, sales tax and the California e-waste fee for a US address, from public.quote_order (the
+ * same rules checkout charges). The street line lets it refuse TVs to PO boxes before payment.
+ */
+export async function quoteUsOrder(sb: Client, lines: Pick<CartLine, "variantId" | "quantity">[], to: { state: string; zip: string; line1?: string }): Promise<UsQuote> {
   await userId(sb, true);
-  const { data, error } = await sb.rpc("quote_order", { p_items: items(lines), p_address: { country: "US", region: to.state, postal_code: to.zip } });
+  const { data, error } = await sb.rpc("quote_order", { p_items: items(lines), p_address: { country: "US", region: to.state, postal_code: to.zip, address_line: to.line1 ?? "" } });
   if (error || !data || typeof data !== "object" || Array.isArray(data)) {
-    const m = error?.message ?? "";
-    throw new Error(m.includes("TVs do not ship") || m.includes("Item unavailable") ? checkoutErrorMessage(m) : "We couldn't calculate shipping. Check the address and try again.");
+    throw new Error(refusalMessage(error?.message, "We couldn't calculate shipping. Check the address and try again."));
   }
   const q = data as Record<string, unknown>;
   const n = (k: string) => BigInt(String(q[k] ?? 0));
-  return { subtotal: n("subtotal"), shipping: n("shipping"), tax: n("tax"), total: n("total") };
-}
-
-type Row = {
-  id: string; order_number: number; created_at: string; status: string; delivery_address: unknown;
-  subtotal_pesewas: number; delivery_fee_pesewas: number; tax_pesewas: number; total_pesewas: number | null;
-  order_items: { variant_id: string; product_name: string; variant_name: string; unit_price_pesewas: number; quantity: number; product_variants: { products: { slug: string } | null } | null }[];
-  tracking_number: string | null;
-  order_events: { status: string; description: string | null; created_at: string }[];
-  payment_transactions: { payment_method: string; provider: string; status: string; provider_reference: string | null; transaction_type: string }[];
-};
-
-function toOrder(r: Row): LocalOrder {
-  const a = (r.delivery_address ?? {}) as Record<string, unknown>;
-  const str = (k: string) => (typeof a[k] === "string" ? (a[k] as string) : undefined);
-  const num = (k: string) => (typeof a[k] === "number" ? (a[k] as number) : undefined);
-  const pay = r.payment_transactions.find((p) => p.transaction_type === "payment");
-  const cancelled = r.order_events.find((e) => e.status === "cancelled");
-  return {
-    id: r.id,
-    number: displayNumber(r.order_number),
-    createdAt: r.created_at,
-    name: str("recipient_name") ?? "",
-    phone: str("phone") ?? "",
-    location: str("country") === "US"
-      ? {
-          // US: street lines as details; "City, ST 12345" from place/city and region.
-          place: str("city") ?? "", city: str("city") ?? "", region: [str("region"), str("postal_code")].filter(Boolean).join(" "),
-          details: [str("address_line"), str("address_line2")].filter(Boolean).join(", "),
-        }
-      : {
-          place: str("place") ?? "", city: str("city") ?? "", region: str("region") ?? "",
-          details: str("address_line"), digitalAddress: str("digital_address"), lat: num("lat"), lon: num("lon"),
-        },
-    lines: r.order_items.map((i) => ({
-      variantId: i.variant_id, productSlug: i.product_variants?.products?.slug ?? "", productName: i.product_name,
-      variantName: i.variant_name, pricePesewas: String(i.unit_price_pesewas), quantity: i.quantity,
-    })),
-    subtotalPesewas: String(r.subtotal_pesewas),
-    deliveryPesewas: String(r.delivery_fee_pesewas),
-    ...(r.tax_pesewas ? { taxPesewas: String(r.tax_pesewas) } : {}),
-    totalPesewas: String(r.total_pesewas ?? r.subtotal_pesewas + r.delivery_fee_pesewas + (r.tax_pesewas ?? 0)),
-    payment: { method: (pay?.payment_method ?? "cod") as PaymentMethod, reference: pay?.provider_reference ?? "" },
-    ...(cancelled ? { cancelledAt: cancelled.created_at } : {}),
-    db: {
-      status: asOrderStatus(r.status),
-      ...(r.tracking_number ? { trackingNumber: r.tracking_number } : {}),
-      events: [...r.order_events].sort((a, b) => a.created_at.localeCompare(b.created_at)).map((e) => ({ status: e.status, description: e.description ?? "", at: e.created_at })),
-      provider: pay?.provider ?? "",
-      paymentStatus: pay?.status ?? "",
-      refunded: r.payment_transactions.some((p) => p.transaction_type === "refund" && p.status === "succeeded"),
-    },
-  };
+  return { subtotal: n("subtotal"), shipping: n("shipping"), tax: n("tax"), recyclingFee: n("recyclingFee"), total: n("total"), tvInches: Number(q.tvInches ?? 0) };
 }
 
 /** The shopper's orders, newest first; [] when they have no session yet. */
@@ -138,12 +82,12 @@ export async function fetchDbOrders(sb: Client): Promise<LocalOrder[]> {
   await sb.rpc("progress_my_orders");
   const { data, error } = await sb
     .from("orders")
-    .select("id, order_number, created_at, status, delivery_address, subtotal_pesewas, delivery_fee_pesewas, tax_pesewas, total_pesewas, tracking_number, order_items(variant_id, product_name, variant_name, unit_price_pesewas, quantity, product_variants(products(slug))), order_events(status, description, created_at), payment_transactions(payment_method, provider, status, provider_reference, transaction_type)")
+    .select(ORDER_SELECT)
     .eq("user_id", uid)
     .order("created_at", { ascending: false })
     .limit(50);
   if (error) throw error;
-  return (data as unknown as Row[]).map(toOrder);
+  return (data as unknown as OrderRow[]).map(toOrder);
 }
 
 /** Make sure the shopper has a session (a guest session if needed) so their order belongs to them. */

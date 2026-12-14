@@ -3,6 +3,8 @@ import Link from "next/link";
 import { PolicyPage } from "@/components/shared/policy-page";
 import { SITE } from "@/config/site";
 import { MARKET } from "@/config/market";
+import { US_CA_EWASTE_FEE, US_CANCELLATION } from "@/config/us-policies";
+import { formatMoney } from "@/lib/money/format";
 
 export const metadata: Metadata = { title: "Terms & Conditions", description: `The terms for shopping with ${SITE.name}.` };
 
@@ -56,7 +58,8 @@ function UsTerms() {
       updated={SITE.policiesUpdated}
       keyPoints={[
         "Prices are in US dollars. Shipping and any sales tax are shown at checkout before you pay.",
-        "We collect New York sales tax on orders shipped to New York addresses.",
+        "New York sales tax is calculated at checkout from your delivery address.",
+        "TVs shipped to California carry the state's e-waste recycling fee, shown on its own line.",
         "TVs ship to the 48 contiguous states; other items to all 50 states and Washington, D.C.",
         "If we make a mistake with your order, we will put it right or refund you.",
       ]}
@@ -73,13 +76,14 @@ function UsTerms() {
         { id: "prices", title: "Prices and Sales Tax", body: (
           <>
             <p>Prices are shown in US dollars (USD). Shipping charges and any applicable sales tax are added at checkout and shown before you pay. Prices and products may change without notice. The price that applies to your order is the one shown when you place it.</p>
-            <p>We are registered to collect sales tax in New York. Orders shipped to a New York address are charged New York State and local sales tax at the rate for the delivery address, as published by the New York State Department of Taxation and Finance. We do not currently collect sales tax on orders shipped to other states. Depending on where you live, you may owe use tax to your state on those purchases.</p>
+            <p>We are registered to collect sales tax in New York. Orders shipped to a New York address are charged New York State and local sales tax, calculated at checkout from your delivery address and shown before you pay. We do not currently collect sales tax on orders shipped to other states. Depending on where you live, you may owe use tax to your state on purchases from out-of-state sellers.</p>
+            <p>California charges a Covered Electronic Waste Recycling Fee on TVs sold to California addresses: {US_CA_EWASTE_FEE.map((f) => `${formatMoney(BigInt(f.cents))} (${f.label.toLowerCase()})`).join(", ")} per TV, set by the California Department of Tax and Fee Administration. We collect it at checkout, show it on its own line and pay it to the state. It is not sales tax.</p>
           </>
         ) },
         { id: "products", title: "Products", body: <p>We describe and photograph our products as accurately as we can, but colors and details may look slightly different on your screen. Sizes are listed on each product page; please check them before you order. Some products are available in limited quantities. If an item you ordered is no longer available, we will tell you and refund anything you paid for it.</p> },
         { id: "orders", title: "Orders, Billing and Account Information", body: <p>When you place an order, you will see a confirmation with your order number. We may cancel or limit an order, for example if an item is out of stock, a price was clearly wrong, or we suspect fraud. If that happens, we will contact you and refund any payment in full. You agree to give accurate contact, shipping and payment details, and to keep your account details up to date.</p> },
-        { id: "payment", title: "Payment", body: <p>We accept major credit and debit cards. Payments are processed securely by our payment processor. Your card is charged when you place your order.</p> },
-        { id: "delivery", title: "Shipping, Cancellations and Returns", body: <p>Shipping areas, charges and times are set out in our <Link href="/shipping">Shipping &amp; Delivery</Link> policy. You can cancel an order until it ships. Returns and refunds are covered by our <Link href="/returns">Returns &amp; Refunds</Link> policy, and product defects by the <Link href="/warranty">ESPR Limited Warranty</Link>. Risk of loss passes to you when your order is delivered to the carrier-confirmed delivery address.</p> },
+        { id: "payment", title: "Payment", body: <p>We accept Visa, Mastercard, American Express and Discover credit and debit cards. If another payment method is offered, it is shown at checkout before you pay. Payments are processed securely by our payment processor. Your card is charged when you place your order.</p> },
+        { id: "delivery", title: "Shipping, Cancellations and Returns", body: <p>Shipping areas, charges and times are set out in our <Link href="/shipping">Shipping &amp; Delivery</Link> policy. {US_CANCELLATION.text} Returns and refunds are covered by our <Link href="/returns">Returns &amp; Refunds</Link> policy, and product defects by the <Link href="/warranty">ESPR Limited Warranty</Link>. Risk of loss passes to you when your order is delivered to the carrier-confirmed delivery address.</p> },
         { id: "third", title: "Third-Party Services", body: <p>Some features rely on third parties, such as payment processing and shipping carriers. We are not responsible for third-party websites or services, and your use of them may be subject to their own terms.</p> },
         { id: "personal", title: "Personal Information", body: <p>Your personal information is handled in line with our <Link href="/privacy">Privacy Policy</Link>.</p> },
         { id: "errors", title: "Errors, Inaccuracies and Omissions", body: <p>Occasionally the site may contain errors in product descriptions, prices, promotions or availability. We may correct them, and update or cancel orders affected by them, at any time, including after you have placed an order. If we cancel an order for this reason, we will refund you in full.</p> },

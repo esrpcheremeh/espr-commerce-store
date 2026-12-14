@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
-import { CHECKOUT_STEPS, StepProgress } from "@/components/shared/steps";
 import { MARKET } from "@/config/market";
 import { US_SHIPPING } from "@/config/us-policies";
 import { formatMoney, lineTotal } from "@/lib/money/format";
@@ -33,7 +32,6 @@ export function CartView() {
 
   return (
     <>
-    {US ? <StepProgress steps={CHECKOUT_STEPS} current={1} className="mb-4 rounded-xl border border-line bg-surface px-2 py-3 shadow-card md:mb-6 md:px-4" /> : null}
     <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
       <section aria-labelledby="cart-items">
         <h2 id="cart-items" className="sr-only">Items</h2>
@@ -74,7 +72,7 @@ export function CartView() {
         </dl>
         <p className="mt-2 text-xs text-muted">{US ? `Free standard shipping on small items over ${formatMoney(BigInt(US_SHIPPING.freeOverCents))}.` : "At checkout you choose where to deliver. The delivery fee depends on the distance, like a ride fare."}</p>
         {payable.length && check !== "loading" ? (
-          <Button asChild size="lg" className="mt-5 w-full"><Link href="/checkout">{US ? "Continue to delivery" : "Checkout"} <ChevronRight aria-hidden /></Link></Button>
+          <Button asChild size="lg" className="mt-5 w-full"><Link href="/checkout">{US ? "Continue to checkout" : "Checkout"} <ChevronRight aria-hidden /></Link></Button>
         ) : (
           <Button size="lg" className="mt-5 w-full" disabled>Checkout</Button>
         )}

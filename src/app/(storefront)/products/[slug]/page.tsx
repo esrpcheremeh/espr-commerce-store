@@ -86,7 +86,7 @@ function Specifications({ product }: { product: CatalogProduct }) {
   );
 }
 
-function ShippingReturns() {
+function ShippingReturns({ tv }: { tv: boolean }) {
   return (
     <div className="grid gap-6 md:grid-cols-2">
       <div>
@@ -100,7 +100,7 @@ function ShippingReturns() {
           {(MARKET.id === "us" ? [
             `Changed your mind? Start a return within ${US_RETURNS.days} days of delivery.`,
             `Opened TVs that work: ${US_RETURNS.tvRestockingPercent}% restocking fee. Unopened items: full refund.`,
-            `Damaged, defective or wrong? Tell us within ${US_RETURNS.problemReportDays} days and we will fix it at no cost to you.`,
+            tv ? `TV arrived damaged or not working? Tell us within ${US_WARRANTY.deadOnArrivalHours} hours for a free replacement.` : `Damaged, defective or wrong? Tell us within ${US_RETURNS.problemReportDays} days and we will fix it at no cost to you.`,
             `ESPR ${US_WARRANTY.years}-year limited warranty on parts and labor.`,
           ] : [
             "Changed your mind? Ask for a return within 7 days of delivery.",
@@ -156,7 +156,7 @@ export default async function ProductPage({ params }: Props) {
           tabs={[
             { id: "description", label: "Description", content: <Description text={product.description} /> },
             { id: "specifications", label: "Specifications", content: <Specifications product={product} /> },
-            { id: "shipping", label: "Shipping & Returns", content: <ShippingReturns /> },
+            { id: "shipping", label: "Shipping & Returns", content: <ShippingReturns tv={product.categorySlug === "espr-tvs"} /> },
             { id: "reviews", label: reviews.length ? `Reviews (${reviews.length})` : "Reviews", content: <ProductReviews reviews={reviews} productId={product.id} slug={product.slug} productName={product.name} /> },
           ]}
         />

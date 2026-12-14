@@ -4,13 +4,15 @@ import { US_STATES } from "@/config/us-states";
 import { isUsStateCode } from "@/config/us-states";
 import { normaliseZip, type UsAddress, type UsAddressErrors } from "@/features/delivery/us-address";
 import { PlaceCombobox } from "@/features/delivery/components/place-combobox";
-import type { PlaceSuggestion } from "@/features/delivery/us-places";
+import type { PlaceCheck, PlaceSuggestion } from "@/features/delivery/us-places";
+import { IconSuccess } from "@/components/ui/icons";
 
 /**
  * US shipping address in the order customers expect, with browser autofill. City and ZIP code
- * suggest as you type (states, cities, ZIP codes); choosing one fills city, state and ZIP.
+ * suggest as you type (states, cities, ZIP codes); choosing one fills city, state and ZIP. `zipCheck`
+ * (usePlaceCheck) confirms the ZIP code belongs to the city and state, or offers the place it belongs to.
  */
-export function UsAddressFields({ value, onChange, errors }: { value: UsAddress; onChange: (next: UsAddress) => void; errors: UsAddressErrors }) {
+export function UsAddressFields({ value, onChange, errors, zipCheck }: { value: UsAddress; onChange: (next: UsAddress) => void; errors: UsAddressErrors; zipCheck?: PlaceCheck | null }) {
   const set = (k: keyof UsAddress) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => onChange({ ...value, [k]: e.target.value });
   function pick(s: PlaceSuggestion) {
     if (s.kind === "state") { onChange({ ...value, state: s.state }); return; }
@@ -49,6 +51,14 @@ export function UsAddressFields({ value, onChange, errors }: { value: UsAddress;
         <PlaceCombobox id="zip" value={value.zip} onChange={(zip) => onChange({ ...value, zip })} onPick={pick} context={value.city && isUsStateCode(value.state) ? { city: value.city, state: value.state } : undefined} onBlur={() => { const z = normaliseZip(value.zip); if (z) onChange({ ...value, zip: z }); }} autoComplete="postal-code" inputMode="numeric" placeholder="10001" maxLength={10} {...invalid("zip")} />
         {errors.zip ? <FieldError id="err-zip">{errors.zip}</FieldError> : null}
       </div>
+      {zipCheck?.status === "match" && !errors.zip ? (
+        <p role="status" className="flex items-center gap-1 text-xs font-medium text-success sm:col-span-6" data-testid="zip-match"><IconSuccess aria-hidden className="size-3.5" /> ZIP code matches {value.city.trim()}, {value.state}</p>
+      ) : zipCheck?.status === "mismatch" ? (
+        <p role="alert" className="flex flex-wrap items-center gap-x-2 text-xs font-medium text-danger sm:col-span-6" data-testid="zip-mismatch">
+          ZIP code {normaliseZip(value.zip)?.slice(0, 5)} is in {zipCheck.city}, {zipCheck.state}.
+          <button type="button" className="min-h-9 font-semibold text-navy underline" onClick={() => onChange({ ...value, city: zipCheck.city, state: zipCheck.state })}>Use {zipCheck.city}, {zipCheck.state}</button>
+        </p>
+      ) : null}
     </div>
   );
 }

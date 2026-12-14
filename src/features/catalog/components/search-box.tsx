@@ -1,7 +1,7 @@
 "use client";
 import { useId, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Search } from "lucide-react";
+import { LoaderCircle, Search } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useSearchSuggestions } from "../search-suggestions";
 import { SearchSuggestionList, suggestionOptions } from "./search-suggestion-list";
@@ -77,7 +77,7 @@ export function SearchBox({ defaultValue = "", className, autoFocus, size = "md"
           else if (e.key === "Escape") { setOpen(false); }
         }}
       />
-      {loading ? <Loader2 aria-hidden className={cn("absolute top-1/2 size-4 -translate-y-1/2 animate-spin text-muted", inside ? "right-24 md:right-28" : "right-3")} /> : null}
+      {loading ? <LoaderCircle aria-hidden className={cn("absolute top-1/2 size-4 -translate-y-1/2 animate-spin text-muted", inside ? "right-24 md:right-28" : "right-3")} /> : null}
       {inside ? (
         <button type="submit" className="absolute inset-y-1 right-1 rounded-lg bg-accent px-4 text-base md:px-6 font-semibold text-white hover:bg-accent-600">Search</button>
       ) : null}

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ChevronRight, Loader2, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import { ChevronRight, LoaderCircle, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -69,7 +69,7 @@ export function CartView() {
       <aside aria-labelledby="summary" className="rounded-lg border border-line bg-canvas p-5 lg:sticky lg:top-24">
         <h2 id="summary" className="text-lg font-bold">Order summary</h2>
         <dl className="mt-4 space-y-2 text-sm">
-          <div className="flex justify-between"><dt>Subtotal</dt><dd className="font-semibold">{check === "loading" ? <Loader2 aria-label="Checking prices" className="size-4 animate-spin" /> : formatMoney(subtotal)}</dd></div>
+          <div className="flex justify-between"><dt>Subtotal</dt><dd className="font-semibold">{check === "loading" ? <LoaderCircle aria-label="Checking prices" className="size-4 animate-spin" /> : formatMoney(subtotal)}</dd></div>
           {savings > 0n ? <div className="flex justify-between font-semibold text-danger"><dt>You save</dt><dd>{formatMoney(savings)}</dd></div> : null}
           <div className="flex justify-between"><dt>{US ? "Shipping and tax" : "Delivery"}</dt><dd className="text-muted">{US ? "Calculated at checkout" : "Added at checkout"}</dd></div>
         </dl>

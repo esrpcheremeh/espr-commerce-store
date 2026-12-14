@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Banknote, Check, CreditCard, Loader2, Lock, MapPin, Pencil, ShoppingBag, Smartphone } from "lucide-react";
+import { Banknote, Check, CreditCard, LoaderCircle, Lock, MapPin, Pencil, ShoppingBag, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FieldError, FieldHint, Input, Label } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
@@ -456,7 +456,7 @@ export function CheckoutForm({ stripeKey }: { stripeKey?: string } = {}) {
             </Button>
           ) : (
             <Button type="submit" size="lg" className="w-full" disabled={check !== "ok" || stage !== "form"}>
-              {stage === "starting" ? <Loader2 aria-hidden className="animate-spin" /> : <Lock aria-hidden />} {stage === "starting" ? "Preparing secure payment…" : payLabel}
+              {stage === "starting" ? <LoaderCircle aria-hidden className="animate-spin" /> : <Lock aria-hidden />} {stage === "starting" ? "Preparing secure payment…" : payLabel}
             </Button>
           )}
         </div>
@@ -465,7 +465,7 @@ export function CheckoutForm({ stripeKey }: { stripeKey?: string } = {}) {
       {stage === "paying" ? (
         <div role="dialog" aria-modal="true" aria-labelledby="paying-title" className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4">
           <div className="w-full max-w-sm rounded-xl bg-surface p-6 text-center shadow-raised">
-            {payStep < 2 ? <Loader2 aria-hidden className="mx-auto size-10 animate-spin text-navy" /> : <Check aria-hidden className="mx-auto size-10 rounded-full bg-success p-2 text-white" />}
+            {payStep < 2 ? <LoaderCircle aria-hidden className="mx-auto size-10 animate-spin text-navy" /> : <Check aria-hidden className="mx-auto size-10 rounded-full bg-success p-2 text-white" />}
             <h2 id="paying-title" className="mt-4 text-lg font-bold" aria-live="polite">
               {payStep === 2 ? (method === "cod" ? "Order placed" : DEMO ? "Payment approved" : "Payment received") : method === "momo" ? "Confirming your Mobile Money payment…" : DEMO ? (payStep === 0 ? "Contacting the card network…" : `Authorizing ${demoBrand} ending ${demoLast4}…`) : "Confirming your card payment…"}
             </h2>

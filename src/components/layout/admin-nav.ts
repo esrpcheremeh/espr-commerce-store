@@ -1,18 +1,37 @@
-import { BarChart3, Boxes, FolderTree, LayoutDashboard, MessageCircle, Package, Settings, ShoppingCart, Star, Users } from "lucide-react";
+import { FolderTree } from "lucide-react";
+import { IconChat, IconCustomers, IconDashboard, IconGrid, IconInventory, IconOrders, IconRating, IconReports, IconSettings } from "@/components/ui/icons";
 
-/** Implemented admin destinations only (Deliveries, Team, AI Insights are hidden until built). */
+/**
+ * Admin destinations grouped in the constitution's module order (HUG_CHOICE_DESIGN_CONSTITUTION.md,
+ * section 9): Overview, Catalogue, Inventory, Orders, Customers, Reports, Settings. Only implemented
+ * modules appear; Payments/Refunds (inside Orders today), Content, AI, Security and Audit are added
+ * when they are built. `primary` items are on the phone bottom bar; the rest are under More.
+ */
 export const ADMIN_NAV = [
-  { href: "/admin", label: "Overview", icon: LayoutDashboard, primary: true },
-  { href: "/admin/orders", label: "Orders", icon: ShoppingCart, primary: true },
-  { href: "/admin/products", label: "Products", icon: Package, primary: true },
-  { href: "/admin/inventory", label: "Inventory", icon: Boxes, primary: true },
-  { href: "/admin/categories", label: "Categories", icon: FolderTree, primary: false },
-  { href: "/admin/customers", label: "Customers", icon: Users, primary: false },
-  { href: "/admin/marketing", label: "WhatsApp reminders", icon: MessageCircle, primary: false },
-  { href: "/admin/reviews", label: "Reviews", icon: Star, primary: false },
-  { href: "/admin/reports", label: "Sales & Reports", icon: BarChart3, primary: false },
-  { href: "/admin/settings", label: "Settings", icon: Settings, primary: false },
+  { href: "/admin", label: "Overview", group: "Overview", icon: IconDashboard, primary: true },
+  { href: "/admin/products", label: "Products", group: "Catalogue", icon: IconGrid, primary: true },
+  { href: "/admin/categories", label: "Categories", group: "Catalogue", icon: FolderTree, primary: false },
+  { href: "/admin/reviews", label: "Reviews", group: "Catalogue", icon: IconRating, primary: false },
+  { href: "/admin/inventory", label: "Inventory", group: "Inventory", icon: IconInventory, primary: true },
+  { href: "/admin/orders", label: "Orders", group: "Orders", icon: IconOrders, primary: true },
+  { href: "/admin/customers", label: "Customers", group: "Customers", icon: IconCustomers, primary: false },
+  { href: "/admin/marketing", label: "WhatsApp reminders", group: "Customers", icon: IconChat, primary: false },
+  { href: "/admin/reports", label: "Sales & Reports", group: "Reports", icon: IconReports, primary: false },
+  { href: "/admin/settings", label: "Settings", group: "Settings", icon: IconSettings, primary: false },
 ] as const;
+
+export type AdminNavItem = (typeof ADMIN_NAV)[number];
+
+/** Consecutive items of the same module, in order; a heading is shown only for modules with more than one page. */
+export function adminGroups(items: readonly AdminNavItem[]): { group: string; items: AdminNavItem[] }[] {
+  const out: { group: string; items: AdminNavItem[] }[] = [];
+  for (const item of items) {
+    const last = out[out.length - 1];
+    if (last && last.group === item.group) last.items.push(item);
+    else out.push({ group: item.group, items: [item] });
+  }
+  return out;
+}
 
 export function isActive(path: string, href: string): boolean {
   return href === "/admin" ? path === "/admin" : path === href || path.startsWith(`${href}/`);

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Check, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { IconBack, IconLoading, IconNext, IconSelected } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 
@@ -23,7 +23,7 @@ export function StepProgress({ steps, current, className }: { steps: readonly st
                 "relative z-[1] flex size-7 items-center justify-center rounded-full border-2 text-xs font-bold md:size-8 md:text-sm",
                 done ? "border-navy bg-navy text-white" : active ? "border-accent bg-accent text-white" : "border-line bg-surface text-muted",
               )}>
-                {done ? <Check aria-hidden className="size-4" strokeWidth={3} /> : n}
+                {done ? <IconSelected aria-hidden className="size-4" strokeWidth={3} /> : n}
               </span>
               <span className={cn("text-[11px] leading-tight md:text-sm", active ? "font-semibold text-ink" : done ? "text-navy" : "text-muted")}>
                 {label}<span className="sr-only">{done ? " (done)" : active ? " (current step)" : ""}</span>
@@ -50,17 +50,17 @@ export function StepNav({ nextLabel, onNext, nextType = "button", busy, disabled
     <div className={cn("flex items-stretch gap-3", className)}>
       {back.backHref ? (
         <Button asChild variant="outline" size="lg" className="shrink-0 px-4">
-          <Link href={back.backHref}><ChevronLeft aria-hidden /> {backLabel}</Link>
+          <Link href={back.backHref}><IconBack aria-hidden /> {backLabel}</Link>
         </Button>
       ) : back.onBack ? (
         <Button type="button" variant="outline" size="lg" className="shrink-0 px-4" onClick={back.onBack} disabled={busy}>
-          <ChevronLeft aria-hidden /> {backLabel}
+          <IconBack aria-hidden /> {backLabel}
         </Button>
       ) : null}
       <Button type={nextType} size="lg" className="min-w-0 flex-1" onClick={onNext} disabled={busy || disabled} data-testid={nextTestId}>
-        {busy ? <Loader2 aria-hidden className="animate-spin" /> : null}
+        {busy ? <IconLoading aria-hidden className="animate-spin" /> : null}
         <span className="truncate">{nextLabel}</span>
-        {busy ? null : <ChevronRight aria-hidden />}
+        {busy ? null : <IconNext aria-hidden />}
       </Button>
     </div>
   );

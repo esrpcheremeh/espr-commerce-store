@@ -2,7 +2,7 @@
 import { useEffect, useId, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2, PenLine, Star } from "lucide-react";
+import { LoaderCircle, PenLine, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FieldError, FieldHint, Input, Label, Textarea } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
@@ -146,7 +146,7 @@ function ReviewFields({ productName, initial, pending, result, onCancel, onSubmi
       </div>
       {result && !result.ok ? <p role="alert" className="text-sm text-danger">{result.message}</p> : null}
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={pending}>{pending ? <Loader2 aria-hidden className="animate-spin" /> : null}{initial.title ? "Save changes" : "Post review"}</Button>
+        <Button type="submit" disabled={pending}>{pending ? <LoaderCircle aria-hidden className="animate-spin" /> : null}{initial.title ? "Save changes" : "Post review"}</Button>
         <Button type="button" variant="ghost" onClick={onCancel} disabled={pending}>Cancel</Button>
       </div>
     </form>

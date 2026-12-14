@@ -3,7 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
-import { Loader2, MailCheck } from "lucide-react";
+import { LoaderCircle, MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
@@ -45,7 +45,7 @@ export function ForgotPasswordForm() {
         <Input id="email" type="email" inputMode="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} aria-invalid={!!error} aria-describedby={error ? "email-error" : undefined} />
         {error ? <FieldError id="email-error">{error}</FieldError> : null}
       </div>
-      <Button type="submit" size="lg" className="w-full" disabled={pending}>{pending ? <Loader2 aria-hidden className="animate-spin" /> : null}Send reset link</Button>
+      <Button type="submit" size="lg" className="w-full" disabled={pending}>{pending ? <LoaderCircle aria-hidden className="animate-spin" /> : null}Send reset link</Button>
     </form>
   );
 }
@@ -88,7 +88,7 @@ export function ResetPasswordForm() {
         <Label htmlFor="confirm">Type it again</Label>
         <PasswordInput id="confirm" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" />
       </div>
-      <Button type="submit" size="lg" className="w-full" disabled={pending}>{pending ? <Loader2 aria-hidden className="animate-spin" /> : null}Save new password</Button>
+      <Button type="submit" size="lg" className="w-full" disabled={pending}>{pending ? <LoaderCircle aria-hidden className="animate-spin" /> : null}Save new password</Button>
     </form>
   );
 }

@@ -1,12 +1,12 @@
 import * as React from "react";
-import { AlertTriangle, CheckCircle2, Info, XCircle } from "lucide-react";
+import { CircleCheck, CircleX, Info, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 const tones = {
   info: { cls: "border-navy/15 bg-navy-50 text-navy", Icon: Info },
-  success: { cls: "border-success/20 bg-success-50 text-success", Icon: CheckCircle2 },
-  warning: { cls: "border-warning/25 bg-warning-50 text-warning", Icon: AlertTriangle },
-  danger: { cls: "border-danger/20 bg-danger-50 text-danger", Icon: XCircle },
+  success: { cls: "border-success/20 bg-success-50 text-success", Icon: CircleCheck },
+  warning: { cls: "border-warning/25 bg-warning-50 text-warning", Icon: TriangleAlert },
+  danger: { cls: "border-danger/20 bg-danger-50 text-danger", Icon: CircleX },
 } as const;
 
 /** Inline status message with icon + text (never colour alone). */

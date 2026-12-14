@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ChevronRight, LayoutGrid, PackageSearch } from "lucide-react";
+import { ChevronRight, LayoutGrid, PackageSearch } from "lucide-react";
 import { EmptyState } from "@/components/shared/empty-state";
 import { AdminOnlyNotice } from "@/components/shared/admin-only-notice";
 import { CategoryIcon } from "@/features/catalog/components/category-icon";
@@ -61,7 +61,7 @@ export default async function HomePage() {
             <div className="mb-3 flex items-center justify-between gap-3 rounded-xl bg-[linear-gradient(90deg,var(--color-navy)_0%,var(--color-royal)_100%)] px-4 py-2.5 shadow-card md:mb-4 md:px-6 md:py-3">
               <h2 id="cat-heading" className="text-lg font-bold text-white md:text-2xl xl:text-[1.75rem]">Shop by Category</h2>
               <Link href="/categories" className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-white hover:underline md:text-base xl:text-lg">
-                View All<span className="hidden sm:inline"> Categories</span> <ArrowRight aria-hidden className="size-4 md:size-5" />
+                View All<span className="hidden sm:inline"> Categories</span> <ChevronRight aria-hidden className="size-4 md:size-5" />
               </Link>
             </div>
             <ul className={cn("grid grid-cols-2 gap-3 md:gap-4", categories.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3", categories.length > 4 && "xl:grid-cols-5")}>
@@ -124,7 +124,7 @@ export default async function HomePage() {
                   <span className="truncate">{c.name}</span>
                 </h2>
                 <Link href={`/categories/${c.slug}`} className={viewAll} aria-label={`View all ${c.name}`}>
-                  View All <ArrowRight aria-hidden className="size-4" />
+                  View All <ChevronRight aria-hidden className="size-4" />
                 </Link>
               </div>
               <ProductGrid products={products} priorityCount={i === 0 ? 4 : 0} fourUp label={`${c.name} products`} />

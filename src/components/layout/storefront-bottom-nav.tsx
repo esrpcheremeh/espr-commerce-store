@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { House, LayoutGrid, Package, Tag, User } from "lucide-react";
+import { House, LayoutGrid, Package, Tag, UserRound } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { useAccount } from "@/features/auth/use-account";
 
@@ -14,7 +14,7 @@ export function StorefrontBottomNav() {
     { href: "/categories", label: "Categories", Icon: LayoutGrid, match: (p: string) => p.startsWith("/categories") },
     { href: "/deals", label: "Deals", Icon: Tag, match: (p: string) => p.startsWith("/deals") },
     { href: "/track", label: "Orders", Icon: Package, match: (p: string) => p.startsWith("/account/orders") || p.startsWith("/track") },
-    { href: signedIn ? "/account/profile" : "/login", label: "Account", Icon: User, match: (p: string) => p.startsWith("/login") || (p.startsWith("/account") && !p.startsWith("/account/orders")) },
+    { href: signedIn ? "/account/profile" : "/login", label: "Account", Icon: UserRound, match: (p: string) => p.startsWith("/login") || (p.startsWith("/account") && !p.startsWith("/account/orders")) },
   ];
   // Checkout is a focused flow with its own sticky pay bar.
   if (path.startsWith("/checkout")) return null;

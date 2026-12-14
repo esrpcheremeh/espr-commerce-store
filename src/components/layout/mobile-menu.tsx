@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { ChevronRight, Flame, HelpCircle, LayoutDashboard, LayoutGrid, Menu, Package, ShoppingBag, User } from "lucide-react";
+import { ChevronRight, CircleHelp, Flame, LayoutDashboard, LayoutGrid, Menu, Package, ShoppingBag, UserRound } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { CategoryIcon } from "@/features/catalog/components/category-icon";
 import { useAccount } from "@/features/auth/use-account";
@@ -32,9 +32,9 @@ export function MobileMenu({ categories }: { categories: NavCategory[] }) {
           {categories.map((c) => <div key={c.slug}>{row(`/categories/${c.slug}`, <CategoryIcon slug={c.slug} className="size-5" />, c.name)}</div>)}
           {categories.length ? row("/categories", <LayoutGrid aria-hidden className="size-5" />, "All categories") : null}
           <div className="mt-4 border-t border-line pt-2">
-            {row(signedIn ? "/account/orders" : "/login", <User aria-hidden className="size-5" />, signedIn ? "My account" : "Sign in or register")}
+            {row(signedIn ? "/account/orders" : "/login", <UserRound aria-hidden className="size-5" />, signedIn ? "My account" : "Sign in or register")}
             {row("/track", <Package aria-hidden className="size-5" />, "My orders and tracking")}
-            {row("/help", <HelpCircle aria-hidden className="size-5" />, "Help")}
+            {row("/help", <CircleHelp aria-hidden className="size-5" />, "Help")}
             {isAdmin ? row("/admin", <LayoutDashboard aria-hidden className="size-5" />, "Admin workspace") : null}
           </div>
         </nav>

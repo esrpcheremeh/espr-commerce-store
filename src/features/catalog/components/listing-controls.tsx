@@ -2,7 +2,7 @@
 import { useOptimistic, useState, useTransition, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { LayoutGrid, List, Loader2, SlidersHorizontal, X } from "lucide-react";
+import { LayoutGrid, List, LoaderCircle, SlidersHorizontal, X } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { NativeSelect } from "@/components/ui/input";
 import { cn } from "@/lib/cn";
@@ -225,7 +225,7 @@ export function ListingToolbar({ total, from, to, facets, basePath, fixedCategor
 
         <p className="mr-auto text-sm text-muted" aria-live="polite">
           {total ? <>Showing <span className="font-semibold text-ink">{from}–{to}</span> of <span className="font-semibold text-ink">{total}</span> product{total === 1 ? "" : "s"}</> : "0 products"}
-          {pending ? <Loader2 aria-label="Updating results" className="ml-2 inline size-4 animate-spin" /> : null}
+          {pending ? <LoaderCircle aria-label="Updating results" className="ml-2 inline size-4 animate-spin" /> : null}
         </p>
 
         <label className="flex items-center gap-2 text-sm font-medium text-navy">

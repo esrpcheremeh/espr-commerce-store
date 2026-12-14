@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CheckCircle2, MailX } from "lucide-react";
+import { CircleCheck, MailX } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
@@ -26,7 +26,7 @@ export default async function UnsubscribePage({ searchParams }: Props) {
         <div className="rounded-xl border border-line bg-surface p-5 text-center shadow-card md:p-8">
           {done ? (
             <>
-              <CheckCircle2 aria-hidden className="mx-auto size-10 text-success" />
+              <CircleCheck aria-hidden className="mx-auto size-10 text-success" />
               <h2 className="mt-3 text-lg font-bold text-navy">You&apos;re unsubscribed</h2>
               <p className="mt-2 text-muted">We won&apos;t ask you to review your orders by email again. Order and delivery updates are not affected.</p>
               <Button asChild variant="outline" className="mt-5"><Link href="/">Continue shopping</Link></Button>

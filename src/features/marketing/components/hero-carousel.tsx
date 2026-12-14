@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, PackageSearch, Tag } from "lucide-react";
+import { ChevronRight, PackageSearch, Tag } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { MARKET } from "@/config/market";
 import { GhanaFlag } from "./ghana-flag";
@@ -53,7 +53,7 @@ export function HeroCarousel({ showDeals }: { showDeals: boolean }) {
           <span className="md:hidden">{h.lineup.short}</span>
           <span className="hidden md:inline">{h.lineup.full}</span>
         </p>
-        <Link href="/products" className={cn(cta, "mt-4 md:mt-6")}>Shop Now <ArrowRight aria-hidden className="size-4" /></Link>
+        <Link href="/products" className={cn(cta, "mt-4 md:mt-6")}>Shop Now <ChevronRight aria-hidden className="size-4" /></Link>
       </div>
       <Image src={narrow} alt="" priority sizes="45vw" className={cn("h-full w-full object-cover md:hidden", MARKET.id === "us" ? "object-[72%_center]" : "object-left")} />
       <Image src={wide} alt="" priority sizes="(min-width: 1024px) 55vw, 60vw" className={cn("absolute inset-y-0 right-0 hidden h-full object-cover object-left md:block", MARKET.id === "us" ? "w-[50%] [mask-image:linear-gradient(90deg,transparent,#000_10%)] xl:w-[60%]" : "w-[52%] [mask-image:linear-gradient(90deg,transparent,#000_14%)]")} />
@@ -64,7 +64,7 @@ export function HeroCarousel({ showDeals }: { showDeals: boolean }) {
             <div>
               <p className="text-[1.375rem] leading-tight font-extrabold text-navy sm:text-3xl md:text-4xl">Deals for you</p>
               <p className="mt-2 text-xs text-ink md:text-lg">Lower prices on selected products.</p>
-              <Link href="/deals" className={cn(cta, "mt-4 md:mt-6")}>See deals <ArrowRight aria-hidden className="size-4" /></Link>
+              <Link href="/deals" className={cn(cta, "mt-4 md:mt-6")}>See deals <ChevronRight aria-hidden className="size-4" /></Link>
             </div>
             <Tag aria-hidden className="size-24 shrink-0 text-accent md:size-40" strokeWidth={1.2} />
           </div>,
@@ -74,7 +74,7 @@ export function HeroCarousel({ showDeals }: { showDeals: boolean }) {
       <div>
         <p className="text-[1.375rem] leading-tight font-extrabold text-navy sm:text-3xl md:text-4xl">Track your order</p>
         <p className="mt-2 text-xs text-ink md:text-lg">Follow every step from confirmation to delivery.</p>
-        <Link href="/track" className={cn(cta, "mt-4 md:mt-6")}>Track order <ArrowRight aria-hidden className="size-4" /></Link>
+        <Link href="/track" className={cn(cta, "mt-4 md:mt-6")}>Track order <ChevronRight aria-hidden className="size-4" /></Link>
       </div>
       <PackageSearch aria-hidden className="size-24 shrink-0 text-navy md:size-40" strokeWidth={1.2} />
     </div>,

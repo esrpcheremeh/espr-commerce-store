@@ -1,6 +1,6 @@
 "use client";
 import { useState, useTransition } from "react";
-import { Check, Loader2 } from "lucide-react";
+import { Check, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "@/components/shared/whatsapp-icon";
 import { updateReminderContact } from "../actions";
@@ -19,7 +19,7 @@ export function ReminderActions({ id, sendUrl, sample }: { id: string; sendUrl: 
         <a href={sendUrl} target="_blank" rel="noopener noreferrer"><WhatsAppIcon className="size-4" />Send on WhatsApp</a>
       </Button>
       <Button size="sm" variant="outline" disabled={pending || sample} onClick={() => run("sent")}>
-        {pending ? <Loader2 aria-hidden className="animate-spin" /> : <Check aria-hidden />}Mark sent
+        {pending ? <LoaderCircle aria-hidden className="animate-spin" /> : <Check aria-hidden />}Mark sent
       </Button>
       <Button size="sm" variant="ghost" disabled={pending || sample} onClick={() => run("stopped")}>They said stop</Button>
       <span role="status" className="text-xs text-muted">{note}</span>

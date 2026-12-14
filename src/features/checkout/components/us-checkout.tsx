@@ -13,6 +13,7 @@ import { cn } from "@/lib/cn";
 import { formatMoney, lineTotal } from "@/lib/money/format";
 import { formatPhone, normalisePhone } from "@/lib/phone";
 import { useCartCheck } from "@/features/cart/use-cart-check";
+import { CartUpdates } from "@/features/cart/components/cart-updates";
 import type { ReconciledLine } from "@/features/cart/cart-model";
 import { formatUsAddress, normaliseZip, validateUsAddress, type UsAddress, type UsAddressErrors } from "@/features/delivery/us-address";
 import { isUsStateCode } from "@/config/us-states";
@@ -86,7 +87,9 @@ export function UsCheckout({ stripeKey }: { stripeKey?: string }) {
   /** Card payments through Stripe once the keys are set up; otherwise the built-in card form. */
   const CARD = !!stripeKey;
   const router = useRouter();
-  const { hydrated, check, payable, lines, savings, clear } = useCartCheck();
+  const [placing, setPlacing] = useState<"idle" | "paying" | "starting" | "card">("idle");
+  // Live cart checks pause while an order is being placed, so the cart is not changed under it.
+  const { hydrated, check, payable, lines, savings, clear, updates, dismissUpdates, refresh } = useCartCheck({ live: placing === "idle" });
   const { add } = useLocalOrders();
   const { orders, ready: ordersReady } = useOrders(600_000);
   const last = orders[0];
@@ -98,7 +101,6 @@ export function UsCheckout({ stripeKey }: { stripeKey?: string }) {
   const [address, setAddress] = useState<UsAddress>(EMPTY_ADDRESS);
   const [demoCard, setDemoCard] = useState<DemoCard>(() => ({ number: DEMO_CARD.number, expiry: defaultExpiry(), cvc: DEMO_CARD.cvc }));
   const [errors, setErrors] = useState<Errors>({});
-  const [placing, setPlacing] = useState<"idle" | "paying" | "starting" | "card">("idle");
   const [payStep, setPayStep] = useState(0);
   const [card, setCard] = useState<CardSession | null>(null);
   const [submitError, setSubmitError] = useState<{ message: string; fix: "payment" | "cart" | "delivery" | null } | null>(null);
@@ -288,6 +290,7 @@ export function UsCheckout({ stripeKey }: { stripeKey?: string }) {
         setPlacing("idle");
         const message = err instanceof Error ? err.message : "We couldn't place your order. Try again.";
         setSubmitError({ message, fix: /sold out|no longer available/.test(message) ? "cart" : /address/.test(message) ? "delivery" : null });
+        refresh();
       }
       return;
     }
@@ -325,6 +328,7 @@ export function UsCheckout({ stripeKey }: { stripeKey?: string }) {
       setPlacing("idle");
       const message = err instanceof Error ? err.message : "We couldn't start your payment. Try again.";
       setSubmitError({ message, fix: /sold out|no longer available/.test(message) ? "cart" : null });
+      refresh();
     }
   }
 
@@ -391,7 +395,8 @@ export function UsCheckout({ stripeKey }: { stripeKey?: string }) {
           </div>
         </details>
 
-        {dropped.length ? <Notice tone="warning" role="status" title="Some items can't be ordered">{dropped.map((l) => l.productName).join(", ")} {dropped.length === 1 ? "is" : "are"} out of stock and won&apos;t be included. <Link href="/cart" className="font-semibold underline">Update cart</Link></Notice> : null}
+        <CartUpdates updates={updates} onDismiss={dismissUpdates} />
+        {dropped.length && placing !== "idle" ? <Notice tone="warning" role="status" title="Some items can't be ordered">{dropped.map((l) => l.productName).join(", ")} {dropped.length === 1 ? "isn't" : "aren't"} available and won&apos;t be included.</Notice> : null}
         {check === "error" ? <Notice tone="warning" role="alert" title="We couldn't check current prices">Check your connection, then try again.</Notice> : null}
 
         <section data-checkout-step={step} aria-labelledby="step-title" className="rounded-xl border border-line bg-surface p-4 shadow-card md:p-6">
@@ -404,7 +409,7 @@ export function UsCheckout({ stripeKey }: { stripeKey?: string }) {
             <Notice tone="warning" role="alert" title={"Your order wasn't placed"} className="mb-4">
               {submitError.message} You haven&apos;t been charged.{" "}
               {submitError.fix === "payment" ? <button type="button" onClick={() => go("payment")} className="font-semibold underline">Change payment</button>
-                : submitError.fix === "cart" ? <Link href="/cart" className="font-semibold underline">Update cart</Link>
+                : submitError.fix === "cart" ? <span>We&apos;ve updated your cart: check the order summary, then place your order again.</span>
                 : submitError.fix === "delivery" ? <button type="button" onClick={() => go("delivery")} className="font-semibold underline">Edit address</button> : null}
             </Notice>
           ) : null}

@@ -19,7 +19,7 @@ export function StorefrontBottomNav() {
   // Checkout is a focused flow with its own sticky pay bar.
   if (path.startsWith("/checkout")) return null;
   return (
-    <nav aria-label="Shortcuts" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-safe shadow-[0_-4px_16px_rgb(8_45_85/0.06)] lg:hidden">
+    <nav aria-label="Shortcuts" className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-safe shadow-bar lg:hidden">
       <ul className="grid grid-cols-5">
         {tabs.map(({ href, label, Icon, match }) => {
           const active = match(path);

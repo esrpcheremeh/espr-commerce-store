@@ -84,7 +84,7 @@ function PriceRange({ facets }: { facets: ListingFacets }) {
     const clean = (v: string) => (/^\d{1,7}$/.test(v.trim()) ? v.trim() : null);
     set({ min: clean(min), max: clean(max) });
   };
-  const input = "h-10 w-full min-w-0 rounded-md border border-line bg-surface px-2.5 text-sm tabular-nums focus-visible:outline-2 focus-visible:outline-accent";
+  const input = "h-10 w-full min-w-0 rounded-md border border-line-strong bg-surface px-2.5 text-sm tabular-nums focus-visible:outline-2 focus-visible:outline-accent";
   return (
     <form onSubmit={submit} className="space-y-2" aria-label="Price range">
       <div className="flex items-center gap-2">

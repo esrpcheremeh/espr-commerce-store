@@ -2,7 +2,7 @@
 
 Every agent reads this file before starting work and updates it in the same commit/PR as the work (rules: AGENTS.md "Coordination and handover"). Dates are UTC. If this file disagrees with the repository, open PRs or the live systems, stop and record the mismatch under "Contradictions" instead of guessing.
 
-Last updated: 2026-12-14 by Claude Code (cloud session, branch `claude/constitution-followups`)
+Last updated: 2026-12-14 by Claude Code (cloud session, branch `claude/brand-tokens`)
 
 ## Active work (claims)
 One row per agent task. Claim scope here and push **before** starting. Do not work inside another agent's claimed scope. A claim not updated for 3 days is stale: flag it under "Contradictions" for the owner to release; never take it over silently.
@@ -60,6 +60,7 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 | Claude Code | `claude/guided-checkout` | Owner 2026-12-14: guided US checkout Cart → Delivery → Payment → Review and place order (`us-checkout.tsx`, shared `StepProgress`/`StepNav` with ChevronLeft/ChevronRight, also on back links); details kept per tab; step URLs with browser Back; compact summary per screen size; duplicate-submit guard; storefront wording (gallery caption "Image for illustration" with the Unsplash credit kept small, US cart shipping text, no Stripe test-card hint, real-card message without "demo"); US e2e build in CI (desktop, tablet, phone). Inventory: 29 active USD variants restocked 10 → 31 in production on owner instruction (29 `restock` movements, key `restock-target-31:<variant>`); no schema change | Merged on owner instruction ("Yes merge PR #53"), merge `e083f4d` | 2026-12-14 |
 | Claude Code | `claude/design-constitution` | Owner 2026-12-14: adopt `HUG_CHOICE_DESIGN_CONSTITUTION.md` (repository root) as the permanent design and experience constitution; mandatory reading via AGENTS.md, CLAUDE.md, README.md, SYSTEM_DOCTRINE.md, FOLDER_STRUCTURE.md, DESIGN_SYSTEM.md, UX_NAVIGATION_DOCTRINE.md, PRODUCT_REQUIREMENTS.md, AI_INTELLIGENCE.md and `docs/design/`; Annex A records the reconciliation with earlier decisions and 4 open items for the owner. Documentation only; no code changes | Merged on owner instruction ("merge 54"), merge `aa75f50` | 2026-12-14 |
 | Claude Code | `claude/constitution-followups` | Owner 2026-12-14 "All above let's do as per constitution": email in US checkout (migration `20261215090000` replaces `private.espr_us_address` to keep the email with the delivery address; tests T130–T134; applied to production 2026-12-14 on owner approval, verified: recorded in migration history, email stored lowercased, no grants, no new advisor findings); icon registry `src/components/ui/icons.ts`, older Lucide names replaced and blocked by ESLint; admin sidebar grouped by constitution modules; home-page links use ChevronRight | Merged on owner instruction ("merge 55") | 2026-12-14 |
+| Claude Code | `claude/brand-tokens` / [PR #56](https://github.com/esrpcheremeh/espr-commerce-store/pull/56) | Owner 2026-12-14 ("Yes, go ahead with the recommended options" after the read-only colour audit): the Hug Choice logo is the colour source of truth. Tokens measured from the logo (navy #011456, royal #013EAF, accent = logo red darkened 10% #D81412, complementary #0C7BEE) in `src/styles/globals.css` (Hug Choice default `@theme`, ESPR archived under `[data-brand="espr"]`) and `src/config/design-tokens.ts` (Stripe form, review email, manifest, error page) with a mirror and contrast test; shadow tokens; field borders `line-strong`, placeholders `muted`, WhatsApp white-on-green moved to `whatsapp-dark`; `bg-white` → `bg-surface`; ESLint blocks raw colours. Constitution revision 2 (section 2, Annex B) with follow-ups: vector logo, Card and Button migration. No database, deployment or brand-default change | awaiting owner review | 2026-12-14 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 
@@ -97,6 +98,8 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 - Applied or recorded migrations: never edit; fix forward.
 
 ## Recently completed
+
+- 2026-12-14: Brand colour tokens from the Hug Choice logo (`claude/brand-tokens`, awaiting owner review): constitution revision 2.
 
 - 2026-12-14: Migration `20261215090000_us_order_email` applied to production (owner-approved): US orders keep the customer's email with the delivery address.
 

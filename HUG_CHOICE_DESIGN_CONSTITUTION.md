@@ -1,6 +1,6 @@
 # Hug Choice LLC | Design & Experience Constitution
 
-**Status:** Adopted by the owner on 2026-12-14 as the permanent, binding design and experience standard (revision 1). Changes need explicit owner approval and a recorded revision (section 1).  
+**Status:** Adopted by the owner on 2026-12-14 as the permanent, binding design and experience standard (revision 1). Revision 2 (owner, 2026-12-14) makes the logo the source of truth for all colour (section 2, Annex B). Changes need explicit owner approval and a recorded revision (section 1).  
 **Scope:** Storefront, checkout, customer account, administration, AI, integrations and future applications  
 **Market:** United States; preserve the archived Ghana design separately  
 **Owner of implementation:** Engineering team
@@ -12,7 +12,19 @@ This constitution governs every new screen, component and workflow. MUST denotes
 ## 2. Brand and visual identity
 
 - Use the original approved HC logo, preserving proportions, lettering and red/blue artwork. Use genuine vector paths for SVG assets, not embedded raster images disguised as SVG. Use the approved monochrome logo in the navy footer only; preserve full-color branding elsewhere. Maintain favicon variants and accessible logo labels.
-- Use existing verified brand tokens. Proposed fallback palette pending repository reconciliation: navy #10264D, action red #CE1025, white #FFFFFF, neutral text #475569, border #E2E8F0. Semantic green, amber and red communicate success, warning and error; never rely on color alone. Validate contrast rather than assuming palette compliance.
+- **The official Hug Choice LLC logo is the source of truth for all colour (MUST, permanent; revision 2).** Brand colours are measured from the original logo files and held as central design tokens; every surface (storefront, checkout, account, administration, AI interfaces, emails, payment forms and all future features) uses those tokens and nothing else:
+
+  | Role | Token | Value | Source |
+  |---|---|---|---|
+  | Primary | `navy` | #011456 | Logo deep navy, exact |
+  | Secondary | `royal` | #013EAF | Logo royal blue, exact |
+  | Accent (actions, sale) | `accent` | #D81412 | Logo red #F01614 darkened 10% so white text passes 4.5:1 (5.21:1) |
+  | Complementary | `complementary` | #0C7BEE | Logo sky highlight; `complementary-700` #0A62BE for text on white |
+  | Logo reference | `brand-navy`, `brand-blue`, `brand-red`, `brand-sky` | as measured | Exact logo values, for brand artwork only |
+
+  Tints and shades (`navy-700`, `navy-50`, `accent-600`, `accent-700`, `accent-50`) are derived from these and recorded with them. Tokens live in `src/styles/globals.css` (`@theme`, used as Tailwind utilities) and are mirrored for emails, Stripe and metadata in `src/config/design-tokens.ts`; a unit test keeps the two identical and checks contrast, and ESLint rejects raw hex or `rgb()` colours in application code.
+- Neutral colours (`surface`, `canvas`, `ink`, `muted`, `line`, `line-strong`) and semantic colours (`success`, `warning`, `danger`, `star`) are used only where needed for readability, accessibility and system feedback. Field and control borders use `line-strong` (3:1 or better); `line` is for dividers. Semantic green, amber and red communicate success, warning and error; never rely on color alone. Validate contrast rather than assuming palette compliance.
+- Never introduce a brand colour outside the tokens, change a token, or redesign, recolour or redraw the original logo without explicit owner approval. Registered exceptions: WhatsApp's own colours (`whatsapp`, `whatsapp-dark`, `whatsapp-chat`) for WhatsApp entry points only, with white text or icons only on `whatsapp-dark`; category card tones (`card-tone-*`) for product photography backdrops; and the archived Ghana identity (`[data-brand="espr"]`, Ghana flag), kept out of the US store.
 - Preserve approved font family; use a consistent sans-serif fallback. Body 16px, secondary text 14px, captions 12–13px, page titles 28–36px desktop and 24–28px mobile. Use moderate weights, tabular numerals for prices and metrics, comfortable line height, and no unnecessary uppercase or decorative typography.
 - Use a 4px spacing scale (4, 8, 12, 16, 24, 32, 48). Typical card radius 12px, controls 8px; subtle shadows only where depth is meaningful. Use a consistent container and equal margins. Align edges, baselines, cards and actions. Meaningful breathing room is not wasted space.
 - No generic AI gradients, glassmorphism, excessive badges, gratuitous animations, decorative icons, oversized headings or repetitive cards. Premium studio gradients and realistic depth are appropriate for product imagery, not every interface surface.
@@ -143,7 +155,7 @@ The constitution text above is the owner's document, unchanged except for the St
 **Precedence.** Security, accessibility, applicable law and verified business rules first (section 1); then this constitution; then the more specific approved decisions in `DESIGN_SYSTEM.md`, `UX_NAVIGATION_DOCTRINE.md`, `PRODUCT_REQUIREMENTS.md`, `AI_INTELLIGENCE.md`, `docs/design/` and `docs/decisions/`, which apply as the approved implementation of this constitution. Where a specific document and this constitution disagree, the item is listed below and the owner decides; agents do not resolve it by guessing.
 
 **Already consistent (kept as approved):**
-- Brand tokens: the verified Hug Choice values in `docs/design/hugchoice/README.md` and `src/styles/globals.css` stay (navy `#0A1A4F`, royal `#0038A8`, red accent `#D7141A`, border `#DCE3EA`). The fallback palette in section 2 is not used, as section 2 allows.
+- Brand tokens: superseded by revision 2 (Annex B). The earlier approximations (navy `#0A1A4F`, royal `#0038A8`, red `#D7141A`) were replaced by values measured from the logo; border `#DCE3EA` stays as `line` for dividers.
 - Radius and spacing: tokens `--radius-md` 8px (controls) and `--radius-lg` 12px (cards); 4px spacing scale; breakpoints are Tailwind's 640/768/1024/1280/1536.
 - Product gallery: heart and discount badge only on the photo; no share, full-screen or zoom controls (owner 2026-12-11).
 - Header, mobile bottom navigation, navy footer with monochrome logo and the "Developed by Nicholas Kioko" WhatsApp credit (`DESIGN_SYSTEM.md`, layout standards).
@@ -156,3 +168,20 @@ The constitution text above is the owner's document, unchanged except for the St
 2. Icon registry: `src/components/ui/icons.ts` exports one icon per purpose (`IconBack`, `IconNext`, `IconCart`, …). Older Lucide names were replaced across the app, and ESLint blocks them and arrow icons.
 3. Admin sidebar: grouped in the section 9 module order (Overview, Catalogue, Inventory, Orders, Customers, Reports, Settings), showing only implemented modules; phones keep the bottom bar with More (`UX_NAVIGATION_DOCTRINE.md`).
 4. Home page "View All" and hero links use `ChevronRight`.
+
+## Annex B. Revision 2: the logo as the colour source of truth (owner, 2026-12-14)
+
+**Decision.** The owner asked that the official Hug Choice LLC logo be the primary source of truth for the whole design system, with centralised tokens for primary, secondary, accent and complementary colours, applied everywhere, neutral and semantic colours only where needed, and no arbitrary brand colours or logo redesign without approval. After a read-only audit the owner approved the recommended options: exact logo navy and blue, and the logo red darkened 10% for buttons (white text 5.21:1).
+
+**Measurement.** Median colour of each hue family across the three logo files in `public/brand/hugchoice/` (`hugchoice-logo.svg`, `hugchoice-logo-white.svg` and the app icon): navy #011456, royal blue #013EAF, red #F01614, sky highlight #0C7BEE (90th percentile of the blue family). The logo red is kept as `brand-red` for artwork; white text on it is 4.35:1, so actions use `accent`.
+
+**Applied in this revision.**
+- `src/styles/globals.css`: Hug Choice values are the default `@theme`; the archived ESPR palette moved to `[data-brand="espr"]`; new `complementary`, `line-strong`, WhatsApp and shadow tokens (`shadow-bar`, `shadow-cta`, `drop-shadow-photo`, `inset-shadow-shelf`, tinted with the logo navy).
+- `src/config/design-tokens.ts` mirrors the tokens for places CSS cannot reach: the Stripe payment form, the review request email, the PWA manifest, the browser theme colour and the last-resort error page.
+- Accessibility fixes: field borders `line-strong` (3.66:1, was 1.29:1); placeholders full `muted` (6.25:1, was 3.96:1); white text and icons on WhatsApp green moved to `whatsapp-dark` (7.67:1, was 1.98:1).
+- Arbitrary colours removed from components (`bg-white` became `bg-surface`, hard-coded greys and shadows became tokens); ESLint now blocks raw colours.
+
+**Tracked follow-ups (not done in this revision).**
+1. Vector logo: the logo SVG files wrap raster images; genuine vector paths (section 2) need the designer's original artwork. Until then the measured values above stand.
+2. Cards: about 40 hand-built card surfaces should move to the shared `Card` component as their screens are next touched.
+3. Buttons: about 11 hand-styled buttons should move to the shared `Button` variants as their screens are next touched.

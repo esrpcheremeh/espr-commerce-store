@@ -15,7 +15,7 @@ import { HERO_ART_US } from "../home-art";
 
 const heroWide = BRAND.id === "espr" ? heroDesktop : heroDesktopPlain;
 
-const cta = "inline-flex h-11 items-center gap-2 rounded-lg bg-accent px-5 text-base font-semibold text-white shadow-[0_6px_16px_-4px_rgb(0_0_0/0.35)] hover:bg-accent-600 md:h-[3.25rem] md:px-7 md:text-lg";
+const cta = "inline-flex h-11 items-center gap-2 rounded-lg bg-accent px-5 text-base font-semibold text-white shadow-cta hover:bg-accent-600 md:h-[3.25rem] md:px-7 md:text-lg";
 
 /**
  * Home banner: swipeable slides with dot controls (no auto-advance, so nothing moves on its own).
@@ -30,7 +30,7 @@ export function HeroCarousel({ showDeals }: { showDeals: boolean }) {
   const wide = MARKET.id === "us" ? HERO_ART_US : heroWide;
   const narrow = MARKET.id === "us" ? HERO_ART_US : heroMobile;
   const slides = [
-    <div key="main" className={cn("relative grid h-full grid-cols-[1.15fr_1fr] items-center overflow-hidden rounded-2xl bg-gradient-to-br from-[#f3f4f6] to-[#e6e9ee] md:block", premium ? "md:bg-[linear-gradient(115deg,var(--color-navy)_0%,var(--color-royal)_55%,var(--color-navy)_100%)]" : "md:bg-[linear-gradient(120deg,var(--color-royal)_0%,var(--color-navy)_100%)]")}>
+    <div key="main" className={cn("relative grid h-full grid-cols-[1.15fr_1fr] items-center overflow-hidden rounded-2xl bg-gradient-to-br from-canvas to-line/60 md:block", premium ? "md:bg-[linear-gradient(115deg,var(--color-navy)_0%,var(--color-royal)_55%,var(--color-navy)_100%)]" : "md:bg-[linear-gradient(120deg,var(--color-royal)_0%,var(--color-navy)_100%)]")}>
       <div className={cn("relative z-10 p-4 pr-0 sm:p-6 md:p-8 xl:px-10", premium ? "md:max-w-[58%] xl:max-w-[52%] xl:pt-9" : "md:max-w-[60%]")}>
         {h.eyebrow ? (
           <p className="mb-2 hidden items-center gap-3 text-sm font-medium tracking-wide text-white/95 uppercase md:flex xl:mb-3 xl:text-base">
@@ -102,7 +102,7 @@ export function HeroCarousel({ showDeals }: { showDeals: boolean }) {
       <div className="absolute inset-x-0 bottom-2 z-20 flex justify-end pr-3 md:bottom-3 md:justify-center md:pr-0">
         {slides.map((_, i) => (
           <button key={i} type="button" onClick={() => goTo(i)} aria-label={`Show slide ${i + 1}`} aria-current={i === index ? "true" : undefined} className="group inline-flex size-6 items-center justify-center">
-            <span className={cn("size-2 rounded-full transition-colors", i === index ? "bg-accent" : "bg-white ring-1 ring-navy/25 group-hover:bg-navy-50")} />
+            <span className={cn("size-2 rounded-full transition-colors", i === index ? "bg-accent" : "bg-surface ring-1 ring-navy/25 group-hover:bg-navy-50")} />
           </button>
         ))}
       </div>

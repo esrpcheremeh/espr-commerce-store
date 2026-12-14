@@ -5,24 +5,38 @@
 ## Identity
 ESPR Commerce Store. Approved concept: navy and orange shopping bag/cart with motion lines, favicon left of wordmark with breathing space, transparent background, tagline SHOP • ORDER • RECEIVE where appropriate. Preserve original geometry and typography of approved assets; do not redraw, stretch or add a blue tile behind the favicon. Obtain actual approved SVGs before final branding; no source assets are embedded here.
 
-## Brands (2026-12-07)
-Colour tokens are named by role (`navy`, `royal`, `accent`, neutrals), and each brand sets their values: `src/config/brand.ts` and `[data-brand]` in `src/styles/globals.css`. Components never use a brand name or a raw hex value.
-- **ESPR (Ghana):** archived design. Values are in the table below. The full identity is archived in `design-archive/ESPR-Ghana/`.
-- **Hug Choice LLC (USA):** the active brand in production (`NEXT_PUBLIC_BRAND=hugchoice`; brand guide owner-approved 2026-12-07). Colours, logo files and rules are in `docs/design/hugchoice/README.md`: deep navy `#0A1A4F`, royal blue `#0038A8`, red accent `#D7141A`.
+## Brands (2026-12-07; colour source of truth revised 2026-12-14)
+Colour tokens are named by role (`navy`, `royal`, `accent`, `complementary`, neutrals). **The Hug Choice LLC logo is the source of truth for every colour** (`HUG_CHOICE_DESIGN_CONSTITUTION.md` section 2 and Annex B). Values live in `src/styles/globals.css` (`@theme` holds Hug Choice; `[data-brand="espr"]` holds the archived ESPR overrides) and are mirrored for emails, Stripe and metadata in `src/config/design-tokens.ts`; `design-tokens.test.ts` keeps them identical and checks contrast. Components never use a brand name or a raw colour value; ESLint rejects hex and `rgb()` literals in `src/`.
+- **Hug Choice LLC (USA):** the active brand in production (`NEXT_PUBLIC_BRAND=hugchoice`). Full colour table with measurements in `docs/design/hugchoice/README.md`.
+- **ESPR (Ghana):** archived design, kept under `[data-brand="espr"]`. The full identity is archived in `design-archive/ESPR-Ghana/`.
 
-## ESPR tokens (role `accent` was named `orange` before 2026-12-07)
+## Hug Choice tokens (primary)
+| Token | Value | Usage |
+|---|---|---|
+| navy (primary) | #011456 | navigation, headings, primary text, footer (logo deep navy) |
+| royal (secondary) | #013EAF | banner gradient, section bars, footer sweep (logo royal blue) |
+| accent | #D81412 | primary actions, sale, highlights (logo red darkened 10%; white text 5.21:1) |
+| complementary | #0C7BEE | logo sky highlight; `complementary-700` #0A62BE for text on white |
+| surface | #FFFFFF | cards and pages |
+| canvas | #F6F8FA | page and admin background |
+| ink | #172536 | body text |
+| muted | #526274 | secondary text and placeholders |
+| line | #DCE3EA | dividers |
+| line-strong | #7B8794 | field and control borders (3.66:1) |
+| success / warning / danger | #167447 / #8A5300 / #B42318 | system feedback only |
+| star | #F5A400 | review stars |
+| whatsapp / whatsapp-dark / whatsapp-chat | #25D366 / #075E54 / #ECE5DD | WhatsApp entry points only; white text or icons only on `whatsapp-dark` |
+
+Shadows are tokens tinted with the logo navy: `shadow-card`, `shadow-raised`, `shadow-bar`, `shadow-cta`, `drop-shadow-photo`, `inset-shadow-shelf`.
+
+## ESPR tokens (archive; role `accent` was named `orange` before 2026-12-07)
 | Token | Value | Usage |
 |---|---|---|
 | navy | #082D55 | navigation, headings, primary text |
 | accent (orange) | #FF7900 | brand accents, primary action background (white text, owner decision) |
 | royal | #0B3A6B | banner gradient, footer sweep |
-| surface | #FFFFFF | cards and pages |
-| canvas | #F6F8FA | admin background |
-| ink | #172536 | body text |
-| muted | #526274 | secondary text |
-| border | #DCE3EA | dividers |
-| success | #167447 | verified success |
-| danger | #B42318 | errors |
+
+Neutral and semantic tokens are shared with Hug Choice.
 
 Use semantic CSS tokens, not scattered hex values. Proposed font: system sans-serif, with optional approved Inter. Base 16px storefront, 14–16px admin, headings 20–32px. Spacing scale 4,8,12,16,24,32,48px; radius 6–12px; restrained shadows. Meet WCAG 2.2 AA contrast, keyboard focus and accessible names. Never rely on color alone. Orange on white is not automatically accessible; test contrast.
 

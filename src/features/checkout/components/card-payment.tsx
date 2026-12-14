@@ -5,6 +5,10 @@ import type { Stripe as StripeJs } from "@stripe/stripe-js";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
 import { LoaderCircle, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BRAND } from "@/config/brand";
+import { colorsFor } from "@/config/design-tokens";
+
+const C = colorsFor(BRAND.id);
 
 const loaders = new Map<string, Promise<StripeJs | null>>();
 /** Stripe.js, loaded once per page from js.stripe.com (card details stay inside Stripe's frames). */
@@ -13,19 +17,19 @@ function stripeJs(key: string) {
   return loaders.get(key)!;
 }
 
-/** Store colours for Stripe's payment form (globals.css tokens: navy, red accent, line). */
+/** Store colours for Stripe's payment form, from the brand tokens (src/config/design-tokens.ts). */
 const APPEARANCE = {
   theme: "stripe" as const,
   variables: {
-    colorPrimary: "#082d55",
-    colorText: "#101828",
-    colorDanger: "#b42318",
-    colorBackground: "#ffffff",
+    colorPrimary: C.navy,
+    colorText: C.ink,
+    colorDanger: C.danger,
+    colorBackground: C.surface,
     borderRadius: "8px",
     fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif",
     spacingUnit: "4px",
   },
-  rules: { ".Input": { borderColor: "#dce3ea", boxShadow: "none" }, ".Input:focus": { borderColor: "#082d55" } },
+  rules: { ".Input": { borderColor: C.lineStrong, boxShadow: "none" }, ".Input:focus": { borderColor: C.navy } },
 };
 
 export type CardPaymentProps = {

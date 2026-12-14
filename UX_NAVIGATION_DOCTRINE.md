@@ -1,4 +1,7 @@
 # UX navigation doctrine
+
+> **Governed by `HUG_CHOICE_DESIGN_CONSTITUTION.md`** (owner-adopted 2026-12-14). Read it first. This document records the approved navigation and workflow details that implement it. Conflicts are listed in its Annex A for the owner to decide; never resolve them silently.
+
 Users come to complete tasks, not spend time in the app. Prioritize speed, clarity and continuity. Storefront: Home, categories/search, product detail, cart, checkout, confirmation, order tracking, account. Admin: Overview, Orders, Products, Inventory, Customers, Sales & Reports, Deliveries, Team, Settings, Logout. Hide unimplemented or unauthorized destinations. Use role-aware routing and server-side authorization; one login experience may route by verified role if approved.
 
 ## Surface hierarchy

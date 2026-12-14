@@ -1,7 +1,7 @@
 # ESPR Commerce Store — Engineering Constitution
 Version 1.2 | Proposed baseline | 2026-12-06
 
-This repository documentation governs the Ghana storefront, business administration and future AI capabilities. It is independent of coding agent and hosting vendor interfaces. Read AGENTS.md first, then SYSTEM_DOCTRINE.md and the domain documents relevant to the task. PRODUCT_REQUIREMENTS defines scope; DESIGN_SYSTEM and UX_NAVIGATION_DOCTRINE define presentation; DATABASE_ARCHITECTURE defines data contracts; DEPLOYMENT defines operational boundaries; AI_INTELLIGENCE defines future AI controls. CLAUDE.md is an adapter, not a competing constitution.
+This repository documentation governs the Ghana storefront, business administration and future AI capabilities. It is independent of coding agent and hosting vendor interfaces. Read AGENTS.md first, then SYSTEM_DOCTRINE.md, HUG_CHOICE_DESIGN_CONSTITUTION.md (the binding design and experience standard for every feature) and the domain documents relevant to the task. PRODUCT_REQUIREMENTS defines scope; HUG_CHOICE_DESIGN_CONSTITUTION sets the design and experience rules, and DESIGN_SYSTEM and UX_NAVIGATION_DOCTRINE record their approved implementation; DATABASE_ARCHITECTURE defines data contracts; DEPLOYMENT defines operational boundaries; AI_INTELLIGENCE defines future AI controls. CLAUDE.md is an adapter, not a competing constitution.
 
 ## Application (Phase 1)
 Next.js 16 + TypeScript + Tailwind CSS 4 + shadcn/ui-style components + Supabase (ADR 0002). Checks run in GitHub Actions (`app-ci.yml`); Vercel builds preview deployments for branches. Scripts: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run test:e2e`. Current status: `docs/handoffs/STATUS.md`.

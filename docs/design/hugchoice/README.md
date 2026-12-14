@@ -1,5 +1,7 @@
 # Hug Choice LLC — brand guide (owner-approved 2026-12-07; updated 2026-12-08)
 
+> Binding standard: `HUG_CHOICE_DESIGN_CONSTITUTION.md` (repository root, owner-adopted 2026-12-14). Brand rules here are its approved implementation.
+
 The owner's decision on 2026-12-07: the company is now **Hug Choice LLC**, registered in the USA and selling to the US market first. It may move to Ghana later; the ESPR Ghana identity is archived in `design-archive/ESPR-Ghana/`.
 
 ## Name

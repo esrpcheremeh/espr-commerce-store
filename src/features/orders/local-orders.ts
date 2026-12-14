@@ -31,6 +31,18 @@ export type LocalOrder = {
   totalPesewas: string;
   payment: { method: PaymentMethod; network?: MomoNetwork; account?: string; reference: string };
   cancelledAt?: string;
+  /** Orders stored online: status, timeline and payment as recorded in the database. */
+  db?: DbOrderState;
+};
+
+export type DbOrderState = {
+  status: OrderStatus;
+  trackingNumber?: string;
+  /** Customer-visible timeline, oldest first. */
+  events: { status: string; description: string; at: string }[];
+  provider: string;
+  paymentStatus: string;
+  refunded: boolean;
 };
 
 /** Minutes after placing when each step completes (fast clock for the simulation). */
@@ -86,12 +98,12 @@ export function createOrder(input: {
   };
 }
 
-export type Step = { key: "placed" | "paid" | "processing" | "shipped" | "delivered"; label: string; at: Date | null; done: boolean };
+export type Step = { key: string; label: string; at: Date | null; done: boolean; detail?: string };
 
 export type Progress = {
   status: OrderStatus;
   steps: Step[];
-  payment: "paid" | "due" | "refunded" | "not-charged";
+  payment: "paid" | "due" | "awaiting" | "refunded" | "not-charged";
   canCancel: boolean;
   /** Expected delivery window (dates) for display. */
   eta: [Date, Date];
@@ -133,6 +145,40 @@ export function orderProgress(order: LocalOrder, now = new Date()): Progress {
   const payment: Progress["payment"] =
     status === "cancelled" ? (prepaid ? "refunded" : "not-charged") : prepaid || status === "delivered" ? "paid" : "due";
   return { status, steps, payment, canCancel: status === "confirmed" || status === "processing", eta };
+}
+
+/** Shipment steps of an order stored online (private.espr_progress_orders writes the same descriptions). */
+const DB_STEPS = [
+  { key: "processing", status: "processing", prefix: "Being prepared", label: "Being prepared" },
+  { key: "shipped", status: "shipped", prefix: "Shipped", label: "Shipped" },
+  { key: "transit", status: "shipped", prefix: "In transit", label: "In transit" },
+  { key: "out", status: "shipped", prefix: "Out for delivery", label: "Out for delivery" },
+  { key: "delivered", status: "delivered", prefix: "Delivered", label: "Delivered" },
+] as const;
+
+/** Progress of an order stored online, from its recorded timeline (not a clock in the browser). */
+export function dbProgress(order: LocalOrder & { db: DbOrderState }): Progress {
+  const { db } = order;
+  const t0 = new Date(order.createdAt);
+  const { days } = quoteFor(order.location);
+  const find = (status: string, prefix: string) => db.events.find((e) => e.status === status && e.description.startsWith(prefix));
+  const confirmed = find("confirmed", "");
+  const card = order.payment.method !== "cod";
+  const steps: Step[] = [
+    { key: "placed", label: "Order placed", at: t0, done: true },
+    ...(card ? [{ key: "paid", label: confirmed ? `Paid by ${PAYMENT_LABEL[order.payment.method]}` : "Waiting for payment", at: confirmed ? new Date(confirmed.at) : null, done: !!confirmed }] : []),
+    ...DB_STEPS.map((s) => {
+      const e = find(s.status, s.prefix);
+      return { key: s.key, label: e ? e.description.replace(/\. Tracking number .*$/, "") : s.label, at: e ? new Date(e.at) : null, done: !!e,
+        ...(s.key === "shipped" && e && db.trackingNumber ? { detail: `Tracking number ${db.trackingNumber}` } : {}) };
+    }),
+  ];
+  const start = confirmed ? new Date(confirmed.at) : t0;
+  const eta: [Date, Date] = [addDays(start, days[0]), addDays(start, days[1])];
+  const payment: Progress["payment"] = db.refunded ? "refunded"
+    : db.paymentStatus === "succeeded" ? "paid"
+    : db.status === "cancelled" ? "not-charged" : card ? "awaiting" : "due";
+  return { status: db.status, steps, payment, canCancel: ["pending", "confirmed", "processing"].includes(db.status), eta };
 }
 
 /** Route key for an order: database id, or the order number for device-only orders. */

@@ -364,3 +364,12 @@ test("admin WhatsApp reminders list opens WhatsApp with a ready message", async 
   await expect(page).toHaveURL(/show=all/);
   await expect(page.getByText("Joined WhatsApp deals")).toBeVisible();
 });
+
+test("address suggestions: states, cities and ZIP codes from a few letters", async ({ request }) => {
+  const cities = await (await request.get("/api/address/suggest?q=pitt")).json();
+  expect(cities.suggestions[0]).toMatchObject({ kind: "city", city: "Pittsburgh", state: "PA" });
+  const zips = await (await request.get("/api/address/suggest?q=9021")).json();
+  expect(zips.suggestions.length).toBeGreaterThan(0);
+  expect(zips.suggestions.every((s: { kind: string; zip: string }) => s.kind === "zip" && s.zip.startsWith("9021"))).toBe(true);
+  expect((await (await request.get("/api/address/suggest?q=")).json()).suggestions).toEqual([]);
+});

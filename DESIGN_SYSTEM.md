@@ -121,3 +121,8 @@ Desktop sidebar: Overview, Orders, Products, Inventory, Customers, Sales & Repor
 
 ## Component states
 Every interactive component has loading, empty, error, disabled, success and focus states as applicable. Use consistent buttons, forms, tables, drawers, tabs, badges and pagination. Use skeletons only when layout is known. Confirm irreversible actions; inline validation explains recovery. Test 320, 375, 390, 430, 768, 1024 and 1440 CSS px widths, keyboard and touch. No horizontal page overflow. Approved logo variants and exact tokens remain pending asset verification.
+
+## Checkout: address suggestions and card payment (owner 2026-12-14)
+- **Address suggestions:** City and ZIP code fields are comboboxes (`PlaceCombobox`): from the first letter they list states ("Pennsylvania · state"), then cities ("Philadelphia, PA", larger cities first), and ZIP codes from the first digit ("19102 · Philadelphia, PA", the chosen city's first). Choosing fills city, state and ZIP; a city with many ZIP codes moves focus to ZIP. Keyboard: arrows, Enter, Escape. Typing freely always works.
+- **Card payment:** Stripe Payment Element inside step 3, styled with store tokens (navy primary, line borders, 8px radius). Summary button reads "Continue to payment", then the in-form button reads "Pay $X". Earlier steps are locked while paying, with "Change address or details" to go back. Test mode shows the 4242 test card hint.
+- **Tracking and receipt:** timeline steps come from the order's recorded events (placed, paid, prepared, shipped with tracking number, in transit, out for delivery, delivered); the receipt shows the legal seller name and "No. R-<order number>" once paid.

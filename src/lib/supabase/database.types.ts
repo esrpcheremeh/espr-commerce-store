@@ -1410,28 +1410,45 @@ export type Database = {
         Args: { p_order_id: string; p_refund_id: string; p_user_id: string }
         Returns: undefined
       }
+      espr_claim_review_request: {
+        Args: { p_order_id: string }
+        Returns: boolean
+      }
       espr_confirm_stripe_payment: {
         Args: { p_amount: number; p_currency: string; p_intent_id: string }
         Returns: string
       }
       espr_expire_unpaid_orders: {
         Args: { p_older_than: string }
-        Returns: { intent_id: string; order_id: string }[]
-      }
-      espr_place_stripe_order: {
-        Args: { p_address: Json; p_checkout_key: string; p_items: Json; p_test_mode: boolean; p_user_id: string }
-        Returns: { currency: string; intent_id: string; order_id: string; order_number: number; provider: string; status: string; total: number }[]
-      }
-      espr_record_stripe_refund: {
-        Args: { p_order_id: string; p_refund_id: string }
-        Returns: undefined
-      }
-      espr_claim_review_request: {
-        Args: { p_order_id: string }
-        Returns: boolean
+        Returns: {
+          intent_id: string
+          order_id: string
+        }[]
       }
       espr_opt_out_review_emails: {
         Args: { p_user_id: string }
+        Returns: undefined
+      }
+      espr_place_stripe_order: {
+        Args: {
+          p_address: Json
+          p_checkout_key: string
+          p_items: Json
+          p_test_mode: boolean
+          p_user_id: string
+        }
+        Returns: {
+          currency: string
+          intent_id: string
+          order_id: string
+          order_number: number
+          provider: string
+          status: string
+          total: number
+        }[]
+      }
+      espr_record_stripe_refund: {
+        Args: { p_order_id: string; p_refund_id: string }
         Returns: undefined
       }
       espr_release_review_request: {

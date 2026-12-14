@@ -14,7 +14,7 @@ import { formatAccraDate } from "@/lib/time/format";
 import { useHydrated } from "@/features/cart/use-cart";
 import { formatLocation } from "@/features/delivery/location";
 import { CUSTOMER_STATUS_LABEL } from "../status";
-import { dbProgress, orderKey, orderProgress, PAYMENT_LABEL, type DbOrderState, type LocalOrder } from "../local-orders";
+import { dbProgress, orderKey, orderProgress, PAYMENT_LABEL, type LocalOrder } from "../local-orders";
 import { SITE } from "@/config/site";
 import { formatPhone } from "@/lib/phone";
 import { LOCALE, TIME_ZONE } from "@/config/locale";
@@ -128,7 +128,7 @@ function OrderDetail({ number, isNew }: { number: string; isNew: boolean }) {
         </Notice>
       ) : isNew && p.status !== "cancelled" ? (
         <Notice tone="success" role="status" title={`Thank you, ${first}! Your order is confirmed.`}>
-          Order #{order.number}. {order.payment.method === "cod" ? `Pay ${formatMoney(order.totalPesewas)} when it arrives.` : `${formatMoney(order.totalPesewas)} paid by ${PAYMENT_LABEL[order.payment.method]}${testNote(order.db)}.`} Your receipt is below. Follow each step of the delivery here.
+          Order #{order.number}. {order.payment.method === "cod" ? `Pay ${formatMoney(order.totalPesewas)} when it arrives.` : `${formatMoney(order.totalPesewas)} paid by ${PAYMENT_LABEL[order.payment.method]}.`} Your receipt is below. Follow each step of the delivery here.
         </Notice>
       ) : null}
 
@@ -200,11 +200,6 @@ function progressOf(o: LocalOrder, now: Date) {
   return o.db ? dbProgress({ ...o, db: o.db }) : orderProgress(o, now);
 }
 
-function testNote(db: DbOrderState | undefined): string {
-  if (MARKET.id !== "us") return "";
-  return db?.provider === "stripe" ? "" : " (test mode: no money was taken)";
-}
-
 /**
  * A card order still waiting for payment: ask the store's server to check the payment with Stripe
  * (it confirms the order if Stripe says it was paid), then refresh. Stops after about two minutes.
@@ -254,7 +249,7 @@ function Receipt({ order, paymentState }: { order: LocalOrder; paymentState: Ret
         <div className="flex justify-between"><dt>{MARKET.id === "us" ? "Shipping" : "Delivery"}</dt><dd>{formatMoney(order.deliveryPesewas)}</dd></div>
         {order.taxPesewas ? <div className="flex justify-between"><dt>Sales tax</dt><dd>{formatMoney(order.taxPesewas)}</dd></div> : null}
         <div className="flex justify-between text-base font-bold"><dt>Total</dt><dd>{formatMoney(order.totalPesewas)}</dd></div>
-        <div className="flex justify-between border-t border-line pt-1.5"><dt>Payment</dt><dd className="text-right">{PAYMENT_LABEL[order.payment.method]}{stripe ? " via Stripe" : ""}{order.payment.network ? ` · ${order.payment.network}` : ""}{MARKET.id === "us" && order.db?.provider !== "stripe" ? " (test mode)" : ""}</dd></div>
+        <div className="flex justify-between border-t border-line pt-1.5"><dt>Payment</dt><dd className="text-right">{PAYMENT_LABEL[order.payment.method]}{stripe ? " via Stripe" : ""}{order.payment.network ? ` · ${order.payment.network}` : ""}</dd></div>
         <div className="flex justify-between"><dt>Status</dt><dd className="font-semibold">{paid}</dd></div>
         {order.payment.reference ? <div className="flex justify-between text-xs text-muted"><dt>Reference</dt><dd>{order.payment.reference}</dd></div> : null}
         <div className="flex justify-between text-xs text-muted"><dt>Placed</dt><dd>{formatAccraDate(order.createdAt, true)}</dd></div>

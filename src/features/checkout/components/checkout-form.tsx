@@ -407,7 +407,7 @@ export function CheckoutForm({ stripeKey }: { stripeKey?: string } = {}) {
               <button type="button" onClick={() => setStage("form")} className="mt-3 min-h-11 text-sm font-semibold text-navy underline">Change address or details</button>
             </div>
           ) : CARD ? (
-            <p className="mt-4 rounded-lg bg-canvas p-3 text-sm">Pay by card, Apple Pay, Google Pay or Link in the next step. Payments are processed securely by Stripe{stripeKey!.startsWith("pk_test_") ? " (test mode: no real money moves)" : ""}; we never see your card number.</p>
+            <p className="mt-4 rounded-lg bg-canvas p-3 text-sm">Pay by card, Apple Pay, Google Pay or Link in the next step. Payments are processed securely by Stripe; we never see your card number.</p>
           ) : method === "card" ? (
             US ? (
               <DemoCardFields value={demoCard} onChange={setDemoCard} errors={errors} />
@@ -448,7 +448,7 @@ export function CheckoutForm({ stripeKey }: { stripeKey?: string } = {}) {
             </>
           )}
         </dl>
-        <p className="mt-4 text-xs text-muted">{CARD ? <>Shipping and tax are calculated from your address. Your order is confirmed the moment Stripe confirms your payment, and you can track it to your door.</> : US && MARKET.databaseReady ? <>Test mode: your order is processed, shipped and tracked step by step, but no payment is taken.</> : MARKET.databaseReady ? <>We&apos;re opening soon. You won&apos;t be charged for this order, and you can follow it step by step.</> : <>We&apos;re opening soon. Shipping and sales tax are added before you pay.</>}</p>
+        <p className="mt-4 text-xs text-muted">{CARD ? <>Shipping and tax are calculated from your address. Your order is confirmed the moment Stripe confirms your payment, and you can track it to your door.</> : US && MARKET.databaseReady ? <>Shipping and tax are calculated from your address. You can track your order step by step to your door.</> : MARKET.databaseReady ? <>We&apos;re opening soon. You won&apos;t be charged for this order, and you can follow it step by step.</> : <>We&apos;re opening soon. Shipping and sales tax are added before you pay.</>}</p>
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-raised lg:static lg:mt-4 lg:border-0 lg:p-0 lg:shadow-none">
           {stage === "card" ? (
             <Button type="button" size="lg" className="w-full" onClick={() => document.getElementById("step-3")?.scrollIntoView({ behavior: "smooth", block: "start" })}>

@@ -152,7 +152,7 @@ The constitution text above is the owner's document, unchanged except for the St
 - Archived Ghana design stays separate in `design-archive/ESPR-Ghana/`.
 
 **Open items, resolved (owner 2026-12-14: "All above let's do as per constitution"; branch `claude/constitution-followups`):**
-1. Email in US checkout: asked on the Delivery step after the name (filled in for signed-in customers), shown on Review, kept with the order's delivery address (migration `20261215090000`, applied only on owner approval).
+1. Email in US checkout: asked on the Delivery step after the name (filled in for signed-in customers), shown on Review, kept with the order's delivery address (migration `20261215090000`, applied 2026-12-14 on owner approval).
 2. Icon registry: `src/components/ui/icons.ts` exports one icon per purpose (`IconBack`, `IconNext`, `IconCart`, …). Older Lucide names were replaced across the app, and ESLint blocks them and arrow icons.
 3. Admin sidebar: grouped in the section 9 module order (Overview, Catalogue, Inventory, Orders, Customers, Reports, Settings), showing only implemented modules; phones keep the bottom bar with More (`UX_NAVIGATION_DOCTRINE.md`).
 4. Home page "View All" and hero links use `ChevronRight`.

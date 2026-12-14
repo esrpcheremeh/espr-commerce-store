@@ -59,7 +59,7 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 | Claude Code | `claude/remove-test-mode-labels` | Owner 2026-12-14: "remove the other test mode labels too". Removed from the checkout summary, the card step, the order confirmation, the receipt and the Stripe test-card hint (the 4242 card and Copy button stay there, since Stripe's form cannot be pre-filled). Kept: the test-card-only check on the demo card (error shown only if a real number is typed) and the admin Settings Stripe key status | Merged on owner instruction ("Merge PR #52"), PR #52 | 2026-12-14 |
 | Claude Code | `claude/guided-checkout` | Owner 2026-12-14: guided US checkout Cart → Delivery → Payment → Review and place order (`us-checkout.tsx`, shared `StepProgress`/`StepNav` with ChevronLeft/ChevronRight, also on back links); details kept per tab; step URLs with browser Back; compact summary per screen size; duplicate-submit guard; storefront wording (gallery caption "Image for illustration" with the Unsplash credit kept small, US cart shipping text, no Stripe test-card hint, real-card message without "demo"); US e2e build in CI (desktop, tablet, phone). Inventory: 29 active USD variants restocked 10 → 31 in production on owner instruction (29 `restock` movements, key `restock-target-31:<variant>`); no schema change | Merged on owner instruction ("Yes merge PR #53"), merge `e083f4d` | 2026-12-14 |
 | Claude Code | `claude/design-constitution` | Owner 2026-12-14: adopt `HUG_CHOICE_DESIGN_CONSTITUTION.md` (repository root) as the permanent design and experience constitution; mandatory reading via AGENTS.md, CLAUDE.md, README.md, SYSTEM_DOCTRINE.md, FOLDER_STRUCTURE.md, DESIGN_SYSTEM.md, UX_NAVIGATION_DOCTRINE.md, PRODUCT_REQUIREMENTS.md, AI_INTELLIGENCE.md and `docs/design/`; Annex A records the reconciliation with earlier decisions and 4 open items for the owner. Documentation only; no code changes | Merged on owner instruction ("merge 54"), merge `aa75f50` | 2026-12-14 |
-| Claude Code | `claude/constitution-followups` | Owner 2026-12-14 "All above let's do as per constitution": email in US checkout (migration `20261215090000` replaces `private.espr_us_address` to keep the email with the delivery address; tests T130–T134; **not applied, awaiting owner approval**); icon registry `src/components/ui/icons.ts`, older Lucide names replaced and blocked by ESLint; admin sidebar grouped by constitution modules; home-page links use ChevronRight | Awaiting owner review; migration awaiting approval | 2026-12-14 |
+| Claude Code | `claude/constitution-followups` | Owner 2026-12-14 "All above let's do as per constitution": email in US checkout (migration `20261215090000` replaces `private.espr_us_address` to keep the email with the delivery address; tests T130–T134; applied to production 2026-12-14 on owner approval, verified: recorded in migration history, email stored lowercased, no grants, no new advisor findings); icon registry `src/components/ui/icons.ts`, older Lucide names replaced and blocked by ESLint; admin sidebar grouped by constitution modules; home-page links use ChevronRight | Merged on owner instruction ("merge 55") | 2026-12-14 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 
@@ -76,7 +76,6 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 | Implementation plan | ADR 0001 accepted in part; ADR 0002 application foundation | `docs/decisions/0001-database-reconciliation-plan.md` |
 
 ## Waiting on the owner
-0. Approve applying migration `20261215090000_us_order_email` (US checkout email kept with the order address) before branch `claude/constitution-followups` is merged.
 1. Done 2026-12-06: owner approved merging PR #5 and the first production release.
 2. Done 2026-12-06: approved logo and favicon SVGs supplied and in use (`docs/design/brand-assets.md`).
 3. Done 2026-12-06: Supabase Auth Site URL `https://esprstore.vercel.app`, redirect allow-list (production + `*-esrp.vercel.app` previews). Turnstile CAPTCHA deferred by the owner ("later"); it needs a Cloudflare site key/secret from the owner's Cloudflare account.
@@ -98,6 +97,8 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 - Applied or recorded migrations: never edit; fix forward.
 
 ## Recently completed
+
+- 2026-12-14: Migration `20261215090000_us_order_email` applied to production (owner-approved): US orders keep the customer's email with the delivery address.
 
 - 2026-12-14: Production stock set to 31 units for each of the 29 active US variants (was 10), owner instruction; recorded as 29 `inventory_movements` of type `restock` (+21), verified min = max = 31.
 

@@ -65,7 +65,7 @@ export function ProductGallery({ photos, name, slug, badge, categorySlug }: { ph
           className={cn("relative touch-pan-y", fullFrame ? "aspect-[4/3]" : "aspect-square", "overflow-hidden rounded-lg transition-transform duration-300 ease-out will-change-transform", categoryTone(categorySlug ?? "", 0))}
         >
           {photo ? (
-            <ProductPhotoImg key={photo.src} src={photo.src} alt={photo.alt} loading="eager" fetchPriority="high" className={cn("size-full animate-[photo-in_220ms_ease-out]", fullFrame ? "object-cover" : "object-contain p-[6%] drop-shadow-[0_10px_12px_rgb(8_45_85/0.28)]")} />
+            <ProductPhotoImg key={photo.src} src={photo.src} alt={photo.alt} loading="eager" fetchPriority="high" className={cn("size-full animate-[photo-in_220ms_ease-out]", fullFrame ? "object-cover" : "object-contain p-[6%] drop-shadow-photo")} />
           ) : (
             <div className="flex size-full items-center justify-center" role="img" aria-label={name}>
               <Package aria-hidden className="size-1/5 text-white drop-shadow-sm" strokeWidth={1.5} />

@@ -10,8 +10,8 @@ export function ContactOptions({ className }: { className?: string }) {
     <div className={className}>
       <ul className="grid gap-3 sm:grid-cols-3">
         <li>
-          <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className={cn(card, "border-[#25D366]/40")}>
-            <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white"><WhatsAppIcon className="size-6" /></span>
+          <a href={whatsappUrl()} target="_blank" rel="noopener noreferrer" className={cn(card, "border-whatsapp/40")}>
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-whatsapp-dark text-white"><WhatsAppIcon className="size-6" /></span>
             <span className="min-w-0"><span className="block font-semibold text-navy">Chat on WhatsApp</span><span className="block text-sm text-muted">Fastest reply</span></span>
           </a>
         </li>

@@ -26,15 +26,15 @@ export function ProductCard({ product, priority, className, quickView }: { produ
   const multiPrice = new Set(product.variants.map((v) => v.pricePesewas)).size > 1;
   const href = `/products/${product.slug}`;
   return (
-    <article className={cn("group relative flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-white shadow-card transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:shadow-raised motion-reduce:transition-none motion-reduce:hover:translate-y-0", className)}>
-      <div className={cn("relative aspect-[4/3] overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:shadow-[inset_0_-10px_14px_-12px_rgb(8_45_85/0.18)]", categoryTone(product.categorySlug ?? "", 0))}>
+    <article className={cn("group relative flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-card transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:shadow-raised motion-reduce:transition-none motion-reduce:hover:translate-y-0", className)}>
+      <div className={cn("relative aspect-[4/3] overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:inset-shadow-shelf", categoryTone(product.categorySlug ?? "", 0))}>
         <Link href={href} tabIndex={-1} aria-hidden className="absolute inset-0 block">
           {product.imageUrl ? (
             <ProductPhotoImg
               src={product.imageUrl}
               alt=""
               loading={priority ? "eager" : "lazy"}
-              className={cn("size-full transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100", isFullFrame(product.imageUrl) ? "object-cover" : "object-contain p-[7%] drop-shadow-[0_10px_12px_rgb(8_45_85/0.28)]")}
+              className={cn("size-full transition-transform duration-500 ease-out group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100", isFullFrame(product.imageUrl) ? "object-cover" : "object-contain p-[7%] drop-shadow-photo")}
             />
           ) : (
             <span className="flex size-full items-center justify-center"><CategoryIcon slug={product.categorySlug ?? ""} className="size-1/4 text-white drop-shadow-sm" /></span>
@@ -45,8 +45,8 @@ export function ProductCard({ product, priority, className, quickView }: { produ
         ) : product.isNew ? (
           <span className="absolute top-2.5 left-2.5 rounded-md bg-accent px-2 py-0.5 text-xs font-bold text-white shadow-card">New</span>
         ) : null}
-        <SaveButton slug={product.slug} name={product.name} className="absolute top-2 right-2 bg-white shadow-card md:top-2.5 md:right-2.5" />
-        {quickView ? <QuickViewButton product={product} className="absolute top-14 right-2 bg-white shadow-card md:right-2.5" /> : null}
+        <SaveButton slug={product.slug} name={product.name} className="absolute top-2 right-2 bg-surface shadow-card md:top-2.5 md:right-2.5" />
+        {quickView ? <QuickViewButton product={product} className="absolute top-14 right-2 bg-surface shadow-card md:right-2.5" /> : null}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-3 md:gap-2 md:p-4">
         <h3 className="line-clamp-2 min-h-10 text-sm leading-5 font-bold text-navy md:min-h-11 md:text-base md:leading-[1.375rem]">
@@ -83,17 +83,17 @@ export function ProductRow({ product, priority }: { product: CatalogProduct; pri
   const multiPrice = new Set(product.variants.map((v) => v.pricePesewas)).size > 1;
   const href = `/products/${product.slug}`;
   return (
-    <article className="group relative flex min-w-0 overflow-hidden rounded-xl border border-line bg-white shadow-card transition-shadow duration-300 hover:shadow-raised">
+    <article className="group relative flex min-w-0 overflow-hidden rounded-xl border border-line bg-surface shadow-card transition-shadow duration-300 hover:shadow-raised">
       <div className={cn("relative w-32 shrink-0 self-stretch overflow-hidden sm:w-52 md:w-60", categoryTone(product.categorySlug ?? "", 0))}>
         <Link href={href} tabIndex={-1} aria-hidden className="absolute inset-0 block">
           {product.imageUrl ? (
-            <ProductPhotoImg src={product.imageUrl} alt="" loading={priority ? "eager" : "lazy"} className={cn("size-full", isFullFrame(product.imageUrl) ? "object-cover" : "object-contain p-[8%] drop-shadow-[0_10px_12px_rgb(8_45_85/0.28)]")} />
+            <ProductPhotoImg src={product.imageUrl} alt="" loading={priority ? "eager" : "lazy"} className={cn("size-full", isFullFrame(product.imageUrl) ? "object-cover" : "object-contain p-[8%] drop-shadow-photo")} />
           ) : (
             <span className="flex size-full items-center justify-center"><CategoryIcon slug={product.categorySlug ?? ""} className="size-1/3 text-white drop-shadow-sm" /></span>
           )}
         </Link>
         {discountPercent ? <DiscountBadge percent={discountPercent} className="absolute top-2 left-2" /> : product.isNew ? <span className="absolute top-2 left-2 rounded-md bg-accent px-2 py-0.5 text-xs font-bold text-white shadow-card">New</span> : null}
-        <SaveButton slug={product.slug} name={product.name} className="absolute right-2 bottom-2 bg-white shadow-card sm:top-2 sm:bottom-auto" />
+        <SaveButton slug={product.slug} name={product.name} className="absolute right-2 bottom-2 bg-surface shadow-card sm:top-2 sm:bottom-auto" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5 p-3 sm:flex-row sm:gap-5 sm:p-4 md:p-5">
         <div className="min-w-0 flex-1 space-y-1.5">

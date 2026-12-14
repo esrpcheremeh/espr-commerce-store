@@ -40,23 +40,29 @@ What we found:
 
 ## Colours
 
-Sampled from the logo. Every pairing meets WCAG 2.2 AA.
+**The logo is the source of truth (constitution section 2, revision 2, owner 2026-12-14).** Values were measured from the logo files in `public/brand/hugchoice/` (median of each hue family across the full-colour logo, the white logo and the app icon). They replace the earlier approximations (`#0A1A4F`, `#0038A8`, `#D7141A`). Every pairing below meets WCAG 2.2 AA.
 
-| Token | Hex | Role | Contrast |
-|---|---|---|---|
-| `navy` | `#0A1A4F` | Headings, navigation, footer, dark panels (deep navy from the ribbon shading) | 16.5:1 on white |
-| `navy-700` | `#13277A` | Hover on dark buttons | 13.1:1 |
-| `navy-50` | `#E8EDF9` | Light tint for selected states and panels | navy text on it: 14.1:1 |
-| `royal` | `#0038A8` | Royal blue from the "H" and the ribbon. Used for the banner gradient and the footer sweep | 9.9:1 |
-| `accent` | `#D7141A` | Red from the "C". Used for main buttons, badges and highlights | white text on it: 5.2:1 |
-| `accent-600` | `#B81016` | Hover on red buttons | 6.7:1 |
-| `accent-700` | `#A50E13` | Red text on white (links like "View All") | 7.9:1 |
-| `accent-50` | `#FDECEC` | Light red tint | |
+| Token | Hex | Role | Derivation | Contrast |
+|---|---|---|---|---|
+| `brand-navy` | `#011456` | Logo reference | Measured | |
+| `brand-blue` | `#013EAF` | Logo reference | Measured | |
+| `brand-red` | `#F01614` | Logo reference (artwork only) | Measured | white text 4.35:1, so not for buttons |
+| `brand-sky` | `#0C7BEE` | Logo reference | Measured (90th percentile of the blue family) | |
+| `navy` (primary) | `#011456` | Headings, navigation, footer, dark panels | = brand-navy | 17.0:1 on white |
+| `navy-700` | `#012375` | Hover on dark buttons | navy, lighter | |
+| `navy-50` | `#EBF0F9` | Selected states, light panels | navy tint | |
+| `royal` (secondary) | `#013EAF` | Banner gradient, section bars, footer sweep | = brand-blue | 9.1:1 |
+| `accent` | `#D81412` | Main buttons, badges, highlights | brand-red darkened 10% | white text 5.21:1 |
+| `accent-600` | `#B9110F` | Hover on red buttons | accent, darker | 6.67:1 |
+| `accent-700` | `#A80F0E` | Red text on white | accent, darker | 7.67:1 |
+| `accent-50` | `#FEECEC` | Light red tint | accent tint | |
+| `complementary` | `#0C7BEE` | Complementary highlight (large areas, icons) | = brand-sky | |
+| `complementary-700` | `#0A62BE` | Complementary as text on white | brand-sky, darker | 5.99:1 |
 
-Neutral colours (canvas, ink, muted, line, success, danger and warning) are the same as before. Type stays the system sans-serif stack.
+Neutral and semantic colours (surface, canvas, ink, muted, line, line-strong, success, warning, danger, star) are used only for readability, accessibility and feedback; see `DESIGN_SYSTEM.md`. Type stays the system sans-serif stack.
 
 ## Usage
 - The header shows the full-colour logo on white. The footer and dark panels show the white monochrome logo.
 - Never stretch the logo, add effects or place it on a busy photo.
 - Red is for actions (Add to Cart, Buy Now, Search) and small highlights. Navy is for structure and text. Royal blue is for large decorative areas such as the banner gradient and footer sweep.
-- Code uses colour roles (`navy`, `royal`, `accent`), not brand names. The active brand sets the values (`src/config/brand.ts` and `[data-brand]` in `src/styles/globals.css`).
+- Code uses colour roles (`navy`, `royal`, `accent`, `complementary`), not brand names or raw values. Tokens: `src/styles/globals.css` (Tailwind utilities) and `src/config/design-tokens.ts` (emails, Stripe, metadata). New colours or changes need owner approval; the logo is never recoloured or redrawn.

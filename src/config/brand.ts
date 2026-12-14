@@ -1,10 +1,13 @@
+import { ESPR_COLORS, HUGCHOICE_COLORS } from "./design-tokens";
+
 /**
  * Brand identity: name, logo, icons and colour theme. Independent of the market (country,
  * currency, delivery, payments: src/config/market.ts) and of the commerce engine.
  *
  * The active brand is chosen at build time with NEXT_PUBLIC_BRAND ("espr" by default), so a new
  * identity can be previewed on a branch without touching production. Colours live in
- * src/styles/globals.css under [data-brand="<id>"]; logo files under public/brand/.
+ * src/styles/globals.css (Hug Choice in @theme, ESPR under [data-brand="espr"]), mirrored in
+ * ./design-tokens.ts; logo files under public/brand/.
  */
 export type BrandId = "espr" | "hugchoice";
 
@@ -38,7 +41,7 @@ export const BRANDS: Record<BrandId, Brand> = {
       favicon: "/brand/espr-favicon.svg", faviconType: "image/svg+xml", apple: "/brand/espr-apple-icon.png",
       pwa192: "/brand/icon-192.png", pwa512: "/brand/icon-512.png", maskable512: "/brand/icon-maskable-512.png",
     },
-    themeColor: "#082d55",
+    themeColor: ESPR_COLORS.navy,
   },
   hugchoice: {
     id: "hugchoice",
@@ -53,7 +56,7 @@ export const BRANDS: Record<BrandId, Brand> = {
       favicon: "/brand/hugchoice/hugchoice-favicon.ico", faviconType: "image/x-icon", apple: "/brand/hugchoice/hugchoice-apple-icon.png",
       pwa192: "/brand/hugchoice/hugchoice-icon-192.png", pwa512: "/brand/hugchoice/hugchoice-icon-512.png", maskable512: "/brand/hugchoice/hugchoice-icon-maskable-512.png",
     },
-    themeColor: "#0a1a4f",
+    themeColor: HUGCHOICE_COLORS.navy,
   },
 };
 

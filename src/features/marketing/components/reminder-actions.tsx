@@ -15,7 +15,7 @@ export function ReminderActions({ id, sendUrl, sample }: { id: string; sendUrl: 
   });
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Button asChild size="sm" className="bg-[#1DA851] hover:bg-[#168a42]">
+      <Button asChild size="sm" className="bg-whatsapp-dark hover:bg-whatsapp-dark/90">
         <a href={sendUrl} target="_blank" rel="noopener noreferrer"><WhatsAppIcon className="size-4" />Send on WhatsApp</a>
       </Button>
       <Button size="sm" variant="outline" disabled={pending || sample} onClick={() => run("sent")}>

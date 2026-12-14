@@ -37,7 +37,7 @@ export function DealsSignup() {
     <section aria-labelledby="deals-signup" className="border-t border-line bg-success-50">
       <div className="container-page flex flex-col gap-4 py-6 md:flex-row md:items-center md:justify-between">
         <div className="flex items-start gap-3">
-          <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-[#25D366] text-white"><WhatsAppIcon className="size-6" /></span>
+          <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-whatsapp-dark text-white"><WhatsAppIcon className="size-6" /></span>
           <div>
             <h2 id="deals-signup" className="text-lg font-bold">Get deals on WhatsApp</h2>
             <p className="text-sm text-muted">New offers and price drops, sent to your WhatsApp. No spam. Reply STOP any time.</p>

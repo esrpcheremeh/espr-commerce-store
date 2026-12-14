@@ -10,20 +10,24 @@ import { MARKET } from "@/config/market";
 import { US_SHIPPING } from "@/config/us-policies";
 import { formatMoney, lineTotal } from "@/lib/money/format";
 import { MAX_LINE_QUANTITY } from "../cart-model";
+import { CartUpdates } from "./cart-updates";
 import { useCartCheck } from "../use-cart-check";
 import { WasPrice } from "@/features/catalog/components/price";
 
 export function CartView() {
-  const { hydrated, setQuantity, remove, state, check, lines, payable, subtotal, savings, changed } = useCartCheck();
+  const { hydrated, setQuantity, remove, state, check, lines, payable, subtotal, savings, updates, dismissUpdates } = useCartCheck();
 
   if (!hydrated) {
     return <div aria-busy className="space-y-3"><Skeleton className="h-24 w-full" /><Skeleton className="h-24 w-full" /></div>;
   }
   if (state.lines.length === 0) {
     return (
-      <EmptyState icon={ShoppingBag} title="Your cart is empty" action={<Button asChild><Link href="/products">Start shopping</Link></Button>}>
-        Add products to your cart and they will be saved on this device.
-      </EmptyState>
+      <div className="space-y-4">
+        <CartUpdates updates={updates} onDismiss={dismissUpdates} />
+        <EmptyState icon={ShoppingBag} title="Your cart is empty" action={<Button asChild><Link href="/products">Start shopping</Link></Button>}>
+          Add products to your cart and they will be saved on this device.
+        </EmptyState>
+      </div>
     );
   }
 
@@ -36,9 +40,7 @@ export function CartView() {
         {check === "error" ? (
           <Notice tone="warning" role="alert" title="We couldn't check current prices" className="mb-4">Prices and stock are shown as saved. Check your connection; we will recheck before you pay.</Notice>
         ) : null}
-        {check === "ok" && changed ? (
-          <Notice tone="warning" role="status" title="Some items changed since you added them" className="mb-4">Prices are updated to today&apos;s price. Unavailable items are not included in the total.</Notice>
-        ) : null}
+        <CartUpdates updates={updates} onDismiss={dismissUpdates} className="mb-4" />
         <ul className="divide-y divide-line rounded-lg border border-line">
           {lines.map((l) => (
             <li key={l.variantId} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center">
@@ -48,9 +50,6 @@ export function CartView() {
                   {l.variantName} · <span className="font-semibold text-navy">{formatMoney(l.pricePesewas)}</span> each
                   {" "}<WasPrice pesewas={l.pricePesewas} compareAtPesewas={l.compareAtPesewas} className="text-xs" />
                 </p>
-                {l.status === "price-changed" && l.previousPricePesewas ? <p className="text-xs font-medium text-warning">Price changed from {formatMoney(l.previousPricePesewas)}</p> : null}
-                {l.status === "out-of-stock" ? <p className="text-xs font-medium text-danger">Out of stock: not included in the total</p> : null}
-                {l.status === "unavailable" ? <p className="text-xs font-medium text-danger">No longer available: please remove</p> : null}
               </div>
               <div className="flex items-center justify-between gap-4 sm:justify-end">
                 <div className="inline-flex items-center rounded-md border border-line" role="group" aria-label={`Quantity for ${l.productName}`}>

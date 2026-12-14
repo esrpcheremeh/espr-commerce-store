@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { checkoutInput, CheckoutError, startStripeCheckout, stripeCheckout } from "@/features/checkout/server/stripe-checkout";
+import { catalogChanged } from "@/features/catalog/server/cache";
 import { routeUser } from "@/features/checkout/server/route-user";
 
 export const dynamic = "force-dynamic";
@@ -14,7 +15,9 @@ export async function POST(request: NextRequest) {
   const parsed = checkoutInput.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return json({ error: "Please check your delivery address and phone number." }, 400);
   try {
-    return json(await startStripeCheckout(ctx, who.userId, parsed.data));
+    const started = await startStripeCheckout(ctx, who.userId, parsed.data);
+    catalogChanged(); // the order now holds stock
+    return json(started);
   } catch (e) {
     return json({ error: e instanceof CheckoutError ? e.message : "We couldn't start your payment. Try again." }, e instanceof CheckoutError ? 409 : 502);
   }

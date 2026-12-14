@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { cn } from "@/lib/cn";
 import { formatMoney, lineTotal } from "@/lib/money/format";
 import { useCartCheck } from "@/features/cart/use-cart-check";
+import { CartUpdates } from "@/features/cart/components/cart-updates";
 import { LocationSearch } from "@/features/delivery/components/location-search";
 import { deliveryPoint, formatLocation, normaliseDigitalAddress, quoteFor } from "@/features/delivery/location";
 import { useDeliveryLocation } from "@/features/delivery/use-delivery-location";
@@ -71,10 +72,12 @@ export function CheckoutForm({ stripeKey }: { stripeKey?: string } = {}) {
   /** US card payments through Stripe once the owner has added the keys; otherwise the test-mode simulation. */
   const CARD = US && !!stripeKey;
   const router = useRouter();
-  const { hydrated, check, payable, lines, savings, clear } = useCartCheck();
+  const [stage, setStage] = useState<Stage>("form");
+  // Live cart checks pause while an order is being placed, so the cart is not changed under it.
+  const { hydrated, check, payable, lines, savings, clear, updates, dismissUpdates } = useCartCheck({ live: stage === "form" });
   const { location, chosen, setLocation } = useDeliveryLocation();
   const { add } = useLocalOrders();
-  const { orders, ready: ordersReady } = useOrders(600_000);
+  const { orders, ready: ordersReady } = useOrders({ live: false });
   const last = orders[0];
 
   const [editingPlace, setEditingPlace] = useState(false);
@@ -89,7 +92,6 @@ export function CheckoutForm({ stripeKey }: { stripeKey?: string } = {}) {
   const [otherMomo, setOtherMomo] = useState(false);
   const [momo, setMomo] = useState("");
   const [errors, setErrors] = useState<Errors>({});
-  const [stage, setStage] = useState<Stage>("form");
   const [payStep, setPayStep] = useState(0);
   const [card, setCard] = useState<CardSession | null>(null);
   /** Demo card (test mode without Stripe): filled with the 4242 test card, editable; only test cards pass. */
@@ -296,7 +298,8 @@ export function CheckoutForm({ stripeKey }: { stripeKey?: string } = {}) {
         {notOpen ? <Notice tone="info" role="status" title="Online ordering opens soon">Thanks for your interest. We&apos;re not taking orders on the website yet, and nothing has been charged.</Notice> : null}
         {submitError ? <Notice tone="warning" role="alert" title={"Your order wasn't placed"}>{submitError} You haven&apos;t been charged.</Notice> : null}
         {check === "error" ? <Notice tone="warning" role="alert" title="We couldn't check current prices">Check your connection, then try again.</Notice> : null}
-        {dropped.length ? <Notice tone="warning" role="status" title="Some items can't be ordered">{dropped.map((l) => l.productName).join(", ")}: out of stock or unavailable, not included.</Notice> : null}
+        <CartUpdates updates={updates} onDismiss={dismissUpdates} />
+        {dropped.length && stage !== "form" ? <Notice tone="warning" role="status" title="Some items can't be ordered">{dropped.map((l) => l.productName).join(", ")}: out of stock or unavailable, not included.</Notice> : null}
 
         <fieldset disabled={stage === "card" || stage === "starting"} className="min-w-0 space-y-4 disabled:opacity-70">
         {US ? (

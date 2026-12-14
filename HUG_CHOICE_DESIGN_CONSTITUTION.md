@@ -1,6 +1,6 @@
 # Hug Choice LLC | Design & Experience Constitution
 
-**Status:** Adopted by the owner on 2026-12-14 as the permanent, binding design and experience standard (revision 1). Revision 2 (owner, 2026-12-14) makes the logo the source of truth for all colour (section 2, Annex B). Changes need explicit owner approval and a recorded revision (section 1).  
+**Status:** Adopted by the owner on 2026-12-14 as the permanent, binding design and experience standard (revision 1). Revision 2 (owner, 2026-12-14) makes the logo the source of truth for all colour (section 2, Annex B). Revision 3 (owner, 2026-12-14) adds the Instant Updates and Reactive UI Doctrine (section 13, Annex C). Changes need explicit owner approval and a recorded revision (section 1).  
 **Scope:** Storefront, checkout, customer account, administration, AI, integrations and future applications  
 **Market:** United States; preserve the archived Ghana design separately  
 **Owner of implementation:** Engineering team
@@ -148,6 +148,27 @@ Before merging any change: review this constitution and existing implementation;
 
 Future features inherit this constitution automatically. Exceptions must be documented with reason, scope, approval and review date. This document is a living controlled standard, not permission to implement every future feature now.
 
+## 13. Instant updates and reactive UI (revision 3, owner 2026-12-14)
+
+Every successful change appears where it is relevant without a full or partial page reload, a manual refresh or an "Update" button (MUST, permanent).
+
+- **Immediate local changes.** Cart quantities, removals, discounts, subtotals and totals recalculate as the customer acts. Optimistic updates are allowed only where the database cannot disagree (for example, the cart on the device). Anything the database decides (price, stock, payment, order status) is shown as the database reports it.
+- **Store-side changes.** Products, prices, stock, orders, payments, customers, dashboards and reports follow the database automatically:
+  - The cart and checkout recheck prices and stock live. Sold-out and discontinued items are removed automatically, and prices are updated, with one short message saying what changed. The customer never has to "update" the cart.
+  - Product pages and cards update price and stock in place.
+  - Order pages and the admin area receive changes through Supabase Realtime.
+- **Only affected components update.** No flicker, scroll reset, lost input, closed dialogs or interrupted typing.
+- **Synchronisation.** Storefront, checkout, admin, browser tabs and signed-in devices stay in step. The database is the single source of truth: live updates display it and never replace its checks.
+- **Integrity.** Orders, prices and stock are decided by the database at placement:
+  - stock never goes below zero;
+  - checkout keys prevent duplicate orders;
+  - payment is confirmed only by verified provider status.
+  Live checks pause while an order is being placed, so the cart never changes under a payment.
+- **Failures.** A failed check keeps the last good data and retries. Reconnection catches up once. Nothing is shown as successful until the database confirms it.
+- **Explicit confirmation stays.** Payments, order placement, cancellations, refunds, destructive admin actions and other sensitive operations still require a deliberate confirmation.
+- **Economy.** Reuse the shared tools: `useCartCheck` (cart and checkout), `useLiveProduct` (`src/features/catalog/live-variants.ts`, one batched request per page) and `useLiveTables` (`src/lib/supabase/realtime.ts`, one shared Realtime channel per table set). Checks run only on visible pages, and timed checks only where needed (cart and checkout 30 s, product page 60 s, Realtime fallback 60 s when disconnected). The storefront does not open Realtime connections, which keeps usage inside the included Supabase quota. New polling loops, duplicate subscriptions, extra infrastructure or paid services need owner approval. Tables are added to Realtime only by a reviewed migration, and only if they have RLS.
+- **Cache.** Cached catalogue pages are expired on demand whenever stock or prices change on the server (`catalogChanged()`, `updateTag("catalog")`).
+
 ## Annex A. Reconciliation with existing repository documents (revision 1, 2026-12-14)
 
 The constitution text above is the owner's document, unchanged except for the Status line. This annex records how it fits the decisions already approved in the repository, so none is lost and nothing is silently overridden.
@@ -185,3 +206,28 @@ The constitution text above is the owner's document, unchanged except for the St
 1. Vector logo: the logo SVG files wrap raster images; genuine vector paths (section 2) need the designer's original artwork. Until then the measured values above stand.
 2. Cards: about 40 hand-built card surfaces should move to the shared `Card` component as their screens are next touched.
 3. Buttons: about 11 hand-styled buttons should move to the shared `Button` variants as their screens are next touched.
+
+## Annex C. Revision 3: instant updates (owner, 2026-12-14)
+
+**Decision.** The owner asked for a permanent Instant Updates and Reactive UI Doctrine after a cart kept a discontinued item and asked the shopper to "Update cart". The read-only audit found these gaps:
+1. "Update cart" links in checkout.
+2. A one-off cart check against a catalogue up to 60 s old.
+3. Product pages cached 60 s with no live stock.
+4. Stock changes not expiring the cache.
+5. Order pages polling every 3–20 s, even in hidden tabs.
+6. Admin pages fixed at load time.
+7. Realtime publishing no tables.
+8. Device-only carts.
+
+The owner approved the recommended corrections ("do as you recommend"), including automatic removal of sold-out items.
+
+**Applied.**
+- **Cart and checkout:** live, uncached checks with automatic corrections and a "Your cart was updated" message. Both "Update cart" links are removed.
+- **Product pages, cards and buttons:** live price and stock through one shared check per page.
+- **Order routes:** cache expiry on the Stripe start, webhook, cancellation and expiry job.
+- **Realtime:** migration `20261215100000` publishes `orders`, `order_events`, `payment_transactions` and `product_variants`.
+- **Customer order pages:** live, with timed polling removed.
+- **Admin area:** refreshes in place on changes.
+
+**Deferred (separate approval).** Signed-in customers' carts across devices, using the existing `carts` and `cart_items` tables. Until then the cart syncs across tabs on one device.
+

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EMPTY_CART, MAX_LINE_QUANTITY, addLine, itemCount, parseCart, reconcile, removeLine, setQuantity } from "./cart-model";
+import { EMPTY_CART, MAX_LINE_QUANTITY, addLine, applyServerChanges, itemCount, parseCart, reconcile, removeLine, setQuantity } from "./cart-model";
 
 const line = { variantId: "v1", productSlug: "pan", productName: "Pan", variantName: "28 cm", pricePesewas: "21000" };
 
@@ -32,6 +32,22 @@ describe("cart model", () => {
     expect(r[0]?.pricePesewas).toBe("22000");
     expect(r[0]?.previousPricePesewas).toBe("21000");
   });
+  it("applies store changes to the cart on its own: removes sold-out and discontinued items, updates prices", () => {
+    const s = addLine(addLine(addLine(EMPTY_CART, line, 2), { ...line, variantId: "v2", productName: "Lid" }, 1), { ...line, variantId: "v3", productName: "Laptop" }, 1);
+    const applied = applyServerChanges(s, [
+      { variantId: "v1", pricePesewas: "19900", inStock: true, productName: "Pan", variantName: "28 cm", productSlug: "pan" },
+      { variantId: "v2", pricePesewas: "21000", inStock: false, productName: "Lid", variantName: "28 cm", productSlug: "pan" },
+    ]);
+    expect(applied?.next.lines).toEqual([{ ...line, pricePesewas: "19900", quantity: 2 }]);
+    expect(applied?.updates).toEqual([
+      { kind: "price", productName: "Pan", fromPesewas: "21000", toPesewas: "19900" },
+      { kind: "removed", productName: "Lid", reason: "sold-out" },
+      { kind: "removed", productName: "Laptop", reason: "unavailable" },
+    ]);
+    // Nothing to change: no write, so no loop.
+    expect(applyServerChanges(applied!.next, [{ variantId: "v1", pricePesewas: "19900", inStock: true, productName: "Pan", variantName: "28 cm", productSlug: "pan" }])).toBeNull();
+  });
+
   it("carries the server's verified original price onto the line for display", () => {
     const r = reconcile(addLine(EMPTY_CART, line, 1), [{ variantId: "v1", pricePesewas: "21000", compareAtPesewas: "25000", inStock: true, productName: "Pan", variantName: "28 cm", productSlug: "pan" }]);
     expect(r[0]).toMatchObject({ status: "ok", compareAtPesewas: "25000" });

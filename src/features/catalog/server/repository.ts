@@ -171,7 +171,37 @@ export async function getProductsBySlugs(slugs: string[]): Promise<CatalogProduc
   return slugs.slice(0, 24).flatMap((s) => bySlug.get(s) ?? []);
 }
 
-/** Current server prices and stock for cart revalidation. Unknown ids are omitted. */
+/**
+ * Live prices and stock for the cart and checkout: read straight from the database on every call
+ * (no cache), so a price change, a sale or a restock shows within seconds. Unknown, archived or
+ * other-currency variants are omitted (the cart treats them as no longer available). Previews
+ * without a live catalogue use the starter catalogue.
+ */
+export async function getLiveVariantsByIds(ids: string[]) {
+  const env = getSupabasePublicEnv();
+  const wanted = [...new Set(ids)].slice(0, 100);
+  const { source } = await loadCatalog();
+  if (!env || source !== "live" || wanted.length === 0) return getVariantsByIds(wanted);
+  const supabase = createClient<Database>(env.url, env.publishableKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const { data, error } = await supabase
+    .from("v_product_catalog")
+    .select("variant_id,variant_name,name,slug,price_pesewas,compare_at_price_pesewas,in_stock")
+    .eq("currency", MARKET.currency)
+    .in("variant_id", wanted);
+  if (error) throw new Error("Prices and stock are temporarily unavailable.");
+  const variants = (data ?? []).flatMap((r) =>
+    r.variant_id && r.slug && r.name && r.price_pesewas !== null
+      ? [{
+          variantId: r.variant_id, productSlug: r.slug, productName: r.name, variantName: r.variant_name ?? "",
+          pricePesewas: String(r.price_pesewas), compareAtPesewas: r.compare_at_price_pesewas === null ? null : String(r.compare_at_price_pesewas),
+          inStock: r.in_stock === true,
+        }]
+      : [],
+  );
+  return { variants, source };
+}
+
+/** Current server prices and stock from the cached catalogue. Unknown ids are omitted. */
 export async function getVariantsByIds(ids: string[]) {
   const { products, source } = await loadCatalog();
   const wanted = new Set(ids.slice(0, 100));

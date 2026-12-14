@@ -13,6 +13,7 @@ import { optionGroups, selectionOf, valueAvailable, variantFor, type Selection }
 import { StockBadge } from "./stock-badge";
 import { PriceTag, SavingsNote } from "./price";
 import { useSelectedVariant } from "./selected-variant";
+import { useLiveProduct } from "../live-variants";
 import { DeliveryEstimate } from "./delivery-estimate";
 import { MARKET } from "@/config/market";
 
@@ -20,7 +21,9 @@ import { MARKET } from "@/config/market";
  * Price, stock, delivery, options and the buy actions. Options come from the variants in the
  * database; price, original price, savings and stock follow the chosen variant. `compact` is used in Quick View.
  */
-export function PurchasePanel({ product, compact = false }: { product: CatalogProduct; compact?: boolean }) {
+export function PurchasePanel({ product: initial, compact = false }: { product: CatalogProduct; compact?: boolean }) {
+  // Live price and stock (Instant Updates doctrine): a sale or a restock shows without a reload.
+  const product = useLiveProduct(initial, { poll: true });
   const router = useRouter();
   const { add } = useCart();
   const groups = useMemo(() => optionGroups(product.variants), [product.variants]);
@@ -32,8 +35,10 @@ export function PurchasePanel({ product, compact = false }: { product: CatalogPr
   const selection = selectionOf(variant, groups);
 
   useEffect(() => {
-    trackAd({ name: "view_item", item: { id: product.slug, name: product.name, pricePesewas: firstAvailable.pricePesewas } });
-  }, [product.slug, product.name, firstAvailable.pricePesewas]);
+    // Once per product view (the server price), not again when a live price arrives.
+    const v = initial.variants.find((x) => x.inStock) ?? initial.variants[0]!;
+    trackAd({ name: "view_item", item: { id: initial.slug, name: initial.name, pricePesewas: v.pricePesewas } });
+  }, [initial]);
 
   function choose(group: string, value: string) {
     const next: Selection = { ...selection, [group]: value };

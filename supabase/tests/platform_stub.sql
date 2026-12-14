@@ -21,3 +21,6 @@ $$ SELECT coalesce(nullif(current_setting('request.jwt.claim', true), ''), nulli
 GRANT EXECUTE ON FUNCTION auth.jwt() TO anon, authenticated, service_role;
 -- Columns of Supabase's auth.users read by the review request email job.
 ALTER TABLE auth.users ADD COLUMN email varchar(255), ADD COLUMN email_confirmed_at timestamptz, ADD COLUMN is_anonymous boolean NOT NULL DEFAULT false;
+
+-- Supabase creates this (empty) publication for Realtime in every project.
+CREATE PUBLICATION supabase_realtime;

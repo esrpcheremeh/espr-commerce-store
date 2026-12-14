@@ -6,13 +6,15 @@ const KEY = "espr.cart.v1";
 const listeners = new Set<() => void>();
 let cache: { raw: string | null; state: CartState } = { raw: null, state: EMPTY_CART };
 
-function read(): CartState {
+/** The saved cart as it is now (not a render snapshot). */
+export function readCart(): CartState {
   const raw = window.localStorage.getItem(KEY);
   if (raw !== cache.raw) cache = { raw, state: parseCart(raw) };
   return cache.state;
 }
 
-function write(next: CartState) {
+/** Saves the cart and notifies every component (other tabs follow through the storage event). */
+export function writeCart(next: CartState) {
   try {
     window.localStorage.setItem(KEY, JSON.stringify(next));
   } catch {
@@ -34,13 +36,13 @@ function subscribe(listener: () => void) {
 
 /** Browser cart shared across tabs. Server snapshot is empty to avoid hydration mismatch. */
 export function useCart() {
-  const state = useSyncExternalStore(subscribe, read, () => EMPTY_CART);
+  const state = useSyncExternalStore(subscribe, readCart, () => EMPTY_CART);
   return {
     state,
-    add: useCallback((line: Omit<CartLine, "quantity">, qty: number) => write(addLine(read(), line, qty)), []),
-    setQuantity: useCallback((id: string, qty: number) => write(setQuantity(read(), id, qty)), []),
-    remove: useCallback((id: string) => write(removeLine(read(), id)), []),
-    clear: useCallback(() => write(EMPTY_CART), []),
+    add: useCallback((line: Omit<CartLine, "quantity">, qty: number) => writeCart(addLine(readCart(), line, qty)), []),
+    setQuantity: useCallback((id: string, qty: number) => writeCart(setQuantity(readCart(), id, qty)), []),
+    remove: useCallback((id: string) => writeCart(removeLine(readCart(), id)), []),
+    clear: useCallback(() => writeCart(EMPTY_CART), []),
   };
 }
 

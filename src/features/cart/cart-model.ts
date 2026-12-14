@@ -86,3 +86,33 @@ export function reconcile(state: CartState, server: ServerVariant[]): Reconciled
     return { ...updated, status: "ok" };
   });
 }
+
+/** A change the store made to the cart on its own, shown once so the customer knows why. */
+export type CartUpdate =
+  | { kind: "removed"; productName: string; reason: "sold-out" | "unavailable" }
+  | { kind: "price"; productName: string; fromPesewas: string; toPesewas: string };
+
+/**
+ * Brings the saved cart in line with the store's current data, with no customer action:
+ * items that sold out or are no longer sold are removed, and prices and names are updated.
+ * Returns null when nothing needs to change.
+ */
+export function applyServerChanges(state: CartState, server: ServerVariant[]): { next: CartState; updates: CartUpdate[] } | null {
+  const updates: CartUpdate[] = [];
+  const lines: CartLine[] = [];
+  let changed = false;
+  for (const l of reconcile(state, server)) {
+    const { status, previousPricePesewas } = l;
+    const line: CartLine = { variantId: l.variantId, productSlug: l.productSlug, productName: l.productName, variantName: l.variantName, pricePesewas: l.pricePesewas, quantity: l.quantity };
+    if (status === "unavailable" || status === "out-of-stock") {
+      updates.push({ kind: "removed", productName: l.productName, reason: status === "out-of-stock" ? "sold-out" : "unavailable" });
+      changed = true;
+      continue;
+    }
+    if (status === "price-changed" && previousPricePesewas) updates.push({ kind: "price", productName: l.productName, fromPesewas: previousPricePesewas, toPesewas: l.pricePesewas });
+    const before = state.lines.find((s) => s.variantId === l.variantId);
+    if (!before || before.pricePesewas !== line.pricePesewas || before.productName !== line.productName || before.variantName !== line.variantName || before.productSlug !== line.productSlug) changed = true;
+    lines.push(line);
+  }
+  return changed ? { next: { lines }, updates } : null;
+}

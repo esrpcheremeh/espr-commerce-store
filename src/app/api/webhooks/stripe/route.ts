@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import type Stripe from "stripe";
+import { catalogChanged } from "@/features/catalog/server/cache";
 import { applyPaymentIntent, stripeCheckout } from "@/features/checkout/server/stripe-checkout";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +23,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "invalid signature" }, { status: 400 });
   }
   try {
-    if (event.type === "payment_intent.succeeded") await applyPaymentIntent(ctx, event.data.object);
+    if (event.type === "payment_intent.succeeded") { await applyPaymentIntent(ctx, event.data.object); catalogChanged(); }
     return NextResponse.json({ received: true });
   } catch {
     return NextResponse.json({ error: "processing failed" }, { status: 500 });

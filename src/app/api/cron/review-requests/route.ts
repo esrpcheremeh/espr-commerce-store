@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { timingSafeEqual } from "node:crypto";
+import { catalogChanged } from "@/features/catalog/server/cache";
 import { runReviewRequests } from "@/features/reviews/server/review-requests";
 import { expireUnpaidOrders, stripeCheckout } from "@/features/checkout/server/stripe-checkout";
 
@@ -25,6 +26,6 @@ export async function GET(request: NextRequest) {
   let failed = false;
   try { result.reviews = await runReviewRequests(); } catch { result.reviews = { status: "failed" }; failed = true; }
   const stripe = stripeCheckout();
-  try { result.unpaidOrders = stripe ? { status: "done", cancelled: await expireUnpaidOrders(stripe) } : { status: "not-configured" }; } catch { result.unpaidOrders = { status: "failed" }; failed = true; }
+  try { result.unpaidOrders = stripe ? { status: "done", cancelled: await expireUnpaidOrders(stripe) } : { status: "not-configured" }; catalogChanged(); } catch { result.unpaidOrders = { status: "failed" }; failed = true; }
   return NextResponse.json(result, { status: failed ? 500 : 200, headers: { "Cache-Control": "no-store" } });
 }

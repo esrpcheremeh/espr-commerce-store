@@ -172,7 +172,7 @@ function UsShipping() {
             <li>We do not currently ship to US territories, military (APO/FPO/DPO) addresses or outside the United States.</li>
           </ul>
         ) },
-        { id: "processing", title: "Order Processing", body: <p>Orders are processed Monday to Saturday, usually within 1 business day. Orders placed on Sundays or holidays are processed the next business day.</p> },
+        { id: "processing", title: "Order Processing", body: <p>Orders are processed Monday to Saturday, usually within {s.processingDays} business day. Orders placed on Sundays or holidays are processed the next business day. The delivery dates shown at checkout and on your order page include this processing day.</p> },
         { id: "freight", title: "Large TV Freight Delivery", body: (
           <>
             <p>The carrier will call or text to book a delivery appointment. Freight delivery is to the curb or the ground floor entrance; it does not include carrying the TV inside, unpacking or setup.</p>
@@ -183,7 +183,7 @@ function UsShipping() {
         { id: "tracking", title: "Tracking Your Order", body: <p>When your order ships, we email you a tracking number. You can also see your order status in <Link href="/track">My orders</Link>.</p> },
         { id: "address", title: "Shipping Address", body: <p>Please check your shipping address carefully at checkout. If you notice a mistake, contact us as soon as possible; we can change the address until your order ships. Orders returned to us because of an incorrect address can be reshipped at your cost or refunded, less any shipping charge.</p> },
         { id: "issues", title: "Lost, Late or Damaged Packages", body: <p>If tracking shows your order as delivered but you cannot find it, please check with neighbors and your building&apos;s mail area, then contact us within 7 days. If a package is lost in transit or arrives damaged, we will send a replacement or refund you in full. See our <Link href="/returns">Returns &amp; Refunds</Link> and <Link href="/warranty">Warranty</Link> pages.</p> },
-        { id: "tax", title: "Sales Tax", body: <p>Orders shipped to New York addresses are charged New York State and local sales tax at the rate for the delivery address. We do not currently collect sales tax on orders shipped to other states. TVs shipped to California include the state&apos;s electronic waste recycling fee, shown at checkout.</p> },
+        { id: "tax", title: "Sales Tax", body: <p>Orders shipped to New York addresses are charged New York State and local sales tax, calculated at checkout from the delivery address. We do not currently collect sales tax on orders shipped to other states. TVs shipped to California include the state&apos;s electronic waste recycling fee, shown at checkout.</p> },
         { id: "contact", title: "Questions", body: <p>Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> or call <a href={`tel:${SITE.phone.tel}`}>{SITE.phone.display}</a>, {SITE.hours}.</p> },
       ]}
     />

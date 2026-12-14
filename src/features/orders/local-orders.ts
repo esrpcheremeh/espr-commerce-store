@@ -2,6 +2,8 @@ import { lineTotal } from "@/lib/money/format";
 import { parseLocation, quoteFor, type DeliveryLocation } from "@/features/delivery/location";
 import type { CartLine } from "@/features/cart/cart-model";
 import type { OrderStatus } from "./status";
+import { MARKET } from "@/config/market";
+import { usDeliveryWindow } from "@/config/us-policies";
 
 /**
  * Order to cash with simulated payments (pure model).
@@ -28,6 +30,10 @@ export type LocalOrder = {
   deliveryPesewas: string;
   /** Sales tax (US orders to New York); absent when none. */
   taxPesewas?: string;
+  /** California e-waste fee (TVs shipped to California); absent when none. */
+  recyclingFeePesewas?: string;
+  /** US: largest TV in the order in inches (0 or absent when none), for the delivery estimate. */
+  tvInches?: number;
   totalPesewas: string;
   payment: { method: PaymentMethod; network?: MomoNetwork; account?: string; reference: string };
   cancelledAt?: string;
@@ -112,11 +118,17 @@ export type Progress = {
 const addMinutes = (d: Date, m: number) => new Date(d.getTime() + m * 60_000);
 const addDays = (d: Date, n: number) => new Date(d.getTime() + n * 86_400_000);
 
+/** Expected delivery window from `start`: US business days by item type (us-policies.ts), Ghana by distance. */
+function deliveryWindow(order: LocalOrder, start: Date): [Date, Date] {
+  if (MARKET.id === "us") return usDeliveryWindow(start, order.tvInches ?? 0);
+  const { days } = quoteFor(order.location);
+  return [addDays(start, days[0]), addDays(start, days[1])];
+}
+
 export function orderProgress(order: LocalOrder, now = new Date()): Progress {
   const t0 = new Date(order.createdAt);
   const prepaid = order.payment.method !== "cod";
-  const { days } = quoteFor(order.location);
-  const eta: [Date, Date] = [addDays(t0, days[0]), addDays(t0, days[1])];
+  const eta = deliveryWindow(order, t0);
   const cancelled = order.cancelledAt ? new Date(order.cancelledAt) : null;
   const end = cancelled && cancelled < now ? cancelled : now;
   const at = {
@@ -160,7 +172,6 @@ const DB_STEPS = [
 export function dbProgress(order: LocalOrder & { db: DbOrderState }): Progress {
   const { db } = order;
   const t0 = new Date(order.createdAt);
-  const { days } = quoteFor(order.location);
   const find = (status: string, prefix: string) => db.events.find((e) => e.status === status && e.description.startsWith(prefix));
   const confirmed = find("confirmed", "");
   const card = order.payment.method !== "cod";
@@ -174,7 +185,7 @@ export function dbProgress(order: LocalOrder & { db: DbOrderState }): Progress {
     }),
   ];
   const start = confirmed ? new Date(confirmed.at) : t0;
-  const eta: [Date, Date] = [addDays(start, days[0]), addDays(start, days[1])];
+  const eta = deliveryWindow(order, start);
   const payment: Progress["payment"] = db.refunded ? "refunded"
     : db.paymentStatus === "succeeded" ? "paid"
     : db.status === "cancelled" ? "not-charged" : card ? "awaiting" : "due";

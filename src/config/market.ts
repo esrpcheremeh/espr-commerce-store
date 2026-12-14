@@ -94,7 +94,7 @@ export const MARKETS: Record<MarketId, Market> = {
     currencyDisplay: "symbol",
     // Owner 2026-12-08: based in New York.
     timeZone: "America/New_York",
-    phone: { prefix: "+1", placeholder: "(212) 555-0123", example: "(212) 555-0123" },
+    phone: { prefix: "+1", placeholder: "(212) 555-1234", example: "(212) 555-1234" },
     address: "us-postal",
     // Owner: the card provider (and any wallets such as PayPal) needs approval; card only until then.
     payments: ["card"],
@@ -116,7 +116,7 @@ export const MARKETS: Record<MarketId, Market> = {
     },
     // Owner 2026-12-08: ships to all states. Returns: 30 days, the US norm (owner may change).
     // ESPR line (2026-12-11): shipping, warranty and returns terms in src/config/us-policies.ts.
-    promises: { delivery: "Across the USA", payments: "Safe and reliable checkout", trust: "Quality products you can trust", returns: "Hassle-free within 30 days" },
+    promises: { delivery: "Shipping across the US", payments: "Safe and reliable checkout", trust: "Quality products you can trust", returns: "30-day returns" },
   },
 };
 

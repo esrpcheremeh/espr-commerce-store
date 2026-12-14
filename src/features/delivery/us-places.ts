@@ -91,3 +91,27 @@ export function describePlace(s: PlaceSuggestion): string {
   if (s.kind === "city") return `${s.city}, ${stateName(s.state)}`;
   return `${s.zip}, ${s.city}, ${stateName(s.state)}`;
 }
+
+export type PlaceCheck =
+  /** The ZIP code belongs to this city and state. */
+  | { status: "match" }
+  /** The ZIP code exists but belongs elsewhere: suggest the place it belongs to. */
+  | { status: "mismatch"; city: string; state: UsStateCode }
+  /** Not in the reference list (new, PO-box-only or unique ZIP codes): accepted, nothing claimed. */
+  | { status: "unknown" };
+
+/**
+ * Does this ZIP code belong to this city and state (data/us-places.json)? A city name that differs
+ * only in case or punctuation matches; a ZIP code used by several cities matches any of them. The
+ * reference list is not exhaustive, so an unknown ZIP code is never treated as wrong.
+ */
+export function checkPlace(groups: readonly PlaceGroup[], place: { city: string; state: string; zip: string }): PlaceCheck {
+  const zip = place.zip.replace(/\D/g, "").slice(0, 5);
+  if (zip.length !== 5) return { status: "unknown" };
+  const owners = groups.filter((g) => g[2].includes(zip));
+  if (!owners.length) return { status: "unknown" };
+  const city = norm(place.city);
+  if (owners.some((g) => g[0] === place.state && norm(g[1]) === city)) return { status: "match" };
+  const best = owners.find((g) => g[0] === place.state) ?? owners[0]!;
+  return { status: "mismatch", city: best[1], state: best[0] as UsStateCode };
+}

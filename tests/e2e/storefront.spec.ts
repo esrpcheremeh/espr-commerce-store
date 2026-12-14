@@ -216,8 +216,9 @@ test("order to cash: choose the address at checkout, pay, follow the order to de
 
   await expect(page).toHaveURL(/\/track\?order=ES\d{10}&new=1$/, { timeout: 15_000 });
   await expect(page.getByText("Thank you, Ama! Your order is confirmed.")).toBeVisible();
-  await expect(page.getByRole("heading", { level: 2, name: "Order confirmed" })).toBeVisible();
-  await expect(page.getByRole("list", { name: "Order progress" }).getByText("Paid by Mobile Money")).toBeVisible();
+  await expect(page.getByTestId("tracking-headline")).toHaveText(/^Arriving /);
+  await expect(page.getByTestId("order-statuses")).toContainText("Payment: Paid");
+  await expect(page.getByRole("list", { name: "Order progress" })).toContainText("Ordered");
   await expect(page.getByRole("link", { name: "Cart, empty" })).toBeVisible();
 
   await page.clock.fastForward("07:00");

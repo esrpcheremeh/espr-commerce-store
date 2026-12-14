@@ -44,7 +44,7 @@ export function ConsentBanner() {
   const path = usePathname();
   if (!ADS_CONFIGURED || consent !== null || path.startsWith("/checkout")) return null;
   return (
-    <div role="dialog" aria-labelledby="consent-h" className="fixed inset-x-3 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-50 mx-auto max-w-xl rounded-2xl bg-surface p-4 shadow-raised ring-1 ring-line lg:bottom-6">
+    <div role="dialog" aria-labelledby="consent-h" className="fixed right-20 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] left-3 z-50 mx-auto max-w-xl lg:inset-x-3 rounded-2xl bg-surface p-4 shadow-raised ring-1 ring-line lg:bottom-6">
       <p id="consent-h" className="flex items-center gap-2 font-semibold text-navy"><Cookie aria-hidden className="size-5 text-accent" /> Can we show you our offers later?</p>
       <p className="mt-1 text-sm text-muted">With your OK, we use cookies so Facebook, Instagram and Google can show you {SITE.shortName} deals you may like. We never share your name, phone or address. <Link href="/privacy#cookies" className="font-semibold text-navy underline">Learn more</Link></p>
       <div className="mt-3 flex gap-2">

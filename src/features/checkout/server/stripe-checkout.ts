@@ -4,6 +4,8 @@ import { z } from "zod";
 import { createSupabaseServiceClient } from "@/lib/supabase/service";
 import type { SupabaseServerClient } from "@/lib/supabase/server";
 import { stripeStatus } from "@/server/config/stripe";
+import { normaliseUsPhone } from "@/lib/phone";
+import { refusalMessage } from "@/features/checkout/refusal";
 
 /**
  * Stripe card payments for US checkout (ADR 0004, embedded Payment Element). The browser never
@@ -28,7 +30,7 @@ export const checkoutInput = z.object({
   checkoutKey: z.string().regex(/^[A-Za-z0-9_-]{8,100}$/),
   name: z.string().trim().min(2).max(80),
   email: z.email().max(254).optional(),
-  phone: z.string().regex(/^\+1[2-9]\d{2}[2-9]\d{6}$/),
+  phone: z.string().refine((p) => normaliseUsPhone(p) === p, "Invalid phone"),
   address: z.object({
     line1: z.string().trim().min(3).max(200),
     line2: z.string().trim().max(60).optional(),
@@ -46,13 +48,7 @@ export type StartResult =
 
 /** Customer-safe message for a database refusal (same wording as the simulated checkout). */
 export function checkoutRefusal(message: string | undefined): string {
-  const m = message ?? "";
-  const sold = /Out of stock: (.+)$/.exec(m);
-  if (sold) return `Sorry, ${sold[1]} has just sold out.`;
-  if (m.includes("Item unavailable")) return "An item in your cart is no longer available.";
-  if (m.includes("TVs do not ship")) return "TVs ship to the 48 contiguous states and Washington, D.C. only. Remove the TV or choose another address.";
-  if (m.includes("Invalid address")) return "Please check your delivery address and phone number.";
-  return "We couldn't start your payment. Check your connection and try again.";
+  return refusalMessage(message, "We couldn't start your payment. Check your connection and try again.");
 }
 
 export class CheckoutError extends Error {}

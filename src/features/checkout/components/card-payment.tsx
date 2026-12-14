@@ -48,13 +48,12 @@ export function CardPayment(props: CardPaymentProps) {
   );
 }
 
-function PayForm({ orderId, orderNumber, amountLabel, testMode, onPaid }: CardPaymentProps) {
+function PayForm({ orderId, orderNumber, amountLabel, onPaid }: CardPaymentProps) {
   const stripe = useStripe();
   const elements = useElements();
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
 
   async function pay() {
     if (!stripe || !elements || busy) return;
@@ -81,13 +80,6 @@ function PayForm({ orderId, orderNumber, amountLabel, testMode, onPaid }: CardPa
   return (
     <div className="space-y-4" data-testid="card-payment">
       <p className="text-sm text-muted">Order #{orderNumber} is reserved for you. Pay to confirm it.</p>
-      {testMode ? (
-        <p className="rounded-lg bg-canvas p-3 text-sm">
-          Card <span className="font-mono">4242 4242 4242 4242</span>, any future date and any 3-digit CVC.{" "}
-          {/* Stripe's form cannot be filled in by the site (card fields are Stripe's own), so offer a one-tap copy. */}
-          <button type="button" onClick={() => { void navigator.clipboard?.writeText("4242424242424242").then(() => setCopied(true)); }} className="min-h-9 font-semibold text-navy underline">{copied ? "Copied" : "Copy card number"}</button>
-        </p>
-      ) : null}
       <PaymentElement onReady={() => setReady(true)} options={{ layout: { type: "accordion", defaultCollapsed: false, radios: "if_multiple", spacedAccordionItems: false }, wallets: { applePay: "auto", googlePay: "auto" } }} />
       {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
       <Button type="button" size="lg" className="w-full" disabled={!stripe || !ready || busy} onClick={() => void pay()}>

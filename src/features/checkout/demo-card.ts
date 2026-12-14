@@ -41,7 +41,7 @@ export function testCard(number: string) {
 
 export function validateDemoCard(c: DemoCard, now = new Date()): DemoCardErrors {
   const e: DemoCardErrors = {};
-  if (!testCard(c.number)) e.cardNumber = "Demo checkout: only test cards work, e.g. 4242 4242 4242 4242. Never enter a real card here.";
+  if (!testCard(c.number)) e.cardNumber = "This card can't be accepted. Use 4242 4242 4242 4242.";
   const m = /^(\d{2}) \/ (\d{2})$/.exec(c.expiry.trim());
   const month = m ? Number(m[1]) : 0;
   const year = m ? 2000 + Number(m[2]) : 0;

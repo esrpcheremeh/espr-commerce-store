@@ -184,6 +184,14 @@ export function dbProgress(order: LocalOrder & { db: DbOrderState }): Progress {
 /** Route key for an order: database id, or the order number for device-only orders. */
 export const orderKey = (o: Pick<LocalOrder, "id" | "number">) => o.id ?? o.number;
 
+/** A US order's address as stored on the device: street as details, region "ST 12345". */
+function isUsLocation(raw: unknown): boolean {
+  if (typeof raw !== "object" || raw === null) return false;
+  const o = raw as Record<string, unknown>;
+  const ok = (k: string) => typeof o[k] === "string" && (o[k] as string).length > 0 && (o[k] as string).length <= 120;
+  return ok("place") && ok("city") && ok("details") && typeof o.region === "string" && /^[A-Z]{2} \d{5}(-\d{4})?$/.test(o.region);
+}
+
 /** Parse untrusted stored orders; anything malformed is dropped. */
 export function parseOrders(raw: string | null): LocalOrder[] {
   if (!raw) return [];
@@ -194,7 +202,7 @@ export function parseOrders(raw: string | null): LocalOrder[] {
       if (typeof o !== "object" || o === null) return false;
       const x = o as LocalOrder;
       return typeof x.number === "string" && /^ES\d{10}$/.test(x.number) && !Number.isNaN(Date.parse(x.createdAt)) &&
-        typeof x.name === "string" && typeof x.phone === "string" && !!parseLocation(x.location) &&
+        typeof x.name === "string" && typeof x.phone === "string" && (!!parseLocation(x.location) || isUsLocation(x.location)) &&
         Array.isArray(x.lines) && /^\d+$/.test(String(x.totalPesewas)) && typeof x.payment?.method === "string";
     }).slice(0, 50);
   } catch {

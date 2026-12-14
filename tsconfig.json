@@ -37,6 +37,8 @@
     ".next/dev/types/**/*.ts",
     ".next-strict/types/**/*.ts",
     ".next-strict/dev/types/**/*.ts",
+    ".next-us/types/**/*.ts",
+    ".next-us/dev/types/**/*.ts",
     ".next-ads/types/**/*.ts",
     ".next-ads/dev/types/**/*.ts"
   ],

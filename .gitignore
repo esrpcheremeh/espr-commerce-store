@@ -13,6 +13,7 @@ node_modules/
 # Build output
 .next/
 .next-strict/
+.next-us/
 out/
 dist/
 build/

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
@@ -21,7 +21,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
   if (!o) notFound();
   return (
     <>
-      <Link href="/admin/orders" className="mb-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-navy hover:underline"><ArrowLeft aria-hidden className="size-4" /> Orders</Link>
+      <Link href="/admin/orders" className="mb-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-navy hover:underline"><ChevronLeft aria-hidden className="size-4" /> Orders</Link>
       <AdminPageHeader title={`Order #${o.orderNumber}`} description={`${o.customer} · ${formatAccraDate(o.createdAt, true)}`} sample={ctx.mode === "preview"} actions={<OrderStatusBadge status={o.status} audience="admin" />} />
       <Notice tone="info" className="mb-6">Status changes, fulfilment and refunds are enabled once the order workflow is implemented and verified. This view is read-only.</Notice>
       <div className="grid gap-6 xl:grid-cols-[2fr_1fr]">

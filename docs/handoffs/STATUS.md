@@ -101,6 +101,7 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 
 ## Recently completed
 
+- 2026-12-14: Migration `20261215110000_ca_ewaste_fee_po_box` applied to production (owner-approved, after CI validation on PostgreSQL 17): `orders.recycling_fee_pesewas` in the generated total and `v_order_receipt`; quote returns `recyclingFee` and `tvInches`; TVs refused to PO boxes; helper routines revoked from client roles; security advisors unchanged (17 anonymous sign-ins, 1 leaked-password protection).
 - 2026-12-14: Migration `20261215100000_realtime_updates` applied to production (owner-approved): Realtime publishes orders, order_events, payment_transactions and product_variants; security advisor unchanged (17 anonymous-sign-in notices, 1 leaked-password protection).
 - 2026-12-14: PR #56 merged (`0aacc0a`): brand colour tokens from the logo.
 

@@ -137,7 +137,7 @@ test("payment failure: a declined card places no order and leads back to payment
   expect(await storedOrders(page)).toHaveLength(1);
 });
 
-test("insufficient stock: a sold-out item is left out of the order and the total", async ({ page }) => {
+test("insufficient stock: a sold-out item is removed from the cart automatically, with no Update cart step", async ({ page }) => {
   await addToCart(page);
   await addToCart(page, "bedside-table-lamp", 2);
   // The lamp sells out after it was added to the cart.
@@ -148,8 +148,11 @@ test("insufficient stock: a sold-out item is left out of the order and the total
     await route.fulfill({ response: res, json: body });
   });
   await page.goto("/checkout");
-  await expect(page.getByRole("status").filter({ hasText: "Some items can't be ordered" })).toContainText("Bedside Table Lamp is out of stock");
+  await expect(page.getByRole("status").filter({ hasText: "Your cart was updated" })).toContainText("Bedside Table Lamp sold out and was removed.");
+  await expect(page.getByRole("link", { name: "Update cart" })).toHaveCount(0);
   await expect(page.getByTestId("checkout-total").first()).toHaveText("$450.00");
+  const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("espr.cart.v1") ?? "{}") as { lines: { productSlug: string }[] });
+  expect(saved.lines.map((l) => l.productSlug)).toEqual(["wireless-headphones-bluetooth"]);
   await fillDelivery(page);
   await next(page).click();
   await next(page).click();
@@ -160,7 +163,7 @@ test("insufficient stock: a sold-out item is left out of the order and the total
   expect(order!.lines.map((l) => l.productSlug)).toEqual(["wireless-headphones-bluetooth"]);
 });
 
-test("everything sold out: checkout explains and links back to the cart", async ({ page }) => {
+test("everything sold out: the cart empties itself and says why", async ({ page }) => {
   await addToCart(page);
   await page.route("**/api/catalog/variants", async (route) => {
     const res = await route.fetch();
@@ -168,8 +171,9 @@ test("everything sold out: checkout explains and links back to the cart", async 
     await route.fulfill({ response: res, json: { variants: body.variants.map((v) => ({ ...v, inStock: false })) } });
   });
   await page.goto("/checkout");
-  await expect(page.getByText("Nothing in your cart can be ordered")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Review cart" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "Your cart was updated" })).toContainText("sold out and was removed.");
+  await expect(page.getByText("Your cart is empty")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Start shopping" })).toBeVisible();
 });
 
 test("duplicate submission: tapping Place order twice makes one order", async ({ page }) => {

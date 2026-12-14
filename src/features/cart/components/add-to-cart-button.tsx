@@ -5,12 +5,15 @@ import { Check, ShoppingCart, SlidersHorizontal } from "lucide-react";
 import { cn } from "@/lib/cn";
 import type { CatalogProduct } from "@/features/catalog/types";
 import { useCart } from "../use-cart";
+import { useLiveProduct } from "@/features/catalog/live-variants";
 
 /**
  * Card-level add to cart. One in-stock option: adds it directly. Several options: links to the
- * product page to choose. Nothing in stock: disabled. The browser cart is revalidated on the cart page.
+ * product page to choose. Nothing in stock: disabled. Stock is checked live (shared page check), and
+ * the cart and checkout recheck prices and stock on their own.
  */
-export function AddToCartButton({ product, className }: { product: CatalogProduct; className?: string }) {
+export function AddToCartButton({ product: initial, className }: { product: CatalogProduct; className?: string }) {
+  const product = useLiveProduct(initial);
   const { add } = useCart();
   const [added, setAdded] = useState(false);
   const base = "inline-flex h-10 w-full items-center justify-center gap-2 rounded-md px-3 text-sm font-semibold transition-colors";

@@ -22,9 +22,12 @@ export function CartView() {
   }
   if (state.lines.length === 0) {
     return (
-      <EmptyState icon={ShoppingBag} title="Your cart is empty" action={<Button asChild><Link href="/products">Start shopping</Link></Button>}>
-        Add products to your cart and they will be saved on this device.
-      </EmptyState>
+      <div className="space-y-4">
+        <CartUpdates updates={updates} onDismiss={dismissUpdates} />
+        <EmptyState icon={ShoppingBag} title="Your cart is empty" action={<Button asChild><Link href="/products">Start shopping</Link></Button>}>
+          Add products to your cart and they will be saved on this device.
+        </EmptyState>
+      </div>
     );
   }
 

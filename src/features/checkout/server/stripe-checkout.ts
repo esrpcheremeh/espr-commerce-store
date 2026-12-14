@@ -48,8 +48,8 @@ export type StartResult =
 export function checkoutRefusal(message: string | undefined): string {
   const m = message ?? "";
   const sold = /Out of stock: (.+)$/.exec(m);
-  if (sold) return `Sorry, ${sold[1]} has just sold out. Update your cart and try again.`;
-  if (m.includes("Item unavailable")) return "An item in your cart is no longer available. Update your cart and try again.";
+  if (sold) return `Sorry, ${sold[1]} has just sold out.`;
+  if (m.includes("Item unavailable")) return "An item in your cart is no longer available.";
   if (m.includes("TVs do not ship")) return "TVs ship to the 48 contiguous states and Washington, D.C. only. Remove the TV or choose another address.";
   if (m.includes("Invalid address")) return "Please check your delivery address and phone number.";
   return "We couldn't start your payment. Check your connection and try again.";

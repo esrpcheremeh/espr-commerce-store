@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { FlaskConical } from "lucide-react";
 import { AdminShell } from "@/components/layout/admin-shell";
+import { AdminLiveRefresh } from "@/components/layout/admin-live-refresh";
 import { getAdminContext } from "@/server/auth/viewer";
 import { SITE } from "@/config/site";
 
@@ -20,5 +21,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     </div>
   ) : null;
   const userLabel = ctx.viewer?.email ?? "Preview visitor";
-  return <AdminShell userLabel={userLabel} signedIn={!!ctx.viewer} banner={banner}>{children}</AdminShell>;
+  return (
+    <AdminShell userLabel={userLabel} signedIn={!!ctx.viewer} banner={banner}>
+      {/* Live updates only for staff viewing live data (RLS decides what Realtime sends). */}
+      {ctx.mode === "live" ? <AdminLiveRefresh /> : null}
+      {children}
+    </AdminShell>
+  );
 }

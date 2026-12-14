@@ -21,8 +21,8 @@ const displayNumber = (n: number) => `ES${String(n).padStart(6, "0")}`;
 export function checkoutErrorMessage(message: string | undefined): string {
   const m = message ?? "";
   const sold = /Out of stock: (.+)$/.exec(m);
-  if (sold) return `Sorry, ${sold[1]} has just sold out. Update your cart and try again.`;
-  if (m.includes("Item unavailable")) return "An item in your cart is no longer available. Update your cart and try again.";
+  if (sold) return `Sorry, ${sold[1]} has just sold out.`;
+  if (m.includes("Item unavailable")) return "An item in your cart is no longer available.";
   if (m.includes("TVs do not ship")) return "TVs ship to the 48 contiguous states and Washington, D.C. only. Remove the TV or choose another address.";
   if (m.includes("Invalid address")) return "Please check your delivery address and phone number.";
   return "We couldn't place your order. Check your connection and try again.";

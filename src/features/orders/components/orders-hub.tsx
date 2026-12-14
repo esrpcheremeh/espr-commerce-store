@@ -94,7 +94,7 @@ export function OrderList({ empty }: { empty?: React.ReactNode }) {
 }
 
 function OrderDetail({ number, isNew }: { number: string; isNew: boolean }) {
-  const { orders, ready, cancel, mode, reload } = useOrders(10000);
+  const { orders, ready, cancel, mode, reload } = useOrders();
   const now = useNow(5000);
   const [cancelError, setCancelError] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);

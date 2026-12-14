@@ -91,7 +91,7 @@ export function UsCheckout({ stripeKey }: { stripeKey?: string }) {
   // Live cart checks pause while an order is being placed, so the cart is not changed under it.
   const { hydrated, check, payable, lines, savings, clear, updates, dismissUpdates, refresh } = useCartCheck({ live: placing === "idle" });
   const { add } = useLocalOrders();
-  const { orders, ready: ordersReady } = useOrders(600_000);
+  const { orders, ready: ordersReady } = useOrders({ live: false });
   const last = orders[0];
 
   const [step, setStep] = useState<StepId>("delivery");
@@ -207,9 +207,12 @@ export function UsCheckout({ stripeKey }: { stripeKey?: string }) {
   }
   if (placing === "idle" && !payable.length) {
     return (
+      <div className="space-y-4">
+      <CartUpdates updates={updates} onDismiss={dismissUpdates} />
       <EmptyState icon={ShoppingBag} title={lines.length ? "Nothing in your cart can be ordered" : "Your cart is empty"} action={<Button asChild><Link href={lines.length ? "/cart" : "/products"}>{lines.length ? "Review cart" : "Start shopping"}</Link></Button>}>
         {lines.length ? "The items in your cart are out of stock or no longer available." : "Add products to your cart to check out."}
       </EmptyState>
+      </div>
     );
   }
 

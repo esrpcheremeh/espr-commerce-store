@@ -9,7 +9,8 @@ import { categoryTone } from "@/features/marketing/home-art";
 import { QuickViewButton } from "./quick-view";
 import { isFullFrame } from "../query";
 import { ProductPhotoImg } from "./product-photo-img";
-import { DiscountBadge, PriceTag } from "./price";
+import { DiscountBadge } from "./price";
+import { LiveCardPrice } from "./live-card-price";
 import { CardRating } from "@/features/reviews/components/card-rating";
 
 /**
@@ -22,8 +23,7 @@ import { CardRating } from "@/features/reviews/components/card-rating";
  * `quickView` adds a Quick View button (product page sections).
  */
 export function ProductCard({ product, priority, className, quickView }: { product: CatalogProduct; priority?: boolean; className?: string; quickView?: boolean }) {
-  const { pricePesewas, comparePesewas, discountPercent } = cardPrice(product);
-  const multiPrice = new Set(product.variants.map((v) => v.pricePesewas)).size > 1;
+  const { discountPercent } = cardPrice(product);
   const href = `/products/${product.slug}`;
   return (
     <article className={cn("group relative flex h-full min-w-0 flex-col overflow-hidden rounded-xl border border-line bg-surface shadow-card transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-0.5 hover:shadow-raised motion-reduce:transition-none motion-reduce:hover:translate-y-0", className)}>
@@ -53,7 +53,7 @@ export function ProductCard({ product, priority, className, quickView }: { produ
           <Link href={href} className="hover:underline">{product.name}</Link>
         </h3>
         <CardRating rating={product.rating} href={`${href}#reviews`} />
-        <PriceTag pesewas={pricePesewas} compareAtPesewas={comparePesewas} from={multiPrice} className="min-h-7" />
+        <LiveCardPrice product={product} className="min-h-7" />
         <div className="mt-auto pt-1"><AddToCartButton product={product} className="h-10 rounded-lg shadow-card md:h-11" /></div>
       </div>
     </article>
@@ -79,8 +79,7 @@ export function ProductGrid({ products, priorityCount = 0, wide = false, fourUp 
  * rating, price and button as the card, laid out in a row with the description. Real data only.
  */
 export function ProductRow({ product, priority }: { product: CatalogProduct; priority?: boolean }) {
-  const { pricePesewas, comparePesewas, discountPercent } = cardPrice(product);
-  const multiPrice = new Set(product.variants.map((v) => v.pricePesewas)).size > 1;
+  const { discountPercent } = cardPrice(product);
   const href = `/products/${product.slug}`;
   return (
     <article className="group relative flex min-w-0 overflow-hidden rounded-xl border border-line bg-surface shadow-card transition-shadow duration-300 hover:shadow-raised">
@@ -103,7 +102,7 @@ export function ProductRow({ product, priority }: { product: CatalogProduct; pri
           {product.description ? <p className="line-clamp-2 text-sm text-muted max-sm:hidden">{product.description}</p> : null}
         </div>
         <div className="flex shrink-0 flex-col gap-2 sm:w-48 sm:items-stretch sm:justify-center">
-          <PriceTag pesewas={pricePesewas} compareAtPesewas={comparePesewas} from={multiPrice} />
+          <LiveCardPrice product={product} />
           <AddToCartButton product={product} className="h-10 rounded-lg shadow-card md:h-11" />
         </div>
       </div>

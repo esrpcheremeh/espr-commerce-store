@@ -6,19 +6,22 @@ import type { CatalogProduct } from "./types";
 /**
  * Live prices and stock for product cards and product pages (owner 2026-12-14: changes show
  * without reloading). One shared check for the whole page: every mounted component registers its
- * variant ids, and a single request refreshes them all every 15 seconds while the page is visible,
- * and at once on return to the tab or reconnection. Server-rendered values show until then.
+ * variant ids, and a single request checks them all when they first show, at once on return to the
+ * tab or reconnection, and (product pages only, `poll`) every 60 seconds while the page is visible.
+ * Server-rendered values show until the first answer. No request runs for a hidden page.
  */
-const REFRESH_MS = 15_000;
+const REFRESH_MS = 60_000;
 const CHUNK = 100;
 const known = new Map<string, ServerVariant | null>();
 const wanted = new Map<number, string[]>();
+const pollers = new Set<number>();
 const listeners = new Set<() => void>();
 let version = 0;
 let nextId = 0;
 let timer: number | undefined;
 let pending: number | undefined;
 let inFlight = false;
+let listening = false;
 
 async function refresh() {
   if (inFlight || typeof document === "undefined" || document.visibilityState !== "visible") return;
@@ -50,17 +53,19 @@ function soon() {
 
 const onWake = () => soon();
 
-function start() {
-  if (timer !== undefined) return;
-  timer = window.setInterval(() => void refresh(), REFRESH_MS);
+function start(poll: boolean) {
+  if (poll && timer === undefined) timer = window.setInterval(() => void refresh(), REFRESH_MS);
+  if (listening) return;
+  listening = true;
   document.addEventListener("visibilitychange", onWake);
   window.addEventListener("focus", onWake);
   window.addEventListener("online", onWake);
 }
 
 function stop() {
-  window.clearInterval(timer);
-  timer = undefined;
+  if (pollers.size === 0) { window.clearInterval(timer); timer = undefined; }
+  if (wanted.size > 0) return;
+  listening = false;
   document.removeEventListener("visibilitychange", onWake);
   window.removeEventListener("focus", onWake);
   window.removeEventListener("online", onWake);
@@ -72,18 +77,20 @@ function subscribe(listener: () => void) {
 }
 
 /** The product with live price and stock applied to its variants (unchanged until the first check). */
-export function useLiveProduct(product: CatalogProduct): CatalogProduct {
+export function useLiveProduct(product: CatalogProduct, { poll = false }: { poll?: boolean } = {}): CatalogProduct {
   const key = product.variants.map((v) => v.id).join(",");
   useEffect(() => {
     const id = nextId++;
     wanted.set(id, key.split(","));
-    start();
+    if (poll) pollers.add(id);
+    start(poll);
     soon();
     return () => {
       wanted.delete(id);
-      if (wanted.size === 0) stop();
+      pollers.delete(id);
+      stop();
     };
-  }, [key]);
+  }, [key, poll]);
   const v = useSyncExternalStore(subscribe, () => version, () => 0);
   return useMemo(() => (v === 0 ? product : withLive(product)), [product, v]);
 }

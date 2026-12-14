@@ -77,7 +77,7 @@ export function CheckoutForm({ stripeKey }: { stripeKey?: string } = {}) {
   const { hydrated, check, payable, lines, savings, clear, updates, dismissUpdates } = useCartCheck({ live: stage === "form" });
   const { location, chosen, setLocation } = useDeliveryLocation();
   const { add } = useLocalOrders();
-  const { orders, ready: ordersReady } = useOrders(600_000);
+  const { orders, ready: ordersReady } = useOrders({ live: false });
   const last = orders[0];
 
   const [editingPlace, setEditingPlace] = useState(false);

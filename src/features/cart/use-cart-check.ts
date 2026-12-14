@@ -8,12 +8,12 @@ import { readCart, useCart, useHydrated, writeCart } from "./use-cart";
 type Check = { key: string; state: "ok" | "error"; variants: ServerVariant[] };
 
 /** How often an open cart or checkout rechecks prices and stock while the page is visible. */
-export const LIVE_CHECK_MS = 15_000;
+export const LIVE_CHECK_MS = 30_000;
 
 /**
  * Cart lines checked against live server prices and stock (shared by cart and checkout).
  *
- * Live and automatic (owner 2026-12-14): the check repeats every 15 seconds while the page is
+ * Live and automatic (owner 2026-12-14): the check repeats every 30 seconds while the page is
  * visible, and at once when the customer returns to the tab or comes back online. Changes are
  * applied to the saved cart with no customer action: sold-out and discontinued items are removed,
  * prices and names are updated, and `updates` says what changed so the page can tell the customer.

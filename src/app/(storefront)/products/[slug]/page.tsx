@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Check, ChevronRight, Home, RotateCcw, Truck } from "lucide-react";
+import { Check, ChevronRight, House, RotateCcw, Truck } from "lucide-react";
 import { DeliveryInfo } from "@/components/shared/delivery-info";
 import { MARKET } from "@/config/market";
 import { US_RETURNS, US_WARRANTY } from "@/config/us-policies";
@@ -129,7 +129,7 @@ export default async function ProductPage({ params }: Props) {
     <div className="container-page py-4 md:py-8">
       <nav aria-label="Breadcrumb" className="mb-4 text-sm text-muted">
         <ol className="flex min-w-0 items-center gap-1">
-          <li><Link href="/" className="inline-flex min-h-8 items-center hover:text-navy" aria-label="Home"><Home aria-hidden className="size-4" /></Link></li>
+          <li><Link href="/" className="inline-flex min-h-8 items-center hover:text-navy" aria-label="Home"><House aria-hidden className="size-4" /></Link></li>
           <li aria-hidden><ChevronRight className="size-4" /></li>
           <li className="shrink-0">{product.categorySlug ? <Link href={`/categories/${product.categorySlug}`} className="hover:text-navy hover:underline">{product.categoryName}</Link> : product.categoryName}</li>
           <li aria-hidden><ChevronRight className="size-4" /></li>

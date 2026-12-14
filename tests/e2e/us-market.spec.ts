@@ -12,6 +12,7 @@ async function addToCart(page: Page, slug = "wireless-headphones-bluetooth", cou
 
 async function fillDelivery(page: Page) {
   await page.getByLabel("Full name").fill("Jane Doe");
+  await page.getByLabel("Email").fill("Jane.Doe@Example.com");
   await page.getByLabel("Phone number").fill("2125550123");
   await page.getByLabel("Street address").fill("123 Main St");
   await page.getByRole("combobox", { name: "City" }).fill("Springfield");
@@ -37,7 +38,7 @@ test("guided checkout: cart → delivery → payment → review → order placed
 
   // Next checks the step and points at the first problem.
   await next(page).click();
-  for (const msg of ["Enter the name of the person receiving the order", "Enter a US phone number, e.g. (212) 555-0123", "Enter the street address, e.g. 123 Main St", "Enter the city", "Choose the state", "Enter a 5-digit ZIP code, e.g. 10001"]) {
+  for (const msg of ["Enter the name of the person receiving the order", "Enter your email address, e.g. name@example.com", "Enter a US phone number, e.g. (212) 555-0123", "Enter the street address, e.g. 123 Main St", "Enter the city", "Choose the state", "Enter a 5-digit ZIP code, e.g. 10001"]) {
     await expect(page.getByText(msg)).toBeVisible();
   }
   await expect(page.getByLabel("Full name")).toBeFocused();
@@ -58,6 +59,7 @@ test("guided checkout: cart → delivery → payment → review → order placed
   await expect(stepHeading(page)).toHaveText("Review and place order");
   await expect(page.getByTestId("review-card")).toHaveText("Visa ending 4242");
   await expect(page.getByText("Springfield, IL 62701")).toBeVisible();
+  await expect(page.getByText("jane.doe@example.com")).toBeVisible();
   await expect(page.getByTestId("checkout-total").first()).toHaveText("$450.00");
   await page.getByTestId("place-order").click();
 
@@ -78,6 +80,7 @@ test("navigation: Back, Next, browser back and reload keep what was entered", as
   await page.getByRole("button", { name: "Back" }).click();
   await expect(stepHeading(page)).toHaveText("Delivery information");
   await expect(page.getByLabel("Full name")).toHaveValue("Jane Doe");
+  await expect(page.getByLabel("Email")).toHaveValue("Jane.Doe@Example.com");
   await expect(page.getByLabel("Phone number")).toHaveValue("(212) 555-0123");
   await expect(page.getByLabel("State")).toHaveValue("IL");
 

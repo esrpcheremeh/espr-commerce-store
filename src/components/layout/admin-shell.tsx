@@ -2,11 +2,11 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { MoreHorizontal, PanelLeftClose, PanelLeftOpen, Store } from "lucide-react";
+import { Ellipsis, PanelLeftClose, PanelLeftOpen, Store } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { cn } from "@/lib/cn";
-import { ADMIN_NAV, isActive } from "./admin-nav";
+import { ADMIN_NAV, adminGroups, isActive } from "./admin-nav";
 import { BrandMark } from "./brand-mark";
 
 export function AdminShell({ children, userLabel, signedIn, banner }: { children: React.ReactNode; userLabel: string; signedIn: boolean; banner?: React.ReactNode }) {
@@ -30,16 +30,23 @@ export function AdminShell({ children, userLabel, signedIn, banner }: { children
             </button>
           </div>
           <nav className="flex-1 space-y-0.5 overflow-y-auto p-2" aria-label="Admin sections">
-            {ADMIN_NAV.map(({ href, label, icon: Icon }) => {
-              const active = isActive(path, href);
-              return (
-                <Link key={href} href={href} aria-current={active ? "page" : undefined} title={collapsed ? label : undefined}
-                  className={cn("flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium", active ? "bg-navy text-white" : "text-ink hover:bg-canvas hover:text-navy", collapsed && "justify-center px-0")}>
-                  <Icon aria-hidden className="size-4 shrink-0" />
-                  <span className={cn(collapsed && "sr-only")}>{label}</span>
-                </Link>
-              );
-            })}
+            {adminGroups(ADMIN_NAV).map(({ group, items }) => (
+              <div key={group} role="group" aria-label={items.length > 1 ? group : undefined} className={cn(items.length > 1 && "pt-2")}>
+                {items.length > 1 ? (
+                  collapsed ? <hr aria-hidden className="mx-2 mb-1 border-line" /> : <p aria-hidden className="px-3 pb-1 text-xs font-semibold text-muted">{group}</p>
+                ) : null}
+                {items.map(({ href, label, icon: Icon }) => {
+                  const active = isActive(path, href);
+                  return (
+                    <Link key={href} href={href} aria-current={active ? "page" : undefined} title={collapsed ? label : undefined}
+                      className={cn("flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium", active ? "bg-navy text-white" : "text-ink hover:bg-canvas hover:text-navy", collapsed && "justify-center px-0")}>
+                      <Icon aria-hidden className="size-4 shrink-0" />
+                      <span className={cn(collapsed && "sr-only")}>{label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            ))}
           </nav>
           <div className="space-y-1 border-t border-line p-2">
             <Link href="/" className={cn("flex min-h-11 items-center gap-3 rounded-md px-3 text-sm font-medium text-ink hover:bg-canvas", collapsed && "justify-center px-0")} title={collapsed ? "View storefront" : undefined}>
@@ -76,7 +83,7 @@ export function AdminShell({ children, userLabel, signedIn, banner }: { children
           <li>
             <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
               <SheetTrigger className={cn("flex min-h-14 w-full flex-col items-center justify-center gap-0.5 text-[0.6875rem] font-medium", moreActive ? "text-navy" : "text-muted")}>
-                <MoreHorizontal aria-hidden className={cn("size-5", moreActive && "text-accent")} />More
+                <Ellipsis aria-hidden className={cn("size-5", moreActive && "text-accent")} />More
               </SheetTrigger>
               <SheetContent side="bottom" title="More">
                 <ul className="p-2">

@@ -40,7 +40,7 @@ async function userId(sb: Client, createGuest: boolean): Promise<string | null> 
 const items = (lines: Pick<CartLine, "variantId" | "quantity">[]) => lines.map((x) => ({ variant_id: x.variantId, quantity: x.quantity }));
 
 export async function placeDbOrder(sb: Client, input: {
-  checkoutKey: string; name: string; phone: string; location: DeliveryLocation; usAddress?: UsAddress;
+  checkoutKey: string; name: string; email?: string; phone: string; location: DeliveryLocation; usAddress?: UsAddress;
   lines: Pick<CartLine, "variantId" | "quantity">[]; method: PaymentMethod;
 }): Promise<string> {
   await userId(sb, true);
@@ -51,7 +51,7 @@ export async function placeDbOrder(sb: Client, input: {
     p_items: items(input.lines),
     p_address: us
       ? {
-          country: "US", recipient_name: input.name.trim(), phone: input.phone, address_line: us.line1.trim(),
+          country: "US", recipient_name: input.name.trim(), phone: input.phone, email: input.email || null, address_line: us.line1.trim(),
           address_line2: us.line2?.trim() || null, city: us.city.trim(), region: us.state, postal_code: normaliseZip(us.zip) ?? us.zip.trim(),
         }
       : {

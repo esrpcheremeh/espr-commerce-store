@@ -3,7 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
-import { Loader2, MailCheck } from "lucide-react";
+import { LoaderCircle, MailCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
@@ -111,7 +111,7 @@ export function AuthForm({ mode, next }: { mode: AuthMode; next: string }) {
         {mode === "sign-up" ? <PasswordStrength value={password} id="password-strength" /> : null}
       </div>
       <Button type="submit" size="lg" className="w-full" disabled={pending}>
-        {pending ? <Loader2 aria-hidden className="animate-spin" /> : null}
+        {pending ? <LoaderCircle aria-hidden className="animate-spin" /> : null}
         {mode === "sign-in" ? "Sign in" : "Create account"}
       </Button>
       {mode === "sign-up" ? (

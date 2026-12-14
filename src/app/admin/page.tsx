@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, Banknote, Boxes, Clock, Package, Users } from "lucide-react";
+import { Banknote, Boxes, Clock, Package, TriangleAlert, Users } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
 import { AdminPageHeader } from "@/components/shared/admin-page";
@@ -46,7 +46,7 @@ export default async function AdminOverviewPage() {
         <StatTile label="Pending" value={String(overview.pendingOrders)} hint="Awaiting payment" icon={Clock} href="/admin/orders?status=pending" tone={overview.pendingOrders ? "attention" : "default"} />
         <StatTile label="Customers who bought" value={String(overview.purchasingCustomers)} icon={Users} href="/admin/customers" />
         <StatTile label="Active products" value={String(overview.activeProducts)} icon={Boxes} href="/admin/products" />
-        <StatTile label="Low stock" value={String(overview.lowStockVariants)} hint="At or below threshold" icon={AlertTriangle} href="/admin/inventory?filter=low" tone={overview.lowStockVariants ? "attention" : "default"} />
+        <StatTile label="Low stock" value={String(overview.lowStockVariants)} hint="At or below threshold" icon={TriangleAlert} href="/admin/inventory?filter=low" tone={overview.lowStockVariants ? "attention" : "default"} />
       </section>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[2fr_1fr]">

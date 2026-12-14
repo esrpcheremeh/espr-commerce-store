@@ -151,9 +151,8 @@ The constitution text above is the owner's document, unchanged except for the St
 - Inventory: database is the source of truth; stock never below zero; restock to 31 units per active variant recorded as movements (2026-12-14).
 - Archived Ghana design stays separate in `design-archive/ESPR-Ghana/`.
 
-**Open items (follow-ups; each needs owner approval before implementation, none built prematurely):**
-1. US checkout does not ask for an email address (section 7 lists email). Needs a decision on collecting it for guests and where it is stored.
-2. Central icon registry (section 3): no shared mapping module yet, and some icons use older Lucide names (`CheckCircle2`, `XCircle`, `AlertTriangle`, `HelpCircle`, `MoreHorizontal`, `BarChart3`, `Home`, `User`) instead of the registry names (`CircleCheck`, `CircleAlert`, `TriangleAlert`, `CircleHelp`, `Ellipsis`, `ChartColumn`, `House`, `UserRound`). Align when those screens are next changed.
-3. Admin sidebar groups (section 9) are broader than the current admin modules; per "where authorized and implemented", the current list in `UX_NAVIGATION_DOCTRINE.md` stays until modules exist.
-4. Home page "View All" and hero calls to action use `ArrowRight`. They are links, not Back/Next step controls; confirm with the owner whether they should switch to `ChevronRight`.
-
+**Open items, resolved (owner 2026-12-14: "All above let's do as per constitution"; branch `claude/constitution-followups`):**
+1. Email in US checkout: asked on the Delivery step after the name (filled in for signed-in customers), shown on Review, kept with the order's delivery address (migration `20261215090000`, applied 2026-12-14 on owner approval).
+2. Icon registry: `src/components/ui/icons.ts` exports one icon per purpose (`IconBack`, `IconNext`, `IconCart`, …). Older Lucide names were replaced across the app, and ESLint blocks them and arrow icons.
+3. Admin sidebar: grouped in the section 9 module order (Overview, Catalogue, Inventory, Orders, Customers, Reports, Settings), showing only implemented modules; phones keep the bottom bar with More (`UX_NAVIGATION_DOCTRINE.md`).
+4. Home page "View All" and hero links use `ChevronRight`.

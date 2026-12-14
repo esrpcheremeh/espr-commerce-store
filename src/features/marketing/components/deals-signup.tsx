@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { Check, Loader2 } from "lucide-react";
+import { Check, LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label } from "@/components/ui/input";
 import { WhatsAppIcon } from "@/components/shared/whatsapp-icon";
@@ -54,7 +54,7 @@ export function DealsSignup() {
                 <Input id="deals-phone" type="tel" inputMode="tel" autoComplete="tel-national" placeholder="024 123 4567" maxLength={16} value={phone} onChange={(e) => setPhone(e.target.value)} className="pl-14" aria-invalid={error ? true : undefined} aria-describedby={error ? "deals-error" : undefined} />
               </div>
               <Button type="submit" disabled={state === "saving"} className="shrink-0">
-                {state === "saving" ? <Loader2 aria-hidden className="animate-spin" /> : null}Join
+                {state === "saving" ? <LoaderCircle aria-hidden className="animate-spin" /> : null}Join
               </Button>
             </div>
             {error ? <FieldError id="deals-error">{error}</FieldError> : null}

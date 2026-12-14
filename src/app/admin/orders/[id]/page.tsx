@@ -49,7 +49,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
           <Card>
             <CardHeader><CardTitle>Delivery</CardTitle></CardHeader>
             <CardContent className="text-sm">
-              <address className="not-italic">{[o.address.recipient_name, o.address.address_line, o.address.address_line2, o.address.country === "US" ? [o.address.city, [o.address.region, o.address.postal_code].filter(Boolean).join(" ")].join(", ") : null, o.address.country === "US" ? null : o.address.city, o.address.country === "US" ? null : o.address.region, o.address.digital_address, o.address.phone].filter(Boolean).map((v) => <span key={v} className="block">{v}</span>)}</address>
+              <address className="not-italic">{[o.address.recipient_name, o.address.address_line, o.address.address_line2, o.address.country === "US" ? [o.address.city, [o.address.region, o.address.postal_code].filter(Boolean).join(" ")].join(", ") : null, o.address.country === "US" ? null : o.address.city, o.address.country === "US" ? null : o.address.region, o.address.digital_address, o.address.phone, o.address.email].filter(Boolean).map((v) => <span key={v} className="block">{v}</span>)}</address>
               <p className="mt-2 text-muted">Tracking reference: {o.trackingNumber ?? "not assigned"}</p>
             </CardContent>
           </Card>

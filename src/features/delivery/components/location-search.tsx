@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
-import { Loader2, LocateFixed, MapPin } from "lucide-react";
+import { LoaderCircle, LocateFixed, MapPin } from "lucide-react";
 import { fieldClass } from "@/components/ui/input";
 import { cn } from "@/lib/cn";
 import { formatLocation, fromPhoton, searchLocalPlaces, type DeliveryLocation } from "../location";
@@ -113,7 +113,7 @@ export function LocationSearch({ onSelect, autoFocus, label = "Search for your a
           }}
           className={cn(fieldClass, "h-12 pr-10 pl-10")}
         />
-        {busy ? <Loader2 aria-hidden className="absolute top-1/2 right-3 size-4 -translate-y-1/2 animate-spin text-muted" /> : null}
+        {busy ? <LoaderCircle aria-hidden className="absolute top-1/2 right-3 size-4 -translate-y-1/2 animate-spin text-muted" /> : null}
         {results.length ? (
           <ul id={listId} role="listbox" aria-label="Address suggestions" className="absolute inset-x-0 top-full z-50 mt-1 max-h-80 overflow-y-auto rounded-md border border-line bg-surface py-1 shadow-raised">
             {results.map((l, i) => (
@@ -137,7 +137,7 @@ export function LocationSearch({ onSelect, autoFocus, label = "Search for your a
         ) : null}
       </div>
       <button type="button" onClick={useMyLocation} disabled={locating} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-navy hover:underline disabled:opacity-60">
-        {locating ? <Loader2 aria-hidden className="size-4 animate-spin" /> : <LocateFixed aria-hidden className="size-4" />}
+        {locating ? <LoaderCircle aria-hidden className="size-4 animate-spin" /> : <LocateFixed aria-hidden className="size-4" />}
         Use my current location
       </button>
       {geoError ? <p role="status" className="text-xs text-danger">{geoError}</p> : null}

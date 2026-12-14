@@ -2,7 +2,7 @@
 
 Every agent reads this file before starting work and updates it in the same commit/PR as the work (rules: AGENTS.md "Coordination and handover"). Dates are UTC. If this file disagrees with the repository, open PRs or the live systems, stop and record the mismatch under "Contradictions" instead of guessing.
 
-Last updated: 2026-12-14 by Claude Code (cloud session, branch `claude/design-constitution`)
+Last updated: 2026-12-14 by Claude Code (cloud session, branch `claude/constitution-followups`)
 
 ## Active work (claims)
 One row per agent task. Claim scope here and push **before** starting. Do not work inside another agent's claimed scope. A claim not updated for 3 days is stale: flag it under "Contradictions" for the owner to release; never take it over silently.
@@ -58,7 +58,8 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 | Claude Code | `claude/demo-card-quiet` | Owner 2026-12-14: remove the "Demo payment (test mode)…" text above the demo card fields ("these wordings are not needed by default we know that it's demo"). Fields, test-card-only check and error messages unchanged | Merged to main as PR #51 (2026-12-14) | 2026-12-14 |
 | Claude Code | `claude/remove-test-mode-labels` | Owner 2026-12-14: "remove the other test mode labels too". Removed from the checkout summary, the card step, the order confirmation, the receipt and the Stripe test-card hint (the 4242 card and Copy button stay there, since Stripe's form cannot be pre-filled). Kept: the test-card-only check on the demo card (error shown only if a real number is typed) and the admin Settings Stripe key status | Merged on owner instruction ("Merge PR #52"), PR #52 | 2026-12-14 |
 | Claude Code | `claude/guided-checkout` | Owner 2026-12-14: guided US checkout Cart → Delivery → Payment → Review and place order (`us-checkout.tsx`, shared `StepProgress`/`StepNav` with ChevronLeft/ChevronRight, also on back links); details kept per tab; step URLs with browser Back; compact summary per screen size; duplicate-submit guard; storefront wording (gallery caption "Image for illustration" with the Unsplash credit kept small, US cart shipping text, no Stripe test-card hint, real-card message without "demo"); US e2e build in CI (desktop, tablet, phone). Inventory: 29 active USD variants restocked 10 → 31 in production on owner instruction (29 `restock` movements, key `restock-target-31:<variant>`); no schema change | Merged on owner instruction ("Yes merge PR #53"), merge `e083f4d` | 2026-12-14 |
-| Claude Code | `claude/design-constitution` | Owner 2026-12-14: adopt `HUG_CHOICE_DESIGN_CONSTITUTION.md` (repository root) as the permanent design and experience constitution; mandatory reading via AGENTS.md, CLAUDE.md, README.md, SYSTEM_DOCTRINE.md, FOLDER_STRUCTURE.md, DESIGN_SYSTEM.md, UX_NAVIGATION_DOCTRINE.md, PRODUCT_REQUIREMENTS.md, AI_INTELLIGENCE.md and `docs/design/`; Annex A records the reconciliation with earlier decisions and 4 open items for the owner. Documentation only; no code changes | Awaiting owner review | 2026-12-14 |
+| Claude Code | `claude/design-constitution` | Owner 2026-12-14: adopt `HUG_CHOICE_DESIGN_CONSTITUTION.md` (repository root) as the permanent design and experience constitution; mandatory reading via AGENTS.md, CLAUDE.md, README.md, SYSTEM_DOCTRINE.md, FOLDER_STRUCTURE.md, DESIGN_SYSTEM.md, UX_NAVIGATION_DOCTRINE.md, PRODUCT_REQUIREMENTS.md, AI_INTELLIGENCE.md and `docs/design/`; Annex A records the reconciliation with earlier decisions and 4 open items for the owner. Documentation only; no code changes | Merged on owner instruction ("merge 54"), merge `aa75f50` | 2026-12-14 |
+| Claude Code | `claude/constitution-followups` | Owner 2026-12-14 "All above let's do as per constitution": email in US checkout (migration `20261215090000` replaces `private.espr_us_address` to keep the email with the delivery address; tests T130–T134; applied to production 2026-12-14 on owner approval, verified: recorded in migration history, email stored lowercased, no grants, no new advisor findings); icon registry `src/components/ui/icons.ts`, older Lucide names replaced and blocked by ESLint; admin sidebar grouped by constitution modules; home-page links use ChevronRight | Merged on owner instruction ("merge 55") | 2026-12-14 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 
@@ -75,7 +76,6 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 | Implementation plan | ADR 0001 accepted in part; ADR 0002 application foundation | `docs/decisions/0001-database-reconciliation-plan.md` |
 
 ## Waiting on the owner
-0. Design constitution follow-ups (Annex A of `HUG_CHOICE_DESIGN_CONSTITUTION.md`): email field in US checkout; central icon registry and current Lucide names; admin sidebar grouping as modules are built; chevrons for home-page "View All" and hero links. None is implemented until the owner approves it.
 1. Done 2026-12-06: owner approved merging PR #5 and the first production release.
 2. Done 2026-12-06: approved logo and favicon SVGs supplied and in use (`docs/design/brand-assets.md`).
 3. Done 2026-12-06: Supabase Auth Site URL `https://esprstore.vercel.app`, redirect allow-list (production + `*-esrp.vercel.app` previews). Turnstile CAPTCHA deferred by the owner ("later"); it needs a Cloudflare site key/secret from the owner's Cloudflare account.
@@ -97,6 +97,8 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 - Applied or recorded migrations: never edit; fix forward.
 
 ## Recently completed
+
+- 2026-12-14: Migration `20261215090000_us_order_email` applied to production (owner-approved): US orders keep the customer's email with the delivery address.
 
 - 2026-12-14: Production stock set to 31 units for each of the 29 active US variants (was 10), owner instruction; recorded as 29 `inventory_movements` of type `restock` (+21), verified min = max = 31.
 

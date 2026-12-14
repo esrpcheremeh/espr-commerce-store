@@ -27,6 +27,7 @@ const displayNumber = (n: number) => `ES${String(n).padStart(6, "0")}`;
 export const checkoutInput = z.object({
   checkoutKey: z.string().regex(/^[A-Za-z0-9_-]{8,100}$/),
   name: z.string().trim().min(2).max(80),
+  email: z.email().max(254).optional(),
   phone: z.string().regex(/^\+1[2-9]\d{2}[2-9]\d{6}$/),
   address: z.object({
     line1: z.string().trim().min(3).max(200),
@@ -63,7 +64,7 @@ export async function startStripeCheckout(ctx: StripeCheckout, userId: string, i
     p_checkout_key: input.checkoutKey,
     p_items: input.items.map((i) => ({ variant_id: i.variantId, quantity: i.quantity })),
     p_address: {
-      country: "US", recipient_name: input.name, phone: input.phone, address_line: input.address.line1,
+      country: "US", recipient_name: input.name, phone: input.phone, email: input.email ?? null, address_line: input.address.line1,
       address_line2: input.address.line2 || null, city: input.address.city, region: input.address.state, postal_code: input.address.zip,
     },
     p_test_mode: ctx.testMode,

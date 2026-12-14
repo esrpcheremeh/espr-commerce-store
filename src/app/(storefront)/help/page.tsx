@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronRight, CreditCard, PackageSearch, RefreshCw, Truck, User } from "lucide-react";
+import { ChevronRight, CreditCard, PackageSearch, RefreshCw, Truck, UserRound } from "lucide-react";
 import { PageHeader } from "@/components/shared/page-header";
 import { GHANA_REGIONS } from "@/config/locale";
 import { SITE } from "@/config/site";
@@ -14,7 +14,7 @@ export const metadata: Metadata = { title: "Help" };
 export default function HelpPage() {
   const links = [
     { href: "/track", Icon: PackageSearch, title: "Track an order", text: "Check the status of an order with your order number." },
-    { href: "/account/orders", Icon: User, title: "Your orders and account", text: "See past orders, addresses and profile details." },
+    { href: "/account/orders", Icon: UserRound, title: "Your orders and account", text: "See past orders, addresses and profile details." },
   ];
   const topics = MARKET.id === "us" ? [
     { Icon: Truck, title: "Shipping", text: `Audio, accessories and charging ship free over ${formatMoney(US_SHIPPING.freeOverCents)}. TV shipping is priced per TV by delivery zone, from ${formatMoney(US_TV_SHIPPING_ZONES[0].parcelCents)}. TVs go to the 48 contiguous states; other items to all 50 states and D.C.` },

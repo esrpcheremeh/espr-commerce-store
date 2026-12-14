@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, ChevronDown, CreditCard, Loader2, Lock, Pencil, ShoppingBag, Truck } from "lucide-react";
+import { Check, ChevronDown, CreditCard, LoaderCircle, Lock, Pencil, ShoppingBag, Truck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { FieldError, FieldHint, Input, Label } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
@@ -43,13 +43,16 @@ const stepNumber = (s: StepId) => STEP_IDS.indexOf(s) + 2;
 const EMPTY_ADDRESS: UsAddress = { line1: "", line2: "", city: "", state: "", zip: "" };
 /** Delivery and contact details kept for this tab only, so Back, a reload or a trip to the cart never loses them. */
 const SAVED_KEY = "espr.checkout.v1";
-type Saved = { name: string; phone: string; address: UsAddress };
+type Saved = { name: string; email: string; phone: string; address: UsAddress };
 
-type Errors = Partial<Record<"name" | "phone", string>> & UsAddressErrors & DemoCardErrors;
+type Errors = Partial<Record<"name" | "email" | "phone", string>> & UsAddressErrors & DemoCardErrors;
 type CardSession = { orderId: string; orderNumber: string; clientSecret: string; amount: number; testMode: boolean };
 type QuoteState = { status: "idle" | "loading" | "error"; message?: string } | { status: "ok"; quote: UsQuote };
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** A plausible email address (the database checks the same shape). */
+const isEmail = (v: string) => v.trim().length <= 254 && /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v.trim());
 
 function readSaved(): Saved | null {
   try {
@@ -58,7 +61,7 @@ function readSaved(): Saved | null {
     const a = (o.address ?? {}) as Partial<UsAddress>;
     const s = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
     const state = s(a.state, 2);
-    return { name: s(o.name, 80), phone: s(o.phone, 16), address: { line1: s(a.line1, 120), line2: s(a.line2, 60), city: s(a.city, 60), state: isUsStateCode(state) ? state : "", zip: s(a.zip, 10) } };
+    return { name: s(o.name, 80), email: s(o.email, 254), phone: s(o.phone, 16), address: { line1: s(a.line1, 120), line2: s(a.line2, 60), city: s(a.city, 60), state: isUsStateCode(state) ? state : "", zip: s(a.zip, 10) } };
   } catch {
     return null;
   }
@@ -90,6 +93,7 @@ export function UsCheckout({ stripeKey }: { stripeKey?: string }) {
 
   const [step, setStep] = useState<StepId>("delivery");
   const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState<UsAddress>(EMPTY_ADDRESS);
   const [demoCard, setDemoCard] = useState<DemoCard>(() => ({ number: DEMO_CARD.number, expiry: defaultExpiry(), cvc: DEMO_CARD.cvc }));
@@ -108,6 +112,7 @@ export function UsCheckout({ stripeKey }: { stripeKey?: string }) {
   const moved = useRef(false);
 
   const phoneE164 = normalisePhone(phone);
+  const emailClean = email.trim().toLowerCase();
   const brand = testCard(demoCard.number)?.brand ?? "Card";
   const last4 = demoCard.number.replace(/\D/g, "").slice(-4);
   const dropped = lines.filter((l) => l.status === "out-of-stock" || l.status === "unavailable");
@@ -116,9 +121,10 @@ export function UsCheckout({ stripeKey }: { stripeKey?: string }) {
   const deliveryErrors = useCallback((): Errors => {
     const e: Errors = { ...validateUsAddress(address) };
     if (name.trim().length < 2) e.name = "Enter the name of the person receiving the order";
+    if (!isEmail(email)) e.email = "Enter your email address, e.g. name@example.com";
     if (!normalisePhone(phone)) e.phone = `Enter a US phone number, e.g. ${MARKET.phone.example}`;
     return e;
-  }, [address, name, phone]);
+  }, [address, name, email, phone]);
   const paymentErrors = useCallback((): Errors => (CARD ? {} : validateDemoCard(demoCard)), [CARD, demoCard]);
 
   // Restore this tab's details (or the last order's name and phone), then the step from the address bar.
@@ -127,13 +133,15 @@ export function UsCheckout({ stripeKey }: { stripeKey?: string }) {
     restored.current = true;
     const saved = readSaved();
     /* eslint-disable react-hooks/set-state-in-effect -- one-time restore from browser storage */
-    if (saved) { setName(saved.name); setPhone(saved.phone); setAddress(saved.address); }
+    if (saved) { setName(saved.name); setEmail(saved.email); setPhone(saved.phone); setAddress(saved.address); }
     else if (last) { setName(last.name); if (normalisePhone(last.phone)) setPhone(formatPhone(last.phone)); }
+    // Signed-in customers: the account email is already known, so it is filled in.
+    if (!saved?.email) void ordersClient()?.auth.getSession().then(({ data }) => { const u = data.session?.user; if (u?.email && !u.is_anonymous) setEmail((cur) => cur || u.email!); });
     /* eslint-enable react-hooks/set-state-in-effect */
     const wanted = stepFromUrl();
     if (wanted !== "delivery") {
       // Only resume a later step when the earlier ones are complete.
-      const ok = saved && Object.keys(validateUsAddress(saved.address)).length === 0 && saved.name.trim().length >= 2 && normalisePhone(saved.phone);
+      const ok = saved && Object.keys(validateUsAddress(saved.address)).length === 0 && saved.name.trim().length >= 2 && isEmail(saved.email) && normalisePhone(saved.phone);
       // Card details are never kept, so a reload on Review goes back to Payment to confirm them.
       const resume: StepId = !ok ? "delivery" : wanted === "review" && !CARD ? "payment" : wanted;
       if (resume !== "delivery") setStep(resume);
@@ -144,8 +152,8 @@ export function UsCheckout({ stripeKey }: { stripeKey?: string }) {
   // Keep details for this tab as they are typed.
   useEffect(() => {
     if (!restored.current) return;
-    try { sessionStorage.setItem(SAVED_KEY, JSON.stringify({ name, phone, address } satisfies Saved)); } catch { /* storage full or blocked: optional */ }
-  }, [name, phone, address]);
+    try { sessionStorage.setItem(SAVED_KEY, JSON.stringify({ name, email, phone, address } satisfies Saved)); } catch { /* storage full or blocked: optional */ }
+  }, [name, email, phone, address]);
 
   // Browser Back and Forward move between steps.
   useEffect(() => {
@@ -267,10 +275,10 @@ export function UsCheckout({ stripeKey }: { stripeKey?: string }) {
     const items = payable.map((l) => ({ variantId: l.variantId, quantity: l.quantity }));
     if (sb) {
       // The database prices the order, takes the stock (never below zero) and records the payment.
-      const key = keyFor(JSON.stringify({ name: name.trim(), phoneE164, a: addressPayload(), items }));
+      const key = keyFor(JSON.stringify({ name: name.trim(), email: emailClean, phoneE164, a: addressPayload(), items }));
       try {
         const [id] = await Promise.all([
-          placeDbOrder(sb, { checkoutKey: key, name, phone: phoneE164!, location: { place: address.city, city: address.city, region: address.state }, usAddress: address, lines: payable, method: "card" }),
+          placeDbOrder(sb, { checkoutKey: key, name, email: emailClean, phone: phoneE164!, location: { place: address.city, city: address.city, region: address.state }, usAddress: address, lines: payable, method: "card" }),
           sleep(1200).then(() => setPayStep(1)).then(() => sleep(1400)),
         ]);
         setPayStep(2);
@@ -306,7 +314,7 @@ export function UsCheckout({ stripeKey }: { stripeKey?: string }) {
     setPlacing("starting");
     try {
       await ensureSession(client);
-      const payload = { name: name.trim(), phone: phoneE164!, address: addressPayload(), items: payable.map((l) => ({ variantId: l.variantId, quantity: l.quantity })) };
+      const payload = { name: name.trim(), email: emailClean, phone: phoneE164!, address: addressPayload(), items: payable.map((l) => ({ variantId: l.variantId, quantity: l.quantity })) };
       const res = await fetch("/api/checkout/stripe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...payload, checkoutKey: keyFor(JSON.stringify(payload)) }) });
       const body = (await res.json().catch(() => ({}))) as Partial<CardSession> & { status?: string; error?: string };
       if (!res.ok || !body.orderId) throw new Error(body.error ?? "We couldn't start your payment. Try again.");
@@ -404,10 +412,15 @@ export function UsCheckout({ stripeKey }: { stripeKey?: string }) {
           {step === "delivery" ? (
             <form noValidate onSubmit={(e) => { e.preventDefault(); next(); }} className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
-                <div>
+                <div className="sm:col-span-2">
                   <Label htmlFor="name">Full name</Label>
                   <Input id="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" maxLength={80} {...invalid("name")} />
                   {errors.name ? <FieldError id="err-name">{errors.name}</FieldError> : null}
+                </div>
+                <div>
+                  <Label htmlFor="email">Email</Label>
+                  <Input id="email" type="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} onBlur={() => setEmail((v) => v.trim())} autoComplete="email" autoCapitalize="none" spellCheck={false} maxLength={254} {...invalid("email")} />
+                  {errors.email ? <FieldError id="err-email">{errors.email}</FieldError> : <FieldHint>Used only for this order.</FieldHint>}
                 </div>
                 <div>
                   <Label htmlFor="phone">Phone number</Label>
@@ -449,6 +462,7 @@ export function UsCheckout({ stripeKey }: { stripeKey?: string }) {
                   <span className="block">{street}</span>
                   <span className="block">{cityLine}</span>
                   <span className="block text-muted">{phoneE164 ? formatPhone(phoneE164) : ""}</span>
+                  <span className="block break-all text-muted">{emailClean}</span>
                 </ReviewBlock>
                 <ReviewBlock title="Payment" onEdit={() => go("payment")} disabled={placing !== "idle"}>
                   {CARD ? <span className="block">Card, Apple Pay or Google Pay via Stripe</span> : <span className="block" data-testid="review-card">{brand} ending {last4}</span>}
@@ -486,7 +500,7 @@ export function UsCheckout({ stripeKey }: { stripeKey?: string }) {
       {placing === "paying" ? (
         <div role="dialog" aria-modal="true" aria-labelledby="paying-title" className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4">
           <div className="w-full max-w-sm rounded-xl bg-surface p-6 text-center shadow-raised">
-            {payStep < 2 ? <Loader2 aria-hidden className="mx-auto size-10 animate-spin text-navy" /> : <Check aria-hidden className="mx-auto size-10 rounded-full bg-success p-2 text-white" />}
+            {payStep < 2 ? <LoaderCircle aria-hidden className="mx-auto size-10 animate-spin text-navy" /> : <Check aria-hidden className="mx-auto size-10 rounded-full bg-success p-2 text-white" />}
             <h2 id="paying-title" className="mt-4 text-lg font-bold" aria-live="polite">
               {payStep === 2 ? "Payment approved" : payStep === 0 ? "Contacting the card network…" : `Authorizing ${brand} ending ${last4}…`}
             </h2>

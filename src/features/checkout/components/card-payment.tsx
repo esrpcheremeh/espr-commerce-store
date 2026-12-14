@@ -3,7 +3,7 @@ import { useState } from "react";
 import { loadStripe } from "@stripe/stripe-js/pure";
 import type { Stripe as StripeJs } from "@stripe/stripe-js";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
-import { Loader2, Lock } from "lucide-react";
+import { LoaderCircle, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const loaders = new Map<string, Promise<StripeJs | null>>();
@@ -83,7 +83,7 @@ function PayForm({ orderId, orderNumber, amountLabel, onPaid }: CardPaymentProps
       <PaymentElement onReady={() => setReady(true)} options={{ layout: { type: "accordion", defaultCollapsed: false, radios: "if_multiple", spacedAccordionItems: false }, wallets: { applePay: "auto", googlePay: "auto" } }} />
       {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
       <Button type="button" size="lg" className="w-full" disabled={!stripe || !ready || busy} onClick={() => void pay()}>
-        {busy ? <Loader2 aria-hidden className="animate-spin" /> : <Lock aria-hidden />} {busy ? "Processing…" : `Pay ${amountLabel}`}
+        {busy ? <LoaderCircle aria-hidden className="animate-spin" /> : <Lock aria-hidden />} {busy ? "Processing…" : `Pay ${amountLabel}`}
       </Button>
       <p className="text-center text-xs text-muted">Payments are processed securely by Stripe. We never see or store your card number.</p>
     </div>

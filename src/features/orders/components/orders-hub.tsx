@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CheckCircle2, ChevronLeft, ChevronRight, Circle, MapPin, Package, Printer, Search, XCircle } from "lucide-react";
+import { ChevronLeft, ChevronRight, Circle, CircleCheck, CircleX, MapPin, Package, Printer, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
@@ -158,7 +158,7 @@ function OrderDetail({ number, isNew }: { number: string; isNew: boolean }) {
               return (
                 <li key={s.key} className="relative flex gap-3 pb-5 last:pb-0">
                   {!last ? <span aria-hidden className={cn("absolute top-6 bottom-0 left-[0.6875rem] w-0.5", s.done && p.steps[i + 1]!.done ? "bg-success" : "bg-line")} /> : null}
-                  {cancelledHere ? <XCircle aria-hidden className="relative size-6 shrink-0 text-danger" /> : s.done ? <CheckCircle2 aria-hidden className="relative size-6 shrink-0 fill-success text-white" /> : <Circle aria-hidden className="relative size-6 shrink-0 text-line" />}
+                  {cancelledHere ? <CircleX aria-hidden className="relative size-6 shrink-0 text-danger" /> : s.done ? <CircleCheck aria-hidden className="relative size-6 shrink-0 fill-success text-white" /> : <Circle aria-hidden className="relative size-6 shrink-0 text-line" />}
                   <div className="min-w-0">
                     <p className={cn("text-sm font-semibold", s.done ? "text-ink" : "text-muted")}>{cancelledHere ? "Cancelled" : s.label}<span className="sr-only">{s.done ? " (done)" : " (pending)"}</span></p>
                     {s.at ? <p className="text-xs text-muted">{day(s.at)}, {time(s.at)}</p> : null}

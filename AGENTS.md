@@ -1,5 +1,5 @@
 # Universal agent contract
-Applies to Codex, Claude Code, Kimi, Lovable, Cursor and every human or automated contributor. Read README.md and SYSTEM_DOCTRINE.md before work; read relevant domain documents. If instructions are missing from a session, retrieve them from the repository rather than inventing them. Tool access is not authorization.
+Applies to Codex, Claude Code, Kimi, Lovable, Cursor and every human or automated contributor. Read README.md, SYSTEM_DOCTRINE.md and `HUG_CHOICE_DESIGN_CONSTITUTION.md` before work; read relevant domain documents. If instructions are missing from a session, retrieve them from the repository rather than inventing them. Tool access is not authorization.
 
 ## Before any change
 - Identify repository, branch, target environment, task scope and permissions. Inspect git status, existing implementation, migrations, tests and dependencies. Preserve unrelated user changes. Never switch accounts globally or touch another project.
@@ -38,3 +38,6 @@ Read `FOLDER_STRUCTURE.md` before any file creation, move, rename or deletion. I
 
 ## Lean database authority (v1.2)
 Read `DATABASE_REGISTRY.md` and `DATABASE_ARCHITECTURE.md` before database work. The 15-table baseline supersedes the earlier proposed list. Reuse existing authoritative objects and secure reference views first; justify and obtain approval for additional business tables. Preserve security, financial integrity and audit evidence over numeric targets. Register all approved changes in the same migration PR; inspect live schema before any DDL.
+
+## Design and experience constitution (mandatory)
+`HUG_CHOICE_DESIGN_CONSTITUTION.md` (owner-adopted 2026-12-14) governs every screen, component and workflow: storefront, checkout, account, administration, AI, analytics, integrations and mobile. Read it before any UI, UX, content or workflow change, and check work against its section 12 acceptance gate. Reuse existing tokens, components, database objects and functionality; do not build future features prematurely. Never silently change or override it: departures need the owner's explicit approval, recorded as a revision or exception (reason, scope, approval, review date). Its Annex A lists how it reconciles with earlier approved decisions and the open items awaiting the owner.

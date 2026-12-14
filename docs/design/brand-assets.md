@@ -1,5 +1,7 @@
 # Brand asset provenance
 
+> Binding standard: `HUG_CHOICE_DESIGN_CONSTITUTION.md` (repository root, owner-adopted 2026-12-14). Brand rules here are its approved implementation.
+
 | Asset | Status | Location |
 |---|---|---|
 | Approved logo (navy/orange shopping bag with motion lines + wordmark) | **In use** (owner supplied SVG, 2026-12-06). Used as-is: never redrawn, recoloured or stretched | `public/brand/espr-logo.svg`, used only by `src/components/layout/brand-mark.tsx` |

@@ -1,4 +1,7 @@
 # Product requirements
+
+> **Governed by `HUG_CHOICE_DESIGN_CONSTITUTION.md`** (owner-adopted 2026-12-14). Read it first. Every feature in scope here must comply with it. Conflicts are listed in its Annex A for the owner to decide; never resolve them silently.
+
 ## Purpose and scope
 Ghana-only general-products commerce platform; owner can operate remotely from USA. Customer storefront and secure admin, backed by shared database. Product categories, delivery partners, tax rules, payment provider and legal business details remain unconfirmed. Demo customer Roland Cheremeh is illustrative, not a live account.
 

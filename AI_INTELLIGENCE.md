@@ -1,4 +1,7 @@
 # AI intelligence — future phase
+
+> **Governed by `HUG_CHOICE_DESIGN_CONSTITUTION.md`** (owner-adopted 2026-12-14). Read it first. Its section 10 sets the AI interface and safety rules; this document adds the AI controls. Conflicts are listed in its Annex A for the owner to decide; never resolve them silently.
+
 AI is not a release-one dependency. It should help the owner decide what to do, not merely generate text. Start with deterministic reporting and transparent rules; add models only when sufficient quality data and owner approval exist.
 
 | Capability | Inputs | Output and guardrail |

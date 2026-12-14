@@ -2,7 +2,7 @@
 Version 1.2 | Proposed structural baseline | Ghana commerce platform
 
 ## 1. Authority and scope
-This document is mandatory for all contributors and agents, regardless of tool. Read it with AGENTS.md, SYSTEM_DOCTRINE.md and the relevant domain documents before editing. The approved repository is `esrpcheremeh/espr-commerce-store`. This is a proposed target layout, not a claim about existing files. Inspect the actual repository first. The application stack remains pending approval; the concrete tree below assumes a TypeScript modular web application using Next.js App Router, Supabase and Vercel. If another framework is approved, record an equivalent mapping in an architecture decision before scaffolding. Never create two competing layouts.
+This document is mandatory for all contributors and agents, regardless of tool. Read it with AGENTS.md, SYSTEM_DOCTRINE.md, HUG_CHOICE_DESIGN_CONSTITUTION.md and the relevant domain documents before editing. The approved repository is `esrpcheremeh/espr-commerce-store`. This is a proposed target layout, not a claim about existing files. Inspect the actual repository first. The application stack remains pending approval; the concrete tree below assumes a TypeScript modular web application using Next.js App Router, Supabase and Vercel. If another framework is approved, record an equivalent mapping in an architecture decision before scaffolding. Never create two competing layouts.
 
 ## 2. Canonical target tree
 Legend: root constitution files are required now; application folders are created only when their approved functionality is implemented. Future modules are reserved names, not instructions to scaffold empty directories. Bracketed route segments and parenthesized route groups are Next.js conventions. File names shown are examples of ownership, not mandatory empty files.
@@ -13,6 +13,7 @@ espr-commerce-store/
 ├── CLAUDE.md
 ├── README.md
 ├── DESIGN_SYSTEM.md
+├── HUG_CHOICE_DESIGN_CONSTITUTION.md   # binding design and experience standard (owner-adopted 2026-12-14)
 ├── SYSTEM_DOCTRINE.md
 ├── DATABASE_ARCHITECTURE.md
 ├── DATABASE_REGISTRY.md

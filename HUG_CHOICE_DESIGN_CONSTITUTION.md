@@ -1,0 +1,159 @@
+# Hug Choice LLC | Design & Experience Constitution
+
+**Status:** Adopted by the owner on 2026-12-14 as the permanent, binding design and experience standard (revision 1). Changes need explicit owner approval and a recorded revision (section 1).  
+**Scope:** Storefront, checkout, customer account, administration, AI, integrations and future applications  
+**Market:** United States; preserve the archived Ghana design separately  
+**Owner of implementation:** Engineering team
+
+## 1. Authority and change control
+
+This constitution governs every new screen, component and workflow. MUST denotes a requirement; SHOULD denotes a default that requires a documented reason to depart from. Agents MUST read this file before editing UI. Reference it from AGENTS.md, CLAUDE.md and existing design/UX documents; reconcile conflicts explicitly rather than silently replacing approved behavior. Security, accessibility, applicable law and verified business rules take precedence. Changes to approved branding or core interaction patterns require owner approval and a recorded revision. Work one coherent workflow at a time; test, preview and obtain approval before expanding scope. GitHub is the source of truth. Never claim deployment or merge without evidence.
+
+## 2. Brand and visual identity
+
+- Use the original approved HC logo, preserving proportions, lettering and red/blue artwork. Use genuine vector paths for SVG assets, not embedded raster images disguised as SVG. Use the approved monochrome logo in the navy footer only; preserve full-color branding elsewhere. Maintain favicon variants and accessible logo labels.
+- Use existing verified brand tokens. Proposed fallback palette pending repository reconciliation: navy #10264D, action red #CE1025, white #FFFFFF, neutral text #475569, border #E2E8F0. Semantic green, amber and red communicate success, warning and error; never rely on color alone. Validate contrast rather than assuming palette compliance.
+- Preserve approved font family; use a consistent sans-serif fallback. Body 16px, secondary text 14px, captions 12–13px, page titles 28–36px desktop and 24–28px mobile. Use moderate weights, tabular numerals for prices and metrics, comfortable line height, and no unnecessary uppercase or decorative typography.
+- Use a 4px spacing scale (4, 8, 12, 16, 24, 32, 48). Typical card radius 12px, controls 8px; subtle shadows only where depth is meaningful. Use a consistent container and equal margins. Align edges, baselines, cards and actions. Meaningful breathing room is not wasted space.
+- No generic AI gradients, glassmorphism, excessive badges, gratuitous animations, decorative icons, oversized headings or repetitive cards. Premium studio gradients and realistic depth are appropriate for product imagery, not every interface surface.
+
+## 3. Central icon registry
+
+Use the installed Lucide library exclusively for functional icons. Verify exports against the installed version; map unavailable names to an approved equivalent. Brand/payment/social marks use official assets. Centralize semantic mappings and reuse them. Default 20px, compact 16px, navigation 24px, feature 28–32px, stroke 1.75–2px. Icon-only controls require accessible names, focus and tooltips where useful. Touch targets at least 44 × 44 CSS px. Use text labels for unfamiliar or consequential actions. Do not use emoji as interface icons.
+
+| Purpose | Lucide component |
+|---|---|
+| Back / Next | ChevronLeft / ChevronRight |
+| Expand / Collapse | ChevronDown / ChevronUp |
+| First / Last page | ChevronsLeft / ChevronsRight |
+| Close / Menu / More | X / Menu / Ellipsis |
+| Sidebar collapse / expand | PanelLeftClose / PanelLeftOpen |
+| External destination | ExternalLink |
+| Search / Filter / Sort | Search / SlidersHorizontal / ArrowUpDown |
+| Grid / List / Columns | LayoutGrid / List / Columns3 |
+| Home / Cart / Wishlist | House / ShoppingCart / Heart |
+| Account / Orders / Support | UserRound / Package / Headset |
+| Address / Shipping / Payment | MapPin / Truck / CreditCard |
+| Quantity increase / decrease | Plus / Minus |
+| Ratings / Offers / Coupons | Star / Tag / TicketPercent |
+| Compare / Recent / Saved | GitCompare / History / Bookmark |
+| Alerts / Photo search / Barcode | Bell / Camera / ScanBarcode |
+| Dimensions / Variants / Stock | Ruler / Layers / PackageCheck |
+| Returns / Refunds | RotateCcw / ReceiptText |
+| AI assistance / Chat | Sparkles / MessageCircle |
+| AI intelligence / Agent | BrainCircuit / Bot |
+| AI generation / Suggestions | WandSparkles / Lightbulb |
+| Visual search / Voice | ScanSearch / Mic |
+| Send / Attach / Stop | Send / Paperclip / Square |
+| Dashboard / Analytics / Growth | LayoutDashboard / ChartNoAxesCombined / TrendingUp |
+| Reports / Inventory / Warehouse | ChartColumn / Boxes / Warehouse |
+| Customers / Revenue / Documents | Users / Wallet / FileText |
+| Settings / Security / Roles | Settings / ShieldCheck / UserCog |
+| Automation / Integrations / Activity | Workflow / Plug / Activity |
+| Database / Audit / Logs | Database / ClipboardList / ScrollText |
+| Edit / Save / Duplicate | Pencil / Save / Copy |
+| Delete / Archive / Restore | Trash2 / Archive / ArchiveRestore |
+| Upload / Download / Export | Upload / Download / FileDown |
+| Refresh / Sync | RefreshCw / RefreshCcw |
+| Show / Hide / Lock | Eye / EyeOff / Lock |
+| Sign out / Date / Time | LogOut / CalendarDays / Clock |
+| Info / Help / Warning | Info / CircleHelp / TriangleAlert |
+| Error / Success / Selected | CircleAlert / CircleCheck / Check |
+| Loading / Offline | LoaderCircle / WifiOff |
+| Notifications / Mail / Phone | Bell / Mail / Phone |
+| Print / Link / Unlink | Printer / Link / Unlink |
+| Drag handle / Pin | GripVertical / Pin |
+
+Chevron icons are mandatory for Back/Next; directional arrows remain appropriate for sorting, sending or other distinct semantics. Share, maximize, fullscreen and copy-link overlays are prohibited on customer product galleries; admin copy/export actions remain permission-controlled.
+
+## 4. Components and interaction
+
+- Primary action: solid brand red, one dominant action per task. Secondary: outlined neutral/navy. Tertiary: text. Destructive: explicit label and confirmation when consequential. Disabled: visible reason where useful. Loading: prevent duplicate submission and retain label/context. Typical control height 40–48px; accessible focus ring, hover, pressed, disabled and busy states.
+- Forms: persistent labels, correct input types, autocomplete, required indicators, inline actionable errors, server validation and accessible error summary. Preserve input on errors and Back. Never ask twice for known information. Mask sensitive fields with show/hide where appropriate.
+- Navigation hierarchy: full page for substantial tasks; drawer for contextual quick actions; tabs for related peer content; inline expansion for small details; modal only for focused confirmation or genuinely blocking decisions. Never nest modals unnecessarily. Browser Back, deep links, refresh and scroll restoration must work. Unsaved changes warning only when meaningful.
+- Feedback: skeletons matching final layout, concise success notifications, actionable error messages, retry for recoverable failures, clear empty states. Do not expose stack traces, demo/test labels, internal IDs or development notices to shoppers. Do not conceal genuine service failures or misrepresent readiness.
+- Motion: subtle 150–250ms transitions; honor reduced motion. No layout shifts, autoplay audio or forced animations. Focus management and keyboard navigation are mandatory.
+
+## 5. Responsive layout and navigation
+
+Design independently for phones, tablets, laptops and large desktops. Suggested breakpoints 640/768/1024/1280/1536px, reconcile with existing tokens. Test 320px through 1920px, portrait/landscape and zoom. No horizontal page overflow, clipped labels or overlapping controls. Desktop containers use available width sensibly; mobile uses compact spacing and safe-area padding. Sticky bars must not obscure content or keyboard focus.
+
+Desktop navbar: original logo, Home, Shop, Categories, Deals, Track Order, Help, Sign In and cart. No redundant tagline or Sign In/Register pair; registration is inside authentication. Balanced spacing, medium-weight text, subtle red active underline. Collapse gracefully at smaller widths. Mobile bottom navigation: Home, Categories, Deals, Orders, Account; preserve approved header and ensure footer remains reachable. Search should support keyboard, relevant suggestions, debouncing and clear/reset.
+
+## 6. Storefront and product discovery
+
+Homepage: align category sidebar with search/hero region; use uniform category cards and consistent grid. Hero text/background/CTA remain stable while relevant imagery transitions smoothly; pause, swipe, indicators and reduced-motion support. No misleading promises. Category artwork uses soft studio gradients (TV sky blue, audio cool blue, accessories lavender, charging ice blue) with real product imagery and subtle depth. Use existing approved assets.
+
+Product cards: one reusable component across home, category, search, deals, wishlist and recommendations. Equal heights, consistent image ratio, aligned names, ratings, prices and buttons. Reserve title space for two lines; accessible full name. Real images only, fully visible with appropriate object-fit; no broken/empty cards or Photo coming soon. Products missing verified imagery stay unpublished. Wishlist is the only routine image overlay besides genuine discount/status indicators. No share/maximize controls. Discourage dragging/saving only where it does not impair accessibility; public images cannot be made copy-proof.
+
+Pricing: USD for US market, locale-aware formatting. Bold current price, smaller gray struck-through verified original price, one compact red discount badge. Calculate savings from authoritative prices, including variant-specific prices; no fabricated discounts, reviews, scarcity or urgency. Use Choose Options for required variants and Add to Cart for directly purchasable items. Real ratings only; no fake review counts. Display actual availability.
+
+Product details: main image with clickable thumbnails, swipe and subtle depth; use actual alternate views, never invent angles or claim 3D/360 unless supported. Organize title, price, rating, variants, availability, purchase action, description, specifications, compatibility, delivery, returns and reviews in a coherent hierarchy. Related products and recently viewed items help discovery without obstructing purchase. Use genuine compatibility and recommendation data. Preserve navigation context.
+
+Filters: category, price, availability, brand and relevant attributes; counts reflect actual results. Preserve filter/sort state in URL where appropriate; mobile filter drawer with clear/apply. Server-side pagination for large catalogues. No empty product cards to fill a grid.
+
+## 7. Checkout, account and post-purchase
+
+Four focused steps: Cart, Delivery, Payment, Review & Place Order. Each step has its own view, progress indicator and ChevronLeft Back / Next ChevronRight controls. Validate before advancing, preserve input, support browser Back and move focus to the new step heading. Avoid long scrolling forms. Desktop persistent order summary; mobile expandable summary. Show items, quantities, discounts, shipping, tax and total before commitment. Guest checkout where supported; no forced account creation without business justification.
+
+US address fields: name, email, phone, street, optional apartment, city, state, ZIP; use verified shipping options and USD. Do not carry Ghana defaults into US checkout. Show only enabled payment methods. Never store raw card details; use approved payment provider flows. Revalidate price and inventory server-side before order creation; idempotent submissions and verified payment webhooks. Handle pending, failed, cancelled and successful payments accurately. Confirmation shows order reference, summary, tracking and support; never claim payment success prematurely.
+
+Account: orders, tracking, saved addresses, wishlist, profile, security and sign out. Provide clear order status timeline, receipts and eligible return requests. Preserve customer privacy and ownership checks. No sensitive details in URLs or notifications.
+
+## 8. Footer and policy pages
+
+Navy footer, approved monochrome HC logo, concise Track Order/Get Help/My Account or approved equivalents, Contact Us and horizontally arranged Privacy Policy, Terms & Conditions, Shipping and Returns links (wrap naturally on mobile). No redundant trust badges, Explore/About sections or repeated marketing claims in footer. Developer credit: Developed by Nicholas Kioko; only the name is linked to WhatsApp https://wa.me/254727939626 with a polite prefilled project enquiry. No visible promotional paragraph or separate developer CTA.
+
+Policies: dedicated pages, centered title/introduction/effective date, balanced outer margins, left-aligned readable content, desktop sticky table of contents and mobile expandable contents. Subtle dividers and red active indication; no excessive decoration. Preserve verified policy terms, official contact details and actual effective dates. Never invent legal terms, registration details, shipping promises or refund timelines. Internal verification records stay private. Owner/legal review before publishing changed commitments.
+
+## 9. Administration and operational workflows
+
+Use a restrained desktop sidebar with clear grouped modules: Overview, Catalogue, Inventory, Orders, Customers, Payments/Refunds, Reports, Content, AI, Settings, Security and Audit where authorized and implemented. Mobile sidebar becomes drawer; preserve context. No module links to nonexistent functionality. Show role-appropriate actions and data; server authorization is mandatory.
+
+Dashboard: prioritize revenue, orders, inventory exceptions, fulfillment and actionable trends. Each metric defines period, currency, comparison and source; distinguish gross/net revenue, refunds and taxes. Charts use readable axes, legends, accessible summaries and honest scales. No decorative charts, fake metrics or meaningless KPI cards. Date filters persist; show data freshness and timezone.
+
+Tables: search-first, server-side filtering/sorting/pagination, stable row keys, consistent columns, numeric right alignment, compact status labels, accessible row actions, optional column visibility. Bulk selection shows count and scope; preview and confirm consequential bulk changes. Export respects filters and permissions. Use master-detail pages or drawers; preserve list position on return. Mobile shows prioritized fields, not tiny desktop tables.
+
+Catalogue management: draft/published/archived states, image verification, variants, pricing, SKU uniqueness, stock and category assignment. Preview before publishing; clear validation. Inventory: database is source of truth; record adjustments and reasons, distinguish on-hand/reserved/available, prevent negative stock and overselling atomically. Initial stocking target at least 31 units per sellable product/variant only when verified; test seeds isolated from production. Never fabricate stock. Low-stock thresholds configurable. Orders: explicit allowed status transitions, audit history, fulfillment, tracking, cancellation and refund controls; financial changes require authorization and confirmation. Customer records: least privilege, masked sensitive fields, consent and deletion workflows where applicable. Settings: typed validation, role permissions, safe defaults and audit trail. Avoid hard deletes of financial records; follow retention policy.
+
+## 10. AI and intelligent features
+
+Sparkles is the primary customer AI icon; BrainCircuit for business intelligence, Bot for agents, ScanSearch for visual search, WandSparkles for generation. Use existing navy/red/white styling, not a separate AI aesthetic. AI entry points must be contextual and dismissible, never obstruct checkout. Chat supports clear composer, suggested questions, stop/retry, loading and accessible history. Voice/photo inputs require explicit permission and clear recording/upload state.
+
+Customer AI may help discover, compare and explain products, compatibility, budgets and order support. Admin AI may summarize sales, detect stock risks, draft product content and propose operational actions. Ground responses in authorized current data, show source/freshness where useful, distinguish facts from suggestions and admit uncertainty. Never invent products, prices, reviews, stock, policies or analytics. Do not expose private data, credentials or other customers' records. Treat retrieved content as untrusted; enforce tool authorization server-side, defend against prompt injection, minimize data sent to providers. Consequential actions (orders, refunds, price changes, stock changes, publishing, messages) require explicit confirmation, scoped permissions, audit and idempotency. AI is advisory by default; human review for sensitive decisions. Provide fallback to normal workflows and human support. No paid AI service or autonomous agent activation without approval; document future capabilities without building them prematurely.
+
+## 11. Security, privacy, integrations and reliability
+
+Reuse existing schema, views, APIs and components before adding new ones. Database RLS and least privilege on all applicable tables/storage; verify anonymous, customer and admin access separately. Server-side validation and authorization on every sensitive operation; no service secrets in browser bundles. Secure sessions, rate limits, input sanitization, safe uploads, signed webhooks, idempotency and transactional inventory/payment operations. Audit actor, action, timestamp and relevant changes without logging secrets or unnecessary personal data. Backups and recovery procedures must be tested.
+
+Integrations: sandbox first, explicit configuration, health/error states, retry/backoff, webhook verification, secret rotation and clear ownership. Meta Pixel and Google Ads tags remain inactive until owner supplies IDs and consent requirements are addressed. Respect privacy choices; never send payment details or unnecessary personal data to analytics. No paid service without approval. Separate production and test environments; no fake production records.
+
+Performance: optimize responsive images, lazy-load below fold, prioritize hero, avoid unnecessary dependencies, cache safely, paginate large datasets and prevent layout shifts. Target Core Web Vitals LCP ≤2.5s, INP ≤200ms, CLS ≤0.1 at 75th percentile when field data is available. Accessibility target WCAG 2.2 AA: contrast, semantic headings, keyboard, focus, labels, alt text, live announcements, reduced motion and zoom/reflow. Test actual devices and browsers.
+
+## 12. Delivery and permanent acceptance gate
+
+Before merging any change: review this constitution and existing implementation; identify affected workflows; reuse tokens/components; verify no unrelated changes; run lint, typecheck, build, unit/integration and relevant browser tests; verify desktop/mobile screenshots, keyboard and accessibility; test loading/empty/error/success states and permission boundaries. For checkout test insufficient stock, duplicate submission, payment failure, Back/Next and refresh. For admin test unauthorized access, bulk actions and audit records. For AI test grounding, permissions, injection resistance and confirmation. Verify real data and no customer-facing development labels. Record evidence, commit/PR, preview, blockers and deployment status in existing handoff workflow. Merge only after required checks and approvals. Do not regress approved features.
+
+Future features inherit this constitution automatically. Exceptions must be documented with reason, scope, approval and review date. This document is a living controlled standard, not permission to implement every future feature now.
+
+## Annex A. Reconciliation with existing repository documents (revision 1, 2026-12-14)
+
+The constitution text above is the owner's document, unchanged except for the Status line. This annex records how it fits the decisions already approved in the repository, so none is lost and nothing is silently overridden.
+
+**Precedence.** Security, accessibility, applicable law and verified business rules first (section 1); then this constitution; then the more specific approved decisions in `DESIGN_SYSTEM.md`, `UX_NAVIGATION_DOCTRINE.md`, `PRODUCT_REQUIREMENTS.md`, `AI_INTELLIGENCE.md`, `docs/design/` and `docs/decisions/`, which apply as the approved implementation of this constitution. Where a specific document and this constitution disagree, the item is listed below and the owner decides; agents do not resolve it by guessing.
+
+**Already consistent (kept as approved):**
+- Brand tokens: the verified Hug Choice values in `docs/design/hugchoice/README.md` and `src/styles/globals.css` stay (navy `#0A1A4F`, royal `#0038A8`, red accent `#D7141A`, border `#DCE3EA`). The fallback palette in section 2 is not used, as section 2 allows.
+- Radius and spacing: tokens `--radius-md` 8px (controls) and `--radius-lg` 12px (cards); 4px spacing scale; breakpoints are Tailwind's 640/768/1024/1280/1536.
+- Product gallery: heart and discount badge only on the photo; no share, full-screen or zoom controls (owner 2026-12-11).
+- Header, mobile bottom navigation, navy footer with monochrome logo and the "Developed by Nicholas Kioko" WhatsApp credit (`DESIGN_SYSTEM.md`, layout standards).
+- Checkout: four steps with ChevronLeft/ChevronRight, validation, preserved input, browser Back, focus on the step heading, persistent/expandable summary, guest checkout, idempotent orders and verified Stripe webhooks (`DESIGN_SYSTEM.md`, "Guided checkout"; PR #53; ADR 0004).
+- Inventory: database is the source of truth; stock never below zero; restock to 31 units per active variant recorded as movements (2026-12-14).
+- Archived Ghana design stays separate in `design-archive/ESPR-Ghana/`.
+
+**Open items (follow-ups; each needs owner approval before implementation, none built prematurely):**
+1. US checkout does not ask for an email address (section 7 lists email). Needs a decision on collecting it for guests and where it is stored.
+2. Central icon registry (section 3): no shared mapping module yet, and some icons use older Lucide names (`CheckCircle2`, `XCircle`, `AlertTriangle`, `HelpCircle`, `MoreHorizontal`, `BarChart3`, `Home`, `User`) instead of the registry names (`CircleCheck`, `CircleAlert`, `TriangleAlert`, `CircleHelp`, `Ellipsis`, `ChartColumn`, `House`, `UserRound`). Align when those screens are next changed.
+3. Admin sidebar groups (section 9) are broader than the current admin modules; per "where authorized and implemented", the current list in `UX_NAVIGATION_DOCTRINE.md` stays until modules exist.
+4. Home page "View All" and hero calls to action use `ArrowRight`. They are links, not Back/Next step controls; confirm with the owner whether they should switch to `ChevronRight`.
+

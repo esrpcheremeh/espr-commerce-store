@@ -22,3 +22,6 @@ Read `FOLDER_STRUCTURE.md` before any file creation, move, rename or deletion. I
 
 ## Lean database authority (v1.2)
 Read `DATABASE_REGISTRY.md` and `DATABASE_ARCHITECTURE.md` before database work. The 15-table baseline supersedes the earlier proposed list. Reuse existing authoritative objects and secure reference views first; justify and obtain approval for additional business tables. Preserve security, financial integrity and audit evidence over numeric targets. Register all approved changes in the same migration PR; inspect live schema before any DDL.
+
+## Design and experience constitution
+`HUG_CHOICE_DESIGN_CONSTITUTION.md` (owner-adopted 2026-12-14) is binding for every user-facing and administrative experience, including AI, analytics, integrations and mobile. It ranks below security, accessibility, law and verified business rules, and above the more specific design documents, which implement it. Changes need explicit owner approval and a recorded revision.

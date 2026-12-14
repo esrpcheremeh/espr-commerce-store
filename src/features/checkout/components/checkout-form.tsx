@@ -20,7 +20,8 @@ import { normaliseZip, validateUsAddress, type UsAddress, type UsAddressErrors }
 import { isUsStateCode } from "@/config/us-states";
 import { UsAddressFields } from "./us-address-fields";
 import { useLocalOrders } from "@/features/orders/use-local-orders";
-import { ordersClient, placeDbOrder, quoteUsOrder, type UsQuote } from "@/features/orders/db-orders";
+import { ensureSession, ordersClient, placeDbOrder, quoteUsOrder, type UsQuote } from "@/features/orders/db-orders";
+import { CardPayment } from "./card-payment";
 import { useOrders } from "@/features/orders/use-orders";
 import { trackAd } from "@/features/marketing/ads";
 import { saveWhatsAppOptIn } from "@/features/marketing/whatsapp-optin";
@@ -39,7 +40,8 @@ const US = MARKET.address === "us-postal";
 const EMPTY_US_ADDRESS: UsAddress = { line1: "", line2: "", city: "", state: "", zip: "" };
 
 type Errors = Partial<Record<"place" | "name" | "phone" | "details" | "gps" | "momo", string>> & UsAddressErrors;
-type Stage = "form" | "paying";
+type Stage = "form" | "paying" | "starting" | "card";
+type CardSession = { orderId: string; orderNumber: string; clientSecret: string; amount: number; testMode: boolean };
 type QuoteState = { status: "idle" | "loading" | "error"; message?: string } | { status: "ok"; quote: UsQuote };
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -63,7 +65,9 @@ function Section({ n, title, children, aside }: { n: number; title: string; chil
  * One-page checkout: deliver to (carried over from "Deliver to"), contact, payment. Returning
  * customers find everything filled in from their last order on this device.
  */
-export function CheckoutForm() {
+export function CheckoutForm({ stripeKey }: { stripeKey?: string } = {}) {
+  /** US card payments through Stripe once the owner has added the keys; otherwise the test-mode simulation. */
+  const CARD = US && !!stripeKey;
   const router = useRouter();
   const { hydrated, check, payable, lines, savings, clear } = useCartCheck();
   const { location, chosen, setLocation } = useDeliveryLocation();
@@ -85,6 +89,8 @@ export function CheckoutForm() {
   const [errors, setErrors] = useState<Errors>({});
   const [stage, setStage] = useState<Stage>("form");
   const [payStep, setPayStep] = useState(0);
+  const [card, setCard] = useState<CardSession | null>(null);
+  const cardSig = useRef<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [quoteResult, setQuoteResult] = useState<{ key: string; quote?: UsQuote; error?: string } | null>(null);
   const prefilled = useRef(false);
@@ -190,6 +196,7 @@ export function CheckoutForm() {
     const sb = ordersClient();
     // US orders need the database for shipping and sales tax; without it the store is not open.
     if (US && !sb) { setNotOpen(true); return; }
+    if (CARD && sb) { await startCard(sb); return; }
     setSubmitError(null);
     setStage("paying");
     setPayStep(0);
@@ -234,7 +241,41 @@ export function CheckoutForm() {
     router.replace(`/track?order=${order.number}&new=1`);
   }
 
-  const payLabel = US || !chosen || method === "cod" ? "Place order" : `Pay ${formatMoney(total)}`;
+  /** Card checkout: the server creates the order (pending) and Stripe PaymentIntent for the database total. */
+  async function startCard(sb: NonNullable<ReturnType<typeof ordersClient>>) {
+    setSubmitError(null);
+    setStage("starting");
+    try {
+      await ensureSession(sb);
+      const payload = {
+        name: name.trim(), phone: phoneE164!,
+        address: { line1: usAddress.line1.trim(), line2: usAddress.line2?.trim() || undefined, city: usAddress.city.trim(), state: usAddress.state, zip: normaliseZip(usAddress.zip) ?? usAddress.zip.trim() },
+        items: payable.map((l) => ({ variantId: l.variantId, quantity: l.quantity })),
+      };
+      // Same details → same order and payment (no duplicates); changed details → a new checkout.
+      const sig = JSON.stringify(payload);
+      if (cardSig.current !== sig) { cardSig.current = sig; checkoutKey.current = crypto.randomUUID(); }
+      const res = await fetch("/api/checkout/stripe", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...payload, checkoutKey: checkoutKey.current }) });
+      const body = (await res.json().catch(() => ({}))) as Partial<CardSession> & { status?: string; error?: string };
+      if (!res.ok || !body.orderId) throw new Error(body.error ?? "We couldn't start your payment. Try again.");
+      if (body.status === "paid") { await finishCard(body.orderId); return; }
+      setCard(body as CardSession);
+      setStage("card");
+      requestAnimationFrame(() => document.getElementById("step-3")?.scrollIntoView({ behavior: "smooth", block: "start" }));
+    } catch (err) {
+      setStage("form");
+      setSubmitError(err instanceof Error ? err.message : "We couldn't start your payment. Try again.");
+    }
+  }
+
+  async function finishCard(orderId: string) {
+    trackAd({ name: "purchase", orderId, valuePesewas: String(usQuote.status === "ok" ? usQuote.quote.total : subtotal), items: adItems });
+    await fetch("/api/checkout/stripe/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderId }) }).catch(() => null);
+    clear();
+    router.replace(`/track?order=${orderId}&new=1`);
+  }
+
+  const payLabel = CARD ? "Continue to payment" : US || !chosen || method === "cod" ? "Place order" : `Pay ${formatMoney(total)}`;
   const invalid = (k: keyof Errors) => (errors[k] ? { "aria-invalid": true as const, "aria-describedby": `err-${k}` } : {});
 
   return (
@@ -245,6 +286,7 @@ export function CheckoutForm() {
         {check === "error" ? <Notice tone="warning" role="alert" title="We couldn't check current prices">Check your connection, then try again.</Notice> : null}
         {dropped.length ? <Notice tone="warning" role="status" title="Some items can't be ordered">{dropped.map((l) => l.productName).join(", ")}: out of stock or unavailable, not included.</Notice> : null}
 
+        <fieldset disabled={stage === "card" || stage === "starting"} className="min-w-0 space-y-4 disabled:opacity-70">
         {US ? (
           <Section n={1} title="Shipping address">
             <UsAddressFields value={usAddress} onChange={(next) => { setUsAddress(next); setNotOpen(false); }} errors={errors} />
@@ -315,6 +357,8 @@ export function CheckoutForm() {
           </div>
         </Section>
 
+        </fieldset>
+
         <Section n={3} title="Payment">
           <fieldset>
             <legend className="sr-only">Payment method</legend>
@@ -345,6 +389,13 @@ export function CheckoutForm() {
               {errors.momo ? <FieldError id="err-momo">{errors.momo}</FieldError> : null}
               <button type="button" className="mt-1 min-h-9 text-sm font-semibold text-navy underline" onClick={() => setOtherMomo((v) => !v)}>{otherMomo ? "Use my phone number" : "Use a different number"}</button>
             </div>
+          ) : CARD && stage === "card" && card ? (
+            <div className="mt-4">
+              <CardPayment publishableKey={stripeKey!} clientSecret={card.clientSecret} orderId={card.orderId} orderNumber={card.orderNumber} amountLabel={formatMoney(BigInt(card.amount))} testMode={card.testMode} onPaid={() => finishCard(card.orderId)} />
+              <button type="button" onClick={() => setStage("form")} className="mt-3 min-h-11 text-sm font-semibold text-navy underline">Change address or details</button>
+            </div>
+          ) : CARD ? (
+            <p className="mt-4 rounded-lg bg-canvas p-3 text-sm">Pay by card, Apple Pay, Google Pay or Link in the next step. Payments are processed securely by Stripe{stripeKey!.startsWith("pk_test_") ? " (test mode: no real money moves)" : ""}; we never see your card number.</p>
           ) : method === "card" ? (
             <p className="mt-4 rounded-lg bg-canvas p-3 text-sm">{US
               ? <>Test mode: card payments are not switched on yet, so no card details are needed and nothing is charged. Your order is processed and tracked like a real one.</>
@@ -383,11 +434,17 @@ export function CheckoutForm() {
             </>
           )}
         </dl>
-        <p className="mt-4 text-xs text-muted">{US && MARKET.databaseReady ? <>Test mode: your order is processed, shipped and tracked step by step, but no payment is taken.</> : MARKET.databaseReady ? <>We&apos;re opening soon. You won&apos;t be charged for this order, and you can follow it step by step.</> : <>We&apos;re opening soon. Shipping and sales tax are added before you pay.</>}</p>
+        <p className="mt-4 text-xs text-muted">{CARD ? <>Shipping and tax are calculated from your address. Your order is confirmed the moment Stripe confirms your payment, and you can track it to your door.</> : US && MARKET.databaseReady ? <>Test mode: your order is processed, shipped and tracked step by step, but no payment is taken.</> : MARKET.databaseReady ? <>We&apos;re opening soon. You won&apos;t be charged for this order, and you can follow it step by step.</> : <>We&apos;re opening soon. Shipping and sales tax are added before you pay.</>}</p>
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-raised lg:static lg:mt-4 lg:border-0 lg:p-0 lg:shadow-none">
-          <Button type="submit" size="lg" className="w-full" disabled={check !== "ok" || stage !== "form"}>
-            <Lock aria-hidden /> {payLabel}
-          </Button>
+          {stage === "card" ? (
+            <Button type="button" size="lg" className="w-full" onClick={() => document.getElementById("step-3")?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+              <Lock aria-hidden /> Pay {card ? formatMoney(BigInt(card.amount)) : ""} below
+            </Button>
+          ) : (
+            <Button type="submit" size="lg" className="w-full" disabled={check !== "ok" || stage !== "form"}>
+              {stage === "starting" ? <Loader2 aria-hidden className="animate-spin" /> : <Lock aria-hidden />} {stage === "starting" ? "Preparing secure payment…" : payLabel}
+            </Button>
+          )}
         </div>
       </aside>
 

@@ -1,11 +1,24 @@
 "use client";
 import { FieldError, Input, Label, NativeSelect } from "@/components/ui/input";
 import { US_STATES } from "@/config/us-states";
+import { isUsStateCode } from "@/config/us-states";
 import { normaliseZip, type UsAddress, type UsAddressErrors } from "@/features/delivery/us-address";
+import { PlaceCombobox } from "@/features/delivery/components/place-combobox";
+import type { PlaceSuggestion } from "@/features/delivery/us-places";
 
-/** US shipping address in the order customers expect, with browser autofill. */
+/**
+ * US shipping address in the order customers expect, with browser autofill. City and ZIP code
+ * suggest as you type (states, cities, ZIP codes); choosing one fills city, state and ZIP.
+ */
 export function UsAddressFields({ value, onChange, errors }: { value: UsAddress; onChange: (next: UsAddress) => void; errors: UsAddressErrors }) {
   const set = (k: keyof UsAddress) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => onChange({ ...value, [k]: e.target.value });
+  function pick(s: PlaceSuggestion) {
+    if (s.kind === "state") { onChange({ ...value, state: s.state }); return; }
+    if (s.kind === "zip") { onChange({ ...value, city: s.city, state: s.state, zip: s.zip }); return; }
+    const keepZip = s.zips.includes(normaliseZip(value.zip)?.slice(0, 5) ?? "");
+    onChange({ ...value, city: s.city, state: s.state, zip: s.zips.length === 1 ? s.zips[0]! : keepZip ? value.zip : "" });
+    if (s.zips.length > 1 && !keepZip) requestAnimationFrame(() => document.getElementById("zip")?.focus());
+  }
   const invalid = (k: keyof UsAddressErrors) => (errors[k] ? { "aria-invalid": true as const, "aria-describedby": `err-${k}` } : {});
   return (
     <div className="grid gap-4 sm:grid-cols-6">
@@ -18,9 +31,9 @@ export function UsAddressFields({ value, onChange, errors }: { value: UsAddress;
         <Label htmlFor="line2">Apt, suite <span className="font-normal text-muted">(optional)</span></Label>
         <Input id="line2" value={value.line2 ?? ""} onChange={set("line2")} autoComplete="address-line2" placeholder="Apt 4B" maxLength={60} />
       </div>
-      <div className="sm:col-span-3">
+      <div className="sm:col-span-2">
         <Label htmlFor="city">City</Label>
-        <Input id="city" value={value.city} onChange={set("city")} autoComplete="address-level2" maxLength={60} {...invalid("city")} />
+        <PlaceCombobox id="city" value={value.city} onChange={(city) => onChange({ ...value, city })} onPick={pick} context={{ state: isUsStateCode(value.state) ? value.state : undefined }} autoComplete="address-level2" placeholder="Start typing a city or state" maxLength={60} {...invalid("city")} />
         {errors.city ? <FieldError id="err-city">{errors.city}</FieldError> : null}
       </div>
       <div className="sm:col-span-2">
@@ -31,9 +44,9 @@ export function UsAddressFields({ value, onChange, errors }: { value: UsAddress;
         </NativeSelect>
         {errors.state ? <FieldError id="err-state">{errors.state}</FieldError> : null}
       </div>
-      <div className="sm:col-span-1">
+      <div className="sm:col-span-2">
         <Label htmlFor="zip">ZIP code</Label>
-        <Input id="zip" value={value.zip} onChange={set("zip")} onBlur={() => { const z = normaliseZip(value.zip); if (z) onChange({ ...value, zip: z }); }} autoComplete="postal-code" inputMode="numeric" placeholder="10001" maxLength={10} {...invalid("zip")} />
+        <PlaceCombobox id="zip" value={value.zip} onChange={(zip) => onChange({ ...value, zip })} onPick={pick} context={value.city && isUsStateCode(value.state) ? { city: value.city, state: value.state } : undefined} onBlur={() => { const z = normaliseZip(value.zip); if (z) onChange({ ...value, zip: z }); }} autoComplete="postal-code" inputMode="numeric" placeholder="10001" maxLength={10} {...invalid("zip")} />
         {errors.zip ? <FieldError id="err-zip">{errors.zip}</FieldError> : null}
       </div>
     </div>

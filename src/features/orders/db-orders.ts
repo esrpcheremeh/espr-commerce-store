@@ -4,6 +4,7 @@ import type { DeliveryLocation } from "@/features/delivery/location";
 import type { CartLine } from "@/features/cart/cart-model";
 import { normaliseZip, type UsAddress } from "@/features/delivery/us-address";
 import type { LocalOrder, PaymentMethod } from "./local-orders";
+import { asOrderStatus } from "./status";
 
 /**
  * Orders stored in the database (when the site is connected to Supabase). Shoppers without an
@@ -82,8 +83,9 @@ type Row = {
   id: string; order_number: number; created_at: string; status: string; delivery_address: unknown;
   subtotal_pesewas: number; delivery_fee_pesewas: number; tax_pesewas: number; total_pesewas: number | null;
   order_items: { variant_id: string; product_name: string; variant_name: string; unit_price_pesewas: number; quantity: number; product_variants: { products: { slug: string } | null } | null }[];
-  order_events: { status: string; created_at: string }[];
-  payment_transactions: { payment_method: string; provider_reference: string | null; transaction_type: string }[];
+  tracking_number: string | null;
+  order_events: { status: string; description: string | null; created_at: string }[];
+  payment_transactions: { payment_method: string; provider: string; status: string; provider_reference: string | null; transaction_type: string }[];
 };
 
 function toOrder(r: Row): LocalOrder {
@@ -118,6 +120,14 @@ function toOrder(r: Row): LocalOrder {
     totalPesewas: String(r.total_pesewas ?? r.subtotal_pesewas + r.delivery_fee_pesewas + (r.tax_pesewas ?? 0)),
     payment: { method: (pay?.payment_method ?? "cod") as PaymentMethod, reference: pay?.provider_reference ?? "" },
     ...(cancelled ? { cancelledAt: cancelled.created_at } : {}),
+    db: {
+      status: asOrderStatus(r.status),
+      ...(r.tracking_number ? { trackingNumber: r.tracking_number } : {}),
+      events: [...r.order_events].sort((a, b) => a.created_at.localeCompare(b.created_at)).map((e) => ({ status: e.status, description: e.description ?? "", at: e.created_at })),
+      provider: pay?.provider ?? "",
+      paymentStatus: pay?.status ?? "",
+      refunded: r.payment_transactions.some((p) => p.transaction_type === "refund" && p.status === "succeeded"),
+    },
   };
 }
 
@@ -128,7 +138,7 @@ export async function fetchDbOrders(sb: Client): Promise<LocalOrder[]> {
   await sb.rpc("progress_my_orders");
   const { data, error } = await sb
     .from("orders")
-    .select("id, order_number, created_at, status, delivery_address, subtotal_pesewas, delivery_fee_pesewas, tax_pesewas, total_pesewas, order_items(variant_id, product_name, variant_name, unit_price_pesewas, quantity, product_variants(products(slug))), order_events(status, created_at), payment_transactions(payment_method, provider_reference, transaction_type)")
+    .select("id, order_number, created_at, status, delivery_address, subtotal_pesewas, delivery_fee_pesewas, tax_pesewas, total_pesewas, tracking_number, order_items(variant_id, product_name, variant_name, unit_price_pesewas, quantity, product_variants(products(slug))), order_events(status, description, created_at), payment_transactions(payment_method, provider, status, provider_reference, transaction_type)")
     .eq("user_id", uid)
     .order("created_at", { ascending: false })
     .limit(50);
@@ -136,7 +146,23 @@ export async function fetchDbOrders(sb: Client): Promise<LocalOrder[]> {
   return (data as unknown as Row[]).map(toOrder);
 }
 
-export async function cancelDbOrder(sb: Client, id: string): Promise<void> {
+/** Make sure the shopper has a session (a guest session if needed) so their order belongs to them. */
+export async function ensureSession(sb: Client): Promise<void> {
+  await userId(sb, true);
+}
+
+/**
+ * Cancel an order. Card orders paid through Stripe are refunded by the store's server first;
+ * unpaid ones have their payment cancelled there, then the shopper's session cancels the order.
+ */
+export async function cancelDbOrder(sb: Client, order: Pick<LocalOrder, "id" | "db">): Promise<void> {
+  const id = order.id!;
+  if (order.db?.provider === "stripe") {
+    const res = await fetch("/api/orders/cancel", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderId: id }) });
+    const body = (await res.json().catch(() => ({}))) as { result?: string; error?: string };
+    if (!res.ok) throw new Error(body.error ?? "We couldn't cancel this order. Try again.");
+    if (body.result === "cancelled") return;
+  }
   const { error } = await sb.rpc("cancel_my_order", { p_order_id: id });
   if (error) throw new Error(error.message.includes("no longer") ? "This order can no longer be cancelled." : "We couldn't cancel this order. Try again.");
 }

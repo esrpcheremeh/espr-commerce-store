@@ -40,7 +40,7 @@ export function useOrders(pollMs = 20000): OrdersState {
   const { cancel: cancelLocal } = local;
   const cancel = useCallback(async (o: LocalOrder) => {
     if (sb && o.id) {
-      await cancelDbOrder(sb, o.id);
+      await cancelDbOrder(sb, o);
       await reload();
     } else cancelLocal(o.number);
   }, [sb, reload, cancelLocal]);

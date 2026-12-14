@@ -35,3 +35,33 @@ test("US market: dollar prices, US address and phone, ordering not yet open", as
   await expect(page.getByText("Online ordering opens soon")).toBeVisible();
   await expect(page).toHaveURL(/\/checkout$/);
 });
+
+test("US checkout address: city, state and ZIP codes suggest as you type", async ({ page }) => {
+  await page.goto("/products/wireless-headphones-bluetooth");
+  await page.getByRole("button", { name: "Add to cart" }).click();
+  await expect(page.getByRole("link", { name: "Cart, 1 item" })).toBeVisible();
+  await page.goto("/checkout");
+
+  const city = page.getByRole("combobox", { name: "City" });
+  await city.fill("p");
+  await expect(page.getByRole("option", { name: "Pennsylvania (state)" })).toBeVisible();
+  await city.fill("phil");
+  await page.getByRole("option", { name: "Philadelphia, Pennsylvania" }).click();
+  await expect(city).toHaveValue("Philadelphia");
+  await expect(page.getByLabel("State")).toHaveValue("PA");
+
+  // Philadelphia has many ZIP codes: the ZIP field is next, with that city's codes first.
+  const zip = page.getByRole("combobox", { name: "ZIP code" });
+  await expect(zip).toBeFocused();
+  await zip.fill("1910");
+  await expect(page.getByRole("listbox").getByRole("option").first()).toHaveAccessibleName(/^1910\d, Philadelphia, Pennsylvania$/);
+  await zip.press("ArrowDown");
+  await zip.press("Enter");
+  await expect(zip).toHaveValue(/^1910\d$/);
+
+  // A ZIP code alone fills the city and state.
+  await zip.fill("10001");
+  await page.getByRole("option", { name: "10001, New York, New York" }).click();
+  await expect(city).toHaveValue("New York");
+  await expect(page.getByLabel("State")).toHaveValue("NY");
+});

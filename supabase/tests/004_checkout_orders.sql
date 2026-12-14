@@ -55,14 +55,15 @@ DO $$ BEGIN
 END $$;
 RESET ROLE;
 
--- Back-date B's paid order by 7 minutes so the simulated clock has run.
-UPDATE public.orders SET created_at = now() - interval '7 minutes' WHERE id = (SELECT id FROM t_ids WHERE k = 'b-paid');
+-- Back-date B's paid order by 11 minutes so the simulated shipment clock (10 minutes from confirmation) has run.
+UPDATE public.orders SET created_at = now() - interval '11 minutes' WHERE id = (SELECT id FROM t_ids WHERE k = 'b-paid');
+UPDATE public.order_events SET created_at = now() - interval '11 minutes' WHERE order_id = (SELECT id FROM t_ids WHERE k = 'b-paid');
 
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false);
 DO $$ DECLARE v_paid uuid := (SELECT id FROM t_ids WHERE k = 'b-paid'); v_cod uuid := (SELECT id FROM t_ids WHERE k = 'b-cod'); BEGIN
   PERFORM public.progress_my_orders();
-  IF (SELECT status FROM public.orders WHERE id = v_paid) <> 'delivered' OR (SELECT count(*) FROM public.order_events WHERE order_id = v_paid) <> 4 THEN
+  IF (SELECT status FROM public.orders WHERE id = v_paid) <> 'delivered' OR (SELECT count(*) FROM public.order_events WHERE order_id = v_paid) <> 6 THEN
     RAISE EXCEPTION 'FAIL T32: order did not progress to delivered'; END IF;
   IF (SELECT status FROM public.orders WHERE id = v_cod) <> 'confirmed' THEN RAISE EXCEPTION 'FAIL T32: new order advanced early'; END IF;
   RAISE NOTICE 'PASS T32 simulated orders progress on schedule';

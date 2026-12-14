@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, CheckCircle2, ChevronRight, Circle, MapPin, Package, Printer, Search, XCircle } from "lucide-react";
@@ -14,7 +14,8 @@ import { formatAccraDate } from "@/lib/time/format";
 import { useHydrated } from "@/features/cart/use-cart";
 import { formatLocation } from "@/features/delivery/location";
 import { CUSTOMER_STATUS_LABEL } from "../status";
-import { orderKey, orderProgress, PAYMENT_LABEL, type LocalOrder } from "../local-orders";
+import { dbProgress, orderKey, orderProgress, PAYMENT_LABEL, type DbOrderState, type LocalOrder } from "../local-orders";
+import { SITE } from "@/config/site";
 import { formatPhone } from "@/lib/phone";
 import { LOCALE, TIME_ZONE } from "@/config/locale";
 import { MARKET } from "@/config/market";
@@ -69,7 +70,7 @@ export function OrderList({ empty }: { empty?: React.ReactNode }) {
       {notFound ? <p role="status" className="text-sm text-danger">We can&apos;t find that order. Check the number on your receipt.</p> : null}
       <ul className="divide-y divide-line rounded-xl border border-line bg-surface">
         {orders.map((o) => {
-          const p = now ? orderProgress(o, now) : null;
+          const p = now ? progressOf(o, now) : null;
           const items = o.lines.reduce((n, l) => n + l.quantity, 0);
           return (
             <li key={orderKey(o)}>
@@ -93,11 +94,12 @@ export function OrderList({ empty }: { empty?: React.ReactNode }) {
 }
 
 function OrderDetail({ number, isNew }: { number: string; isNew: boolean }) {
-  const { orders, ready, cancel, mode } = useOrders(10000);
+  const { orders, ready, cancel, mode, reload } = useOrders(10000);
   const now = useNow(5000);
   const [cancelError, setCancelError] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
   const order = orders.find((o) => orderKey(o) === number || o.number === number);
+  useConfirmCardPayment(order, reload);
   if (!ready) return <Skeleton className="h-96 w-full" />;
   if (!order) {
     return (
@@ -114,15 +116,19 @@ function OrderDetail({ number, isNew }: { number: string; isNew: boolean }) {
     setCancelling(false);
   }
   if (!now) return <Skeleton className="h-96 w-full" />;
-  const p = orderProgress(order, now);
+  const p = progressOf(order, now);
   const first = order.name.split(" ")[0];
 
   return (
     <div className="space-y-4">
       <Link href="/track" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-navy hover:underline print:hidden"><ArrowLeft aria-hidden className="size-4" /> All orders</Link>
-      {isNew && p.status !== "cancelled" ? (
+      {p.status === "pending" && p.payment === "awaiting" ? (
+        <Notice tone="info" role="status" title="Confirming your payment…">
+          We&apos;re waiting for the card payment to be confirmed. This page updates by itself; if you closed the payment window, you can cancel this order below.
+        </Notice>
+      ) : isNew && p.status !== "cancelled" ? (
         <Notice tone="success" role="status" title={`Thank you, ${first}! Your order is confirmed.`}>
-          Order #{order.number}. {order.payment.method === "cod" ? `Pay ${formatMoney(order.totalPesewas)} when it arrives.` : `${formatMoney(order.totalPesewas)} paid by ${PAYMENT_LABEL[order.payment.method]}${MARKET.id === "us" ? " (test mode: no money was taken)" : ""}.`} Follow each step below.
+          Order #{order.number}. {order.payment.method === "cod" ? `Pay ${formatMoney(order.totalPesewas)} when it arrives.` : `${formatMoney(order.totalPesewas)} paid by ${PAYMENT_LABEL[order.payment.method]}${testNote(order.db)}.`} Your receipt is below. Follow each step of the delivery here.
         </Notice>
       ) : null}
 
@@ -136,9 +142,12 @@ function OrderDetail({ number, isNew }: { number: string; isNew: boolean }) {
                 <p className="text-sm text-muted">{p.payment === "refunded" ? `Refund of ${formatMoney(order.totalPesewas)} issued to your ${PAYMENT_LABEL[order.payment.method]}.` : "Nothing was charged."}</p>
               ) : p.status === "delivered" ? (
                 <p className="text-sm text-muted">Delivered to {order.location.place}. Enjoy!</p>
+              ) : p.status === "pending" ? (
+                <p className="text-sm text-muted">Shipping starts as soon as your payment is confirmed.</p>
               ) : (
                 <p className="text-sm text-muted">Arrives {day(p.eta[0])} – {day(p.eta[1])}</p>
               )}
+              {order.db?.trackingNumber ? <p className="mt-1 text-sm">Tracking number <strong className="font-mono text-navy" data-testid="tracking-number">{order.db.trackingNumber}</strong></p> : null}
             </div>
           </div>
 
@@ -153,6 +162,7 @@ function OrderDetail({ number, isNew }: { number: string; isNew: boolean }) {
                   <div className="min-w-0">
                     <p className={cn("text-sm font-semibold", s.done ? "text-ink" : "text-muted")}>{cancelledHere ? "Cancelled" : s.label}<span className="sr-only">{s.done ? " (done)" : " (pending)"}</span></p>
                     {s.at ? <p className="text-xs text-muted">{day(s.at)}, {time(s.at)}</p> : null}
+                    {s.detail ? <p className="text-xs text-ink">{s.detail}</p> : null}
                   </div>
                 </li>
               );
@@ -186,12 +196,49 @@ function OrderDetail({ number, isNew }: { number: string; isNew: boolean }) {
   );
 }
 
+function progressOf(o: LocalOrder, now: Date) {
+  return o.db ? dbProgress({ ...o, db: o.db }) : orderProgress(o, now);
+}
+
+function testNote(db: DbOrderState | undefined): string {
+  if (MARKET.id !== "us") return "";
+  return db?.provider === "stripe" ? "" : " (test mode: no money was taken)";
+}
+
+/**
+ * A card order still waiting for payment: ask the store's server to check the payment with Stripe
+ * (it confirms the order if Stripe says it was paid), then refresh. Stops after about two minutes.
+ */
+function useConfirmCardPayment(order: LocalOrder | undefined, reload: () => Promise<void>) {
+  const waiting = order?.db?.provider === "stripe" && order.db.status === "pending" && order.db.paymentStatus !== "cancelled" ? order.id : undefined;
+  const tries = useRef(0);
+  useEffect(() => {
+    if (!waiting) return;
+    let stop = false;
+    const tick = async () => {
+      if (stop || tries.current >= 40) return;
+      tries.current += 1;
+      const res = await fetch("/api/checkout/stripe/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ orderId: waiting }) }).catch(() => null);
+      const body = res?.ok ? ((await res.json()) as { status?: string }) : null;
+      if (body?.status && body.status !== "pending" && body.status !== "requires_payment_method" && body.status !== "requires_action" && body.status !== "processing") await reload();
+    };
+    void tick();
+    const t = setInterval(() => void tick(), 3000);
+    return () => { stop = true; clearInterval(t); };
+  }, [waiting, reload]);
+}
+
 function Receipt({ order, paymentState }: { order: LocalOrder; paymentState: ReturnType<typeof orderProgress>["payment"] }) {
-  const paid = { paid: "Paid", due: "Due on delivery", refunded: "Refunded", "not-charged": "Not charged" }[paymentState];
+  const paid = { paid: "Paid", due: "Due on delivery", awaiting: "Awaiting payment", refunded: "Refunded", "not-charged": "Not charged" }[paymentState];
+  const stripe = order.db?.provider === "stripe";
+  const receiptNo = paymentState === "paid" || paymentState === "refunded" ? `R-${order.number}` : null;
   return (
     <section aria-labelledby="receipt-h" className="rounded-xl border border-line bg-surface p-4 text-sm shadow-card">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <h2 id="receipt-h" className="font-bold">Receipt</h2>
+        <div>
+          <h2 id="receipt-h" className="font-bold">Receipt</h2>
+          <p className="text-xs text-muted">{SITE.legalName}{receiptNo ? <> · <span data-testid="receipt-number">No. {receiptNo}</span></> : null}</p>
+        </div>
         <button type="button" onClick={() => window.print()} className="inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold text-navy hover:underline print:hidden"><Printer aria-hidden className="size-4" /> Print</button>
       </div>
       <ul className="divide-y divide-line">
@@ -207,7 +254,7 @@ function Receipt({ order, paymentState }: { order: LocalOrder; paymentState: Ret
         <div className="flex justify-between"><dt>{MARKET.id === "us" ? "Shipping" : "Delivery"}</dt><dd>{formatMoney(order.deliveryPesewas)}</dd></div>
         {order.taxPesewas ? <div className="flex justify-between"><dt>Sales tax</dt><dd>{formatMoney(order.taxPesewas)}</dd></div> : null}
         <div className="flex justify-between text-base font-bold"><dt>Total</dt><dd>{formatMoney(order.totalPesewas)}</dd></div>
-        <div className="flex justify-between border-t border-line pt-1.5"><dt>Payment</dt><dd className="text-right">{PAYMENT_LABEL[order.payment.method]}{order.payment.network ? ` · ${order.payment.network}` : ""}{MARKET.id === "us" ? " (test mode)" : ""}</dd></div>
+        <div className="flex justify-between border-t border-line pt-1.5"><dt>Payment</dt><dd className="text-right">{PAYMENT_LABEL[order.payment.method]}{stripe ? " via Stripe" : ""}{order.payment.network ? ` · ${order.payment.network}` : ""}{MARKET.id === "us" && order.db?.provider !== "stripe" ? " (test mode)" : ""}</dd></div>
         <div className="flex justify-between"><dt>Status</dt><dd className="font-semibold">{paid}</dd></div>
         {order.payment.reference ? <div className="flex justify-between text-xs text-muted"><dt>Reference</dt><dd>{order.payment.reference}</dd></div> : null}
         <div className="flex justify-between text-xs text-muted"><dt>Placed</dt><dd>{formatAccraDate(order.createdAt, true)}</dd></div>

@@ -5,7 +5,7 @@ import type { Database } from "./database.types";
 /**
  * Privileged server-only client (SUPABASE_SECRET_KEY; bypasses RLS). Used only by system jobs with
  * no signed-in user, and only to call routines granted to service_role (owner-approved per job;
- * first use: review request emails, 2026-12-11). Never use it for reads or writes a visitor's own
+ * review request emails, 2026-12-11; Stripe card payments, 2026-12-14). Never use it for reads or writes a visitor's own
  * session can do. Returns null when the key is not configured.
  */
 export function createSupabaseServiceClient() {

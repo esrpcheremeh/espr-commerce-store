@@ -11,8 +11,7 @@ export function DemoCardFields({ value, onChange, errors }: { value: DemoCard; o
   const invalid = (k: keyof DemoCardErrors) => (errors[k] ? { "aria-invalid": true as const, "aria-describedby": `err-${k}` } : {});
   const brand = testCard(value.number)?.brand;
   return (
-    <div className="mt-4 space-y-3 rounded-lg border border-line p-3 md:p-4" data-testid="demo-card">
-      <p className="text-sm"><strong className="text-navy">Demo payment (test mode):</strong> the test card is filled in for you. No real money moves. You can edit it, or try <span className="font-mono">4000 0000 0000 0002</span> to see a declined card.</p>
+    <div className="mt-4 rounded-lg border border-line p-3 md:p-4" data-testid="demo-card">
       <div className="grid gap-3 sm:grid-cols-6">
         <div className="sm:col-span-6">
           <Label htmlFor="card-number">Card number</Label>

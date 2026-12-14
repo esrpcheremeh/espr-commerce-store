@@ -65,3 +65,20 @@ test("US checkout address: city, state and ZIP codes suggest as you type", async
   await expect(city).toHaveValue("New York");
   await expect(page.getByLabel("State")).toHaveValue("NY");
 });
+
+test("US demo card payment: the 4242 test card is filled in and editable; real cards are refused", async ({ page }) => {
+  await page.goto("/products/wireless-headphones-bluetooth");
+  await page.getByRole("button", { name: "Add to cart" }).click();
+  await expect(page.getByRole("link", { name: "Cart, 1 item" })).toBeVisible();
+  await page.goto("/checkout");
+  const number = page.getByLabel("Card number");
+  await expect(number).toHaveValue("4242 4242 4242 4242");
+  await expect(page.getByLabel("Expiry (MM / YY)")).toHaveValue(/^12 \/ \d{2}$/);
+  await expect(page.getByLabel("Security code (CVC)")).toHaveValue("123");
+  await number.fill("4111111111111111");
+  await expect(number).toHaveValue("4111 1111 1111 1111");
+  await page.getByRole("button", { name: "Place order" }).click();
+  await expect(page.getByText(/only test cards work/)).toBeVisible();
+  await number.fill("4242424242424242");
+  await expect(number).toHaveValue("4242 4242 4242 4242");
+});

@@ -22,6 +22,8 @@ import { UsAddressFields } from "./us-address-fields";
 import { useLocalOrders } from "@/features/orders/use-local-orders";
 import { ensureSession, ordersClient, placeDbOrder, quoteUsOrder, type UsQuote } from "@/features/orders/db-orders";
 import { CardPayment } from "./card-payment";
+import { DemoCardFields } from "./demo-card-fields";
+import { DEMO_CARD, defaultExpiry, testCard, validateDemoCard, type DemoCard, type DemoCardErrors } from "../demo-card";
 import { useOrders } from "@/features/orders/use-orders";
 import { trackAd } from "@/features/marketing/ads";
 import { saveWhatsAppOptIn } from "@/features/marketing/whatsapp-optin";
@@ -39,7 +41,7 @@ const METHODS = MARKET.payments.map((id) => ALL_METHODS.find((m) => m.id === id)
 const US = MARKET.address === "us-postal";
 const EMPTY_US_ADDRESS: UsAddress = { line1: "", line2: "", city: "", state: "", zip: "" };
 
-type Errors = Partial<Record<"place" | "name" | "phone" | "details" | "gps" | "momo", string>> & UsAddressErrors;
+type Errors = Partial<Record<"place" | "name" | "phone" | "details" | "gps" | "momo", string>> & UsAddressErrors & DemoCardErrors;
 type Stage = "form" | "paying" | "starting" | "card";
 type CardSession = { orderId: string; orderNumber: string; clientSecret: string; amount: number; testMode: boolean };
 type QuoteState = { status: "idle" | "loading" | "error"; message?: string } | { status: "ok"; quote: UsQuote };
@@ -90,10 +92,15 @@ export function CheckoutForm({ stripeKey }: { stripeKey?: string } = {}) {
   const [stage, setStage] = useState<Stage>("form");
   const [payStep, setPayStep] = useState(0);
   const [card, setCard] = useState<CardSession | null>(null);
+  /** Demo card (test mode without Stripe): filled with the 4242 test card, editable; only test cards pass. */
+  const [demoCard, setDemoCard] = useState<DemoCard>(() => ({ number: DEMO_CARD.number, expiry: defaultExpiry(), cvc: DEMO_CARD.cvc }));
   const cardSig = useRef<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [quoteResult, setQuoteResult] = useState<{ key: string; quote?: UsQuote; error?: string } | null>(null);
   const prefilled = useRef(false);
+  const DEMO = US && !CARD && method === "card";
+  const demoBrand = testCard(demoCard.number)?.brand ?? "card";
+  const demoLast4 = demoCard.number.replace(/\D/g, "").slice(-4);
   const checkoutKey = useRef<string | null>(null);
   const tracked = useRef(false);
 
@@ -175,6 +182,7 @@ export function CheckoutForm({ stripeKey }: { stripeKey?: string } = {}) {
     if (!phoneE164) e.phone = US ? `Enter a US phone number, e.g. ${MARKET.phone.example}` : `Enter a Ghana mobile number, e.g. ${MARKET.phone.example}`;
     if (!US && details.trim().length < 3) e.details = "Add a house number, street or landmark so the rider can find you";
     if (!US && gps.trim() && !normaliseDigitalAddress(gps)) e.gps = "Use the GhanaPost format, e.g. GA-183-8164, or leave it empty";
+    if (DEMO) Object.assign(e, validateDemoCard(demoCard));
     if (method === "momo" && otherMomo && !normaliseGhanaPhone(momo)) e.momo = "Enter the Mobile Money number to charge";
     if (method === "momo" && momoE164 && !momoNetwork(momoE164)) e.momo = "This number is not on a Mobile Money network";
     return e;
@@ -197,6 +205,10 @@ export function CheckoutForm({ stripeKey }: { stripeKey?: string } = {}) {
     // US orders need the database for shipping and sales tax; without it the store is not open.
     if (US && !sb) { setNotOpen(true); return; }
     if (CARD && sb) { await startCard(sb); return; }
+    if (DEMO && testCard(demoCard.number)?.outcome === "declined") {
+      setSubmitError("Your card was declined (this test card always declines). Use 4242 4242 4242 4242 to see an approved payment.");
+      return;
+    }
     setSubmitError(null);
     setStage("paying");
     setPayStep(0);
@@ -397,9 +409,11 @@ export function CheckoutForm({ stripeKey }: { stripeKey?: string } = {}) {
           ) : CARD ? (
             <p className="mt-4 rounded-lg bg-canvas p-3 text-sm">Pay by card, Apple Pay, Google Pay or Link in the next step. Payments are processed securely by Stripe{stripeKey!.startsWith("pk_test_") ? " (test mode: no real money moves)" : ""}; we never see your card number.</p>
           ) : method === "card" ? (
-            <p className="mt-4 rounded-lg bg-canvas p-3 text-sm">{US
-              ? <>Test mode: card payments are not switched on yet, so no card details are needed and nothing is charged. Your order is processed and tracked like a real one.</>
-              : <>You&apos;ll confirm the payment on your bank&apos;s secure page. {SITE.shortName} never sees your card number.</>}</p>
+            US ? (
+              <DemoCardFields value={demoCard} onChange={setDemoCard} errors={errors} />
+            ) : (
+              <p className="mt-4 rounded-lg bg-canvas p-3 text-sm">You&apos;ll confirm the payment on your bank&apos;s secure page. {SITE.shortName} never sees your card number.</p>
+            )
           ) : (
             <p className="mt-4 rounded-lg bg-canvas p-3 text-sm">Pay {formatMoney(total)} in cash or Mobile Money when the rider arrives.</p>
           )}
@@ -453,7 +467,7 @@ export function CheckoutForm({ stripeKey }: { stripeKey?: string } = {}) {
           <div className="w-full max-w-sm rounded-xl bg-surface p-6 text-center shadow-raised">
             {payStep < 2 ? <Loader2 aria-hidden className="mx-auto size-10 animate-spin text-navy" /> : <Check aria-hidden className="mx-auto size-10 rounded-full bg-success p-2 text-white" />}
             <h2 id="paying-title" className="mt-4 text-lg font-bold" aria-live="polite">
-              {payStep === 2 ? (method === "cod" ? "Order placed" : "Payment received") : method === "momo" ? "Confirming your Mobile Money payment…" : "Confirming your card payment…"}
+              {payStep === 2 ? (method === "cod" ? "Order placed" : DEMO ? "Payment approved" : "Payment received") : method === "momo" ? "Confirming your Mobile Money payment…" : DEMO ? (payStep === 0 ? "Contacting the card network…" : `Authorizing ${demoBrand} ending ${demoLast4}…`) : "Confirming your card payment…"}
             </h2>
             <p className="mt-1 text-sm text-muted">
               {payStep === 2 ? "Opening your order…" : "This takes a few seconds."}

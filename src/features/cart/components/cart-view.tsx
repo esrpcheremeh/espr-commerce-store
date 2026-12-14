@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Notice } from "@/components/ui/notice";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
+import { LinkPending } from "@/components/shared/link-pending";
 import { MARKET } from "@/config/market";
 import { US_SHIPPING } from "@/config/us-policies";
 import { formatMoney, lineTotal } from "@/lib/money/format";
@@ -71,8 +72,9 @@ export function CartView() {
           <div className="flex justify-between"><dt>{US ? "Shipping and tax" : "Delivery"}</dt><dd className="text-muted">{US ? "Calculated at checkout" : "Added at checkout"}</dd></div>
         </dl>
         <p className="mt-2 text-xs text-muted">{US ? `Free standard shipping on small items over ${formatMoney(BigInt(US_SHIPPING.freeOverCents))}.` : "At checkout you choose where to deliver. The delivery fee depends on the distance, like a ride fare."}</p>
-        {payable.length && check !== "loading" ? (
-          <Button asChild size="lg" className="mt-5 w-full"><Link href="/checkout">{US ? "Continue to checkout" : "Checkout"} <ChevronRight aria-hidden /></Link></Button>
+        {/* Usable while prices are being checked: checkout checks them again and shows any change. */}
+        {payable.length ? (
+          <Button asChild size="lg" className="mt-5 w-full"><Link href="/checkout" data-testid="go-checkout"><LinkPending icon={<ChevronRight aria-hidden />}>{US ? "Continue to checkout" : "Checkout"}</LinkPending></Link></Button>
         ) : (
           <Button size="lg" className="mt-5 w-full" disabled>Checkout</Button>
         )}

@@ -35,6 +35,18 @@ const next = (page: Page) => page.getByTestId("step-next");
 const stepHeading = (page: Page) => page.locator("#step-title");
 const storedOrders = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("espr.orders.v1") ?? "[]") as { number: string }[]);
 
+test("continue to checkout responds at once, even while prices are still being checked", async ({ page }) => {
+  await addToCart(page);
+  // A slow price and stock check (mobile data, a server waking up) must not hold the customer back.
+  await page.route("**/api/catalog/variants", async (route) => { await new Promise((r) => setTimeout(r, 4000)); await route.continue(); });
+  await page.goto("/cart");
+  const go = page.getByRole("link", { name: "Continue to checkout" });
+  await expect(go).toBeVisible({ timeout: 1500 });
+  await go.click();
+  await expect(page).toHaveURL(/\/checkout$/, { timeout: 1500 });
+  await expect(stepHeading(page)).toHaveText("Contact information", { timeout: 1500 });
+});
+
 test("guided checkout: contact → delivery → payment → review → confirmation, receipt and tracking", async ({ page }) => {
   await addToCart(page);
   await page.goto("/cart");

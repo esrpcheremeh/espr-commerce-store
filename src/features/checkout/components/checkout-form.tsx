@@ -448,7 +448,7 @@ export function CheckoutForm({ stripeKey }: { stripeKey?: string } = {}) {
             </>
           )}
         </dl>
-        <p className="mt-4 text-xs text-muted">{CARD ? <>Shipping and tax are calculated from your address. Your order is confirmed the moment Stripe confirms your payment, and you can track it to your door.</> : US && MARKET.databaseReady ? <>Shipping and tax are calculated from your address. You can track your order step by step to your door.</> : MARKET.databaseReady ? <>We&apos;re opening soon. You won&apos;t be charged for this order, and you can follow it step by step.</> : <>We&apos;re opening soon. Shipping and sales tax are added before you pay.</>}</p>
+        <p className="mt-4 text-xs text-muted">{CARD ? <>Shipping and tax are calculated from your address. Your order is confirmed the moment Stripe confirms your payment, and you can track it to your door.</> : US && MARKET.databaseReady ? <>Shipping and tax are calculated from your address. You can track your order step by step to your door.</> : <>You can follow your order step by step to your door.</>}</p>
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-raised lg:static lg:mt-4 lg:border-0 lg:p-0 lg:shadow-none">
           {stage === "card" ? (
             <Button type="button" size="lg" className="w-full" onClick={() => document.getElementById("step-3")?.scrollIntoView({ behavior: "smooth", block: "start" })}>

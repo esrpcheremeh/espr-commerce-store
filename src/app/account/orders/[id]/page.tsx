@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
+import { ChevronLeft } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatMoney } from "@/lib/money/format";
 import { formatAccraDate } from "@/lib/time/format";
@@ -22,7 +22,7 @@ export default async function MyOrderPage({ params }: { params: Promise<{ id: st
   const address = (head.delivery_address ?? {}) as Record<string, string>;
   return (
     <div className="space-y-6">
-      <Link href="/account/orders" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-navy hover:underline"><ArrowLeft aria-hidden className="size-4" /> All orders</Link>
+      <Link href="/account/orders" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-navy hover:underline"><ChevronLeft aria-hidden className="size-4" /> All orders</Link>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-bold">Order #{head.order_number}</h2>
         <OrderStatusBadge status={head.status} />

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, CheckCircle2, ChevronRight, Circle, MapPin, Package, Printer, Search, XCircle } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ChevronRight, Circle, MapPin, Package, Printer, Search, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
@@ -121,7 +121,7 @@ function OrderDetail({ number, isNew }: { number: string; isNew: boolean }) {
 
   return (
     <div className="space-y-4">
-      <Link href="/track" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-navy hover:underline print:hidden"><ArrowLeft aria-hidden className="size-4" /> All orders</Link>
+      <Link href="/track" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-navy hover:underline print:hidden"><ChevronLeft aria-hidden className="size-4" /> All orders</Link>
       {p.status === "pending" && p.payment === "awaiting" ? (
         <Notice tone="info" role="status" title="Confirming your payment…">
           We&apos;re waiting for the card payment to be confirmed. This page updates by itself; if you closed the payment window, you can cancel this order below.

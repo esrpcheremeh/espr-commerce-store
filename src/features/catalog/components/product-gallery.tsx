@@ -93,15 +93,15 @@ export function ProductGallery({ photos, name, slug, badge, categorySlug }: { ph
           ))}
         </ul>
       ) : null}
-      {isIllustration(photo?.src) ? (
-        <p className="mt-2 text-xs text-muted">Illustration of the ESPR product. The item you receive may look slightly different.</p>
-      ) : isRepresentativePhoto(photo?.src) ? (
-        <p className="mt-2 text-xs text-muted">Representative photo of this type of product. The ESPR item you receive will look different.</p>
-      ) : null}
-      {credit ? (
-        <p className="mt-2 text-xs text-muted">
-          Photo by <a href={credit.profileUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-navy">{credit.name}</a> on{" "}
-          <a href={credit.unsplashUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-navy">Unsplash</a>
+      {isIllustration(photo?.src) || isRepresentativePhoto(photo?.src) || credit ? (
+        <p className="mt-1.5 text-[11px] text-muted">
+          Image for illustration
+          {credit ? (
+            <>
+              {" · "}Photo: <a href={credit.profileUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-navy">{credit.name}</a>,{" "}
+              <a href={credit.unsplashUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-navy">Unsplash</a>
+            </>
+          ) : null}
         </p>
       ) : null}
       <p className="sr-only" aria-live="polite">{many ? `Photo ${index + 1} of ${photos.length}` : ""}</p>

@@ -11,7 +11,7 @@ describe("demo card", () => {
     expect(testCard(DEMO_CARD.number)).toEqual({ brand: "Visa", outcome: "approved" });
   });
   it("refuses real card numbers and past dates", () => {
-    expect(validateDemoCard({ number: "4111 1111 1111 1111", expiry: "12 / 28", cvc: "123" }, now).cardNumber).toMatch(/only test cards/);
+    expect(validateDemoCard({ number: "4111 1111 1111 1111", expiry: "12 / 28", cvc: "123" }, now).cardNumber).toMatch(/can't be accepted/);
     expect(validateDemoCard({ number: DEMO_CARD.number, expiry: "11 / 26", cvc: "123" }, now).cardExpiry).toBeDefined();
     expect(validateDemoCard({ number: "3782 822463 10005", expiry: "12 / 28", cvc: "123" }, now).cardCvc).toBe("Enter the 4-digit code");
   });

@@ -5,7 +5,7 @@ import { ChevronLeft } from "lucide-react";
 import { dbProgress } from "@/features/orders/local-orders";
 import { OrderReceipt } from "@/features/orders/components/order-receipt";
 import { OrderTracking } from "@/features/orders/components/order-tracking";
-import { OrderQr, ReceiptActions } from "@/features/orders/components/receipt-tools";
+import { OrderQr, ReceiptActions, ShareReceiptLink } from "@/features/orders/components/receipt-tools";
 import { getMyOrder } from "@/features/orders/server/customer-orders";
 import { orderLinkUrl } from "@/features/orders/server/order-link";
 import { requireViewer } from "@/server/auth/viewer";
@@ -19,13 +19,13 @@ export default async function MyOrderPage({ params }: { params: Promise<{ id: st
   const order = await getMyOrder(supabase, id);
   if (!order?.db) notFound();
   const p = dbProgress({ ...order, db: order.db });
-  const url = orderLinkUrl(id);
+  const url = orderLinkUrl(order);
   return (
     <div className="space-y-4">
       <Link href="/account/orders" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-navy hover:underline print:hidden"><ChevronLeft aria-hidden className="size-4" /> All orders</Link>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-start">
         <OrderTracking order={order} progress={p} />
-        <OrderReceipt order={order} paymentState={p.payment} qr={url ? <OrderQr url={url} /> : undefined} actions={<ReceiptActions />} />
+        <OrderReceipt order={order} paymentState={p.payment} qr={url ? <OrderQr url={url} /> : undefined} actions={<>{url ? <ShareReceiptLink url={url} number={order.number} className="mb-2" /> : null}<ReceiptActions /></>} />
       </div>
     </div>
   );

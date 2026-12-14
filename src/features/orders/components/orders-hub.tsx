@@ -19,6 +19,7 @@ import { formatLocation } from "@/features/delivery/location";
 import { dbProgress, orderKey, orderProgress, type LocalOrder } from "../local-orders";
 import { PAYMENT_STATE_LABEL } from "../receipt";
 import { useOrderReceipt, type ReceiptEmailState } from "../receipt-delivery";
+import { ShareReceiptLink } from "./receipt-tools";
 import { OrderTracking } from "./order-tracking";
 import { SITE, whatsappUrl } from "@/config/site";
 import { formatPhone } from "@/lib/phone";
@@ -148,8 +149,9 @@ function OrderDetail({ number, isNew }: { number: string; isNew: boolean }) {
               <ReceiptEmailLine state={receipt.email} />
             </div>
           </div>
+          {receipt.url ? <ShareReceiptLink url={receipt.url} number={order.number} className="mt-3 sm:max-w-xs" /> : null}
           <div className="mt-4 grid gap-2 sm:grid-cols-3">
-            <Button asChild><Link href={receiptHref}>View receipt <ChevronRight aria-hidden /></Link></Button>
+            <Button asChild><Link href={receipt.url ?? receiptHref}>View receipt <ChevronRight aria-hidden /></Link></Button>
             <Button asChild variant="outline"><a href="#tracking">Track order</a></Button>
             <Button asChild variant="outline"><Link href="/products">Continue shopping</Link></Button>
           </div>

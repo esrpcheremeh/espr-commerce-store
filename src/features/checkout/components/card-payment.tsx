@@ -83,7 +83,7 @@ function PayForm({ orderId, orderNumber, amountLabel, testMode, onPaid }: CardPa
       <p className="text-sm text-muted">Order #{orderNumber} is reserved for you. Pay to confirm it.</p>
       {testMode ? (
         <p className="rounded-lg bg-canvas p-3 text-sm">
-          <strong className="text-navy">Stripe test mode:</strong> no real money moves. Use card <span className="font-mono">4242 4242 4242 4242</span>, any future date and any 3-digit CVC.{" "}
+          Card <span className="font-mono">4242 4242 4242 4242</span>, any future date and any 3-digit CVC.{" "}
           {/* Stripe's form cannot be filled in by the site (card fields are Stripe's own), so offer a one-tap copy. */}
           <button type="button" onClick={() => { void navigator.clipboard?.writeText("4242424242424242").then(() => setCopied(true)); }} className="min-h-9 font-semibold text-navy underline">{copied ? "Copied" : "Copy card number"}</button>
         </p>

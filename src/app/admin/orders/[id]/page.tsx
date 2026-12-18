@@ -3,12 +3,13 @@ import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Notice } from "@/components/ui/notice";
 import { AdminPageHeader } from "@/components/shared/admin-page";
 import { formatMoney } from "@/lib/money/format";
 import { formatAccraDate } from "@/lib/time/format";
 import { OrderStatusBadge } from "@/features/orders/components/order-status-badge";
 import { getAdminOrder } from "@/features/orders/server/admin-orders";
+import { AdminOrderActions } from "@/features/orders/components/admin-order-actions";
+import { paymentLabel } from "@/features/orders/payment-label";
 import { ADMIN_STATUS_LABEL, asOrderStatus } from "@/features/orders/status";
 import { getAdminContext } from "@/server/auth/viewer";
 
@@ -23,7 +24,6 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
     <>
       <Link href="/admin/orders" className="mb-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-navy hover:underline"><ChevronLeft aria-hidden className="size-4" /> Orders</Link>
       <AdminPageHeader title={`Order #${o.orderNumber}`} description={`${o.customer} · ${formatAccraDate(o.createdAt, true)}`} sample={ctx.mode === "preview"} actions={<OrderStatusBadge status={o.status} audience="admin" />} />
-      <Notice tone="info" className="mb-6">Status changes, fulfilment and refunds are enabled once the order workflow is implemented and verified. This view is read-only.</Notice>
       <div className="grid gap-6 xl:grid-cols-[2fr_1fr]">
         <Card>
           <CardHeader><CardTitle>Items</CardTitle></CardHeader>
@@ -46,18 +46,19 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
           </CardContent>
         </Card>
         <div className="space-y-6">
+          {ctx.mode === "live" ? <AdminOrderActions id={o.id} status={o.status} tracking={o.trackingNumber} refunded={o.payments.some((p) => p.type === "refund" && p.status === "succeeded")} totalLabel={formatMoney(o.totalPesewas)} /> : null}
           <Card>
             <CardHeader><CardTitle>Delivery</CardTitle></CardHeader>
             <CardContent className="text-sm">
               <address className="not-italic">{[o.address.recipient_name, o.address.address_line, o.address.address_line2, o.address.country === "US" ? [o.address.city, [o.address.region, o.address.postal_code].filter(Boolean).join(" ")].join(", ") : null, o.address.country === "US" ? null : o.address.city, o.address.country === "US" ? null : o.address.region, o.address.digital_address, o.address.phone, o.address.email].filter(Boolean).map((v) => <span key={v} className="block">{v}</span>)}</address>
-              <p className="mt-2 text-muted">Tracking reference: {o.trackingNumber ?? "not assigned"}</p>
+              <p className="mt-2 text-muted">Tracking number: {o.trackingNumber ?? "not assigned yet"}</p>
             </CardContent>
           </Card>
           <Card>
             <CardHeader><CardTitle>Payments</CardTitle></CardHeader>
             <CardContent className="text-sm">
               {o.payments.length ? (
-                <ul className="space-y-2">{o.payments.map((p, i) => <li key={i} className="flex justify-between gap-2"><span>{p.type} · {p.provider} · {p.method} <Badge>{p.status}</Badge></span><span className="tabular-nums">{formatMoney(p.amountPesewas)}</span></li>)}</ul>
+                <ul className="space-y-2">{o.payments.map((p, i) => <li key={i} className="flex justify-between gap-2"><span>{paymentLabel(p)} <Badge>{p.status === "succeeded" ? "Completed" : p.status[0]!.toUpperCase() + p.status.slice(1)}</Badge></span><span className="tabular-nums">{formatMoney(p.amountPesewas)}</span></li>)}</ul>
               ) : <p className="text-muted">No payment recorded.</p>}
             </CardContent>
           </Card>

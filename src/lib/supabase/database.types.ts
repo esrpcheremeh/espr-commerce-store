@@ -1405,6 +1405,18 @@ export type Database = {
         }
         Returns: string
       }
+      admin_fulfil_order: {
+        Args: { p_order_id: string; p_status: string; p_tracking?: string }
+        Returns: string
+      }
+      admin_note_order: {
+        Args: { p_note: string; p_order_id: string }
+        Returns: undefined
+      }
+      admin_refund_order: {
+        Args: { p_order_id: string; p_reason: string; p_restock?: boolean }
+        Returns: number
+      }
       cancel_my_order: { Args: { p_order_id: string }; Returns: undefined }
       espr_attach_stripe_intent: {
         Args: { p_intent_id: string; p_order_id: string }

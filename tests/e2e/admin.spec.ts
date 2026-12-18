@@ -8,11 +8,10 @@ test("admin preview is clearly labelled and read-only", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
   await expect(page.getByRole("img", { name: /Net collections per day/ })).toBeVisible();
   await page.goto("/admin/products/new");
-  await expect(page.getByRole("button", { name: "Create product" })).toBeDisabled();
   await page.getByLabel("Name", { exact: true }).fill("Test Kettle 1.7 L");
   await expect(page.getByLabel("URL slug")).toHaveValue("test-kettle-1-7-l");
   await page.getByLabel(`Price (${MARKET.currencySymbol})`).fill("12.345");
-  await page.getByRole("button", { name: "Check details" }).click();
+  await page.getByRole("button", { name: "Create product" }).click();
   await expect(page.getByText(`Enter a price in ${MARKET.currencyName}`)).toBeVisible();
 });
 

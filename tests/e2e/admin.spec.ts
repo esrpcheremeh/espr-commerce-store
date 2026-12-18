@@ -21,7 +21,8 @@ test("orders can be filtered and opened", async ({ page }) => {
   await expect(page.getByRole("navigation", { name: "Filter orders by status" }).getByRole("link", { name: "Delivered" })).toHaveAttribute("aria-current", "page");
   await page.locator("a[href^='/admin/orders/0000']").filter({ visible: true }).first().click();
   await expect(page.getByRole("heading", { name: /Order #/ })).toBeVisible();
-  await expect(page.getByText("This view is read-only.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Payments", { exact: true })).toBeVisible();
+  await expect(page.getByText("read-only", { exact: false })).toHaveCount(0);
 });
 
 test("mobile admin uses bottom navigation with a More drawer", async ({ page, isMobile }) => {

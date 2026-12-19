@@ -8,7 +8,7 @@ import { MARKET } from "@/config/market";
 import { getAdminContext } from "@/server/auth/viewer";
 import { stripeStatus, type StripeMode } from "@/server/config/stripe";
 
-const MODE_LABEL: Record<StripeMode, string> = { test: "Set (test mode)", live: "Set (live mode)", invalid: "Set, but not a Stripe key", missing: "Not added yet" };
+const MODE_LABEL: Record<StripeMode, string> = { test: "Added (no real charges yet)", live: "Added (real charges)", invalid: "Added, but not a Stripe key", missing: "Not added yet" };
 
 export const metadata = { title: "Settings" };
 
@@ -43,11 +43,11 @@ export default async function AdminSettingsPage() {
             <CardHeader><CardTitle>Payments (Stripe)</CardTitle></CardHeader>
             <CardContent className="space-y-3 text-sm">
               <dl className="divide-y divide-line">
-                {([["Secret key (STRIPE_SECRET_KEY)", MODE_LABEL[stripe.secretKey]], ["Publishable key (NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY)", MODE_LABEL[stripe.publishableKey]], ["Webhook secret (STRIPE_WEBHOOK_SECRET)", stripe.webhookSecret === "set" ? "Set" : "Not added yet"]] as const).map(([k, v]) => (
+                {([["Secret key (STRIPE_SECRET_KEY)", MODE_LABEL[stripe.secretKey]], ["Publishable key (NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY)", MODE_LABEL[stripe.publishableKey]], ["Webhook secret (STRIPE_WEBHOOK_SECRET)", stripe.webhookSecret === "set" ? "Added" : "Not added yet"]] as const).map(([k, v]) => (
                   <div key={k} className="flex justify-between gap-3 py-2"><dt className="text-muted">{k}</dt><dd className="text-right font-medium">{v}</dd></div>
                 ))}
               </dl>
-              <p className="text-muted">For security, keys are never typed in or shown on this page. Add them in Vercel: project <strong>espr-commerce-store</strong>, Settings, Environment Variables (mark the secret key and webhook secret Sensitive; test keys on Preview first). This page updates after the next deployment. Card payments stay off until checkout is approved.</p>
+              <p className="text-muted">For security, keys are never typed in or shown on this page. Add them in Vercel: project <strong>espr-commerce-store</strong>, Settings, Environment Variables (mark the secret key and webhook secret Sensitive; try keys on Preview first). This page updates after the next deployment. Card payments stay off until checkout is approved.</p>
             </CardContent>
           </Card>
         ) : null}

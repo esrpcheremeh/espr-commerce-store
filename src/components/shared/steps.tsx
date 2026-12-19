@@ -9,26 +9,39 @@ import { cn } from "@/lib/cn";
  * done steps ticked in navy, the current step in the accent colour. Compact on phones (labels
  * stay visible, small).
  */
-export function StepProgress({ steps, current, className }: { steps: readonly string[]; current: number; className?: string }) {
+export function StepProgress({ steps, current, className, label = "Checkout progress", onSelect, reachable = 0 }: {
+  steps: readonly string[]; current: number; className?: string; label?: string;
+  /** Makes steps up to `reachable` buttons (editors where any finished step can be reopened). */
+  onSelect?: (step: number) => void; reachable?: number;
+}) {
   return (
-    <nav aria-label="Checkout progress" className={className}>
+    <nav aria-label={label} className={className}>
       <ol className="flex items-start">
-        {steps.map((label, i) => {
+        {steps.map((name, i) => {
           const n = i + 1;
           const done = n < current;
           const active = n === current;
           return (
-            <li key={label} className="relative flex flex-1 flex-col items-center gap-1 text-center" aria-current={active ? "step" : undefined}>
+            <li key={name} className="relative flex flex-1 flex-col items-center gap-1 text-center" aria-current={active ? "step" : undefined}>
               {i > 0 ? <span aria-hidden className={cn("absolute top-3.5 right-1/2 -left-1/2 h-0.5 md:top-4", n <= current ? "bg-navy" : "bg-line")} /> : null}
-              <span className={cn(
-                "relative z-[1] flex size-7 items-center justify-center rounded-full border-2 text-xs font-bold md:size-8 md:text-sm",
-                done ? "border-navy bg-navy text-white" : active ? "border-accent bg-accent text-white" : "border-line bg-surface text-muted",
-              )}>
-                {done ? <IconSelected aria-hidden className="size-4" strokeWidth={3} /> : n}
-              </span>
-              <span className={cn("text-[11px] leading-tight md:text-sm", active ? "font-semibold text-ink" : done ? "text-navy" : "text-muted")}>
-                {label}<span className="sr-only">{done ? " (done)" : active ? " (current step)" : ""}</span>
-              </span>
+              {(() => {
+                const body = (
+                  <>
+                    <span className={cn(
+                      "relative z-[1] flex size-7 items-center justify-center rounded-full border-2 text-xs font-bold md:size-8 md:text-sm",
+                      done ? "border-navy bg-navy text-white" : active ? "border-accent bg-accent text-white" : "border-line bg-surface text-muted",
+                    )}>
+                      {done ? <IconSelected aria-hidden className="size-4" strokeWidth={3} /> : n}
+                    </span>
+                    <span className={cn("text-[11px] leading-tight md:text-sm", active ? "font-semibold text-ink" : done ? "text-navy" : "text-muted")}>
+                      {name}<span className="sr-only">{done ? " (done)" : active ? " (current step)" : ""}</span>
+                    </span>
+                  </>
+                );
+                return onSelect && n <= reachable && !active ? (
+                  <button type="button" onClick={() => onSelect(n)} className="flex min-h-11 flex-col items-center gap-1 rounded-md hover:underline">{body}</button>
+                ) : body;
+              })()}
             </li>
           );
         })}

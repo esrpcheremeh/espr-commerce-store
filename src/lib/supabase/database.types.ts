@@ -1420,6 +1420,10 @@ export type Database = {
         Args: { p_order_id: string; p_reason: string; p_restock?: boolean }
         Returns: number
       }
+      admin_team: {
+        Args: Record<PropertyKey, never>
+        Returns: { added_at: string; email: string; role: string; user_id: string }[]
+      }
       cancel_my_order: { Args: { p_order_id: string }; Returns: undefined }
       espr_unsubscribe_marketing: { Args: { p_contact_id: string }; Returns: boolean }
       espr_attach_stripe_intent: {
@@ -1498,6 +1502,7 @@ export type Database = {
       }
       progress_my_orders: { Args: Record<PropertyKey, never>; Returns: number }
       quote_order: { Args: { p_address: Json; p_items: Json }; Returns: Json }
+      remove_admin: { Args: { p_user_id: string }; Returns: undefined }
       remove_starter_data: { Args: Record<PropertyKey, never>; Returns: Json }
       save_email_consent: {
         Args: { p_cart: Json; p_email: string; p_name: string; p_source: string; p_subscribe: boolean }
@@ -1513,6 +1518,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      set_admin_role: { Args: { p_email: string; p_role: string }; Returns: string }
     }
     Enums: {
       [_ in never]: never

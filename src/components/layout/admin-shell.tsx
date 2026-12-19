@@ -6,15 +6,16 @@ import { Ellipsis, PanelLeftClose, PanelLeftOpen, Store } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { cn } from "@/lib/cn";
-import { ADMIN_NAV, adminGroups, isActive } from "./admin-nav";
+import { adminGroups, adminNavFor, isActive } from "./admin-nav";
 import { BrandMark } from "./brand-mark";
 
-export function AdminShell({ children, userLabel, signedIn, banner }: { children: React.ReactNode; userLabel: string; signedIn: boolean; banner?: React.ReactNode }) {
+export function AdminShell({ children, userLabel, signedIn, banner, isOwner = false }: { children: React.ReactNode; userLabel: string; signedIn: boolean; banner?: React.ReactNode; isOwner?: boolean }) {
+  const nav = adminNavFor(isOwner);
   const path = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
-  const primary = ADMIN_NAV.filter((n) => n.primary);
-  const secondary = ADMIN_NAV.filter((n) => !n.primary);
+  const primary = nav.filter((n) => n.primary);
+  const secondary = nav.filter((n) => !n.primary);
   const moreActive = secondary.some((n) => isActive(path, n.href));
 
   return (
@@ -30,7 +31,7 @@ export function AdminShell({ children, userLabel, signedIn, banner }: { children
             </button>
           </div>
           <nav className="flex-1 space-y-0.5 overflow-y-auto p-2" aria-label="Admin sections">
-            {adminGroups(ADMIN_NAV).map(({ group, items }) => (
+            {adminGroups(nav).map(({ group, items }) => (
               <div key={group} role="group" aria-label={items.length > 1 ? group : undefined} className={cn(items.length > 1 && "pt-2")}>
                 {items.length > 1 ? (
                   collapsed ? <hr aria-hidden className="mx-2 mb-1 border-line" /> : <p aria-hidden className="px-3 pb-1 text-xs font-semibold text-muted">{group}</p>

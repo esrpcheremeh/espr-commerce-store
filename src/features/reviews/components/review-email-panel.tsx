@@ -11,8 +11,8 @@ const LABEL: Record<EmailCheck, string> = { set: "Set", missing: "Not added yet"
  */
 export function ReviewEmailPanel({ status }: { status: EmailStatus }) {
   const sample = buildReviewRequestEmail({
-    storeName: SITE.name, siteUrl: SITE.url, fullName: "Sample Customer", orderNumber: "SAMPLE-1001",
-    items: [{ name: "Sample product", slug: "sample-product" }],
+    storeName: SITE.name, siteUrl: SITE.url, fullName: "Customer", orderNumber: "HC-1001",
+    items: [{ name: "Your product", slug: "your-product" }],
     unsubscribeUrl: `${SITE.url}/unsubscribe`, mailingAddress: status.mailingAddress ?? "[mailing address needed]", contactEmail: SITE.email,
   });
   const rows: [string, string][] = [
@@ -39,7 +39,7 @@ export function ReviewEmailPanel({ status }: { status: EmailStatus }) {
       </dl>
       <p className="mt-2 text-xs text-muted">Secrets are never typed in or shown here. Add them in Vercel (project espr-commerce-store, Settings, Environment Variables, Production, type Sensitive). This page updates after the next deployment.</p>
       <details className="mt-3">
-        <summary className="cursor-pointer text-sm font-semibold text-navy">Preview the email (sample data)</summary>
+        <summary className="cursor-pointer text-sm font-semibold text-navy">Preview the email</summary>
         <p className="mt-2 text-sm"><span className="text-muted">Subject:</span> <span className="font-semibold">{sample.subject}</span></p>
         <iframe title="Review request email preview" srcDoc={sample.html} sandbox="" className="mt-2 h-[34rem] w-full rounded-lg border border-line bg-canvas" />
       </details>

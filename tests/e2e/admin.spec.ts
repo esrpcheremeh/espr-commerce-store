@@ -3,8 +3,8 @@ import { MARKET } from "../../src/config/market";
 
 test("admin preview is clearly labelled and read-only", async ({ page }) => {
   await page.goto("/admin");
-  await expect(page.getByText("Preview with sample data.")).toBeVisible();
-  await expect(page.getByText("Sample data").first()).toBeVisible();
+  await expect(page.getByText("Preview.", { exact: true })).toBeVisible();
+  await expect(page.getByText(/sample|dummy|demo/i)).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
   await expect(page.getByRole("img", { name: /Net collections per day/ })).toBeVisible();
   await page.goto("/admin/products/new");
@@ -68,7 +68,7 @@ test("review request emails: off until set up, previewable, and protected", asyn
   const panel = page.getByRole("region", { name: "Review request emails" });
   await expect(panel.getByText("Off until set up")).toBeVisible();
   await expect(panel.getByText("Gmail app password (GMAIL_APP_PASSWORD)")).toBeVisible();
-  await panel.getByText("Preview the email (sample data)").click();
+  await panel.getByText("Preview the email").click();
   await expect(panel.getByTitle("Review request email preview")).toBeVisible();
   // Only Vercel Cron (with CRON_SECRET) can start the job; a bad unsubscribe link changes nothing.
   expect((await request.get("/api/cron/review-requests")).status()).toBe(401);

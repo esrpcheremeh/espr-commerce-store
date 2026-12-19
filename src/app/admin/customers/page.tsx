@@ -16,7 +16,7 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
   const { rows, total, page, pageCount } = await listCustomers(ctx, { q: sp.q, page: Number(sp.page) || 1 });
   return (
     <>
-      <AdminPageHeader title="Customers" description={`${total} account${total === 1 ? "" : "s"}. Contact details are for order fulfilment only.`} sample={ctx.mode === "preview"} />
+      <AdminPageHeader title="Customers" description={`${total} account${total === 1 ? "" : "s"}. Contact details are for order fulfilment only.`} />
       <div className="mb-4"><AdminSearch placeholder="Search customers by name" /></div>
       {rows.length === 0 ? (
         <EmptyState icon={Users} title={sp.q ? "No customers match" : "No customers yet"}>{sp.q ? "Try another name." : "Customer accounts appear here when people sign up."}</EmptyState>

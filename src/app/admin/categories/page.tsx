@@ -13,7 +13,7 @@ export default async function AdminCategoriesPage() {
   const rows = await listAdminCategories(ctx);
   return (
     <>
-      <AdminPageHeader title="Categories" description="How products are grouped in the store menu." sample={ctx.mode === "preview"} />
+      <AdminPageHeader title="Categories" description="How products are grouped in the store menu." />
       <Notice className="mb-4">Adding, renaming and reordering categories is enabled together with product saving. This list is read-only for now.</Notice>
       {rows.length === 0 ? (
         <EmptyState icon={FolderTree} title="No categories yet">Categories organise the store menu and product listing.</EmptyState>

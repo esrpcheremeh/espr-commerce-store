@@ -20,7 +20,6 @@ export default async function AdminReviewsPage() {
       <AdminPageHeader
         title="Reviews"
         description="Customer reviews appear in the store as soon as they are posted. Hide any review that breaks the rules (spam, abuse, personal details); you cannot change what a customer wrote."
-        sample={ctx.mode === "preview"}
       />
       <ReviewEmailPanel status={emailStatus()} />
       {reviews.length === 0 ? (

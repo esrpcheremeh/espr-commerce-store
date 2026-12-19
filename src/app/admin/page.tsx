@@ -16,11 +16,10 @@ export const metadata = { title: "Overview" };
 export default async function AdminOverviewPage() {
   const ctx = await getAdminContext();
   const [overview, daily, low, top] = await Promise.all([getOverview(ctx), getDailySales(ctx, 14), getInventory(ctx, { lowOnly: true }), getTopProducts(ctx, 5)]);
-  const sample = ctx.mode === "preview";
   const period = daily.reduce((s, d) => s + BigInt(d.netPesewas), 0n);
   return (
     <>
-      <AdminPageHeader title="Overview" description="What needs attention today, then how sales are going." sample={sample} />
+      <AdminPageHeader title="Overview" description="What needs attention today, then how sales are going." />
 
       {overview.pendingOrders > 0 || low.length > 0 ? (
         <section aria-labelledby="attention" className="mb-6">

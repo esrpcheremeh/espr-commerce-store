@@ -14,8 +14,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <p className="flex items-start gap-2 md:items-center">
         <FlaskConical aria-hidden className="mt-0.5 size-4 shrink-0 md:mt-0" />
         <span>
-          <strong>Preview with sample data.</strong> No live business records are shown and nothing can be changed.
-          {ctx.viewer ? " Your account does not have an admin role." : " Sign in with an admin account to see live data."}
+          <strong>Preview.</strong> Nothing can be changed here.
+          {ctx.viewer ? " Your account does not have an admin role." : " Sign in with an admin account to manage your store."}
         </span>
       </p>
     </div>

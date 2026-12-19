@@ -20,7 +20,7 @@ export default async function AdminInventoryPage({ searchParams }: { searchParam
   const qs = (f?: string) => { const p = new URLSearchParams(); if (sp.q) p.set("q", sp.q); if (f) p.set("filter", f); const s = p.toString(); return s ? `/admin/inventory?${s}` : "/admin/inventory"; };
   return (
     <>
-      <AdminPageHeader title="Inventory" description="Stock on hand by product option, lowest cover first." sample={ctx.mode === "preview"} />
+      <AdminPageHeader title="Inventory" description="Stock on hand by product option, lowest cover first." />
       <Notice className="mb-4">Stock adjustments (restock, damage, corrections) will use the audited stock-adjustment function with a required reason. They are switched on after the workflow is verified; this view is read-only.</Notice>
       <div className="mb-3"><AdminSearch placeholder="Search by product or SKU" /></div>
       <FilterTabs label="Filter inventory" active={lowOnly ? "low" : "all"} items={[{ value: "all", label: "All items", href: qs() }, { value: "low", label: "Low stock", href: qs("low") }]} />

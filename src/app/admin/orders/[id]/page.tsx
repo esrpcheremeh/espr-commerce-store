@@ -23,7 +23,7 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
   return (
     <>
       <Link href="/admin/orders" className="mb-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-navy hover:underline"><ChevronLeft aria-hidden className="size-4" /> Orders</Link>
-      <AdminPageHeader title={`Order #${o.orderNumber}`} description={`${o.customer} · ${formatAccraDate(o.createdAt, true)}`} sample={ctx.mode === "preview"} actions={<OrderStatusBadge status={o.status} audience="admin" />} />
+      <AdminPageHeader title={`Order #${o.orderNumber}`} description={`${o.customer} · ${formatAccraDate(o.createdAt, true)}`} actions={<OrderStatusBadge status={o.status} audience="admin" />} />
       <div className="grid gap-6 xl:grid-cols-[2fr_1fr]">
         <Card>
           <CardHeader><CardTitle>Items</CardTitle></CardHeader>

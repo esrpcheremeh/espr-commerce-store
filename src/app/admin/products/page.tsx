@@ -27,7 +27,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
   const qs = (status?: string) => { const p = new URLSearchParams(); if (sp.q) p.set("q", sp.q); if (status) p.set("status", status); const s = p.toString(); return s ? `/admin/products?${s}` : "/admin/products"; };
   return (
     <>
-      <AdminPageHeader title="Products" description={`${total} product${total === 1 ? "" : "s"}`} sample={ctx.mode === "preview"} actions={<Button asChild><Link href="/admin/products/new"><Plus aria-hidden /> Add product</Link></Button>} />
+      <AdminPageHeader title="Products" description={`${total} product${total === 1 ? "" : "s"}`} actions={<Button asChild><Link href="/admin/products/new"><Plus aria-hidden /> Add product</Link></Button>} />
       {starter > 0 ? <RemoveStarterData count={starter} /> : null}
       <div className="mb-3"><AdminSearch placeholder="Search products by name" /></div>
       <FilterTabs label="Filter products by status" active={active} items={[{ value: "all", label: "All", href: qs() }, { value: "active", label: "Active", href: qs("active") }, { value: "draft", label: "Draft", href: qs("draft") }, { value: "archived", label: "Archived", href: qs("archived") }]} />

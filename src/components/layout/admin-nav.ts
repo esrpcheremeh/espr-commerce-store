@@ -15,7 +15,7 @@ export const ADMIN_NAV = [
   { href: "/admin/inventory", label: "Inventory", group: "Inventory", icon: IconInventory, primary: true },
   { href: "/admin/orders", label: "Orders", group: "Orders", icon: IconOrders, primary: true },
   { href: "/admin/customers", label: "Customers", group: "Customers", icon: IconCustomers, primary: false },
-  { href: "/admin/marketing", label: "WhatsApp reminders", group: "Customers", icon: IconChat, primary: false },
+  { href: "/admin/marketing", label: "Marketing", group: "Customers", icon: IconChat, primary: false },
   { href: "/admin/reports", label: "Sales & Reports", group: "Reports", icon: IconReports, primary: false },
   { href: "/admin/settings", label: "Settings", group: "Settings", icon: IconSettings, primary: false },
 ] as const;

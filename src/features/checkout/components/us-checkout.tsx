@@ -25,6 +25,7 @@ import { useOrders } from "@/features/orders/use-orders";
 import { ensureSession, ordersClient, placeDbOrder, quoteUsOrder, type UsQuote } from "@/features/orders/db-orders";
 import { markReceiptWanted } from "@/features/orders/receipt-delivery";
 import { trackAd } from "@/features/marketing/ads";
+import { saveEmailOptIn } from "@/features/marketing/email-optin";
 import { CardPayment } from "./card-payment";
 import { DemoCardFields } from "./demo-card-fields";
 import { UsAddressFields } from "./us-address-fields";
@@ -116,6 +117,9 @@ export function UsCheckout({ stripeKey, emailReceipts = false }: { stripeKey?: s
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [emailReceipt, setEmailReceipt] = useState(true);
+  /** Optional, unticked by default: offers by email and one reminder if the order is not finished. */
+  const [emailOffers, setEmailOffers] = useState(false);
+  const offersSaved = useRef<string | null>(null);
   const [address, setAddress] = useState<UsAddress>(EMPTY_ADDRESS);
   const [demoCard, setDemoCard] = useState<DemoCard>(() => ({ number: DEMO_CARD.number, expiry: defaultExpiry(), cvc: DEMO_CARD.cvc }));
   const [errors, setErrors] = useState<Errors>({});
@@ -262,6 +266,13 @@ export function UsCheckout({ stripeKey, emailReceipts = false }: { stripeKey?: s
       const e = contactErrors();
       if (Object.keys(e).length) return failValidation(e);
       if (phoneE164) setPhone(formatPhone(phoneE164));
+      // Saved in the background; checkout never waits for or fails on it.
+      const offerKey = emailOffers ? emailClean : null;
+      if (offerKey !== offersSaved.current && (emailOffers || offersSaved.current)) {
+        const target = emailOffers ? emailClean : offersSaved.current!;
+        offersSaved.current = offerKey;
+        void saveEmailOptIn({ email: target, name, source: "checkout", subscribe: emailOffers, cart: payable.map((l) => ({ name: l.productName, quantity: l.quantity })) }).catch(() => { offersSaved.current = null; });
+      }
       go("delivery");
     } else if (step === "delivery") {
       const e = deliveryErrors();
@@ -502,6 +513,10 @@ export function UsCheckout({ stripeKey, emailReceipts = false }: { stripeKey?: s
                   <span><span className="block font-medium text-ink">Email me my receipt</span><span className="block text-xs text-muted">Sent to the address above when your order is placed.</span></span>
                 </label>
               ) : null}
+              <label className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-line p-3 text-sm">
+                <input type="checkbox" checked={emailOffers} onChange={(e) => setEmailOffers(e.target.checked)} className="size-5 accent-navy" data-testid="email-offers" />
+                <span><span className="block font-medium text-ink">Email me offers</span><span className="block text-xs text-muted">Plus one reminder if you don&apos;t finish this order. Unsubscribe any time.</span></span>
+              </label>
               <StepNav backHref="/cart" backLabel="Cart" nextType="submit" nextLabel="Continue to delivery" nextTestId="step-next" />
             </form>
           ) : step === "delivery" ? (

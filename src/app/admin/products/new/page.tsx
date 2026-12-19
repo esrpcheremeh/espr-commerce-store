@@ -13,7 +13,7 @@ export default async function NewProductPage() {
   return (
     <>
       <Link href="/admin/products" className="mb-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-navy hover:underline"><IconBack aria-hidden className="size-4" /> Products</Link>
-      <AdminPageHeader title="Add product" sample={ctx.mode === "preview"} />
+      <AdminPageHeader title="Add product" />
       <ProductEditor
         mode="new" live={ctx.mode === "live"} status="draft" initialStep={1}
         details={{ name: "", slug: "", categoryId: "", brand: "", description: "" }} variants={[]} photos={[]}

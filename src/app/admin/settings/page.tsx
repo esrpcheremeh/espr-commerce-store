@@ -18,7 +18,7 @@ export default async function AdminSettingsPage() {
   const stripe = stripeStatus();
   return (
     <>
-      <AdminPageHeader title="Settings" sample={ctx.mode === "preview"} />
+      <AdminPageHeader title="Settings" />
       <div className="grid gap-6 xl:grid-cols-2">
         <Card>
           <CardHeader><CardTitle>Your session</CardTitle></CardHeader>

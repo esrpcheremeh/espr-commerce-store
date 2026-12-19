@@ -20,7 +20,7 @@ export default async function EditProductPage({ params, searchParams }: { params
   return (
     <>
       <Link href="/admin/products" className="mb-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-navy hover:underline"><IconBack aria-hidden className="size-4" /> Products</Link>
-      <AdminPageHeader title={product.name} sample={ctx.mode === "preview"} />
+      <AdminPageHeader title={product.name} />
       {created ? <Notice tone="success" className="mb-4">Product created as a draft. It stays hidden until you publish it.</Notice> : null}
       <ProductEditor
         key={product.id}

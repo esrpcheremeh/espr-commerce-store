@@ -20,7 +20,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
   const active = (ORDER_STATUSES as readonly string[]).includes(sp.status ?? "") ? sp.status! : "all";
   return (
     <>
-      <AdminPageHeader title="Orders" description={`${total} order${total === 1 ? "" : "s"}${active !== "all" ? ` · ${ADMIN_STATUS_LABEL[active as keyof typeof ADMIN_STATUS_LABEL]}` : ""}`} sample={ctx.mode === "preview"} />
+      <AdminPageHeader title="Orders" description={`${total} order${total === 1 ? "" : "s"}${active !== "all" ? ` · ${ADMIN_STATUS_LABEL[active as keyof typeof ADMIN_STATUS_LABEL]}` : ""}`} />
       <FilterTabs label="Filter orders by status" active={active} items={[{ value: "all", label: "All", href: "/admin/orders" }, ...ORDER_STATUSES.map((s) => ({ value: s, label: ADMIN_STATUS_LABEL[s], href: `/admin/orders?status=${s}` }))]} />
       {rows.length === 0 ? (
         <EmptyState icon={ShoppingCart} title={active === "all" ? "No orders yet" : "No orders with this status"}>

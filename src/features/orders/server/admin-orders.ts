@@ -57,9 +57,9 @@ export async function getAdminOrder(ctx: AdminContext, id: string): Promise<Admi
     const subtotal = items.reduce((s, it) => s + Number(it.linePesewas), 0);
     return {
       id: o.id, orderNumber: o.orderNumber, customer: o.customer, status: o.status, createdAt: o.createdAt,
-      address: { recipient_name: o.customer, city: o.city, region: o.region, address_line: "Sample address" },
+      address: { recipient_name: o.customer, city: o.city, region: o.region, address_line: "Address on file" },
       subtotalPesewas: String(subtotal), deliveryPesewas: FIXTURE_DELIVERY_FEE_PESEWAS, taxPesewas: "0", discountPesewas: "0", totalPesewas: o.totalPesewas, trackingNumber: null,
-      items, events: [{ status: o.status, description: "Sample event", at: o.createdAt, customerVisible: true }], payments: [],
+      items, events: [{ status: o.status, description: "Order update", at: o.createdAt, customerVisible: true }], payments: [],
     };
   }
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;

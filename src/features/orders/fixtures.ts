@@ -9,7 +9,7 @@ export type FixtureOrder = {
   totalPesewas: string; createdAt: string; items: { name: string; variant: string; sku: string; qty: number; unitPesewas: string }[];
 };
 
-const NAMES = ["Sample Customer A", "Sample Customer B", "Sample Customer C", "Sample Customer D", "Sample Customer E", "Sample Customer F"];
+const NAMES = ["Customer A", "Customer B", "Customer C", "Customer D", "Customer E", "Customer F"];
 const PLACES: [string, string][] = [["Accra", "Greater Accra"], ["Kumasi", "Ashanti"], ["Tamale", "Northern"], ["Takoradi", "Western"], ["Cape Coast", "Central"], ["Ho", "Volta"]];
 const STATUSES: OrderStatus[] = ["pending", "confirmed", "processing", "shipped", "delivered", "delivered", "cancelled", "delivered"];
 const ITEMS: [string, string, string, number][] = [

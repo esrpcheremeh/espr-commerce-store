@@ -48,7 +48,6 @@ export default async function AdminMarketingPage({ searchParams }: { searchParam
       <AdminPageHeader
         title="Marketing"
         description="WhatsApp: customers who agreed to hear from you on WhatsApp. Tap Send on WhatsApp: your WhatsApp opens with a friendly message ready. Free, sent from your own phone."
-        sample={sample}
       />
       {channelNav}
       <nav aria-label="Filter" className="mb-4 flex flex-wrap gap-2">
@@ -99,7 +98,7 @@ function EmailMarketing({ rows, counts, subscribed, filter, sample, channelNav }
   ];
   return (
     <>
-      <AdminPageHeader title="Marketing" description="Email: people who signed up for offers in the store or ticked “Email me offers” at checkout." sample={sample}
+      <AdminPageHeader title="Marketing" description="Email: people who signed up for offers in the store or ticked “Email me offers” at checkout."
         actions={sample ? null : <Link href="/admin/marketing/export" className="inline-flex min-h-11 items-center rounded-md border border-line bg-surface px-4 text-sm font-semibold text-navy hover:bg-canvas" prefetch={false}>Download CSV</Link>} />
       {channelNav}
       {blockers.length ? (

@@ -1,23 +1,13 @@
-import { FlaskConical } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-
-export function AdminPageHeader({ title, description, actions, sample }: { title: string; description?: string; actions?: React.ReactNode; sample?: boolean }) {
+export function AdminPageHeader({ title, description, actions }: { title: string; description?: string; actions?: React.ReactNode }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2">
-          <h1 className="text-2xl font-bold">{title}</h1>
-          {sample ? <SampleBadge /> : null}
-        </div>
+        <h1 className="text-2xl font-bold">{title}</h1>
         {description ? <p className="mt-1 text-sm text-muted">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
     </div>
   );
-}
-
-export function SampleBadge() {
-  return <Badge tone="sample"><FlaskConical aria-hidden /> Sample data</Badge>;
 }
 
 /** Bounded horizontal scrolling for wide tables (never whole-page overflow). */

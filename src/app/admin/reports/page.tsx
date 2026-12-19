@@ -23,7 +23,7 @@ export default async function AdminReportsPage({ searchParams }: { searchParams:
   const orders = daily.reduce((s, d) => s + d.orders, 0);
   return (
     <>
-      <AdminPageHeader title="Sales & Reports" description="Cash collected from settled payments, net of refunds. Profit is shown only once product costs are recorded." sample={ctx.mode === "preview"} />
+      <AdminPageHeader title="Sales & Reports" description="Cash collected from settled payments, net of refunds. Profit is shown only once product costs are recorded." />
       <FilterTabs label="Date range" active={key} items={Object.keys(RANGES).map((k) => ({ value: k, label: `Last ${k} days`, href: `/admin/reports?range=${k}` }))} />
       <dl className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[["Gross collections", formatMoney(gross)], ["Refunds", formatMoney(refunds)], ["Net collections", formatMoney(net)], ["Paid orders", String(orders)]].map(([k, v]) => (

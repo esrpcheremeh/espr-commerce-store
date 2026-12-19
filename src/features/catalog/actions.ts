@@ -20,7 +20,7 @@ export async function removeStarterData(): Promise<RemoveStarterResult> {
   const n = (x: number | undefined, one: string) => `${x ?? 0} ${one}${x === 1 ? "" : "s"}`;
   return {
     ok: true,
-    message: `Removed ${n(r.products_removed, "starter product")} and ${n(r.orders_removed, "test order")}.` +
+    message: `Removed ${n(r.products_removed, "starter product")} and ${n(r.orders_removed, "pre-launch order")}.` +
       (r.products_archived ? ` ${n(r.products_archived, "product")} kept as archived because real orders include them.` : ""),
   };
 }

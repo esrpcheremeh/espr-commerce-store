@@ -208,7 +208,7 @@ export function CheckoutForm({ stripeKey }: { stripeKey?: string } = {}) {
     if (US && !sb) { setNotOpen(true); return; }
     if (CARD && sb) { await startCard(sb); return; }
     if (DEMO && testCard(demoCard.number)?.outcome === "declined") {
-      setSubmitError("Your card was declined (this test card always declines). Use 4242 4242 4242 4242 to see an approved payment.");
+      setSubmitError("Your card was declined. Use another card.");
       return;
     }
     setSubmitError(null);

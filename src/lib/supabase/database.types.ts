@@ -1420,11 +1420,21 @@ export type Database = {
         Args: { p_order_id: string; p_reason: string; p_restock?: boolean }
         Returns: number
       }
+      accept_admin_invite: { Args: { p_secret: string }; Returns: string }
+      admin_invite_info: {
+        Args: { p_secret: string }
+        Returns: { email: string; role: string; status: string }[]
+      }
+      admin_invites_open: {
+        Args: Record<PropertyKey, never>
+        Returns: { created_at: string; email: string; expires_at: string; id: string; role: string }[]
+      }
       admin_team: {
         Args: Record<PropertyKey, never>
         Returns: { added_at: string; email: string; role: string; user_id: string }[]
       }
       cancel_my_order: { Args: { p_order_id: string }; Returns: undefined }
+      create_admin_invite: { Args: { p_email: string; p_role: string }; Returns: string }
       espr_unsubscribe_marketing: { Args: { p_contact_id: string }; Returns: boolean }
       espr_attach_stripe_intent: {
         Args: { p_intent_id: string; p_order_id: string }
@@ -1502,6 +1512,7 @@ export type Database = {
       }
       progress_my_orders: { Args: Record<PropertyKey, never>; Returns: number }
       quote_order: { Args: { p_address: Json; p_items: Json }; Returns: Json }
+      revoke_admin_invite: { Args: { p_id: string }; Returns: undefined }
       remove_admin: { Args: { p_user_id: string }; Returns: undefined }
       remove_starter_data: { Args: Record<PropertyKey, never>; Returns: Json }
       save_email_consent: {

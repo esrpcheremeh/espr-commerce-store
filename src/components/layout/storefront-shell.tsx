@@ -5,6 +5,7 @@ import { StorefrontBottomNav } from "./storefront-bottom-nav";
 import { WhatsAppChat } from "@/components/shared/whatsapp-chat";
 import { AdTags, ConsentBanner } from "@/features/marketing/components/ad-tags";
 import { DealsSignup } from "@/features/marketing/components/deals-signup";
+import { EmailSignup } from "@/features/marketing/components/email-signup";
 import { listCategories } from "@/features/catalog/server/repository";
 
 /**
@@ -20,6 +21,7 @@ export async function StorefrontShell({ children }: { children: React.ReactNode 
       <HeaderSubbar />
       <main id="main" className="flex-1">{children}</main>
       <DealsSignup />
+      <EmailSignup />
       <StorefrontFooter />
       <StorefrontBottomNav />
       <WhatsAppChat />

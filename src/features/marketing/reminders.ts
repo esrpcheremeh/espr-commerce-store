@@ -6,8 +6,9 @@ export type CartItemSummary = { name: string; quantity: number };
 export type ReminderContact = {
   id: string;
   name: string | null;
-  phone: string; // +233...
-  source: "deals" | "checkout";
+  phone: string | null; // +1..., +233...
+  email: string | null;
+  source: "deals" | "checkout" | "newsletter";
   consentedAt: string;
   checkoutStartedAt: string | null;
   cart: CartItemSummary[];

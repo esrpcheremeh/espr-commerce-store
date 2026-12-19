@@ -289,6 +289,7 @@ export type Database = {
       }
       marketing_contacts: {
         Row: {
+          email: string | null
           cart_summary: Json | null
           checkout_started_at: string | null
           consented_at: string
@@ -296,7 +297,7 @@ export type Database = {
           id: string
           last_contacted_at: string | null
           name: string | null
-          phone: string
+          phone: string | null
           source: string
           unsubscribed_at: string | null
           updated_at: string
@@ -304,6 +305,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          email?: string | null
           cart_summary?: Json | null
           checkout_started_at?: string | null
           consented_at?: string
@@ -311,13 +313,14 @@ export type Database = {
           id?: string
           last_contacted_at?: string | null
           name?: string | null
-          phone: string
+          phone?: string | null
           source: string
           unsubscribed_at?: string | null
           updated_at?: string
           user_id?: string | null
         }
         Update: {
+          email?: string | null
           cart_summary?: Json | null
           checkout_started_at?: string | null
           consented_at?: string
@@ -325,7 +328,7 @@ export type Database = {
           id?: string
           last_contacted_at?: string | null
           name?: string | null
-          phone?: string
+          phone?: string | null
           source?: string
           unsubscribed_at?: string | null
           updated_at?: string
@@ -1418,6 +1421,7 @@ export type Database = {
         Returns: number
       }
       cancel_my_order: { Args: { p_order_id: string }; Returns: undefined }
+      espr_unsubscribe_marketing: { Args: { p_contact_id: string }; Returns: boolean }
       espr_attach_stripe_intent: {
         Args: { p_intent_id: string; p_order_id: string }
         Returns: undefined
@@ -1495,6 +1499,10 @@ export type Database = {
       progress_my_orders: { Args: Record<PropertyKey, never>; Returns: number }
       quote_order: { Args: { p_address: Json; p_items: Json }; Returns: Json }
       remove_starter_data: { Args: Record<PropertyKey, never>; Returns: Json }
+      save_email_consent: {
+        Args: { p_cart: Json; p_email: string; p_name: string; p_source: string; p_subscribe: boolean }
+        Returns: undefined
+      }
       save_marketing_consent: {
         Args: {
           p_cart: Json

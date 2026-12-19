@@ -358,7 +358,7 @@ test("WhatsApp deals sign-up and the optional checkout tick box", async ({ page 
 
 test("admin WhatsApp reminders list opens WhatsApp with a ready message", async ({ page }) => {
   await page.goto("/admin/marketing");
-  await expect(page.getByRole("heading", { level: 1, name: "WhatsApp reminders" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Marketing" })).toBeVisible();
   const send = page.getByRole("link", { name: "Send on WhatsApp" }).first();
   await expect(send).toHaveAttribute("href", new RegExp(`^https://wa\\.me/233240000001\\?text=Hello%20Ama%2C%20this%20is%20${encodeURIComponent(BRAND.name)}\\..*reply%20STOP`));
   await page.getByRole("link", { name: /Everyone who joined/ }).click();

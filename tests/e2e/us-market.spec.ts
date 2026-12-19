@@ -12,7 +12,7 @@ async function addToCart(page: Page, slug = "wireless-headphones-bluetooth", cou
 
 async function fillContact(page: Page) {
   await page.getByLabel("Full name").fill("Jane Doe");
-  await page.getByLabel("Email").fill("Jane.Doe@Example.com");
+  await page.getByLabel("Email", { exact: true }).fill("Jane.Doe@Example.com");
   await page.getByLabel("Phone number").fill("2125551234");
 }
 
@@ -161,7 +161,7 @@ test("navigation: Back, Next, browser back and reload keep what was entered", as
   await page.getByRole("button", { name: "Back" }).click();
   await expect(stepHeading(page)).toHaveText("Contact information");
   await expect(page.getByLabel("Full name")).toHaveValue("Jane Doe");
-  await expect(page.getByLabel("Email")).toHaveValue("Jane.Doe@Example.com");
+  await expect(page.getByLabel("Email", { exact: true })).toHaveValue("Jane.Doe@Example.com");
   await expect(page.getByLabel("Phone number")).toHaveValue("(212) 555-1234");
   await next(page).click();
 
@@ -313,4 +313,21 @@ test("layout: no sideways scrolling and the step controls stay on screen", async
   const viewport = page.viewportSize()!;
   expect(box!.x + box!.width).toBeLessThanOrEqual(viewport.width);
   expect(box!.height).toBeLessThanOrEqual(56);
+});
+
+test("email sign-up above the footer checks the address; checkout offers are optional and unticked", async ({ page }) => {
+  await page.goto("/");
+  const band = page.getByRole("region", { name: "Get deals by email" });
+  await expect(band).toBeVisible();
+  await band.getByLabel("Your email address").fill("not-an-email");
+  await band.getByRole("button", { name: "Sign up" }).click();
+  await expect(band.getByText("Enter an email address")).toBeVisible();
+  await band.getByLabel("Your email address").fill("jane@example.com");
+  await band.getByRole("button", { name: "Sign up" }).click();
+  await expect(band.getByRole("status")).toContainText("signed up");
+
+  await addToCart(page);
+  await page.goto("/checkout");
+  await expect(page.getByRole("region", { name: "Get deals by email" })).toHaveCount(0);
+  await expect(page.getByTestId("email-offers")).not.toBeChecked();
 });

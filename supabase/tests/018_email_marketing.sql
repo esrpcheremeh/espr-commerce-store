@@ -24,8 +24,8 @@ BEGIN
   PERFORM public.save_email_consent('jane.doe@example.com', '', 'checkout', '[{"name":"55\" Smart TV","quantity":1,"price":1},{"name":"","quantity":3}]', true);
   PERFORM public.save_email_consent('b1@example.com', '', 'newsletter', NULL, true);
   PERFORM public.save_email_consent('b2@example.com', '', 'newsletter', NULL, true);
-  PERFORM public.save_email_consent('b3@example.com', '', 'newsletter', NULL, true);
-  BEGIN PERFORM public.save_email_consent('b4@example.com', '', 'newsletter', NULL, true); RAISE EXCEPTION 'FAIL T183: abuse guard';
+  -- Jane plus two more is the limit of three addresses per session.
+  BEGIN PERFORM public.save_email_consent('b3@example.com', '', 'newsletter', NULL, true); RAISE EXCEPTION 'FAIL T183: abuse guard';
   EXCEPTION WHEN raise_exception THEN IF SQLERRM <> 'Too many sign-ups' THEN RAISE; END IF; END;
   RAISE NOTICE 'PASS T181-T183 sign-up saved, list private, email and source checked, abuse guard';
 END $$;
@@ -79,7 +79,7 @@ SELECT set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000c
 SELECT public.save_marketing_consent('+12125550123', 'Sam', 'deals', NULL, true);
 SELECT set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
 DO $$ BEGIN
-  IF (SELECT count(*) FROM public.marketing_contacts WHERE email IS NOT NULL) < 4 OR (SELECT count(*) FROM public.marketing_contacts WHERE phone = '+12125550123') <> 1 THEN RAISE EXCEPTION 'FAIL T187: admin list'; END IF;
+  IF (SELECT count(*) FROM public.marketing_contacts WHERE email IS NOT NULL) < 3 OR (SELECT count(*) FROM public.marketing_contacts WHERE phone = '+12125550123') <> 1 THEN RAISE EXCEPTION 'FAIL T187: admin list'; END IF;
   RAISE NOTICE 'PASS T187 admins see email and WhatsApp contacts';
 END $$;
 RESET ROLE;

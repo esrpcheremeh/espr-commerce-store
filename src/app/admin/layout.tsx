@@ -22,7 +22,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   ) : null;
   const userLabel = ctx.viewer?.email ?? "Preview visitor";
   return (
-    <AdminShell userLabel={userLabel} signedIn={!!ctx.viewer} banner={banner}>
+    <AdminShell userLabel={userLabel} signedIn={!!ctx.viewer} banner={banner} isOwner={ctx.mode === "live" && ctx.viewer.isOwner}>
       {/* Live updates only for staff viewing live data (RLS decides what Realtime sends). */}
       {ctx.mode === "live" ? <AdminLiveRefresh /> : null}
       {children}

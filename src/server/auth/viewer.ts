@@ -11,6 +11,8 @@ export type Viewer = {
   email: string | null;
   roles: Role[];
   isAdmin: boolean;
+  /** Super admin: may add and remove dashboard users (Admin → Team). */
+  isOwner: boolean;
 };
 
 /**
@@ -31,6 +33,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
     email: data.user.email ?? null,
     roles,
     isAdmin: roles.includes("owner") || roles.includes("admin"),
+    isOwner: roles.includes("owner"),
   };
 });
 

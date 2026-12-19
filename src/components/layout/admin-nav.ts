@@ -1,11 +1,11 @@
 import { FolderTree } from "lucide-react";
-import { IconChat, IconCustomers, IconDashboard, IconGrid, IconInventory, IconOrders, IconRating, IconReports, IconSettings } from "@/components/ui/icons";
+import { IconChat, IconCustomers, IconDashboard, IconGrid, IconInventory, IconOrders, IconRating, IconReports, IconRoles, IconSettings } from "@/components/ui/icons";
 
 /**
  * Admin destinations grouped in the constitution's module order (HUG_CHOICE_DESIGN_CONSTITUTION.md,
  * section 9): Overview, Catalogue, Inventory, Orders, Customers, Reports, Settings. Only implemented
  * modules appear; Payments/Refunds (inside Orders today), Content, AI, Security and Audit are added
- * when they are built. `primary` items are on the phone bottom bar; the rest are under More.
+ * when they are built; Team shows for super admins only. `primary` items are on the phone bottom bar; the rest are under More.
  */
 export const ADMIN_NAV = [
   { href: "/admin", label: "Overview", group: "Overview", icon: IconDashboard, primary: true },
@@ -18,9 +18,15 @@ export const ADMIN_NAV = [
   { href: "/admin/marketing", label: "Marketing", group: "Customers", icon: IconChat, primary: false },
   { href: "/admin/reports", label: "Sales & Reports", group: "Reports", icon: IconReports, primary: false },
   { href: "/admin/settings", label: "Settings", group: "Settings", icon: IconSettings, primary: false },
+  { href: "/admin/team", label: "Team", group: "Settings", icon: IconRoles, primary: false, ownerOnly: true },
 ] as const;
 
 export type AdminNavItem = (typeof ADMIN_NAV)[number];
+
+/** The destinations a person may open: Team is for super admins only (the database checks again). */
+export function adminNavFor(isOwner: boolean): AdminNavItem[] {
+  return ADMIN_NAV.filter((n) => isOwner || !("ownerOnly" in n));
+}
 
 /** Consecutive items of the same module, in order; a heading is shown only for modules with more than one page. */
 export function adminGroups(items: readonly AdminNavItem[]): { group: string; items: AdminNavItem[] }[] {

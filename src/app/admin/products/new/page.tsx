@@ -14,7 +14,7 @@ export default async function NewProductPage() {
     <>
       <Link href="/admin/products" className="mb-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-navy hover:underline"><ChevronLeft aria-hidden className="size-4" /> Products</Link>
       <AdminPageHeader title="Add product" sample={ctx.mode === "preview"} />
-      <ProductForm mode="new" categories={categories.map((c) => ({ id: c.id, name: c.name }))} />
+      <ProductForm mode="new" live={ctx.mode === "live"} categories={categories.map((c) => ({ id: c.id, name: c.name }))} />
     </>
   );
 }

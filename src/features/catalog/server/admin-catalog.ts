@@ -1,4 +1,5 @@
 import "server-only";
+import { safeImageUrl } from "../query";
 import type { AdminContext } from "@/server/auth/viewer";
 import { FIXTURE_CATEGORIES, FIXTURE_PRODUCTS } from "../fixtures";
 
@@ -50,6 +51,7 @@ export async function listAdminProducts(ctx: AdminContext, opts: { q?: string; s
 export type AdminProductDetail = {
   id: string; name: string; slug: string; status: string; categoryId: string | null; brand: string | null; description: string | null;
   variants: { id: string; name: string; sku: string; pricePesewas: string; stock: number; threshold: number; active: boolean }[];
+  photos: { id: string; src: string; alt: string; isPrimary: boolean }[];
 };
 
 export async function getAdminProduct(ctx: AdminContext, id: string): Promise<AdminProductDetail | null> {
@@ -59,15 +61,18 @@ export async function getAdminProduct(ctx: AdminContext, id: string): Promise<Ad
     return {
       id: p.id, name: p.name, slug: p.slug, status: "active", categoryId: FIXTURE_CATEGORIES.find((c) => c.slug === p.categorySlug)?.id ?? null, brand: p.brand, description: p.description,
       variants: p.variants.map((v) => ({ id: v.id, name: v.name, sku: v.sku, pricePesewas: v.pricePesewas, stock: v.inStock ? 10 : 0, threshold: 5, active: true })),
+      photos: [],
     };
   }
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
-  const { data, error } = await ctx.supabase.from("products").select("id,name,slug,status,category_id,brand,description,product_variants(id,name,sku,price_pesewas,stock_quantity,low_stock_threshold,is_active)").eq("id", id).maybeSingle();
+  const { data, error } = await ctx.supabase.from("products").select("id,name,slug,status,category_id,brand,description,product_variants(id,name,sku,price_pesewas,stock_quantity,low_stock_threshold,is_active),product_images(id,storage_path,alt_text,is_primary,sort_order)").eq("id", id).maybeSingle();
   if (error) throw new Error("This product is temporarily unavailable.");
   if (!data) return null;
   return {
     id: data.id, name: data.name, slug: data.slug, status: data.status, categoryId: data.category_id, brand: data.brand, description: data.description,
     variants: (data.product_variants ?? []).map((v) => ({ id: v.id, name: v.name, sku: v.sku, pricePesewas: String(v.price_pesewas), stock: v.stock_quantity, threshold: v.low_stock_threshold, active: v.is_active })),
+    photos: [...(data.product_images ?? [])].sort((a, b) => Number(b.is_primary) - Number(a.is_primary) || a.sort_order - b.sort_order)
+      .map((i) => ({ id: i.id, src: safeImageUrl(i.storage_path) ?? "", alt: i.alt_text ?? data.name, isPrimary: i.is_primary })).filter((i) => i.src),
   };
 }
 

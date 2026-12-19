@@ -20,3 +20,13 @@ test("login rejects open redirects", async ({ page }) => {
   await page.goto("/login?next=https://evil.example");
   await expect(page.getByRole("heading", { name: "Welcome" })).toBeVisible();
 });
+
+test("admin invite links: signed-out visitors are sent to sign in or create an account with the link kept", async ({ page }) => {
+  const token = "a".repeat(64);
+  await page.goto(`/join/${token}`);
+  await expect(page.getByRole("heading", { name: "You are invited to the dashboard" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Create account" })).toHaveAttribute("href", `/signup?next=%2Fjoin%2F${token}`);
+  await expect(page.getByRole("link", { name: "I already have an account" })).toHaveAttribute("href", `/login?next=%2Fjoin%2F${token}`);
+  await page.goto("/join/not-a-link");
+  await expect(page.getByRole("heading", { name: "This invite link is not valid" })).toBeVisible();
+});

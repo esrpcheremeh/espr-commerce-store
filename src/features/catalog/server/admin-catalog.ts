@@ -2,6 +2,7 @@ import "server-only";
 import { safeImageUrl } from "../query";
 import type { AdminContext } from "@/server/auth/viewer";
 import { FIXTURE_CATEGORIES, FIXTURE_PRODUCTS } from "../fixtures";
+import type { CatalogEntry } from "../product-codes";
 
 export type AdminProductRow = { id: string; name: string; slug: string; status: "draft" | "active" | "archived"; category: string; brand: string | null; variants: number; minPricePesewas: string; stock: number; updatedAt: string | null };
 export type AdminCategoryRow = { id: string; name: string; slug: string; parent: string | null; active: boolean; products: number; sortOrder: number };
@@ -50,7 +51,7 @@ export async function listAdminProducts(ctx: AdminContext, opts: { q?: string; s
 
 export type AdminProductDetail = {
   id: string; name: string; slug: string; status: string; categoryId: string | null; brand: string | null; description: string | null;
-  variants: { id: string; name: string; sku: string; pricePesewas: string; stock: number; threshold: number; active: boolean }[];
+  variants: { id: string; name: string; sku: string; pricePesewas: string; compareAtPesewas: string | null; stock: number; threshold: number; active: boolean; attributes: Record<string, string> }[];
   photos: { id: string; src: string; alt: string; isPrimary: boolean }[];
 };
 
@@ -60,17 +61,20 @@ export async function getAdminProduct(ctx: AdminContext, id: string): Promise<Ad
     if (!p) return null;
     return {
       id: p.id, name: p.name, slug: p.slug, status: "active", categoryId: FIXTURE_CATEGORIES.find((c) => c.slug === p.categorySlug)?.id ?? null, brand: p.brand, description: p.description,
-      variants: p.variants.map((v) => ({ id: v.id, name: v.name, sku: v.sku, pricePesewas: v.pricePesewas, stock: v.inStock ? 10 : 0, threshold: 5, active: true })),
+      variants: p.variants.map((v) => ({ id: v.id, name: v.name, sku: v.sku, pricePesewas: v.pricePesewas, compareAtPesewas: v.compareAtPesewas, stock: v.inStock ? 10 : 0, threshold: 5, active: true, attributes: v.attributes })),
       photos: [],
     };
   }
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
-  const { data, error } = await ctx.supabase.from("products").select("id,name,slug,status,category_id,brand,description,product_variants(id,name,sku,price_pesewas,stock_quantity,low_stock_threshold,is_active),product_images(id,storage_path,alt_text,is_primary,sort_order)").eq("id", id).maybeSingle();
+  const { data, error } = await ctx.supabase.from("products").select("id,name,slug,status,category_id,brand,description,product_variants(id,name,sku,price_pesewas,compare_at_price_pesewas,stock_quantity,low_stock_threshold,is_active,attributes,created_at),product_images(id,storage_path,alt_text,is_primary,sort_order)").eq("id", id).maybeSingle();
   if (error) throw new Error("This product is temporarily unavailable.");
   if (!data) return null;
   return {
     id: data.id, name: data.name, slug: data.slug, status: data.status, categoryId: data.category_id, brand: data.brand, description: data.description,
-    variants: (data.product_variants ?? []).map((v) => ({ id: v.id, name: v.name, sku: v.sku, pricePesewas: String(v.price_pesewas), stock: v.stock_quantity, threshold: v.low_stock_threshold, active: v.is_active })),
+    variants: [...(data.product_variants ?? [])].sort((a, b) => a.created_at.localeCompare(b.created_at) || a.sku.localeCompare(b.sku)).map((v) => ({
+      id: v.id, name: v.name, sku: v.sku, pricePesewas: String(v.price_pesewas), compareAtPesewas: v.compare_at_price_pesewas === null ? null : String(v.compare_at_price_pesewas),
+      stock: v.stock_quantity, threshold: v.low_stock_threshold, active: v.is_active, attributes: stringAttributes(v.attributes),
+    })),
     photos: [...(data.product_images ?? [])].sort((a, b) => Number(b.is_primary) - Number(a.is_primary) || a.sort_order - b.sort_order)
       .map((i) => ({ id: i.id, src: safeImageUrl(i.storage_path) ?? "", alt: i.alt_text ?? data.name, isPrimary: i.is_primary })).filter((i) => i.src),
   };
@@ -87,4 +91,45 @@ export async function listAdminCategories(ctx: AdminContext): Promise<AdminCateg
     id: c.id, name: c.name, slug: c.slug, parent: c.parent_id ? names.get(c.parent_id) ?? null : null, active: c.is_active, sortOrder: c.sort_order,
     products: Number((c.products as unknown as { count: number }[] | null)?.[0]?.count ?? 0),
   }));
+}
+
+function stringAttributes(raw: unknown): Record<string, string> {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  return Object.fromEntries(Object.entries(raw as Record<string, unknown>).map(([k, v]) => [k, String(v)]));
+}
+
+/** What the product editor suggests from: every product (all statuses), brands in use and option values per category. */
+export type EditorCatalog = { entries: CatalogEntry[]; brands: string[]; values: Record<string, Record<string, string[]>> };
+
+export async function getEditorCatalog(ctx: AdminContext): Promise<EditorCatalog> {
+  type Row = { id: string; name: string; slug: string; brand: string | null; category_id: string | null; status: string; product_variants: { sku: string; attributes: unknown }[] | null };
+  let rows: Row[];
+  if (ctx.mode === "preview") {
+    rows = FIXTURE_PRODUCTS.map((p) => ({
+      id: p.id, name: p.name, slug: p.slug, brand: p.brand, status: "active",
+      category_id: FIXTURE_CATEGORIES.find((c) => c.slug === p.categorySlug)?.id ?? null,
+      product_variants: p.variants.map((v) => ({ sku: v.sku, attributes: v.attributes })),
+    }));
+  } else {
+    const { data, error } = await ctx.supabase.from("products").select("id,name,slug,brand,category_id,status,product_variants(sku,attributes)").order("name").limit(5000);
+    if (error) throw new Error("Products are temporarily unavailable.");
+    rows = (data ?? []) as Row[];
+  }
+  const brands = new Map<string, string>();
+  const values: EditorCatalog["values"] = {};
+  for (const r of rows) {
+    if (r.brand?.trim()) brands.set(r.brand.trim().toLowerCase(), r.brand.trim());
+    if (!r.category_id) continue;
+    const forCategory = (values[r.category_id] ??= {});
+    for (const v of r.product_variants ?? []) for (const [k, val] of Object.entries(stringAttributes(v.attributes))) {
+      const list = (forCategory[k] ??= []);
+      if (val && !list.includes(val)) list.push(val);
+    }
+  }
+  for (const c of Object.values(values)) for (const list of Object.values(c)) list.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  return {
+    entries: rows.map((r) => ({ id: r.id, name: r.name, slug: r.slug, brand: r.brand, categoryId: r.category_id, status: r.status, skus: (r.product_variants ?? []).map((v) => v.sku) })),
+    brands: [...brands.values()].sort((a, b) => a.localeCompare(b)),
+    values,
+  };
 }

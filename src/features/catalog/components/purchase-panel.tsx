@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Minus, Plus, ShoppingBag, Zap } from "lucide-react";
@@ -13,7 +13,7 @@ import { optionGroups, selectionOf, valueAvailable, variantFor, type Selection }
 import { StockBadge } from "./stock-badge";
 import { PriceTag, SavingsNote } from "./price";
 import { useSelectedVariant } from "./selected-variant";
-import { useLiveProduct } from "../live-variants";
+import { CatalogPreviewContext, useLiveProduct } from "../live-variants";
 import { DeliveryEstimate } from "./delivery-estimate";
 import { MARKET } from "@/config/market";
 
@@ -34,11 +34,13 @@ export function PurchasePanel({ product: initial, compact = false }: { product: 
   const variant = product.variants.find((v) => v.id === variantId) ?? firstAvailable;
   const selection = selectionOf(variant, groups);
 
+  const preview = useContext(CatalogPreviewContext);
   useEffect(() => {
+    if (preview) return;
     // Once per product view (the server price), not again when a live price arrives.
     const v = initial.variants.find((x) => x.inStock) ?? initial.variants[0]!;
     trackAd({ name: "view_item", item: { id: initial.slug, name: initial.name, pricePesewas: v.pricePesewas } });
-  }, [initial]);
+  }, [initial, preview]);
 
   function choose(group: string, value: string) {
     const next: Selection = { ...selection, [group]: value };

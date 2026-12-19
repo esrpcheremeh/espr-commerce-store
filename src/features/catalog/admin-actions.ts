@@ -4,10 +4,19 @@ import { z } from "zod";
 import { getAdminContext } from "@/server/auth/viewer";
 import { parseMoneyToMinor } from "@/lib/money/format";
 import { MARKET } from "@/config/market";
-import { ProductSchema, type ProductFormValues } from "./product-schema";
+import { DetailsSchema, VariantSchema, issuesToErrors, type FieldErrors } from "./product-schema";
 import { PHOTO_BUCKET, isProductPhotoPath } from "./photo-upload";
 
-export type ProductSaveResult = { ok: boolean; message: string; id?: string; fieldErrors?: Partial<Record<keyof ProductFormValues, string>> };
+export type ProductSaveResult = {
+  ok: boolean; message: string; id?: string;
+  fieldErrors?: FieldErrors;
+  /** Problems per option, keyed by the option's browser key. */
+  variantErrors?: Record<string, FieldErrors>;
+  /** Database ids of options created by this save, keyed by browser key. */
+  variantIds?: Record<string, string>;
+  /** Stock after this save, keyed by browser key (changes only when opening stock was recorded). */
+  stock?: Record<string, number>;
+};
 export type PhotoActionResult = { ok: boolean; message: string };
 
 const Id = z.uuid();
@@ -25,55 +34,122 @@ function refresh(productId: string, slug?: string) {
   if (slug) revalidatePath(`/products/${slug}`);
 }
 
-/** Creates a product with its first option, or saves changes to both. New products start without stock (Inventory adds it). */
-export async function saveProduct(input: unknown, id?: string): Promise<ProductSaveResult> {
+const SaveInput = z.object({
+  product: z.unknown(),
+  variants: z.array(z.object({ key: z.string().min(1).max(40), id: z.uuid().optional() }).passthrough()).max(50),
+  removed: z.array(z.uuid()).max(50),
+  /** Explicit saves (Next, Save as draft) record opening stock; background autosave never does. */
+  recordOpeningStock: z.boolean(),
+});
+
+/**
+ * Saves the product editor as a draft: the product's fields and every option that is complete.
+ * New products are always created as drafts (publishing is a separate, explicit step). Options with
+ * problems are skipped and reported. Opening stock is recorded once per option as a restock movement.
+ */
+export async function saveProductDraft(input: unknown, id?: string): Promise<ProductSaveResult> {
   const ctx = await live();
   if (!ctx) return { ok: false, message: "Sign in with an admin account to do this." };
   if (id !== undefined && !Id.safeParse(id).success) return { ok: false, message: "Unknown product." };
-  const parsed = ProductSchema.safeParse(input);
-  if (!parsed.success) {
-    const fieldErrors: ProductSaveResult["fieldErrors"] = {};
-    for (const issue of parsed.error.issues) fieldErrors[issue.path[0] as keyof ProductFormValues] ??= issue.message;
-    return { ok: false, message: "Please check the highlighted fields.", fieldErrors };
-  }
-  const v = parsed.data;
-  const price = Number(parseMoneyToMinor(v.price) ?? 0n);
-  const product = { name: v.name.trim(), slug: v.slug, category_id: v.categoryId, brand: v.brand.trim() || null, description: v.description.trim() || null };
-  const variant = { name: v.variantName.trim(), sku: v.sku.trim().toUpperCase(), price_pesewas: price, low_stock_threshold: Number(v.threshold) };
+  const shape = SaveInput.safeParse(input);
+  if (!shape.success) return { ok: false, message: "Not saved. Please try again." };
+  const details = DetailsSchema.safeParse(shape.data.product);
+  if (!details.success) return { ok: false, message: "Please check the highlighted fields.", fieldErrors: issuesToErrors(details.error.issues) };
+  const d = details.data;
+  const product = { name: d.name, slug: d.slug, category_id: d.categoryId, brand: d.brand || null, description: d.description.trim() || null };
 
-  if (!id) {
-    // A product needs a photo before it is published (database rule), so new products start as drafts.
+  let productId = id;
+  let oldSlug: string | undefined;
+  if (!productId) {
     const { data, error } = await ctx.supabase.from("products").insert({ ...product, status: "draft" }).select("id").single();
-    if (error || !data) return refusal(error);
-    const { error: vErr } = await ctx.supabase.from("product_variants").insert({ ...variant, product_id: data.id, currency: MARKET.currency, stock_quantity: 0, is_active: true, attributes: {} });
-    if (vErr) {
-      await ctx.supabase.from("products").delete().eq("id", data.id);
-      return refusal(vErr);
-    }
-    refresh(data.id);
-    return { ok: true, id: data.id, message: v.status === "active" ? "Saved as a draft. Add a photo, then set it to Active." : "Product created. Add a photo next." };
+    if (error || !data) return productRefusal(error);
+    productId = data.id;
+  } else {
+    const { data: current } = await ctx.supabase.from("products").select("slug").eq("id", productId).maybeSingle();
+    if (!current) return { ok: false, message: "Unknown product." };
+    oldSlug = current.slug;
+    const { error } = await ctx.supabase.from("products").update(product).eq("id", productId);
+    if (error) return productRefusal(error);
   }
 
-  const { data: current, error: readErr } = await ctx.supabase.from("products").select("slug,product_variants(id)").eq("id", id).maybeSingle();
-  if (readErr || !current) return { ok: false, message: "Unknown product." };
-  const { error } = await ctx.supabase.from("products").update({ ...product, status: v.status }).eq("id", id);
-  if (error) return refusal(error);
-  const first = current.product_variants?.[0]?.id;
-  const { error: vErr } = first
-    ? await ctx.supabase.from("product_variants").update(variant).eq("id", first)
-    : await ctx.supabase.from("product_variants").insert({ ...variant, product_id: id, currency: MARKET.currency, stock_quantity: 0, is_active: true, attributes: {} });
-  if (vErr) return refusal(vErr);
-  refresh(id, v.slug);
-  if (current.slug !== v.slug) revalidatePath(`/products/${current.slug}`);
-  return { ok: true, id, message: "Changes saved." };
+  const variantErrs: Record<string, FieldErrors> = {};
+  const variantIds: Record<string, string> = {};
+  const seenSkus = new Set<string>();
+  const saved: { key: string; id: string; opening: number }[] = [];
+  for (const raw of shape.data.variants) {
+    const parsed = VariantSchema.safeParse(raw);
+    if (!parsed.success) { variantErrs[raw.key] = issuesToErrors(parsed.error.issues); continue; }
+    const v = parsed.data;
+    const sku = v.sku.trim().toUpperCase();
+    if (seenSkus.has(sku)) { variantErrs[raw.key] = { sku: "Two options have this SKU" }; continue; }
+    seenSkus.add(sku);
+    const compare = v.compareAt.trim() ? Number(parseMoneyToMinor(v.compareAt) ?? 0n) : null;
+    const attributes = Object.fromEntries(Object.entries(v.attributes).map(([k, val]) => [k.trim(), val.trim()]).filter(([k, val]) => k && val));
+    const row = { name: v.name.trim(), sku, price_pesewas: Number(parseMoneyToMinor(v.price) ?? 0n), compare_at_price_pesewas: compare, low_stock_threshold: Number(v.threshold), attributes };
+    if (raw.id) {
+      const { data, error } = await ctx.supabase.from("product_variants").update(row).eq("id", raw.id).eq("product_id", productId).select("id").maybeSingle();
+      if (error || !data) { variantErrs[raw.key] = variantRefusal(error); continue; }
+      saved.push({ key: raw.key, id: raw.id, opening: Number(v.openingStock || 0) });
+    } else {
+      const { data, error } = await ctx.supabase.from("product_variants").insert({ ...row, product_id: productId, currency: MARKET.currency, stock_quantity: 0, is_active: true }).select("id").single();
+      if (error || !data) { variantErrs[raw.key] = variantRefusal(error); continue; }
+      variantIds[raw.key] = data.id;
+      saved.push({ key: raw.key, id: data.id, opening: Number(v.openingStock || 0) });
+    }
+  }
+
+  // Removed options: deleted when nothing refers to them, otherwise hidden (order history keeps them).
+  for (const vid of shape.data.removed) {
+    const { error } = await ctx.supabase.from("product_variants").delete().eq("id", vid).eq("product_id", productId);
+    if (error) await ctx.supabase.from("product_variants").update({ is_active: false }).eq("id", vid).eq("product_id", productId);
+  }
+
+  const stock: Record<string, number> = {};
+  if (shape.data.recordOpeningStock && saved.some((s) => s.opening > 0)) {
+    const { data: rows } = await ctx.supabase.from("product_variants").select("id,stock_quantity").eq("product_id", productId);
+    const current = new Map((rows ?? []).map((r) => [r.id, r.stock_quantity]));
+    for (const s of saved) {
+      if (s.opening <= 0 || current.get(s.id) !== 0) continue;
+      const { error } = await ctx.supabase.rpc("adjust_inventory", { p_variant_id: s.id, p_movement_type: "restock", p_quantity_delta: s.opening, p_idempotency_key: `opening:${s.id}`, p_reason: "Opening stock" });
+      if (error) variantErrs[s.key] = { ...variantErrs[s.key], openingStock: "Opening stock not recorded. Please try again." };
+    }
+    const { data: after } = await ctx.supabase.from("product_variants").select("id,stock_quantity").eq("product_id", productId);
+    const byId = new Map((after ?? []).map((r) => [r.id, r.stock_quantity]));
+    for (const s of saved) if (byId.has(s.id)) stock[s.key] = byId.get(s.id)!;
+  }
+
+  refresh(productId, d.slug);
+  if (oldSlug && oldSlug !== d.slug) revalidatePath(`/products/${oldSlug}`);
+  const problems = Object.keys(variantErrs).length;
+  return {
+    ok: problems === 0, id: productId, variantIds, stock,
+    variantErrors: problems ? variantErrs : undefined,
+    message: problems ? "Saved. Some options need attention." : "Draft saved.",
+  };
 }
 
-function refusal(error: { code?: string; message?: string } | null): ProductSaveResult {
-  const msg = error?.message ?? "";
-  if (error?.code === "23505" && /sku/i.test(msg)) return { ok: false, message: "Please check the highlighted fields.", fieldErrors: { sku: "Another product already uses this SKU" } };
+/** Publishes, unpublishes or archives a product. The database refuses to publish without a photo. */
+export async function setProductStatus(id: string, status: "draft" | "active" | "archived"): Promise<ProductSaveResult> {
+  const ctx = await live();
+  if (!ctx) return { ok: false, message: "Sign in with an admin account to do this." };
+  if (!Id.safeParse(id).success || !["draft", "active", "archived"].includes(status)) return { ok: false, message: "Unknown product." };
+  const { data: p } = await ctx.supabase.from("products").select("slug,product_variants(is_active,price_pesewas)").eq("id", id).maybeSingle();
+  if (!p) return { ok: false, message: "Unknown product." };
+  if (status === "active" && !(p.product_variants ?? []).some((v) => v.is_active && v.price_pesewas > 0)) return { ok: false, message: "Add at least one option with a price before publishing." };
+  const { error } = await ctx.supabase.from("products").update({ status }).eq("id", id);
+  if (error) return { ok: false, message: /photo before it is published/.test(error.message) ? "Add a photo before publishing." : "Not saved. Please try again." };
+  refresh(id, p.slug);
+  return { ok: true, id, message: status === "active" ? "Published. The product is now in the store." : status === "archived" ? "Archived." : "Moved to drafts. The product is hidden from the store." };
+}
+
+function productRefusal(error: { code?: string; message?: string } | null): ProductSaveResult {
   if (error?.code === "23505") return { ok: false, message: "Please check the highlighted fields.", fieldErrors: { slug: "Another product already uses this URL" } };
-  if (/photo before it is published/.test(msg)) return { ok: false, message: "Please check the highlighted fields.", fieldErrors: { status: "Add a photo before setting it to Active" } };
   return { ok: false, message: "Not saved. Please try again." };
+}
+
+function variantRefusal(error: { code?: string; message?: string } | null): FieldErrors {
+  if (error?.code === "23505") return { sku: "Another product already uses this SKU" };
+  return { name: "Not saved. Please try again." };
 }
 
 /** Links a photo the browser has just uploaded to the product. The first photo becomes the main one. */
@@ -98,20 +174,6 @@ export async function addProductPhoto(productId: string, path: string): Promise<
   return { ok: true, message: "Photo added." };
 }
 
-/** Makes one photo the main photo (shown on cards and first in the gallery). */
-export async function setMainPhoto(imageId: string): Promise<PhotoActionResult> {
-  const ctx = await live();
-  if (!ctx) return { ok: false, message: "Sign in with an admin account to do this." };
-  if (!Id.safeParse(imageId).success) return { ok: false, message: "Unknown photo." };
-  const { data: img } = await ctx.supabase.from("product_images").select("product_id,products(slug)").eq("id", imageId).maybeSingle();
-  if (!img) return { ok: false, message: "Unknown photo." };
-  const { error: e1 } = await ctx.supabase.from("product_images").update({ is_primary: false }).eq("product_id", img.product_id).neq("id", imageId);
-  const { error: e2 } = await ctx.supabase.from("product_images").update({ is_primary: true, sort_order: -1 }).eq("id", imageId);
-  if (e1 || e2) return { ok: false, message: "Not saved. Please try again." };
-  refresh(img.product_id, img.products?.slug);
-  return { ok: true, message: "Main photo updated." };
-}
-
 /** Removes a photo. A published product keeps at least one (database rule). */
 export async function removeProductPhoto(imageId: string): Promise<PhotoActionResult> {
   const ctx = await live();
@@ -130,4 +192,29 @@ export async function removeProductPhoto(imageId: string): Promise<PhotoActionRe
   }
   refresh(img.product_id, img.products?.slug);
   return { ok: true, message: "Photo removed." };
+}
+
+/** Moves a photo one place earlier (-1) or later (1) in the gallery. The main photo stays first. */
+export async function moveProductPhoto(imageId: string, direction: -1 | 1): Promise<PhotoActionResult> {
+  const ctx = await live();
+  if (!ctx) return { ok: false, message: "Sign in with an admin account to do this." };
+  if (!Id.safeParse(imageId).success || (direction !== -1 && direction !== 1)) return { ok: false, message: "Unknown photo." };
+  const { data: img } = await ctx.supabase.from("product_images").select("product_id,products(slug)").eq("id", imageId).maybeSingle();
+  if (!img) return { ok: false, message: "Unknown photo." };
+  const { data: all } = await ctx.supabase.from("product_images").select("id,is_primary,sort_order").eq("product_id", img.product_id);
+  const order = [...(all ?? [])].sort((a, b) => Number(b.is_primary) - Number(a.is_primary) || a.sort_order - b.sort_order);
+  const from = order.findIndex((p) => p.id === imageId);
+  const to = from + direction;
+  if (from < 0 || to < 0 || to >= order.length) return { ok: true, message: "" };
+  [order[from], order[to]] = [order[to]!, order[from]!];
+  // One main photo per product (unique index): clear the others first, then mark the first one.
+  for (const [i, p] of order.entries()) {
+    if (i === 0) continue;
+    const { error } = await ctx.supabase.from("product_images").update({ sort_order: i, is_primary: false }).eq("id", p.id);
+    if (error) return { ok: false, message: "Not saved. Please try again." };
+  }
+  const { error } = await ctx.supabase.from("product_images").update({ sort_order: 0, is_primary: true }).eq("id", order[0]!.id);
+  if (error) return { ok: false, message: "Not saved. Please try again." };
+  refresh(img.product_id, img.products?.slug);
+  return { ok: true, message: to === 0 ? "Main photo updated." : "Photo moved." };
 }

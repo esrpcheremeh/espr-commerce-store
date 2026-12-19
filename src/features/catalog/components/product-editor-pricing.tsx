@@ -1,0 +1,106 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import { Combobox, filterOptions } from "@/components/ui/combobox";
+import { Button } from "@/components/ui/button";
+import { FieldError, FieldHint, Input, Label } from "@/components/ui/input";
+import { IconDelete, IconIncrease } from "@/components/ui/icons";
+import { MARKET } from "@/config/market";
+import { formatMoney, parseMoneyToMinor } from "@/lib/money/format";
+import { discountOf } from "../pricing";
+import { optionName } from "../product-codes";
+import type { FieldErrors, VariantDraft } from "../product-schema";
+
+/**
+ * Step 3: one row per option with the category's fields, SKU, price, original price, low-stock alert
+ * and stock. Stock already held is read-only (it changes only through recorded movements); an option
+ * without stock takes an opening quantity, recorded once as a restock.
+ */
+export function PricingStep({ variants, onChange, onRemove, newVariant, errors, fields, values }: {
+  variants: VariantDraft[]; onChange: (fn: (vs: VariantDraft[]) => VariantDraft[]) => void; onRemove: (v: VariantDraft) => void;
+  newVariant: (index: number, base?: Partial<VariantDraft>) => VariantDraft; errors: (v: VariantDraft) => FieldErrors;
+  fields: string[]; values: Record<string, string[]>;
+}) {
+  // Option names follow the field values until the admin types their own.
+  const [namedByHand, setNamedByHand] = useState<Set<string>>(() => new Set(variants.filter((v) => v.name !== optionName(v.attributes, fields)).map((v) => v.key)));
+  const patch = (key: string, p: Partial<VariantDraft>) => onChange((vs) => vs.map((v) => (v.key === key ? { ...v, ...p } : v)));
+  const setAttr = (v: VariantDraft, field: string, value: string) => {
+    const attributes = { ...v.attributes, [field]: value };
+    patch(v.key, { attributes, ...(namedByHand.has(v.key) ? {} : { name: optionName(attributes, fields) }) });
+  };
+  const add = () => {
+    const last = variants.at(-1);
+    onChange((vs) => [...vs, newVariant(vs.length, last ? { price: last.price, compareAt: last.compareAt, threshold: last.threshold } : undefined)]);
+  };
+
+  return (
+    <div className="space-y-5">
+      <ol className="divide-y divide-line">
+        {variants.map((v, i) => {
+          const e = errors(v);
+          const id = (f: string) => `${v.key}-${f}`;
+          const aria = (f: string) => ({ id: id(f), "aria-invalid": !!e[f], "aria-describedby": e[f] ? `${id(f)}-error` : undefined });
+          const msg = (f: string, hint?: string) => e[f] ? <FieldError id={`${id(f)}-error`}>{e[f]}</FieldError> : hint ? <FieldHint>{hint}</FieldHint> : null;
+          const price = parseMoneyToMinor(v.price);
+          const compare = parseMoneyToMinor(v.compareAt);
+          const off = price && compare ? discountOf(price.toString(), compare.toString()) : null;
+          return (
+            <li key={v.key} className="grid grid-cols-1 gap-4 py-5 first:pt-0 last:pb-0 sm:grid-cols-2 lg:grid-cols-4" aria-label={`Option ${i + 1}`}>
+              <div className="flex items-center justify-between gap-2 sm:col-span-2 lg:col-span-4">
+                <h3 className="text-sm font-semibold text-navy">Option {i + 1}{v.name && v.name !== "Default" ? `: ${v.name}` : ""}</h3>
+                {variants.length > 1 ? <Button type="button" size="sm" variant="ghost" className="text-danger" onClick={() => onRemove(v)}><IconDelete aria-hidden /> Remove</Button> : null}
+              </div>
+              {fields.map((f) => (
+                <div key={f}>
+                  <Label htmlFor={id(`attr-${f}`)}>{f}</Label>
+                  <Combobox id={id(`attr-${f}`)} value={v.attributes[f] ?? ""} onChange={(val) => setAttr(v, f, val)} items={filterOptions(values[f] ?? [], v.attributes[f] ?? "", (x) => x, 10).filter((x) => x !== v.attributes[f])} onPick={(val) => setAttr(v, f, val)} itemKey={(x) => x} itemLabel={(x) => x} maxLength={60} />
+                </div>
+              ))}
+              <div>
+                <Label htmlFor={id("name")}>Option name</Label>
+                <Input {...aria("name")} value={v.name} maxLength={80} onChange={(ev) => { setNamedByHand((s) => new Set(s).add(v.key)); patch(v.key, { name: ev.target.value }); }} />
+                {msg("name", fields.length ? "Filled from the fields above." : "e.g. Default, 6 ft, Black")}
+              </div>
+              <div>
+                <Label htmlFor={id("sku")}>SKU</Label>
+                <Input {...aria("sku")} value={v.sku} maxLength={64} autoCapitalize="characters" onChange={(ev) => patch(v.key, { sku: ev.target.value.toUpperCase() })} />
+                {msg("sku", "Created automatically and kept unique.")}
+              </div>
+              <div>
+                <Label htmlFor={id("price")}>Price ({MARKET.currencySymbol})</Label>
+                <Input {...aria("price")} inputMode="decimal" placeholder="0.00" value={v.price} onChange={(ev) => patch(v.key, { price: ev.target.value })} />
+                {msg("price", price ? `Shoppers see ${formatMoney(price)}` : undefined)}
+              </div>
+              <div>
+                <Label htmlFor={id("compareAt")}>Original price <span className="font-normal text-muted">(optional)</span></Label>
+                <Input {...aria("compareAt")} inputMode="decimal" placeholder="For a discount" value={v.compareAt} onChange={(ev) => patch(v.key, { compareAt: ev.target.value })} />
+                {msg("compareAt", off ? `Shown as ${off.percent}% off` : "Only a real former price.")}
+              </div>
+              <div>
+                <Label htmlFor={id("threshold")}>Low-stock alert at</Label>
+                <Input {...aria("threshold")} inputMode="numeric" value={v.threshold} onChange={(ev) => patch(v.key, { threshold: ev.target.value.replace(/\D/g, "") })} />
+                {msg("threshold")}
+              </div>
+              <div>
+                {v.stock > 0 ? (
+                  <>
+                    <p className="mb-1.5 text-sm font-medium text-navy">In stock</p>
+                    <p className="flex h-11 items-center text-base font-semibold">{v.stock}</p>
+                    <FieldHint>Change it under <Link href="/admin/inventory" className="underline">Inventory</Link>.</FieldHint>
+                  </>
+                ) : (
+                  <>
+                    <Label htmlFor={id("openingStock")}>Opening stock</Label>
+                    <Input {...aria("openingStock")} inputMode="numeric" placeholder="0" value={v.openingStock} onChange={(ev) => patch(v.key, { openingStock: ev.target.value.replace(/\D/g, "").slice(0, 5) })} />
+                    {msg("openingStock", "Recorded as a restock when you continue.")}
+                  </>
+                )}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+      <Button type="button" variant="outline" onClick={add}><IconIncrease aria-hidden /> Add option</Button>
+    </div>
+  );
+}

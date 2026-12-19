@@ -8,11 +8,29 @@ test("admin preview is clearly labelled and read-only", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
   await expect(page.getByRole("img", { name: /Net collections per day/ })).toBeVisible();
   await page.goto("/admin/products/new");
-  await page.getByLabel("Name", { exact: true }).fill("Test Kettle 1.7 L");
-  await expect(page.getByLabel("URL slug")).toHaveValue("test-kettle-1-7-l");
-  await page.getByLabel(`Price (${MARKET.currencySymbol})`).fill("12.345");
-  await page.getByRole("button", { name: "Create product" }).click();
+  await page.getByLabel("Product name").fill("Test Kettle 1.7 L");
+  await expect(page.getByLabel("Web address")).toHaveValue("test-kettle-1-7-l");
+  await expect(page.getByTestId("editor-next")).toBeDisabled();
+});
+
+test("product editor walks through four steps with chevron navigation", async ({ page }) => {
+  await page.goto("/admin/products/fx-prod-1/edit");
+  const steps = page.getByRole("navigation", { name: "Product editor steps" });
+  await expect(steps.getByText("Pricing & Stock")).toBeVisible();
+  await expect(page.getByLabel("Product name")).not.toHaveValue("");
+  await page.getByTestId("editor-next").click();
+  await expect(page.getByRole("button", { name: "Upload photos" })).toBeVisible();
+  await page.getByTestId("editor-next").click();
+  const price = page.getByLabel(`Price (${MARKET.currencySymbol})`).first();
+  await price.fill("12.345");
+  await page.getByTestId("editor-next").click();
   await expect(page.getByText(`Enter a price in ${MARKET.currencyName}`)).toBeVisible();
+  await price.fill("12.50");
+  await page.getByTestId("editor-next").click();
+  await expect(page.getByRole("heading", { name: "Product card" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Move to draft" })).toBeDisabled();
+  await page.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(price).toHaveValue("12.50");
 });
 
 test("orders can be filtered and opened", async ({ page }) => {

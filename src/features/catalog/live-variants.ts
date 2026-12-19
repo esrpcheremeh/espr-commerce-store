@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { createContext, useContext, useEffect, useMemo, useSyncExternalStore } from "react";
 import type { ServerVariant } from "@/features/cart/cart-model";
 import type { CatalogProduct } from "./types";
 
@@ -76,10 +76,18 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
+/**
+ * True inside an admin preview of a product that is not in the store yet: cards and the product page
+ * show the editor's values as they are, with no live price or stock check and no ad events.
+ */
+export const CatalogPreviewContext = createContext(false);
+
 /** The product with live price and stock applied to its variants (unchanged until the first check). */
 export function useLiveProduct(product: CatalogProduct, { poll = false }: { poll?: boolean } = {}): CatalogProduct {
+  const preview = useContext(CatalogPreviewContext);
   const key = product.variants.map((v) => v.id).join(",");
   useEffect(() => {
+    if (preview) return;
     const id = nextId++;
     wanted.set(id, key.split(","));
     if (poll) pollers.add(id);
@@ -90,9 +98,9 @@ export function useLiveProduct(product: CatalogProduct, { poll = false }: { poll
       pollers.delete(id);
       stop();
     };
-  }, [key, poll]);
+  }, [key, poll, preview]);
   const v = useSyncExternalStore(subscribe, () => version, () => 0);
-  return useMemo(() => (v === 0 ? product : withLive(product)), [product, v]);
+  return useMemo(() => (v === 0 || preview ? product : withLive(product)), [product, v, preview]);
 }
 
 function withLive(product: CatalogProduct): CatalogProduct {

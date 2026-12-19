@@ -57,9 +57,16 @@ export function ProductEditor(props: {
   details: ProductDetails; variants: VariantDraft[]; photos: AdminPhoto[];
   categories: EditorCategory[]; catalog: EditorCatalog;
 }) {
-  const { mode, live, productId, categories, catalog, photos } = props;
+  const { mode, live, productId, categories, catalog } = props;
   const router = useRouter();
   const [details, setDetails] = useState<ProductDetails>(props.details);
+  // Photos change at once on upload, reorder and removal; a fresh server copy replaces them when it arrives.
+  const [photos, setPhotos] = useState<AdminPhoto[]>(props.photos);
+  const [serverPhotos, setServerPhotos] = useState(props.photos);
+  if (serverPhotos !== props.photos) {
+    setServerPhotos(props.photos);
+    setPhotos((now) => [...props.photos, ...now.filter((p) => p.uploading)]);
+  }
   const [variants, setVariants] = useState<VariantDraft[]>(props.variants);
   const [removed, setRemoved] = useState<string[]>([]);
   const [status, setStatus] = useState<ProductStatus>(props.status);
@@ -221,11 +228,11 @@ export function ProductEditor(props: {
           {step === 1 ? (
             <DetailsStep details={details} onChange={editDetails} errors={errors} categories={categories} catalog={catalog} productId={productId} slugLocked={mode === "edit"} fields={fields} variants={variants} />
           ) : step === 2 && productId ? (
-            <ProductPhotos productId={productId} photos={photos} />
+            <ProductPhotos productId={productId} photos={photos} onChange={setPhotos} />
           ) : step === 3 ? (
             <PricingStep variants={variants} onChange={editVariants} onRemove={(v) => { if (v.id) setRemoved((r) => [...r, v.id!]); editVariants((vs) => vs.filter((x) => x.key !== v.key)); }} newVariant={newVariant} errors={optionErrors} fields={fields} values={catalog.values[details.categoryId] ?? {}} />
           ) : step === 4 ? (
-            <ReviewStep details={details} variants={variants} photos={photos} category={category} status={status} busy={busy} onStatus={changeStatus} message={statusMsg} goTo={goTo} live={live} />
+            <ReviewStep details={details} variants={variants} photos={photos.filter((p) => !p.uploading)} category={category} status={status} busy={busy} onStatus={changeStatus} message={statusMsg} goTo={goTo} live={live} />
           ) : null}
         </CardContent>
       </Card>

@@ -17,7 +17,7 @@ export type ProductSaveResult = {
   /** Stock after this save, keyed by browser key (changes only when opening stock was recorded). */
   stock?: Record<string, number>;
 };
-export type PhotoActionResult = { ok: boolean; message: string };
+export type PhotoActionResult = { ok: boolean; message: string; /** The saved photo, for an upload. */ photo?: { id: string; src: string; alt: string } };
 
 const Id = z.uuid();
 
@@ -165,13 +165,13 @@ export async function addProductPhoto(productId: string, path: string): Promise<
   if (!product) return { ok: false, message: "Unknown product." };
   const photos = product.product_images ?? [];
   const url = ctx.supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
-  const { error } = await ctx.supabase.from("product_images").insert({
+  const { data: row, error } = await ctx.supabase.from("product_images").insert({
     product_id: productId, storage_path: url, alt_text: product.name,
     sort_order: photos.reduce((m, p) => Math.max(m, p.sort_order + 1), 0), is_primary: !photos.some((p) => p.is_primary),
-  });
-  if (error) return { ok: false, message: "Photo not saved. Please try again." };
+  }).select("id").single();
+  if (error || !row) return { ok: false, message: "Photo not saved. Please try again." };
   refresh(productId, product.slug);
-  return { ok: true, message: "Photo added." };
+  return { ok: true, message: "Photo added.", photo: { id: row.id, src: url, alt: product.name } };
 }
 
 /** Removes a photo. A published product keeps at least one (database rule). */

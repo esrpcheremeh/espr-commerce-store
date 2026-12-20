@@ -2,6 +2,7 @@
  * Team emails (owner 2026-12-20): an invite to join the dashboard, or a note that an existing
  * account was given access. Pure: builds subject, text and HTML. No offers or tracking.
  */
+import { emailHeaderRow } from "@/config/email-brand";
 import { BRAND } from "@/config/brand";
 import { colorsFor } from "@/config/design-tokens";
 import type { BuiltEmail } from "@/features/reviews/request-email";
@@ -28,7 +29,7 @@ export function buildTeamEmail(i: TeamEmailInput): BuiltEmail {
 <body style="margin:0;background:${C.canvas}">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.canvas};padding:24px 12px"><tr><td align="center">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:${C.surface};border:1px solid ${C.line};border-radius:12px">
-      <tr><td style="background:${C.navy};border-radius:12px 12px 0 0;padding:16px 24px;font:700 18px Arial,Helvetica,sans-serif;color:${C.surface}">${esc(i.storeName)}</td></tr>
+      ${emailHeaderRow(i.storeName)}
       <tr><td style="padding:24px;font:15px/1.5 Arial,Helvetica,sans-serif;color:${C.ink}">
         <p style="margin:0 0 12px">Hello,</p>
         <p style="margin:0 0 12px">${esc(lead)}</p>

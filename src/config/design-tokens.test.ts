@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { ESPR_COLORS, HUGCHOICE_COLORS } from "./design-tokens";
+import { BRAND_COLORS, colorsFor } from "./design-tokens";
 import { BRANDS } from "./brand";
 
 const css = readFileSync(join(__dirname, "../styles/globals.css"), "utf8");
@@ -16,25 +16,25 @@ function luminance(hex: string) {
 const contrast = (a: string, b: string) => { const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p); return (x! + 0.05) / (y! + 0.05); };
 
 describe("design tokens", () => {
-  it("TypeScript mirror matches globals.css (Hug Choice is the default @theme)", () => {
+  it("TypeScript mirror matches globals.css", () => {
     const theme = vars(block("@theme {"));
-    for (const [k, v] of Object.entries(HUGCHOICE_COLORS)) expect([k, theme[cssName(k)]]).toEqual([k, v]);
+    for (const [k, v] of Object.entries(BRAND_COLORS)) expect([k, theme[cssName(k)]]).toEqual([k, v]);
   });
 
-  it("archived ESPR overrides match globals.css", () => {
-    const espr = vars(block('[data-brand="espr"]'));
-    for (const [k, v] of Object.entries(espr)) expect([k, v]).toEqual([k, (ESPR_COLORS as Record<string, string>)[k.replace(/-(\w)/g, (_, c: string) => c)]]);
+  it("one logo, one palette: no brand overrides", () => {
+    expect(css).not.toContain("[data-brand=");
+    expect(colorsFor("espr")).toBe(colorsFor("hugchoice"));
   });
 
-  it("role colours come from the logo", () => {
-    expect(HUGCHOICE_COLORS.navy).toBe(HUGCHOICE_COLORS.brandNavy);
-    expect(HUGCHOICE_COLORS.royal).toBe(HUGCHOICE_COLORS.brandBlue);
-    expect(HUGCHOICE_COLORS.complementary).toBe(HUGCHOICE_COLORS.brandSky);
-    expect(BRANDS.hugchoice.themeColor).toBe(HUGCHOICE_COLORS.navy);
+  it("role colours come from the ESPR logo", () => {
+    expect(BRAND_COLORS.navy).toBe(BRAND_COLORS.brandNavy);
+    expect(BRAND_COLORS.royal).toBe(BRAND_COLORS.brandBlue);
+    expect(BRAND_COLORS.complementary).toBe(BRAND_COLORS.brandBlue);
+    for (const b of Object.values(BRANDS)) expect(b.themeColor).toBe(BRAND_COLORS.navy);
   });
 
   it("text and controls meet WCAG 2.2 AA", () => {
-    const t = HUGCHOICE_COLORS;
+    const t = BRAND_COLORS;
     expect(contrast(t.navy, t.surface)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(t.royal, t.surface)).toBeGreaterThanOrEqual(4.5);
     expect(contrast("#ffffff", t.accent)).toBeGreaterThanOrEqual(4.5);

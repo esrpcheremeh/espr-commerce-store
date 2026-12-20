@@ -6,17 +6,17 @@
 ESPR Commerce Store. Approved concept: navy and orange shopping bag/cart with motion lines, favicon left of wordmark with breathing space, transparent background, tagline SHOP • ORDER • RECEIVE where appropriate. Preserve original geometry and typography of approved assets; do not redraw, stretch or add a blue tile behind the favicon. Obtain actual approved SVGs before final branding; no source assets are embedded here.
 
 ## Brands (2026-12-07; colour source of truth revised 2026-12-14)
-Colour tokens are named by role (`navy`, `royal`, `accent`, `complementary`, neutrals). **The Hug Choice LLC logo is the source of truth for every colour** (`HUG_CHOICE_DESIGN_CONSTITUTION.md` section 2 and Annex B). Values live in `src/styles/globals.css` (`@theme` holds Hug Choice; `[data-brand="espr"]` holds the archived ESPR overrides) and are mirrored for emails, Stripe and metadata in `src/config/design-tokens.ts`; `design-tokens.test.ts` keeps them identical and checks contrast. Components never use a brand name or a raw colour value; ESLint rejects hex and `rgb()` literals in `src/`.
-- **Hug Choice LLC (USA):** the active brand in production (`NEXT_PUBLIC_BRAND=hugchoice`). Full colour table with measurements in `docs/design/hugchoice/README.md`.
-- **ESPR (Ghana):** archived design, kept under `[data-brand="espr"]`. The full identity is archived in `design-archive/ESPR-Ghana/`.
+Colour tokens are named by role (`navy`, `royal`, `accent`, `complementary`, neutrals). **The official ESPR logo is the source of truth for every colour** (`HUG_CHOICE_DESIGN_CONSTITUTION.md` section 2 and Annex E, owner 2026-12-20). Values live in `src/styles/globals.css` (`@theme`, one palette for every brand) and are mirrored for emails, Stripe and metadata in `src/config/design-tokens.ts`; `design-tokens.test.ts` keeps them identical and checks contrast. Components never use a brand name or a raw colour value; ESLint rejects hex and `rgb()` literals in `src/`.
+- **Logo:** the ESPR logo (`public/brand/espr/espr-logo.svg`) on every surface and in every brand configuration; names are unchanged (production: Hug Choice, `NEXT_PUBLIC_BRAND=hugchoice`; company: Hug Choice LLC).
+- **Earlier identities:** the Hug Choice logo palette is recorded in `docs/design/hugchoice/README.md`; the ESPR Ghana design is archived in `design-archive/ESPR-Ghana/`.
 
-## Hug Choice tokens (primary)
+## Brand tokens (from the ESPR logo)
 | Token | Value | Usage |
 |---|---|---|
-| navy (primary) | #011456 | navigation, headings, primary text, footer (logo deep navy) |
-| royal (secondary) | #013EAF | banner gradient, section bars, footer sweep (logo royal blue) |
-| accent | #D81412 | primary actions, sale, highlights (logo red darkened 10%; white text 5.21:1) |
-| complementary | #0C7BEE | logo sky highlight; `complementary-700` #0A62BE for text on white |
+| navy (primary) | #012A74 | navigation, headings, primary text, footer (logo lettering navy) |
+| royal (secondary) | #0355DE | banner gradient, section bars, footer sweep (logo swoosh blue) |
+| accent | #D90202 | primary actions, sale, highlights (logo red #FC0303 deepened; white text 5.3:1) |
+| complementary | #0355DE | logo swoosh blue; `complementary-700` #0144B6 for text on white |
 | surface | #FFFFFF | cards and pages |
 | canvas | #F6F8FA | page and admin background |
 | ink | #172536 | body text |

@@ -4,11 +4,10 @@
 
 | Asset | Status | Location |
 |---|---|---|
-| Approved logo (navy/orange shopping bag with motion lines + wordmark) | **In use** (owner supplied SVG, 2026-12-06). Used as-is: never redrawn, recoloured or stretched | `public/brand/espr-logo.svg`, used only by `src/components/layout/brand-mark.tsx` |
-| Approved favicon | **In use** (owner supplied SVG, 2026-12-06) | `public/brand/espr-favicon.svg` (linked from `src/config/brand.ts`) |
-| App icons (PNG) | Rendered from the approved favicon on white: Apple touch icon 180 px, PWA 192/512 px and maskable 512 px | `public/brand/espr-apple-icon.png`, `public/brand/icon-*.png` |
-| Monochrome logo (white) | Same paths as the approved logo, fills set to white (2026-12-07); replaces the CSS colour filter in the footer and sign-in panel | `public/brand/espr-logo-white.svg` |
-| Hug Choice LLC logo set | Draft (2026-12-07), from the owner's supplied image; see `docs/design/hugchoice/README.md` | `public/brand/hugchoice/` |
+| Official logo: ESPR (navy lettering with cart, red arc, blue-to-red swoosh) | **In use** on every surface (owner, 2026-12-20). Vector paths traced from the owner's file; never redrawn, recoloured or stretched; on dark surfaces it sits on a white plate | `public/brand/espr/espr-logo.svg`; original `docs/design/espr/espr-logo-original.png`; email PNG `public/brand/espr/espr-logo-email.png` |
+| Favicon | The official logo on a white square (2026-12-20) | `public/brand/espr/espr-favicon.svg` |
+| App icons (PNG) | Rendered from the official logo on white: Apple touch icon 180 px, PWA 192/512 px, maskable 512 px | `public/brand/espr/espr-apple-icon.png`, `public/brand/espr/espr-icon-*.png` |
+| Hug Choice LLC logo set | Retired as the logo 2026-12-20 (files removed from `public/`); palette history in `docs/design/hugchoice/README.md` | `docs/design/hugchoice/` |
 | ESPR Ghana archive | Permanent (2026-12-07) | `design-archive/ESPR-Ghana/` |
 | Home banner photography | **Interim** (2026-12-06): cut from the owner's approved mockups (desktop and mobile hero). `hero-desktop-plain.webp` is the same photo cropped to remove the ESPR orange swoosh, used for other brands | `public/preview/hero-desktop.webp`, `public/preview/hero-desktop-plain.webp`, `public/preview/hero-mobile.webp` |
 | Starter product photos | **In use** (2026-12-06): 20 genuine photographs from Unsplash (Unsplash License: free commercial use, no attribution required; credits below). Not AI-generated. Used by the starter catalogue (production included) until real products are published | `public/preview/products/*.jpg` (800×800) |

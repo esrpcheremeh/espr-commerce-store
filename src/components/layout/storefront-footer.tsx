@@ -41,9 +41,9 @@ export function StorefrontFooter() {
       </svg>
 
       <div className="container-page relative py-8 md:py-10">
-        <Link href="/" aria-label={`${SITE.name} home`} className="mx-auto block w-fit">
-          {/* Monochrome (white) version of the approved logo. */}
-          <Image src={BRAND.logo.white} alt="" width={BRAND.logo.width} height={BRAND.logo.height} unoptimized className="h-10 w-auto lg:h-14" />
+        <Link href="/" aria-label={`${SITE.name} home`} className="mx-auto block w-fit rounded-lg bg-surface px-3 py-2">
+          {/* Official full-colour logo on a white plate (no recoloured version, constitution Annex E). */}
+          <Image src={BRAND.logo.src} alt="" width={BRAND.logo.width} height={BRAND.logo.height} unoptimized className="h-10 w-auto lg:h-14" />
         </Link>
 
         <ul className="mx-auto mt-6 grid max-w-3xl grid-cols-3 gap-2 sm:gap-3">

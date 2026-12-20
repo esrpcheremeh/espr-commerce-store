@@ -3,6 +3,7 @@
  * plain text and HTML from the same receipt summary as the receipt page (receipt.ts), so the email
  * and the page always agree. Transactional only: no offers.
  */
+import { emailHeaderRow } from "@/config/email-brand";
 import { BRAND } from "@/config/brand";
 import { colorsFor } from "@/config/design-tokens";
 import { formatMoney, lineTotal } from "@/lib/money/format";
@@ -61,7 +62,7 @@ export function buildReceiptEmail(i: ReceiptEmailInput): BuiltEmail {
 <body style="margin:0;background:${C.canvas}">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.canvas}"><tr><td align="center" style="padding:24px 12px">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:${C.surface};border:1px solid ${C.line};border-radius:12px">
-      <tr><td style="background:${C.navy};border-radius:12px 12px 0 0;padding:16px 24px;font:700 18px Arial,Helvetica,sans-serif;color:${C.surface}">${esc(i.storeName)}</td></tr>
+      ${emailHeaderRow(i.storeName)}
       <tr><td style="padding:24px;font:15px/1.6 Arial,Helvetica,sans-serif;color:${C.ink}">
         <p style="margin:0 0 4px">${esc(first ? `Hi ${first},` : "Hello,")}</p>
         <p style="margin:0 0 16px">Thank you for your order. Here is your receipt.</p>

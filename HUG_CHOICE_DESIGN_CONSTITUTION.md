@@ -11,20 +11,20 @@ This constitution governs every new screen, component and workflow. MUST denotes
 
 ## 2. Brand and visual identity
 
-- Use the original approved HC logo, preserving proportions, lettering and red/blue artwork. Use genuine vector paths for SVG assets, not embedded raster images disguised as SVG. Use the approved monochrome logo in the navy footer only; preserve full-color branding elsewhere. Maintain favicon variants and accessible logo labels.
-- **The official Hug Choice LLC logo is the source of truth for all colour (MUST, permanent; revision 2).** Brand colours are measured from the original logo files and held as central design tokens; every surface (storefront, checkout, account, administration, AI interfaces, emails, payment forms and all future features) uses those tokens and nothing else:
+- **The official logo is the ESPR logo (owner, 2026-12-20; revision 5, Annex E).** It is used on every surface (storefront, admin dashboard, phone screens, receipts, emails, app icons) for every brand configuration. Only the logo changed: customer-facing names and the registered company name (Hug Choice LLC) are unchanged. Preserve its proportions, lettering, colours and blue-to-red swoosh; use the genuine vector file `public/brand/espr/espr-logo.svg` (PNG only where SVG cannot be shown: `espr-logo-email.png` in emails, app icons). There is no approved monochrome or recoloured version: on navy or photographic surfaces the full-colour logo sits on a white plate (`bg-surface`, rounded). Keep accessible labels (the store name) on every logo.
+- **The official logo is the source of truth for all colour (MUST, permanent; revisions 2 and 5).** Brand colours are measured from the original logo file and held as central design tokens; every surface (storefront, checkout, account, administration, AI interfaces, emails, payment forms and all future features) uses those tokens and nothing else:
 
   | Role | Token | Value | Source |
   |---|---|---|---|
-  | Primary | `navy` | #011456 | Logo deep navy, exact |
-  | Secondary | `royal` | #013EAF | Logo royal blue, exact |
-  | Accent (actions, sale) | `accent` | #D81412 | Logo red #F01614 darkened 10% so white text passes 4.5:1 (5.21:1) |
-  | Complementary | `complementary` | #0C7BEE | Logo sky highlight; `complementary-700` #0A62BE for text on white |
-  | Logo reference | `brand-navy`, `brand-blue`, `brand-red`, `brand-sky` | as measured | Exact logo values, for brand artwork only |
+  | Primary | `navy` | #012A74 | Logo lettering navy, exact (13.3:1 on white) |
+  | Secondary | `royal` | #0355DE | Logo swoosh blue, exact (6.3:1) |
+  | Accent (actions, sale) | `accent` | #D90202 | Logo red #FC0303 deepened so white text passes 4.5:1 (5.3:1); owner choice 2026-12-20 |
+  | Complementary | `complementary` | #0355DE | Logo swoosh blue; `complementary-700` #0144B6 (a measured swoosh step) for text on white |
+  | Logo reference | `brand-navy`, `brand-blue`, `brand-red`, `brand-purple` | as measured | Exact logo values, for brand artwork only (`brand-purple` #4E0675 is the swoosh midpoint) |
 
   Tints and shades (`navy-700`, `navy-50`, `accent-600`, `accent-700`, `accent-50`) are derived from these and recorded with them. Tokens live in `src/styles/globals.css` (`@theme`, used as Tailwind utilities) and are mirrored for emails, Stripe and metadata in `src/config/design-tokens.ts`; a unit test keeps the two identical and checks contrast, and ESLint rejects raw hex or `rgb()` colours in application code.
 - Neutral colours (`surface`, `canvas`, `ink`, `muted`, `line`, `line-strong`) and semantic colours (`success`, `warning`, `danger`, `star`) are used only where needed for readability, accessibility and system feedback. Field and control borders use `line-strong` (3:1 or better); `line` is for dividers. Semantic green, amber and red communicate success, warning and error; never rely on color alone. Validate contrast rather than assuming palette compliance.
-- Never introduce a brand colour outside the tokens, change a token, or redesign, recolour or redraw the original logo without explicit owner approval. Registered exceptions: WhatsApp's own colours (`whatsapp`, `whatsapp-dark`, `whatsapp-chat`) for WhatsApp entry points only, with white text or icons only on `whatsapp-dark`; category card tones (`card-tone-*`) for product photography backdrops; and the archived Ghana identity (`[data-brand="espr"]`, Ghana flag), kept out of the US store.
+- Never introduce a brand colour outside the tokens, change a token, or redesign, recolour or redraw the original logo without explicit owner approval. Registered exceptions: WhatsApp's own colours (`whatsapp`, `whatsapp-dark`, `whatsapp-chat`) for WhatsApp entry points only, with white text or icons only on `whatsapp-dark`; category card tones (`card-tone-*`) for product photography backdrops; and the Ghana flag, kept out of the US store. Every brand configuration shares one palette (no per-brand colour overrides).
 - Preserve approved font family; use a consistent sans-serif fallback. Body 16px, secondary text 14px, captions 12–13px, page titles 28–36px desktop and 24–28px mobile. Use moderate weights, tabular numerals for prices and metrics, comfortable line height, and no unnecessary uppercase or decorative typography.
 - Use a 4px spacing scale (4, 8, 12, 16, 24, 32, 48). Typical card radius 12px, controls 8px; subtle shadows only where depth is meaningful. Use a consistent container and equal margins. Align edges, baselines, cards and actions. Meaningful breathing room is not wasted space.
 - No generic AI gradients, glassmorphism, excessive badges, gratuitous animations, decorative icons, oversized headings or repetitive cards. Premium studio gradients and realistic depth are appropriate for product imagery, not every interface surface.
@@ -278,3 +278,22 @@ The owner approved the recommended corrections ("do as you recommend"), includin
 - WhatsApp Business Platform.
 
 **For the owner's accountant.** California's battery-embedded product fee (2026: 1.5%, capped at $15) is not charged; whether it applies to earbuds, speakers and power banks is a compliance decision.
+
+## Annex E. Revision 5: the ESPR logo as the official logo (owner, 2026-12-20)
+
+**Decision.** The owner supplied the ESPR logo (navy lettering with a cart in the P, red arc and E bar, blue-to-red swoosh) as the official logo for the whole platform, as SVG without loss of quality, with original proportions, colours and design preserved and the design tokens derived from it. The owner confirmed that only the logo changes: the company name and store names stay as they are. For buttons the owner chose a slightly deeper shade of the logo red so white text passes accessibility.
+
+**Vector file.** `public/brand/espr/espr-logo.svg` (31 KB, `viewBox 60 140 1670 630`, ratio 2.65:1) was traced from the original (`docs/design/espr/espr-logo-original.png`, 1774 × 887) as three filled layers: navy lettering (with the cart as cut-outs), solid red, and the lower swoosh with a linear gradient whose stops were measured along the original. Rendered at the original size it differs from the original only at anti-aliased edges (mean difference 1.75 of 255; 0.05% of pixels differ by more than 60). A unit test checks the file is genuine paths with no embedded picture.
+
+**Measurement.** Core pixel colours of the original: lettering #012A74, red #FC0303, swoosh from #0355DE through #4E0675 to red. Tokens are in section 2.
+
+**Applied.**
+- Every brand configuration uses the ESPR logo, favicon (`espr-favicon.svg`, the logo on a white square) and app icons (Apple 180 px, PWA 192/512 px, maskable 512 px, the logo on white); the Hug Choice logo files and the earlier ESPR logo files were removed from `public/brand/`.
+- Header, admin sidebar, receipt page and print use the full-colour logo; the footer and sign-in panel show it on a white plate (no white version exists).
+- Every store email (receipts, review requests, offers, team invites) starts with the logo PNG on white (`src/config/email-brand.ts`), with the store name as its text alternative.
+- One palette for all brands: the archived `[data-brand="espr"]` orange overrides were removed.
+
+**Open items for the owner.**
+1. Small icons: at 16–32 px the full logo is very small in a browser tab. A square icon (for example the logo's cart or "E") would be a new design and needs the owner's approval and artwork.
+2. White or one-colour version of the logo for dark surfaces, if wanted, needs the owner's approval (the white plate is used until then).
+

@@ -17,8 +17,8 @@ export function AuthShell({ title, subtitle, children, footer }: { title: string
   return (
     <main id="main" className="grid min-h-dvh bg-canvas lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <aside className="relative hidden overflow-hidden bg-navy p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-14">
-        <Link href="/" aria-label={`${SITE.name} home`} className="w-fit">
-          <Image src={BRAND.logo.white} alt="" width={BRAND.logo.width} height={BRAND.logo.height} unoptimized className="h-14 w-auto" />
+        <Link href="/" aria-label={`${SITE.name} home`} className="w-fit rounded-lg bg-surface px-3 py-2">
+          <Image src={BRAND.logo.src} alt="" width={BRAND.logo.width} height={BRAND.logo.height} unoptimized className="h-14 w-auto" />
         </Link>
         <div className="max-w-md">
           <p className="text-3xl leading-tight font-bold xl:text-4xl">Everyday shopping, delivered to your door.</p>

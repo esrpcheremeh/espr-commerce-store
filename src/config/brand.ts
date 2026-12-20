@@ -1,4 +1,4 @@
-import { ESPR_COLORS, HUGCHOICE_COLORS } from "./design-tokens";
+import { BRAND_COLORS } from "./design-tokens";
 
 /**
  * Brand identity: name, logo, icons and colour theme. Independent of the market (country,
@@ -6,9 +6,17 @@ import { ESPR_COLORS, HUGCHOICE_COLORS } from "./design-tokens";
  *
  * The active brand is chosen at build time with NEXT_PUBLIC_BRAND ("espr" by default), so a new
  * identity can be previewed on a branch without touching production. Colours live in
- * src/styles/globals.css (Hug Choice in @theme, ESPR under [data-brand="espr"]), mirrored in
- * ./design-tokens.ts; logo files under public/brand/.
+ * src/styles/globals.css, mirrored in ./design-tokens.ts.
+ *
+ * Official logo (owner 2026-12-20): the ESPR logo is used on every surface for every brand; only
+ * the names below differ. Vector paths traced from docs/design/espr/espr-logo-original.png.
+ * There is no recoloured or white version: on dark surfaces the logo sits on a white plate.
  */
+const ESPR_LOGO = { src: "/brand/espr/espr-logo.svg", email: "/brand/espr/espr-logo-email.png", width: 1670, height: 630 } as const;
+const ESPR_ICONS = {
+  favicon: "/brand/espr/espr-favicon.svg", faviconType: "image/svg+xml", apple: "/brand/espr/espr-apple-icon.png",
+  pwa192: "/brand/espr/espr-icon-192.png", pwa512: "/brand/espr/espr-icon-512.png", maskable512: "/brand/espr/espr-icon-maskable-512.png",
+} as const;
 export type BrandId = "espr" | "hugchoice";
 
 export type Brand = {
@@ -22,7 +30,8 @@ export type Brand = {
   tagline: string | null;
   /** Name in the footer copyright line. */
   copyrightHolder: string;
-  logo: { src: string; white: string; width: number; height: number };
+  /** Logo files: SVG for pages, PNG for emails (email apps do not show SVG). */
+  logo: { src: string; email: string; width: number; height: number };
   icons: { favicon: string; faviconType: string; apple: string; pwa192: string; pwa512: string; maskable512: string };
   /** Browser UI colour (matches --color-navy for the brand). */
   themeColor: string;
@@ -36,27 +45,21 @@ export const BRANDS: Record<BrandId, Brand> = {
     legalName: "ESPR COMMERCE STORE",
     tagline: "SHOP • ORDER • RECEIVE",
     copyrightHolder: "ESPR Commerce Store",
-    logo: { src: "/brand/espr-logo.svg", white: "/brand/espr-logo-white.svg", width: 208, height: 66 },
-    icons: {
-      favicon: "/brand/espr-favicon.svg", faviconType: "image/svg+xml", apple: "/brand/espr-apple-icon.png",
-      pwa192: "/brand/icon-192.png", pwa512: "/brand/icon-512.png", maskable512: "/brand/icon-maskable-512.png",
-    },
-    themeColor: ESPR_COLORS.navy,
+    logo: ESPR_LOGO,
+    icons: ESPR_ICONS,
+    themeColor: BRAND_COLORS.navy,
   },
   hugchoice: {
     id: "hugchoice",
     name: "Hug Choice",
     shortName: "Hug Choice",
-    // Registered name per the owner (2026-12-07). The supplied logo artwork reads "Hugchoice llc".
+    // Registered name per the owner (2026-12-07).
     legalName: "Hug Choice LLC",
     tagline: null,
     copyrightHolder: "Hug Choice LLC",
-    logo: { src: "/brand/hugchoice/hugchoice-logo.svg", white: "/brand/hugchoice/hugchoice-logo-white.svg", width: 754, height: 419 },
-    icons: {
-      favicon: "/brand/hugchoice/hugchoice-favicon.ico", faviconType: "image/x-icon", apple: "/brand/hugchoice/hugchoice-apple-icon.png",
-      pwa192: "/brand/hugchoice/hugchoice-icon-192.png", pwa512: "/brand/hugchoice/hugchoice-icon-512.png", maskable512: "/brand/hugchoice/hugchoice-icon-maskable-512.png",
-    },
-    themeColor: HUGCHOICE_COLORS.navy,
+    logo: ESPR_LOGO,
+    icons: ESPR_ICONS,
+    themeColor: BRAND_COLORS.navy,
   },
 };
 

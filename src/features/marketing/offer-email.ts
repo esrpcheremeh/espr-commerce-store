@@ -3,6 +3,7 @@
  * Every email names the store, carries a working unsubscribe link and the mailing address (US
  * CAN-SPAM), and never invents prices or offers: offer text is the owner's own words.
  */
+import { emailHeaderRow } from "@/config/email-brand";
 import { BRAND } from "@/config/brand";
 import { colorsFor } from "@/config/design-tokens";
 import type { CartItemSummary } from "./reminders";
@@ -41,7 +42,7 @@ function layout(b: OfferEmailBase, subject: string, paragraphs: string[], button
 <body style="margin:0;background:${C.canvas}">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.canvas}"><tr><td align="center" style="padding:24px 12px">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:${C.surface};border:1px solid ${C.line};border-radius:12px">
-      <tr><td style="background:${C.navy};border-radius:12px 12px 0 0;padding:16px 24px;font:700 18px Arial,Helvetica,sans-serif;color:${C.surface}">${esc(b.storeName)}</td></tr>
+      ${emailHeaderRow(b.storeName)}
       <tr><td style="padding:24px;font:15px/1.6 Arial,Helvetica,sans-serif;color:${C.ink}">
         <p style="margin:0 0 12px">${esc(greeting)}</p>
         ${paragraphs.map((p) => `<p style="margin:0 0 12px">${esc(p).replace(/\n/g, "<br>")}</p>`).join("\n        ")}

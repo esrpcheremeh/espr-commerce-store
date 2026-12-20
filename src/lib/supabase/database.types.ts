@@ -1431,7 +1431,11 @@ export type Database = {
       }
       admin_team: {
         Args: Record<PropertyKey, never>
-        Returns: { added_at: string; email: string; role: string; user_id: string }[]
+        Returns: { added_at: string; email: string; full_name: string; role: string; user_id: string }[]
+      }
+      admin_team_history: {
+        Args: { p_limit?: number; p_user_id?: string | null }
+        Returns: { action: string; actor_email: string | null; id: number; occurred_at: string; previous_role: string | null; role: string | null; subject_email: string | null; subject_user_id: string | null }[]
       }
       cancel_my_order: { Args: { p_order_id: string }; Returns: undefined }
       create_admin_invite: { Args: { p_email: string; p_role: string }; Returns: string }

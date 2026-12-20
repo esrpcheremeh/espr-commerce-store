@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Ellipsis, PanelLeftClose, PanelLeftOpen, Store } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { ToastProvider } from "@/components/ui/toast";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { cn } from "@/lib/cn";
 import { adminGroups, adminNavFor, isActive } from "./admin-nav";
@@ -19,6 +20,7 @@ export function AdminShell({ children, userLabel, signedIn, banner, isOwner = fa
   const moreActive = secondary.some((n) => isActive(path, n.href));
 
   return (
+    <ToastProvider>
     <div className="min-h-dvh bg-canvas">
       {banner}
       <div className="flex">
@@ -104,5 +106,6 @@ export function AdminShell({ children, userLabel, signedIn, banner, isOwner = fa
         </ul>
       </nav>
     </div>
+    </ToastProvider>
   );
 }

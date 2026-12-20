@@ -78,3 +78,69 @@ test("review request emails: off until set up, previewable, and protected", asyn
   await expect(page.getByRole("heading", { name: "This link isn't valid" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Unsubscribe" })).toHaveCount(0);
 });
+
+test("team workspace: tabs, search, pages, panels and menus without page growth", async ({ page }) => {
+  await page.goto("/admin/team");
+  await expect(page.getByRole("heading", { name: "Team" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Members (12)" })).toHaveAttribute("aria-selected", "true");
+  const members = page.getByRole("list", { name: "Members" }).getByRole("listitem");
+  await expect(members).toHaveCount(10);
+  await page.getByRole("button", { name: "Next page" }).click();
+  await expect(members).toHaveCount(2);
+  await expect(page).toHaveURL(/page=2/);
+
+  await page.getByRole("searchbox", { name: "Search members" }).fill("member.c@");
+  await expect(members).toHaveCount(1);
+  await expect(page).toHaveURL(/q=member\.c/);
+  await page.reload();
+  await expect(members).toHaveCount(1);
+  await page.getByRole("searchbox", { name: "Search members" }).fill("");
+
+  // The Ellipsis menu offers actions on demand.
+  await page.getByRole("button", { name: "More actions for member.c@example.com" }).click();
+  await expect(page.getByRole("menuitem", { name: "Make super admin" })).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  // Invite member opens a panel; browser Back closes it.
+  await page.getByRole("button", { name: "Invite member" }).click();
+  const invite = page.getByRole("dialog", { name: "Invite member" });
+  await expect(invite).toBeVisible();
+  await expect(page).toHaveURL(/panel=invite/);
+  await invite.getByRole("button", { name: "Send invite" }).isDisabled();
+  await invite.getByLabel("Email").fill("not-an-email");
+  await invite.getByRole("button", { name: "Send invite" }).click();
+  await expect(invite.getByRole("alert")).toContainText("valid email");
+  await invite.getByLabel("Email").fill("member.c@example.com");
+  await expect(invite.getByText("Already on the team as Admin.")).toBeVisible();
+  await expect(invite.getByRole("button", { name: "Change role" })).toBeDisabled();
+  await page.goBack();
+  await expect(invite).toBeHidden();
+
+  // Preview never changes anything, and says so in a short notification.
+  await page.getByRole("button", { name: "Invite member" }).click();
+  await invite.getByLabel("Email").fill("someone@example.com");
+  await invite.getByText("Super admin", { exact: true }).click();
+  await invite.getByRole("button", { name: "Send invite" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Only super admins can change the team." })).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  // Member panel: role, confirmed removal, history.
+  await page.getByRole("button", { name: "Team member C member.c@example.com" }).click();
+  const member = page.getByRole("dialog", { name: "Team member" });
+  await expect(member.getByRole("button", { name: "Save role" })).toBeDisabled();
+  await member.getByRole("button", { name: "Remove access" }).click();
+  await expect(member.getByText(/They can still shop/)).toBeVisible();
+  await expect(member.getByRole("heading", { name: "History" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(member).toBeHidden();
+
+  // Invitations tab with its own menu.
+  await page.getByRole("tab", { name: "Invitations (1)" }).click();
+  await expect(page).toHaveURL(/tab=invitations/);
+  await page.getByRole("button", { name: "More actions for the invite to new.person@example.com" }).click();
+  for (const name of ["Resend invite", "Copy new link", "Withdraw"]) await expect(page.getByRole("menuitem", { name })).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});

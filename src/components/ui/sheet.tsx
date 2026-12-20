@@ -16,7 +16,8 @@ export function SheetContent({
   className,
   children,
 }: {
-  side?: "left" | "right" | "bottom";
+  /** "panel": bottom sheet on phones, right-hand drawer from 768px. */
+  side?: "left" | "right" | "bottom" | "panel";
   title: string;
   description?: string;
   className?: string;
@@ -31,6 +32,7 @@ export function SheetContent({
           side === "left" && "inset-y-0 left-0 w-[min(22rem,88vw)]",
           side === "right" && "inset-y-0 right-0 w-[min(26rem,92vw)]",
           side === "bottom" && "inset-x-0 bottom-0 max-h-[85dvh] rounded-t-lg pb-safe",
+          side === "panel" && "inset-x-0 bottom-0 max-h-[90dvh] rounded-t-lg pb-safe md:inset-x-auto md:inset-y-0 md:right-0 md:max-h-none md:w-[26rem] md:rounded-none md:pb-0",
           className,
         )}
         {...(description ? {} : { "aria-describedby": undefined })}

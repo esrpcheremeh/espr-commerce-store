@@ -114,6 +114,7 @@ States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`,
 
 ## Recently completed
 
+- 2026-12-22: Footer shows the official logo in white with no plate (`public/brand/espr/espr-logo-white.svg`, same paths in white; owner-approved). Branch `claude/footer-white-logo`.
 - 2026-12-14: PR #59 merged (`3fda48b`): receipt magic links `/receipt/<order number>/<customer-name>?k=<key>` with "Share receipt link". Links go live once SUPABASE_SECRET_KEY is set in Vercel (CRON_SECRET already set).
 - 2026-12-14: PR #58 merged (`ac45043`): checkout and post-purchase revamp (Phase 1); production serves the four-step checkout and the California e-waste fee wording.
 - 2026-12-14: Migration `20261215110000_ca_ewaste_fee_po_box` applied to production (owner-approved, after CI validation on PostgreSQL 17): `orders.recycling_fee_pesewas` in the generated total and `v_order_receipt`; quote returns `recyclingFee` and `tvInches`; TVs refused to PO boxes; helper routines revoked from client roles; security advisors unchanged (17 anonymous sign-ins, 1 leaked-password protection).

@@ -10,9 +10,9 @@ import { BRAND_COLORS } from "./design-tokens";
  *
  * Official logo (owner 2026-12-20): the ESPR logo is used on every surface for every brand; only
  * the names below differ. Vector paths traced from docs/design/espr/espr-logo-original.png.
- * There is no recoloured or white version: on dark surfaces the logo sits on a white plate.
+ * The white version (owner 2026-12-22) is the same paths in white, for dark surfaces such as the footer.
  */
-const ESPR_LOGO = { src: "/brand/espr/espr-logo.svg", email: "/brand/espr/espr-logo-email.png", width: 1670, height: 630 } as const;
+const ESPR_LOGO = { src: "/brand/espr/espr-logo.svg", white: "/brand/espr/espr-logo-white.svg", email: "/brand/espr/espr-logo-email.png", width: 1670, height: 630 } as const;
 const ESPR_ICONS = {
   favicon: "/brand/espr/espr-favicon.svg", faviconType: "image/svg+xml", apple: "/brand/espr/espr-apple-icon.png",
   pwa192: "/brand/espr/espr-icon-192.png", pwa512: "/brand/espr/espr-icon-512.png", maskable512: "/brand/espr/espr-icon-maskable-512.png",
@@ -31,7 +31,7 @@ export type Brand = {
   /** Name in the footer copyright line. */
   copyrightHolder: string;
   /** Logo files: SVG for pages, PNG for emails (email apps do not show SVG). */
-  logo: { src: string; email: string; width: number; height: number };
+  logo: { src: string; white: string; email: string; width: number; height: number };
   icons: { favicon: string; faviconType: string; apple: string; pwa192: string; pwa512: string; maskable512: string };
   /** Browser UI colour (matches --color-navy for the brand). */
   themeColor: string;

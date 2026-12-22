@@ -11,7 +11,7 @@ This constitution governs every new screen, component and workflow. MUST denotes
 
 ## 2. Brand and visual identity
 
-- **The official logo is the ESPR logo (owner, 2026-12-20; revision 5, Annex E).** It is used on every surface (storefront, admin dashboard, phone screens, receipts, emails, app icons) for every brand configuration. Only the logo changed: customer-facing names and the registered company name (Hug Choice LLC) are unchanged. Preserve its proportions, lettering, colours and blue-to-red swoosh; use the genuine vector file `public/brand/espr/espr-logo.svg` (PNG only where SVG cannot be shown: `espr-logo-email.png` in emails, app icons). There is no approved monochrome or recoloured version: on navy or photographic surfaces the full-colour logo sits on a white plate (`bg-surface`, rounded). Keep accessible labels (the store name) on every logo.
+- **The official logo is the ESPR logo (owner, 2026-12-20; revision 5, Annex E).** It is used on every surface (storefront, admin dashboard, phone screens, receipts, emails, app icons) for every brand configuration. Only the logo changed: customer-facing names and the registered company name (Hug Choice LLC) are unchanged. Preserve its proportions, lettering, colours and blue-to-red swoosh; use the genuine vector file `public/brand/espr/espr-logo.svg` (PNG only where SVG cannot be shown: `espr-logo-email.png` in emails, app icons). The approved white version (owner, 2026-12-22) is the same paths in white, `public/brand/espr/espr-logo-white.svg`, used without a plate on the navy footer. Other dark surfaces keep the full-colour logo on a white plate (`bg-surface`, rounded) until the owner approves more. No other recoloured version is approved. Keep accessible labels (the store name) on every logo.
 - **The official logo is the source of truth for all colour (MUST, permanent; revisions 2 and 5).** Brand colours are measured from the original logo file and held as central design tokens; every surface (storefront, checkout, account, administration, AI interfaces, emails, payment forms and all future features) uses those tokens and nothing else:
 
   | Role | Token | Value | Source |
@@ -289,11 +289,11 @@ The owner approved the recommended corrections ("do as you recommend"), includin
 
 **Applied.**
 - Every brand configuration uses the ESPR logo, favicon (`espr-favicon.svg`, the logo on a white square) and app icons (Apple 180 px, PWA 192/512 px, maskable 512 px, the logo on white); the Hug Choice logo files and the earlier ESPR logo files were removed from `public/brand/`.
-- Header, admin sidebar, receipt page and print use the full-colour logo; the footer and sign-in panel show it on a white plate (no white version exists).
+- Header, admin sidebar, receipt page and print use the full-colour logo; the footer shows the white version with no plate (owner 2026-12-22); the sign-in panel shows the full-colour logo on a white plate.
 - Every store email (receipts, review requests, offers, team invites) starts with the logo PNG on white (`src/config/email-brand.ts`), with the store name as its text alternative.
 - One palette for all brands: the archived `[data-brand="espr"]` orange overrides were removed.
 
 **Open items for the owner.**
 1. Small icons: at 16–32 px the full logo is very small in a browser tab. A square icon (for example the logo's cart or "E") would be a new design and needs the owner's approval and artwork.
-2. White or one-colour version of the logo for dark surfaces, if wanted, needs the owner's approval (the white plate is used until then).
+2. White version: approved by the owner on 2026-12-22 and used in the footer (`espr-logo-white.svg`, same paths in white).
 

@@ -4,10 +4,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { ToastProvider } from "@/components/ui/toast";
-import { IconExternal, IconMore, IconNext, IconSidebarCollapse, IconSidebarExpand } from "@/components/ui/icons";
+import { IconCollapse, IconExpand, IconExternal, IconMore, IconNext, IconSidebarCollapse, IconSidebarExpand } from "@/components/ui/icons";
 import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { cn } from "@/lib/cn";
-import { ADDITIONAL_TOOLS, adminNavFor, isActive, type AdminNavItem } from "./admin-nav";
+import { ADDITIONAL_TOOLS, ALL_PRODUCTS, adminNavFor, isActive, isAllProducts, type AdminNavItem } from "./admin-nav";
 import { AdminAccountMenu } from "./admin-account-menu";
 import { AdminAlertsMenu, type AdminAlertItem } from "./admin-alerts-menu";
 import { AdminCommand } from "./admin-command";
@@ -27,10 +27,43 @@ export function AdminShell({ children, user, banner, badges = {}, alerts }: { ch
   const [collapsed, setCollapsed] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const main = nav.filter((n) => n.section === "main");
+  const productPages = nav.filter((n) => n.section === "products");
+  const inProducts = isActive(path, "/admin/products") || productPages.some((n) => isActive(path, n.href));
+  const [productsOpen, setProductsOpen] = useState(true);
   const tools = nav.filter((n) => n.section === "tools");
   const mobile = nav.filter((n) => n.mobile);
   const more = nav.filter((n) => !n.mobile);
   const moreActive = more.some((n) => isActive(path, n.href));
+
+  // Products opens to All Products, Add Product, Categories and Reviews (approved mockup).
+  const productsGroup = (item: AdminNavItem) => {
+    const Icon = item.icon;
+    const open = productsOpen || collapsed;
+    const sub = (href: string, label: string, SubIcon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>, active: boolean) => (
+      <Link key={href} href={href} aria-current={active ? "page" : undefined} title={collapsed ? label : undefined}
+        className={cn("flex min-h-9 items-center gap-2.5 rounded-lg text-sm", collapsed ? "justify-center" : "pr-3 pl-9", active ? "bg-accent-50 font-semibold text-accent" : "text-ink hover:bg-canvas-admin hover:text-navy")}>
+        <SubIcon aria-hidden className="size-4 shrink-0" /><span className={cn(collapsed && "sr-only")}>{label}</span>
+      </Link>
+    );
+    return (
+      <div key={item.href}>
+        {collapsed ? navLink(item) : (
+          <button type="button" onClick={() => setProductsOpen((o) => !o)} aria-expanded={open} aria-controls="admin-products-menu"
+            className={cn("flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium", inProducts ? "bg-navy text-white shadow-card" : "text-ink hover:bg-canvas-admin hover:text-navy")}>
+            <Icon aria-hidden className="size-5 shrink-0" strokeWidth={1.75} />
+            <span className="flex-1 text-left">{item.label}</span>
+            {open ? <IconCollapse aria-hidden className="size-4" /> : <IconExpand aria-hidden className="size-4" />}
+          </button>
+        )}
+        {open ? (
+          <div id="admin-products-menu" role="group" aria-label="Products" className="mt-0.5 space-y-0.5">
+            {sub(ALL_PRODUCTS.href, ALL_PRODUCTS.label, ALL_PRODUCTS.icon, isAllProducts(path))}
+            {productPages.map((n) => sub(n.href, n.label, n.icon, isActive(path, n.href)))}
+          </div>
+        ) : null}
+      </div>
+    );
+  };
 
   const navLink = (item: AdminNavItem) => {
     const active = isActive(path, item.href);
@@ -64,7 +97,7 @@ export function AdminShell({ children, user, banner, badges = {}, alerts }: { ch
             </button>
           </div>
           <nav className="flex-1 overflow-y-auto px-3 pb-3" aria-label="Admin sections">
-            <div className="space-y-0.5">{main.map(navLink)}</div>
+            <div className="space-y-0.5">{main.map((n) => (n.href === "/admin/products" ? productsGroup(n) : navLink(n)))}</div>
             <div role="group" aria-label={ADDITIONAL_TOOLS} className="mt-3 space-y-0.5 border-t border-line-soft pt-3">
               {collapsed ? null : <p aria-hidden className="px-3 pb-1 text-xs font-semibold text-muted">{ADDITIONAL_TOOLS}</p>}
               {tools.map(navLink)}
@@ -113,7 +146,7 @@ export function AdminShell({ children, user, banner, badges = {}, alerts }: { ch
                 <ul className="p-2">
                   {more.map(({ href, label, icon: Icon, section }, i) => (
                     <li key={href}>
-                      {section === "tools" && more[i - 1]?.section !== "tools" ? <p className="px-3 pt-3 pb-1 text-xs font-semibold text-muted">{ADDITIONAL_TOOLS}</p> : null}
+                      {section !== "main" && more[i - 1]?.section !== section ? <p className="px-3 pt-3 pb-1 text-xs font-semibold text-muted">{section === "products" ? "Products" : ADDITIONAL_TOOLS}</p> : null}
                       <Link href={href} onClick={() => setMoreOpen(false)} aria-current={isActive(path, href) ? "page" : undefined} className="flex min-h-12 items-center gap-3 rounded-md px-3 text-sm font-medium text-ink hover:bg-canvas aria-[current=page]:bg-navy-50 aria-[current=page]:text-navy">
                         <Icon aria-hidden className="size-5 text-navy" /><span className="flex-1">{label}</span><IconNext aria-hidden className="size-4 text-muted" />
                       </Link>

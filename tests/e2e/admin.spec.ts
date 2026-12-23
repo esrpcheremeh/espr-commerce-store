@@ -81,6 +81,21 @@ test("dashboard: seven main modules, date filter, figures that open their record
   await expect(page.getByRole("img", { name: "Paid orders per day, last 30 days" })).toBeVisible();
 });
 
+test("quick search (Ctrl+K) and the alerts bell open their records", async ({ page }) => {
+  await page.goto("/admin");
+  await page.keyboard.press("Control+k");
+  const box = page.getByRole("combobox", { name: "Search" });
+  await expect(box).toBeFocused();
+  await box.fill("invent");
+  await expect(page.getByRole("option", { name: /Inventory/ })).toBeVisible();
+  await box.press("Enter");
+  await expect(page).toHaveURL(/\/admin\/inventory/);
+  await page.getByRole("button", { name: /^Alerts:/ }).click();
+  await expect(page.getByText("Needs attention", { exact: true })).toBeVisible();
+  await page.getByRole("menuitem", { name: /waiting to ship/ }).click();
+  await expect(page).toHaveURL(/status=confirmed/);
+});
+
 test("analytics: tabs keep the period and open their records", async ({ page }) => {
   await page.goto("/admin/reports?range=30");
   const tabs = page.getByRole("navigation", { name: "Analytics sections" });

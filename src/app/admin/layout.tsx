@@ -26,8 +26,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const user = { name, email: ctx.viewer?.email ?? null, roleLabel: ctx.mode === "preview" ? "Preview" : isOwner ? "Super admin" : "Admin", signedIn: !!ctx.viewer, isOwner };
   // Orders badge: paid orders waiting to be shipped (live from the database; refreshed with every change).
   const badges = attention ? { "/admin/orders": attention.toShip } : {};
+  const alerts = attention ? [
+    { id: "ship", count: attention.toShip, label: `Paid order${attention.toShip === 1 ? "" : "s"} waiting to ship`, href: "/admin/orders?status=confirmed" },
+    { id: "pay", count: attention.awaitingPayment, label: `Order${attention.awaitingPayment === 1 ? "" : "s"} awaiting payment`, href: "/admin/orders?status=pending" },
+    { id: "stock", count: attention.lowStock, label: `Item${attention.lowStock === 1 ? "" : "s"} at or below the reorder level`, href: "/admin/inventory?filter=low" },
+  ] : undefined;
   return (
-    <AdminShell user={user} banner={banner} badges={badges}>
+    <AdminShell user={user} banner={banner} badges={badges} alerts={alerts}>
       {/* Live updates only for staff viewing live data (RLS decides what Realtime sends). */}
       {ctx.mode === "live" ? <AdminLiveRefresh /> : null}
       {children}

@@ -5,7 +5,13 @@ import { FIXTURE_CATEGORIES, FIXTURE_PRODUCTS } from "../fixtures";
 import type { CatalogEntry } from "../product-codes";
 import { specRows } from "../spec-rows";
 
-export type AdminProductRow = { id: string; name: string; slug: string; status: "draft" | "active" | "archived"; category: string; brand: string | null; variants: number; minPricePesewas: string; stock: number; updatedAt: string | null };
+export type AdminProductRow = {
+  id: string; name: string; slug: string; status: "draft" | "active" | "archived"; category: string; brand: string | null; variants: number; minPricePesewas: string; stock: number; updatedAt: string | null;
+  /** Cover photo, if any. */
+  image: string | null;
+  /** The only option of a product without options: its price and stock can be changed from the list. */
+  single: { variantId: string; pricePesewas: string; compareAtPesewas: string | null; stock: number } | null;
+};
 export type AdminCategoryRow = { id: string; name: string; slug: string; parent: string | null; active: boolean; products: number; sortOrder: number };
 
 const PAGE_SIZE = 20;
@@ -27,12 +33,14 @@ export async function listAdminProducts(ctx: AdminContext, opts: { q?: string; s
       id: p.id, name: p.name, slug: p.slug, status: "active" as const, category: p.categoryName, brand: p.brand, variants: p.variants.length,
       minPricePesewas: p.variants.reduce((m, v) => (BigInt(v.pricePesewas) < BigInt(m) ? v.pricePesewas : m), p.variants[0]!.pricePesewas),
       stock: p.variants.reduce((s, v, j) => s + (v.inStock ? 4 + ((i * 7 + j * 5) % 40) : 0), 0), updatedAt: null,
+      image: p.imageUrl ?? null,
+      single: p.variants.length === 1 ? { variantId: p.variants[0]!.id, pricePesewas: p.variants[0]!.pricePesewas, compareAtPesewas: p.variants[0]!.compareAtPesewas ?? null, stock: p.variants[0]!.inStock ? 4 + ((i * 7) % 40) : 0 } : null,
     })).filter((p) => (!status || p.status === status) && (!q || p.name.toLowerCase().includes(q.toLowerCase())));
     return { rows: all.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE), total: all.length, page, pageCount: Math.max(1, Math.ceil(all.length / PAGE_SIZE)) };
   }
   let query = ctx.supabase
     .from("products")
-    .select("id,name,slug,status,brand,updated_at,categories(name),product_variants(price_pesewas,stock_quantity)", { count: "exact" })
+    .select("id,name,slug,status,brand,updated_at,categories(name),product_variants(id,price_pesewas,compare_at_price_pesewas,stock_quantity,is_active),product_images(storage_path,is_primary,sort_order)", { count: "exact" })
     .order("updated_at", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   if (status) query = query.eq("status", status);
@@ -40,11 +48,15 @@ export async function listAdminProducts(ctx: AdminContext, opts: { q?: string; s
   const { data, count, error } = await query;
   if (error) throw new Error("Products are temporarily unavailable.");
   const rows: AdminProductRow[] = (data ?? []).map((p) => {
-    const variants = (p.product_variants ?? []) as { price_pesewas: number; stock_quantity: number }[];
+    const variants = (p.product_variants ?? []).filter((v) => v.is_active);
+    const photos = [...(p.product_images ?? [])].sort((a, b) => Number(b.is_primary) - Number(a.is_primary) || a.sort_order - b.sort_order);
+    const only = variants.length === 1 ? variants[0]! : null;
     return {
       id: p.id, name: p.name, slug: p.slug, status: p.status as AdminProductRow["status"], category: (p.categories as { name: string } | null)?.name ?? "—", brand: p.brand,
       variants: variants.length, minPricePesewas: String(variants.reduce((m, v) => Math.min(m, v.price_pesewas), variants[0]?.price_pesewas ?? 0)),
       stock: variants.reduce((s, v) => s + v.stock_quantity, 0), updatedAt: p.updated_at,
+      image: photos[0]?.storage_path ?? null,
+      single: only ? { variantId: only.id, pricePesewas: String(only.price_pesewas), compareAtPesewas: only.compare_at_price_pesewas === null ? null : String(only.compare_at_price_pesewas), stock: only.stock_quantity } : null,
     };
   });
   return { rows, total: count ?? rows.length, page, pageCount: Math.max(1, Math.ceil((count ?? 0) / PAGE_SIZE)) };

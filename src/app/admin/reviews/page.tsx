@@ -19,7 +19,7 @@ export default async function AdminReviewsPage() {
     <>
       <AdminPageHeader
         title="Reviews"
-        description="Customer reviews appear in the store as soon as they are posted. Hide any review that breaks the rules (spam, abuse, personal details); you cannot change what a customer wrote."
+        description="Reviews show in the store when posted. Hide any that break the rules; a customer's words are never edited."
       />
       <ReviewEmailPanel status={emailStatus()} />
       {reviews.length === 0 ? (
@@ -27,9 +27,9 @@ export default async function AdminReviewsPage() {
           {ctx.mode === "preview" ? "Sign in with an admin account to see customer reviews." : "When customers review a product, their reviews appear here."}
         </EmptyState>
       ) : (
-        <ul className="grid gap-3">
+        <ul className="grid gap-2">
           {reviews.map((r) => (
-            <li key={r.id} className="rounded-xl border border-line bg-surface p-4">
+            <li key={r.id} className="rounded-xl border border-line-soft bg-surface px-4 py-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="text-sm text-muted">

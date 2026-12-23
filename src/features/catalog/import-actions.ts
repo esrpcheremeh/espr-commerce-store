@@ -5,20 +5,21 @@ import { getAdminContext } from "@/server/auth/viewer";
 import { checkImportUrl } from "./import/network";
 import { extractProduct, type ImportedProduct } from "./import/extract";
 import { ImportFetchError, robotsPermit, safeFetch } from "./server/safe-fetch";
-import { PHOTO_BUCKET, PHOTO_MAX_BYTES, photoPath } from "./photo-upload";
+import { PHOTO_BUCKET, PHOTO_MAX_BYTES, isStagedPath, stagedPath } from "./photo-upload";
 import { FIXTURE_IMPORT, FIXTURE_LIBRARY } from "./import/fixture";
 
 /**
- * Product import for the editor (admins only). Reading a link never writes anything; pictures are
- * copied into our storage only with the admin's confirmation that the store may use them, and the
- * source and confirmation are recorded with each picture.
+ * Product import for the editor (admins only). Reading a link changes no product: details fill the
+ * form for review. Pictures are copied into our storage at once and recorded with their source.
  */
 export type ImportResult =
-  | { ok: true; kind: "page" | "image"; sourceUrl: string; host: string; siteName?: string; product?: ImportedProduct; images: string[]; message: string }
+  | { ok: true; kind: "page" | "image"; sourceUrl: string; host: string; siteName?: string; product?: ImportedProduct; images: string[];
+      /** Pictures copied into our storage (in preview: the example pictures, not stored). */
+      photos: StagedPhoto[]; failed: number; message: string }
   | { ok: false; message: string; manual: boolean };
 
 export type LibraryPhoto = { id: string; src: string; product: string };
-export type ImportPhotosResult = { ok: boolean; message: string; photos: { id: string; src: string; alt: string }[]; failed: string[] };
+export type ImportPhotosResult = { ok: boolean; message: string; photos: { id: string; src: string; alt: string; path?: string }[]; failed: string[] };
 
 const Id = z.uuid();
 const SUPPORTED: Record<string, string> = { "image/jpeg": "image/jpeg", "image/png": "image/png", "image/webp": "image/webp" };
@@ -28,7 +29,33 @@ async function admin() {
   return ctx;
 }
 
-/** Reads a product page or a direct image link. */
+const MAX_LINK_PICTURES = 6;
+export type StagedPhoto = { src: string; path?: string; sourceUrl?: string };
+
+/** Copies one picture into our storage (imports/<id>.<ext>), kept only if it is a real JPEG, PNG or WebP. */
+async function storeBytes(ctx: LiveCtx, body: Buffer, sourceUrl: string): Promise<StagedPhoto | null> {
+  const type = sniff(body);
+  if (!type) return null;
+  const path = stagedPath(type);
+  const up = await ctx.supabase.storage.from(PHOTO_BUCKET).upload(path, body, { contentType: type, cacheControl: "31536000", upsert: false });
+  if (up.error) return null;
+  return { src: ctx.supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl, path, sourceUrl };
+}
+async function storeLinked(ctx: LiveCtx, src: string): Promise<StagedPhoto | null> {
+  const url = checkImportUrl(src);
+  if (!url) return null;
+  try {
+    const res = await safeFetch(url.href, { accept: "image/jpeg,image/png,image/webp", maxBytes: PHOTO_MAX_BYTES });
+    return await storeBytes(ctx, res.body, url.href);
+  } catch { return null; }
+}
+type LiveCtx = Extract<Awaited<ReturnType<typeof admin>>, { mode: "live" }>;
+
+/**
+ * Reads a product page or a direct image link. Pictures are copied into our storage straight away
+ * (so the product never depends on the other site), with their source recorded; the importing admin
+ * is responsible for them under the administrator policy.
+ */
 export async function importFromLink(raw: unknown): Promise<ImportResult> {
   if (typeof raw !== "string") return { ok: false, message: "Paste a web address.", manual: true };
   const url = checkImportUrl(raw);
@@ -36,7 +63,7 @@ export async function importFromLink(raw: unknown): Promise<ImportResult> {
   const ctx = await admin();
   if (ctx.mode === "preview") {
     // Preview has no network access: one fixed example page shows how importing works.
-    if (url.hostname === "import.example") return FIXTURE_IMPORT(url.href);
+    if (url.hostname === "import.example") { const r = FIXTURE_IMPORT(url.href); return { ...r, photos: r.images.map((src) => ({ src, sourceUrl: url.href })), failed: 0 }; }
     return { ok: false, message: "Sign in with an admin account to import from other sites.", manual: true };
   }
   if (ctx.mode !== "live") return { ok: false, message: "Sign in with an admin account to do this.", manual: true };
@@ -49,68 +76,57 @@ export async function importFromLink(raw: unknown): Promise<ImportResult> {
     res = await safeFetch(url.href, { accept: pagesAllowed ? "text/html,application/xhtml+xml,image/jpeg,image/png,image/webp;q=0.9,*/*;q=0.5" : "image/jpeg,image/png,image/webp", maxBytes: PHOTO_MAX_BYTES });
   } catch (e) {
     const why = e instanceof ImportFetchError ? e.message : "The site could not be reached.";
-    return { ok: false, manual: true, message: `${why} Enter the details yourself, or paste a direct image link.` };
+    return { ok: false, manual: true, message: why };
   }
   const host = new URL(res.url).hostname.replace(/^www\./, "");
   const type = res.contentType.split(";")[0]!.trim();
-  if (type.startsWith("image/")) {
-    if (!SUPPORTED[type] || !sniff(res.body)) return { ok: false, manual: true, message: "That image type is not supported. Use a JPEG, PNG or WebP image." };
-    return { ok: true, kind: "image", sourceUrl: res.url, host, images: [res.url], message: `Image found on ${host}.` };
+  if (type.startsWith("image/") || sniff(res.body)) {
+    if (!SUPPORTED[type] && !sniff(res.body)) return { ok: false, manual: true, message: "Use a JPEG, PNG or WebP image." };
+    const photo = await storeBytes(ctx, res.body, res.url);
+    if (!photo) return { ok: false, manual: true, message: "Use a JPEG, PNG or WebP image." };
+    return { ok: true, kind: "image", sourceUrl: res.url, host, images: [res.url], photos: [photo], failed: 0, message: "Image added" };
   }
-  if (!pagesAllowed) return { ok: false, manual: true, message: `${url.hostname} does not allow automatic reading. Enter the details yourself, or paste a direct image link.` };
-  if (!type.includes("html")) return { ok: false, manual: true, message: "That link is not a product page or an image." };
+  if (!pagesAllowed) return { ok: false, manual: true, message: `${host} does not allow automatic reading.` };
+  if (!type.includes("html")) return { ok: false, manual: true, message: "No image or product found at this link." };
   const product = extractProduct(res.body.toString("utf8"), res.url);
-  if (!product.name && !product.images.length) {
-    return { ok: false, manual: true, message: `No product details were found on ${host}. Enter them yourself, or paste a direct image link.` };
-  }
-  return { ok: true, kind: "page", sourceUrl: res.url, host, siteName: product.siteName, product, images: product.images, message: `Product details imported from ${product.siteName ?? host}.` };
+  if (!product.name && !product.images.length) return { ok: false, manual: true, message: `No product details found on ${host}.` };
+  const stored = await Promise.all(product.images.slice(0, MAX_LINK_PICTURES).map((src) => storeLinked(ctx, src)));
+  const photos = stored.filter((p): p is StagedPhoto => !!p);
+  return { ok: true, kind: "page", sourceUrl: res.url, host, siteName: product.siteName, product, images: product.images, photos, failed: stored.length - photos.length, message: `Details from ${product.siteName ?? host}` };
 }
 
-/** Copies chosen pictures into our storage and adds them to the product, recording where each came from. */
-export async function importProductPhotos(productId: unknown, urls: unknown, rightsConfirmed: unknown): Promise<ImportPhotosResult> {
+/**
+ * Adds pictures already in our storage (imported or uploaded before the product existed) to a
+ * product, in order, recording where imported ones came from.
+ */
+export async function attachStagedPhotos(productId: unknown, items: unknown): Promise<ImportPhotosResult> {
   const ctx = await admin();
   if (ctx.mode !== "live") return { ok: false, message: "Sign in with an admin account to do this.", photos: [], failed: [] };
   if (!Id.safeParse(productId).success) return { ok: false, message: "Unknown product.", photos: [], failed: [] };
-  const list = z.array(z.string().max(2048)).min(1).max(12).safeParse(urls);
-  if (!list.success) return { ok: false, message: "Choose up to 12 pictures.", photos: [], failed: [] };
-  if (rightsConfirmed !== true) return { ok: false, message: "Confirm that the store may use these pictures.", photos: [], failed: [] };
+  const list = z.array(z.object({ path: z.string().refine(isStagedPath), sourceUrl: z.string().max(2048).regex(/^https?:\/\/\S+$/).optional() })).min(1).max(20).safeParse(items);
+  if (!list.success) return { ok: false, message: "Those pictures could not be added.", photos: [], failed: [] };
   const id = productId as string;
-  const { data: product } = await ctx.supabase.from("products").select("name,slug,product_images(sort_order,is_primary)").eq("id", id).maybeSingle();
+  const { data: product } = await ctx.supabase.from("products").select("name,slug,product_images(storage_path,sort_order,is_primary)").eq("id", id).maybeSingle();
   if (!product) return { ok: false, message: "Unknown product.", photos: [], failed: [] };
-
   let order = (product.product_images ?? []).reduce((m, p) => Math.max(m, p.sort_order + 1), 0);
   let hasPrimary = (product.product_images ?? []).some((p) => p.is_primary);
   const photos: ImportPhotosResult["photos"] = [];
   const failed: string[] = [];
-  for (const src of list.data) {
-    const url = checkImportUrl(src);
-    try {
-      // Pictures the admin chose and confirmed the rights to; only a real JPEG, PNG or WebP is kept.
-      if (!url) throw new Error("not allowed");
-      const res = await safeFetch(url.href, { accept: "image/jpeg,image/png,image/webp", maxBytes: PHOTO_MAX_BYTES });
-      const type = sniff(res.body);
-      if (!type) throw new Error("not an image");
-      const path = photoPath(id, type);
-      const up = await ctx.supabase.storage.from(PHOTO_BUCKET).upload(path, res.body, { contentType: type, upsert: false });
-      if (up.error) throw new Error("upload");
-      const publicUrl = ctx.supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
-      const { data: row, error } = await ctx.supabase.from("product_images").insert({
-        product_id: id, storage_path: publicUrl, alt_text: product.name, sort_order: order, is_primary: !hasPrimary,
-        source_url: url.href, rights_confirmed_at: new Date().toISOString(), rights_confirmed_by: ctx.viewer.userId,
-      }).select("id").single();
-      if (error || !row) { await ctx.supabase.storage.from(PHOTO_BUCKET).remove([path]); throw new Error("save"); }
-      photos.push({ id: row.id, src: publicUrl, alt: product.name });
-      order += 1;
-      hasPrimary = true;
-    } catch {
-      failed.push(src);
-    }
+  const now = new Date().toISOString();
+  for (const item of list.data) {
+    const src = ctx.supabase.storage.from(PHOTO_BUCKET).getPublicUrl(item.path).data.publicUrl;
+    if ((product.product_images ?? []).some((p) => p.storage_path === src)) continue;
+    const { data: row, error } = await ctx.supabase.from("product_images").insert({
+      product_id: id, storage_path: src, alt_text: product.name, sort_order: order, is_primary: !hasPrimary,
+      ...(item.sourceUrl ? { source_url: item.sourceUrl, rights_confirmed_at: now, rights_confirmed_by: ctx.viewer.userId } : {}),
+    }).select("id").single();
+    if (error || !row) { failed.push(item.path); continue; }
+    photos.push({ id: row.id, src, alt: product.name, path: item.path });
+    order += 1;
+    hasPrimary = true;
   }
   if (photos.length) { revalidatePath(`/admin/products/${id}/edit`); revalidatePath(`/products/${product.slug}`); }
-  const message = photos.length
-    ? `${photos.length} picture${photos.length > 1 ? "s" : ""} saved to your store.${failed.length ? ` ${failed.length} could not be copied.` : ""}`
-    : "The pictures could not be copied. Download them and use Upload Images instead.";
-  return { ok: photos.length > 0, message, photos, failed };
+  return { ok: photos.length > 0, message: failed.length ? `${failed.length} picture${failed.length > 1 ? "s" : ""} could not be added.` : "", photos, failed };
 }
 
 /** Pictures already in our storage, newest first, for reuse on another product. */

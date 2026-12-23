@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { plainText } from "../rich-text";
 import type { CatalogProduct } from "../types";
 import { cardPrice } from "../types";
 import { CategoryIcon } from "./category-icon";
@@ -99,7 +100,7 @@ export function ProductRow({ product, priority }: { product: CatalogProduct; pri
           <p className="text-xs font-medium text-muted">{product.categoryName}</p>
           <h3 className="line-clamp-2 text-sm leading-5 font-bold text-navy md:text-base"><Link href={href} className="hover:underline">{product.name}</Link></h3>
           <CardRating rating={product.rating} href={`${href}#reviews`} />
-          {product.description ? <p className="line-clamp-2 text-sm text-muted max-sm:hidden">{product.description}</p> : null}
+          {product.description ? <p className="line-clamp-2 text-sm text-muted max-sm:hidden">{plainText(product.description)}</p> : null}
         </div>
         <div className="flex shrink-0 flex-col gap-2 sm:w-48 sm:items-stretch sm:justify-center">
           <LiveCardPrice product={product} />

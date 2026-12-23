@@ -1,41 +1,116 @@
 "use client";
-import { useEffect, useState, useTransition } from "react";
-import { Button } from "@/components/ui/button";
-import { IconLoading, IconMediaLibrary, IconSearch, IconSelected } from "@/components/ui/icons";
+import { useEffect, useRef, useState } from "react";
+import { IconClose, IconError, IconLink, IconLoading, IconMediaLibrary, IconSearch, IconSelected, IconSuccess, IconUpload } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
-import { addLibraryPhoto, listMediaLibrary, type LibraryPhoto } from "../import-actions";
-import { PhotoGrid, UploadButton, type AdminPhoto, type PhotoManager } from "./product-photos";
+import { PHOTO_TYPES } from "../photo-upload";
+import { listMediaLibrary, type LibraryPhoto } from "../import-actions";
+import { PhotoGallery, linksIn, type PhotoStore } from "./product-photos";
+
+type Tab = "url" | "upload" | "library";
+const TABS: { id: Tab; label: string; Icon: typeof IconLink }[] = [
+  { id: "url", label: "From URL", Icon: IconLink },
+  { id: "upload", label: "Upload Images", Icon: IconUpload },
+  { id: "library", label: "Media Library", Icon: IconMediaLibrary },
+];
 
 /**
- * Images: the product's photos, upload from this device, and the store's media library (pictures
- * already in our storage). Pictures from a pasted link appear here at once and are copied into our
- * storage after the admin confirms the store may use them.
+ * Images: paste one or more links (a picture or a product page) and they appear at once; or upload, or
+ * pick from the store's media library. All three fill the same gallery below.
  */
-export function ImagesPanel({ productId, live, photos, setPhotos, manager }: {
-  productId?: string; live: boolean; photos: AdminPhoto[]; setPhotos: (fn: (p: AdminPhoto[]) => AdminPhoto[]) => void; manager: PhotoManager;
-}) {
-  const [library, setLibrary] = useState(false);
+export function ImageSources({ store, live }: { store: PhotoStore; live: boolean }) {
+  const [tab, setTab] = useState<Tab>("url");
+  const [text, setText] = useState("");
+  const [lastLinks, setLastLinks] = useState<string[]>([]);
+  const urlInput = useRef<HTMLInputElement>(null);
+  const files = useRef<HTMLInputElement>(null);
+  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const fetching = store.photos.some((p) => p.state === "loading");
+  const fromLinks = lastLinks.length > 0 && !fetching && !store.error && store.photos.some((p) => p.sourceUrl && lastLinks.includes(p.sourceUrl));
+
+  const take = (value: string) => {
+    const links = linksIn(value);
+    if (!links.length) { setText(value); return; }
+    store.addLinks(links);
+    setLastLinks(links);
+    setText(links.length > 1 ? "" : links[0]!);
+  };
+  const addMore = () => {
+    if (tab === "upload") files.current?.click();
+    else { setTab("url"); setText(""); window.setTimeout(() => urlInput.current?.focus(), 0); }
+  };
+  const onTabKey = (e: React.KeyboardEvent, i: number) => {
+    const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+    if (!d) return;
+    const next = (i + d + TABS.length) % TABS.length;
+    setTab(TABS[next]!.id);
+    tabs.current[next]?.focus();
+  };
+
   return (
-    <div className="space-y-2.5">
-      <PhotoGrid photos={photos} manager={manager} />
-      <div className="flex flex-wrap items-center gap-2">
-        <UploadButton manager={manager} productId={productId} />
-        <Button type="button" variant="outline" size="sm" aria-expanded={library} aria-controls="media-library" onClick={() => setLibrary((o) => !o)}>
-          <IconMediaLibrary aria-hidden /> Media library
-        </Button>
-        {!productId ? <span className="text-xs text-muted">Enter the name and category first.</span> : photos.length ? null : <span className="text-xs text-muted">A product needs one photo before it can be published.</span>}
+    <div className="space-y-3">
+      <div role="tablist" aria-label="Add images" className="flex gap-1 overflow-x-auto border-b border-line-soft">
+        {TABS.map((t, i) => (
+          <button key={t.id} ref={(el) => { tabs.current[i] = el; }} type="button" role="tab" id={`img-tab-${t.id}`} aria-selected={tab === t.id} aria-controls={`img-panel-${t.id}`}
+            tabIndex={tab === t.id ? 0 : -1} onKeyDown={(e) => onTabKey(e, i)} onClick={() => setTab(t.id)}
+            className={cn("-mb-px flex min-h-11 shrink-0 items-center gap-1.5 border-b-2 px-2 text-sm font-semibold whitespace-nowrap sm:gap-2 md:px-4",
+              tab === t.id ? "border-accent text-accent" : "border-transparent text-muted hover:text-navy")}>
+            <t.Icon aria-hidden className="size-[1.1rem]" />{t.label}
+          </button>
+        ))}
       </div>
-      {library ? <div id="media-library"><Library productId={productId} live={live} photos={photos} setPhotos={setPhotos} /></div> : null}
-      {manager.result?.message ? <p role="status" className={cn("text-sm font-medium", manager.result.ok ? "text-success" : "text-danger")}>{manager.result.message}</p> : null}
+
+      <div role="tabpanel" id={`img-panel-${tab}`} aria-labelledby={`img-tab-${tab}`}>
+        {tab === "url" ? (
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="relative min-w-0 flex-1">
+              <IconLink aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" />
+              <label htmlFor="image-url" className="sr-only">Image or product page URL</label>
+              <input
+                ref={urlInput} id="image-url" type="url" inputMode="url" autoComplete="off" value={text} maxLength={8000}
+                placeholder="Paste an image or product link (several at once is fine)"
+                onChange={(e) => take(e.target.value)}
+                onPaste={(e) => { const t = e.clipboardData.getData("text"); if (linksIn(t).length) { e.preventDefault(); take(t); } }}
+                aria-describedby={store.error ? "image-url-error" : undefined} aria-invalid={!!store.error}
+                className="h-11 w-full rounded-md border border-line-strong bg-surface pr-10 pl-9 text-base text-ink outline-none focus:border-navy focus:ring-2 focus:ring-navy/15 md:text-sm"
+              />
+              {text ? (
+                <button type="button" aria-label="Clear link" onClick={() => { setText(""); setLastLinks([]); store.setError(null); urlInput.current?.focus(); }}
+                  className="absolute top-1/2 right-1.5 flex size-8 -translate-y-1/2 items-center justify-center rounded text-muted hover:text-navy">
+                  <IconClose aria-hidden className="size-4" />
+                </button>
+              ) : null}
+            </div>
+            <LinkStatus fetching={fetching} added={fromLinks} />
+          </div>
+        ) : tab === "upload" ? (
+          <button type="button" onClick={() => files.current?.click()} disabled={!live}
+            className="flex min-h-20 w-full flex-col items-center justify-center gap-1 rounded-lg border-2 border-dashed border-line-strong px-3 text-sm text-muted enabled:hover:border-navy enabled:hover:text-navy disabled:opacity-60">
+            <span className="flex items-center gap-2 font-semibold text-navy"><IconUpload aria-hidden className="size-5" />Choose images</span>
+            <span className="text-xs">{live ? "JPEG, PNG or WebP, up to 5 MB each" : "Sign in with an admin account to upload images."}</span>
+          </button>
+        ) : (
+          <Library store={store} live={live} />
+        )}
+        <input ref={files} id="photo-upload" type="file" accept={Object.keys(PHOTO_TYPES).join(",")} multiple className="sr-only" tabIndex={-1}
+          aria-label="Upload images" onChange={(e) => { const list = Array.from(e.target.files ?? []); e.target.value = ""; void store.upload(list); }} />
+      </div>
+
+      {store.error ? <p id="image-url-error" role="alert" className="flex items-center gap-1.5 text-sm font-medium text-danger"><IconError aria-hidden className="size-4 shrink-0" />{store.error}</p> : null}
+      <PhotoGallery store={store} onAddMore={addMore} />
     </div>
   );
 }
 
-function Library({ productId, live, photos, setPhotos }: { productId?: string; live: boolean; photos: AdminPhoto[]; setPhotos: (fn: (p: AdminPhoto[]) => AdminPhoto[]) => void }) {
+function LinkStatus({ fetching, added }: { fetching: boolean; added: boolean }) {
+  if (fetching) return <span role="status" className="inline-flex h-11 shrink-0 items-center gap-2 rounded-md bg-canvas px-3 text-sm font-semibold text-muted"><IconLoading aria-hidden className="size-4 animate-spin" />Fetching…</span>;
+  if (added) return <span role="status" className="inline-flex h-11 shrink-0 items-center gap-2 rounded-md bg-success-50 px-3 text-sm font-semibold text-success"><IconSuccess aria-hidden className="size-5" />Image added</span>;
+  return null;
+}
+
+function Library({ store, live }: { store: PhotoStore; live: boolean }) {
   const [term, setTerm] = useState("");
   const [items, setItems] = useState<{ term: string; photos: LibraryPhoto[]; message?: string } | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
-  const [busy, start] = useTransition();
 
   useEffect(() => {
     let stale = false;
@@ -45,16 +120,9 @@ function Library({ productId, live, photos, setPhotos }: { productId?: string; l
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [term]);
 
-  const add = (p: LibraryPhoto) => start(async () => {
-    if (!productId) return;
-    const r = await addLibraryPhoto(productId, p.id);
-    if (r.photos.length) setPhotos((list) => [...list, ...r.photos.map((x) => ({ ...x, isPrimary: false }))]);
-    setMessage(r.message);
-  });
-  const used = new Set(photos.map((p) => p.src));
-
+  const used = new Set(store.photos.map((p) => p.src));
   return (
-    <div className="space-y-2">
+    <div id="media-library" className="space-y-2">
       <div className="flex h-10 items-center gap-2 rounded-md border border-line-strong bg-surface px-3">
         <IconSearch aria-hidden className="size-4 text-muted" />
         <label htmlFor="library-search" className="sr-only">Search pictures by product</label>
@@ -62,14 +130,14 @@ function Library({ productId, live, photos, setPhotos }: { productId?: string; l
       </div>
       {!items ? <p className="flex items-center gap-2 text-sm text-muted"><IconLoading aria-hidden className="size-4 animate-spin" /> Loading pictures…</p>
         : items.message ? <p className="text-sm text-danger">{items.message}</p>
-        : !items.photos.length ? <p className="text-sm text-muted">{items.term ? "No pictures match." : "No pictures in your store yet. Uploaded and imported pictures appear here."}</p>
+        : !items.photos.length ? <p className="text-sm text-muted">{items.term ? "No pictures match." : "No pictures in your store yet."}</p>
         : (
-          <ul className="grid max-h-48 grid-cols-4 gap-2 overflow-y-auto sm:grid-cols-6 lg:grid-cols-8" aria-label="Pictures in your store">
+          <ul className="grid max-h-40 grid-cols-5 gap-2 overflow-y-auto sm:grid-cols-8" aria-label="Pictures in your store">
             {items.photos.map((p) => {
               const inUse = used.has(p.src);
               return (
                 <li key={p.id}>
-                  <button type="button" disabled={busy || inUse || !productId || !live} onClick={() => add(p)} title={inUse ? "Already on this product" : p.product}
+                  <button type="button" disabled={inUse || !live} onClick={() => store.addFromLibrary(p)} title={inUse ? "Already on this product" : p.product}
                     aria-label={`${inUse ? "Already added" : "Add"}: picture of ${p.product}`}
                     className="relative block aspect-square w-full overflow-hidden rounded-lg border border-line-soft bg-surface enabled:hover:border-navy disabled:opacity-60">
                     {/* eslint-disable-next-line @next/next/no-img-element -- stored picture */}
@@ -81,7 +149,6 @@ function Library({ productId, live, photos, setPhotos }: { productId?: string; l
             })}
           </ul>
         )}
-      {message ? <p role="status" className="text-sm font-medium text-success">{message}</p> : null}
     </div>
   );
 }

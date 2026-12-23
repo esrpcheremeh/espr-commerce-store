@@ -1,4 +1,5 @@
 import { Check } from "lucide-react";
+import { parseRichText, type Inline } from "../rich-text";
 import { optionGroups } from "../options";
 import type { CatalogProduct } from "../types";
 import { packageLabel, weightLabel } from "../shipping-units";
@@ -20,28 +21,33 @@ export function Description({ text, features = [] }: { text: string | null; feat
     );
   }
   if (!text?.trim()) return <p className="text-sm text-muted">The seller has not added a description yet. Ask us on WhatsApp and we will gladly help.</p>;
-  const blocks: { bullets: boolean; lines: string[] }[] = [];
-  for (const raw of text.split(/\r?\n/)) {
-    const line = raw.trim();
-    if (!line) continue;
-    const bullet = /^[-•*]\s+/.test(line);
-    const clean = line.replace(/^[-•*]\s+/, "");
-    const last = blocks.at(-1);
-    if (last && last.bullets === bullet && bullet) last.lines.push(clean);
-    else blocks.push({ bullets: bullet, lines: [clean] });
-  }
   return (
     <div className="max-w-3xl space-y-3 text-sm leading-relaxed text-ink md:text-base">
-      {blocks.map((b, i) =>
-        b.bullets ? (
+      {parseRichText(text).map((b, i) =>
+        b.kind === "paragraph" ? <p key={i}><RichInline nodes={b.children} /></p>
+        : b.kind === "bullets" ? (
           <ul key={i} className="space-y-2">
-            {b.lines.map((l) => <li key={l} className="flex gap-2"><Check aria-hidden className="mt-1 size-4 shrink-0 text-success" />{l}</li>)}
+            {b.items.map((item, j) => <li key={j} className="flex gap-2"><Check aria-hidden className="mt-1 size-4 shrink-0 text-success" /><span><RichInline nodes={item} /></span></li>)}
           </ul>
         ) : (
-          b.lines.map((l) => <p key={l}>{l}</p>)
+          <ol key={i} className="list-decimal space-y-1.5 pl-5">
+            {b.items.map((item, j) => <li key={j}><RichInline nodes={item} /></li>)}
+          </ol>
         ),
       )}
     </div>
+  );
+}
+
+/** Marks from the editor's toolbar, as elements only (no HTML is ever injected). */
+function RichInline({ nodes }: { nodes: Inline[] }) {
+  return nodes.map((n, i) =>
+    n.kind === "text" ? <span key={i}>{n.text}</span>
+    : n.kind === "bold" ? <strong key={i} className="font-semibold"><RichInline nodes={n.children} /></strong>
+    : n.kind === "italic" ? <em key={i}><RichInline nodes={n.children} /></em>
+    : n.kind === "underline" ? <span key={i} className="underline"><RichInline nodes={n.children} /></span>
+    : n.kind === "link" ? <a key={i} href={n.href} target="_blank" rel="noopener noreferrer nofollow" className="font-medium text-navy underline"><RichInline nodes={n.children} /></a>
+    : null,
   );
 }
 

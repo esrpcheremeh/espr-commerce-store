@@ -24,19 +24,17 @@ function field(v: VariantDraft, e: FieldErrors, f: string, prefix: string) {
   };
 }
 
-/** Selling price, with the check an imported price needs before it can be saved. */
-export function PriceField({ v, e, patch, prefix = "", label = `Selling price (${MARKET.currencySymbol})` }: { v: VariantDraft; e: FieldErrors; patch: PatchOption; prefix?: string; label?: string }) {
+/** Selling price, typed by the admin (a price is never taken from another site). */
+export function PriceField({ v, e, patch, prefix = "", label }: { v: VariantDraft; e: FieldErrors; patch: PatchOption; prefix?: string; label?: React.ReactNode }) {
   const f = field(v, e, "price", prefix);
   return (
     <div>
-      <Label htmlFor={f.id}>{label} <Req /></Label>
-      <Input {...f.aria} inputMode="decimal" placeholder="0.00" value={v.price} onChange={(ev) => patch(v.key, { price: ev.target.value, importedPrice: false })} />
-      {v.importedPrice ? (
-        <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs">
-          <span className="font-medium text-ink">Price from the source. Check it.</span>
-          <button type="button" className="font-semibold text-navy underline" onClick={() => patch(v.key, { importedPrice: false })}>Confirm price</button>
-        </p>
-      ) : f.msg()}
+      <Label htmlFor={f.id}>{label ?? <>Price <span className="font-normal text-muted">({MARKET.currency})</span></>} <Req /></Label>
+      <div className="relative">
+        <span aria-hidden className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-muted">{MARKET.currencySymbol}</span>
+        <Input {...f.aria} inputMode="decimal" placeholder="0.00" value={v.price} className={MARKET.currencySymbol.length > 1 ? "pl-12" : "pl-7"} onChange={(ev) => patch(v.key, { price: ev.target.value.replace(/[^\d.,]/g, ""), importedPrice: false })} />
+      </div>
+      {f.msg()}
     </div>
   );
 }
@@ -45,16 +43,16 @@ export function PriceField({ v, e, patch, prefix = "", label = `Selling price ($
  * Stock on hand, counted by the admin. A change is recorded as an inventory movement (with its reason)
  * when the admin reviews or saves; until then it is only typed here. Never filled in automatically.
  */
-export function StockField({ v, e, patch, prefix = "", label = "Stock quantity" }: { v: VariantDraft; e: FieldErrors; patch: PatchOption; prefix?: string; label?: string }) {
+export function StockField({ v, e, patch, prefix = "", label = "Stock quantity", required = false }: { v: VariantDraft; e: FieldErrors; patch: PatchOption; prefix?: string; label?: string; required?: boolean }) {
   const f = field(v, e, "stockCount", prefix);
   const value = v.stockKey ? v.stockCount : v.stock > 0 ? String(v.stock) : "";
   const changed = !!v.stockKey && v.stockCount !== "" && Number(v.stockCount) !== v.stock;
   return (
     <div>
-      <Label htmlFor={f.id}>{label}</Label>
-      <Input {...f.aria} inputMode="numeric" placeholder="0" value={value}
+      <Label htmlFor={f.id}>{label}{required ? <> <Req /></> : null}</Label>
+      <Input {...f.aria} inputMode="numeric" placeholder={required ? "Count on hand" : "0"} value={value}
         onChange={(ev) => patch(v.key, { stockCount: ev.target.value.replace(/\D/g, "").slice(0, 5), stockKey: v.stockKey ?? countKey() })} />
-      {f.msg(changed ? (v.stock > 0 ? `Now ${v.stock}. Recorded as a stock count when you review.` : "Recorded when you review.") : undefined)}
+      {f.msg(changed && v.stock > 0 ? `Was ${v.stock}` : undefined)}
     </div>
   );
 }
@@ -134,7 +132,7 @@ export function OptionsList({ variants, onChange, onRemove, newVariant, errors, 
                 <Input {...name.aria} value={v.name} maxLength={80} placeholder="e.g. Black, 6 ft" onChange={(ev) => { setNamedByHand((s) => new Set(s).add(v.key)); patch(v.key, { name: ev.target.value }); }} />
                 {name.msg()}
               </div>
-              <PriceField v={v} e={e} patch={patch} prefix={prefix} label={`Price (${MARKET.currencySymbol})`} />
+              <PriceField v={v} e={e} patch={patch} prefix={prefix} label="Price" />
               <StockField v={v} e={e} patch={patch} prefix={prefix} label="Stock" />
               <OptionExtras v={v} e={e} patch={patch} prefix={prefix} />
             </li>

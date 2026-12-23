@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { plainText } from "@/features/catalog/rich-text";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, ChevronRight, House, RotateCcw, Truck } from "lucide-react";
@@ -31,7 +32,7 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const { product } = await getProductBySlug(slug);
-  return product ? { title: product.name, description: product.description ?? undefined } : { title: "Product not found" };
+  return product ? { title: product.name, description: product.description ? plainText(product.description).slice(0, 300) : undefined } : { title: "Product not found" };
 }
 
 function ShippingReturns({ tv }: { tv: boolean }) {

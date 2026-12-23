@@ -6,7 +6,7 @@ import { toGrams, toMillimetres } from "./shipping-units";
 import { parseMoneyToMinor } from "@/lib/money/format";
 import { MARKET } from "@/config/market";
 import { DetailsSchema, VariantSchema, issuesToErrors, type FieldErrors } from "./product-schema";
-import { PHOTO_BUCKET, isProductPhotoPath } from "./photo-upload";
+import { PHOTO_BUCKET } from "./photo-upload";
 
 export type ProductSaveResult = {
   ok: boolean; message: string; id?: string;
@@ -226,28 +226,6 @@ function variantRefusal(error: { code?: string; message?: string } | null): Fiel
   return { name: "Not saved. Please try again." };
 }
 
-/** Links a photo the browser has just uploaded to the product. The first photo becomes the main one. */
-export async function addProductPhoto(productId: string, path: string): Promise<PhotoActionResult> {
-  const ctx = await live();
-  if (!ctx) return { ok: false, message: "Sign in with an admin account to do this." };
-  if (!Id.safeParse(productId).success || !isProductPhotoPath(productId, path)) return { ok: false, message: "That upload could not be used." };
-  const folder = path.slice(0, path.indexOf("/"));
-  const file = path.slice(path.indexOf("/") + 1);
-  const { data: listed } = await ctx.supabase.storage.from(PHOTO_BUCKET).list(folder, { search: file, limit: 1 });
-  if (!listed?.some((o) => o.name === file)) return { ok: false, message: "The upload did not finish. Please try again." };
-  const { data: product } = await ctx.supabase.from("products").select("name,slug,product_images(sort_order,is_primary)").eq("id", productId).maybeSingle();
-  if (!product) return { ok: false, message: "Unknown product." };
-  const photos = product.product_images ?? [];
-  const url = ctx.supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
-  const { data: row, error } = await ctx.supabase.from("product_images").insert({
-    product_id: productId, storage_path: url, alt_text: product.name,
-    sort_order: photos.reduce((m, p) => Math.max(m, p.sort_order + 1), 0), is_primary: !photos.some((p) => p.is_primary),
-  }).select("id").single();
-  if (error || !row) return { ok: false, message: "Photo not saved. Please try again." };
-  refresh(productId, product.slug);
-  return { ok: true, message: "Photo added.", photo: { id: row.id, src: url, alt: product.name } };
-}
-
 /** Removes a photo. A published product keeps at least one (database rule). */
 export async function removeProductPhoto(imageId: string): Promise<PhotoActionResult> {
   const ctx = await live();
@@ -272,27 +250,24 @@ export async function removeProductPhoto(imageId: string): Promise<PhotoActionRe
   return { ok: true, message: "Photo removed." };
 }
 
-/** Moves a photo one place earlier (-1) or later (1) in the gallery. The main photo stays first. */
-export async function moveProductPhoto(imageId: string, direction: -1 | 1): Promise<PhotoActionResult> {
+/** Puts the product's photos in the given order; the first one becomes the main photo. */
+export async function setPhotoOrder(productId: string, imageIds: string[]): Promise<PhotoActionResult> {
   const ctx = await live();
   if (!ctx) return { ok: false, message: "Sign in with an admin account to do this." };
-  if (!Id.safeParse(imageId).success || (direction !== -1 && direction !== 1)) return { ok: false, message: "Unknown photo." };
-  const { data: img } = await ctx.supabase.from("product_images").select("product_id,products(slug)").eq("id", imageId).maybeSingle();
-  if (!img) return { ok: false, message: "Unknown photo." };
-  const { data: all } = await ctx.supabase.from("product_images").select("id,is_primary,sort_order").eq("product_id", img.product_id);
-  const order = [...(all ?? [])].sort((a, b) => Number(b.is_primary) - Number(a.is_primary) || a.sort_order - b.sort_order);
-  const from = order.findIndex((p) => p.id === imageId);
-  const to = from + direction;
-  if (from < 0 || to < 0 || to >= order.length) return { ok: true, message: "" };
-  [order[from], order[to]] = [order[to]!, order[from]!];
+  if (!Id.safeParse(productId).success || !z.array(Id).min(1).max(40).safeParse(imageIds).success) return { ok: false, message: "Unknown photo." };
+  const { data: all } = await ctx.supabase.from("product_images").select("id,products(slug)").eq("product_id", productId);
+  const known = new Set((all ?? []).map((p) => p.id));
+  const order = [...new Set(imageIds)].filter((id) => known.has(id));
+  for (const p of all ?? []) if (!order.includes(p.id)) order.push(p.id);
+  if (!order.length) return { ok: true, message: "" };
   // One main photo per product (unique index): clear the others first, then mark the first one.
-  for (const [i, p] of order.entries()) {
+  for (const [i, id] of order.entries()) {
     if (i === 0) continue;
-    const { error } = await ctx.supabase.from("product_images").update({ sort_order: i, is_primary: false }).eq("id", p.id);
-    if (error) return { ok: false, message: "Not saved. Please try again." };
+    const { error } = await ctx.supabase.from("product_images").update({ sort_order: i, is_primary: false }).eq("id", id);
+    if (error) return { ok: false, message: "Order not saved. Please try again." };
   }
-  const { error } = await ctx.supabase.from("product_images").update({ sort_order: 0, is_primary: true }).eq("id", order[0]!.id);
-  if (error) return { ok: false, message: "Not saved. Please try again." };
-  refresh(img.product_id, img.products?.slug);
-  return { ok: true, message: to === 0 ? "Main photo updated." : "Photo moved." };
+  const { error } = await ctx.supabase.from("product_images").update({ sort_order: 0, is_primary: true }).eq("id", order[0]!);
+  if (error) return { ok: false, message: "Order not saved. Please try again." };
+  refresh(productId, (all?.[0]?.products as { slug: string } | null)?.slug);
+  return { ok: true, message: "" };
 }

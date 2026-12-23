@@ -80,7 +80,7 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 | Claude Code | `claude/admin-analytics` | Admin command centre step 2: Analytics tabs (sales by state, products and slow movers, customers, fulfilment, marketing), migration `20261223130000` (change B) | Migration applied 2026-12-23; merged | 2026-12-23 |
 | Claude Code | `claude/admin-search-insights` | Admin command centre step 3: Ctrl+K search, alerts bell, rule-based dashboard insights (no DB change) | Merged | 2026-12-23 |
 | Claude Code | `claude/espr-e-icon` | Square "E" favicon and app icons from the official logo (owner-approved) | Merged | 2026-12-23 |
-| Claude Code | `claude/compact-dashboard` | Compact one-screen admin dashboard and the permanent compact-workspace principle (constitution Annex G) | In review | 2026-12-23 |
+| Claude Code | `claude/compact-dashboard` | Compact one-screen admin dashboard and the permanent compact-workspace principle (constitution Annex G) | Merged | 2026-12-23 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 

@@ -58,7 +58,7 @@ test("mobile admin uses bottom navigation with a More drawer", async ({ page, is
 test("desktop sidebar collapses and keeps logout reachable", async ({ page, isMobile }) => {
   test.skip(isMobile, "desktop only");
   await page.goto("/admin/reports?range=7");
-  await expect(page.getByRole("link", { name: "Last 7 days" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("button", { name: "Date range: last 7 days" })).toBeVisible();
   await page.getByRole("button", { name: "Collapse sidebar" }).click();
   await expect(page.getByRole("button", { name: "Expand sidebar" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Analytics" })).toHaveAttribute("aria-current", "page");
@@ -79,6 +79,20 @@ test("dashboard: seven main modules, date filter, figures that open their record
   await expect(page.getByRole("img", { name: "Net collections per day, last 30 days" })).toBeVisible();
   await page.getByRole("tab", { name: "Paid orders" }).click();
   await expect(page.getByRole("img", { name: "Paid orders per day, last 30 days" })).toBeVisible();
+});
+
+test("analytics: tabs keep the period and open their records", async ({ page }) => {
+  await page.goto("/admin/reports?range=30");
+  const tabs = page.getByRole("navigation", { name: "Analytics sections" });
+  await expect(tabs.getByRole("link", { name: "Sales" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("heading", { name: "Sales by state" })).toBeVisible();
+  for (const [tab, heading] of [["Products", "Slow movers"], ["Customers", "Top customers"], ["Fulfilment", "Where paid orders are now"]] as const) {
+    await tabs.getByRole("link", { name: tab }).click();
+    await expect(page).toHaveURL(new RegExp(`tab=${tab.toLowerCase()}.*range=30|range=30.*tab=${tab.toLowerCase()}`));
+    await expect(page.getByRole("heading", { name: heading })).toBeVisible();
+  }
+  await tabs.getByRole("link", { name: "Marketing" }).click();
+  await expect(page.getByText("Abandoned checkouts")).toBeVisible();
 });
 
 test("review request emails: off until set up, previewable, and protected", async ({ page, request }) => {

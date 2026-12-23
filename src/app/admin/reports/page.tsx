@@ -1,60 +1,108 @@
+import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  IconCustomers, IconGrid, IconMail, IconNext, IconOrders, IconRefunds, IconRevenue, IconShipping, IconStock, IconSuccess, IconTime, IconWarning,
+} from "@/components/ui/icons";
 import { AdminPageHeader, TableFrame } from "@/components/shared/admin-page";
 import { FilterTabs } from "@/components/shared/filter-tabs";
+import { TIME_ZONE } from "@/config/locale";
+import { US_STATES } from "@/config/us-states";
 import { formatMoney } from "@/lib/money/format";
 import { formatShortDay } from "@/lib/time/format";
+import { foldSlices } from "@/features/reporting/chart-data";
 import { BarChart } from "@/features/reporting/components/bar-chart";
-import { getDailySales, getMonthlySales, getSalesByCategory, getTopProducts } from "@/features/reporting/server/reporting";
+import { DateRangeMenu } from "@/features/reporting/components/date-range-menu";
+import { DonutChart } from "@/features/reporting/components/donut-chart";
+import { ShareList } from "@/features/reporting/components/share-list";
+import { StatTile } from "@/features/reporting/components/stat-tile";
+import { growth, parseRange, periodFor, todayIn } from "@/features/reporting/periods";
+import { getCategorySales, getProductSales, getSalesPeriod } from "@/features/reporting/server/dashboard";
+import { getFulfilment, getMarketingStats, getSalesByState, getSlowMovers, getTopCustomers } from "@/features/reporting/server/analytics";
+import { getDailySalesBetween, getMonthlySales } from "@/features/reporting/server/reporting";
 import { getAdminContext } from "@/server/auth/viewer";
 
 export const metadata = { title: "Analytics" };
 
-const RANGES = { "7": 7, "30": 30, "90": 90 } as const;
+const TABS = [
+  { value: "sales", label: "Sales" },
+  { value: "products", label: "Products" },
+  { value: "customers", label: "Customers" },
+  { value: "fulfilment", label: "Fulfilment" },
+  { value: "marketing", label: "Marketing" },
+] as const;
+type Tab = (typeof TABS)[number]["value"];
 
-export default async function AdminReportsPage({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
+const money = (cents: number) => formatMoney(String(Math.round(cents)));
+const STATE_NAME = new Map<string, string>(US_STATES.map(([code, name]) => [code, name]));
+const duration = (h: number | null) => (h === null ? "No data yet" : h >= 24 ? `${(h / 24).toFixed(1)} days` : `${h.toFixed(1)} hours`);
+
+/**
+ * Analytics (owner-approved plan 2026-12-23): one period filter and contextual tabs instead of one long
+ * page. Every figure comes from the database (US Eastern business days); growth only with a previous figure.
+ */
+export default async function AdminAnalyticsPage({ searchParams }: { searchParams: Promise<{ range?: string; tab?: string }> }) {
   const sp = await searchParams;
-  const key = (sp.range && sp.range in RANGES ? sp.range : "30") as keyof typeof RANGES;
-  const days = RANGES[key];
+  const days = parseRange(sp.range);
+  const tab: Tab = TABS.some((t) => t.value === sp.tab) ? (sp.tab as Tab) : "sales";
+  const p = periodFor(days, todayIn(TIME_ZONE));
   const ctx = await getAdminContext();
-  const [daily, monthly, top, byCategory] = await Promise.all([getDailySales(ctx, days), getMonthlySales(ctx), getTopProducts(ctx, 10), getSalesByCategory(ctx)]);
-  const gross = daily.reduce((s, d) => s + BigInt(d.grossPesewas), 0n);
-  const refunds = daily.reduce((s, d) => s + BigInt(d.refundsPesewas), 0n);
-  const net = gross - refunds;
-  const orders = daily.reduce((s, d) => s + d.orders, 0);
+  const href = (t: Tab) => `/admin/reports?${new URLSearchParams({ ...(t === "sales" ? {} : { tab: t }), ...(days === 14 ? {} : { range: String(days) }) }).toString()}`.replace(/\?$/, "");
+  const vs = `vs previous ${days} days`;
+  const [now, before] = await Promise.all([getSalesPeriod(ctx, p.from, p.to), getSalesPeriod(ctx, p.prevFrom, p.prevTo)]);
+
   return (
     <>
-      <AdminPageHeader title="Analytics" description="Cash collected from settled payments, net of refunds. Profit is shown only once product costs are recorded." />
-      <FilterTabs label="Date range" active={key} items={Object.keys(RANGES).map((k) => ({ value: k, label: `Last ${k} days`, href: `/admin/reports?range=${k}` }))} />
-      <dl className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {[["Gross collections", formatMoney(gross)], ["Refunds", formatMoney(refunds)], ["Net collections", formatMoney(net)], ["Paid orders", String(orders)]].map(([k, v]) => (
-          <div key={k} className="rounded-lg border border-line bg-surface p-4 shadow-card"><dt className="text-sm text-muted">{k}</dt><dd className="mt-1 text-xl font-bold text-navy tabular-nums">{v}</dd></div>
-        ))}
-      </dl>
-      <Card className="mb-6">
-        <CardHeader><div><CardTitle>Net collections per day</CardTitle><p className="text-xs text-muted">Last {days} days, US Eastern business days.</p></div></CardHeader>
+      <AdminPageHeader title="Analytics" description="Sales, products, customers, fulfilment and marketing from your store's records. US Eastern business days." actions={<DateRangeMenu value={days} />} />
+      <FilterTabs label="Analytics sections" active={tab} items={TABS.map((t) => ({ value: t.value, label: t.label, href: href(t.value) }))} />
+      {tab === "sales" ? <SalesTab ctx={ctx} p={p} now={now} before={before} vs={vs} /> : null}
+      {tab === "products" ? <ProductsTab ctx={ctx} p={p} /> : null}
+      {tab === "customers" ? <CustomersTab ctx={ctx} p={p} now={now} before={before} vs={vs} /> : null}
+      {tab === "fulfilment" ? <FulfilmentTab ctx={ctx} p={p} /> : null}
+      {tab === "marketing" ? <MarketingTab ctx={ctx} p={p} /> : null}
+    </>
+  );
+}
+
+type Ctx = Awaited<ReturnType<typeof getAdminContext>>;
+type P = ReturnType<typeof periodFor>;
+type S = Awaited<ReturnType<typeof getSalesPeriod>>;
+
+async function SalesTab({ ctx, p, now, before, vs }: { ctx: Ctx; p: P; now: S; before: S; vs: string }) {
+  const [daily, states, categories, monthly] = await Promise.all([getDailySalesBetween(ctx, p.from, p.to), getSalesByState(ctx, p.from, p.to), getCategorySales(ctx, p.from, p.to), getMonthlySales(ctx)]);
+  const slices = foldSlices(categories.map((c) => ({ key: c.categoryId ?? "none", label: c.name, value: c.valuePesewas, display: money(c.valuePesewas) })), 4, money);
+  return (
+    <div className="space-y-4 md:space-y-5">
+      <section aria-label="Sales figures" className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
+        <StatTile tone="feature" label="Net collections" value={money(now.netPesewas)} icon={IconRevenue} growth={growth(now.netPesewas, before.netPesewas)} comparison={vs} />
+        <StatTile label="Gross collections" value={money(now.grossPesewas)} icon={IconRevenue} growth={growth(now.grossPesewas, before.grossPesewas)} comparison={vs} />
+        <StatTile label="Refunds" value={money(now.refundsPesewas)} icon={IconRefunds} hint={now.grossPesewas ? `${Math.round((now.refundsPesewas / now.grossPesewas) * 100)}% of gross` : undefined} href="/admin/orders?status=cancelled" />
+        <StatTile label="Paid orders" value={String(now.paidOrders)} icon={IconOrders} growth={growth(now.paidOrders, before.paidOrders)} comparison={vs} href="/admin/orders" />
+        <StatTile label="Average order value" value={money(now.averageOrderPesewas)} icon={IconStock} growth={growth(now.averageOrderPesewas, before.averageOrderPesewas)} comparison={vs} />
+        <StatTile label="Items sold" value={String(now.itemsSold)} icon={IconGrid} growth={growth(now.itemsSold, before.itemsSold)} comparison={vs} />
+      </section>
+      <Card>
+        <CardHeader><div><CardTitle>Net collections per day</CardTitle><p className="text-xs text-muted">Settled payments minus refunds, last {p.days} days</p></div></CardHeader>
         <CardContent>
-          <BarChart title={`Net collections per day, last ${days} days`} valueLabel="Net collections" data={daily.map((d) => ({ key: d.date, label: formatShortDay(d.date), value: Number(d.netPesewas) / 100, display: formatMoney(d.netPesewas) }))} />
+          <BarChart title={`Net collections per day, last ${p.days} days`} valueLabel="Net collections" data={daily.map((d) => ({ key: d.date, label: formatShortDay(d.date), value: Number(d.netPesewas) / 100, display: formatMoney(d.netPesewas) }))} />
         </CardContent>
       </Card>
-      <div className="grid gap-6 xl:grid-cols-2">
-        <section aria-labelledby="top" className="min-w-0"><h2 id="top" className="mb-3 text-lg font-bold">Best-selling products</h2>
-          {top.length ? (
-            <TableFrame label="Best-selling products">
-              <thead><tr><th scope="col">Product</th><th scope="col" className="text-right">Units</th><th scope="col" className="text-right">Delivered value</th></tr></thead>
-              <tbody>{top.map((t) => <tr key={t.id}><td>{t.name}</td><td className="text-right tabular-nums">{t.units}</td><td className="text-right tabular-nums">{formatMoney(t.valuePesewas)}</td></tr>)}</tbody>
-            </TableFrame>
-          ) : <p className="text-sm text-muted">No delivered orders yet.</p>}
-        </section>
-        <section aria-labelledby="bycat" className="min-w-0"><h2 id="bycat" className="mb-3 text-lg font-bold">Sales by category</h2>
-          {byCategory.length ? (
-            <TableFrame label="Sales by category">
-              <thead><tr><th scope="col">Category</th><th scope="col" className="text-right">Units</th><th scope="col" className="text-right">Delivered value</th></tr></thead>
-              <tbody>{byCategory.map((t) => <tr key={t.id}><td>{t.name}</td><td className="text-right tabular-nums">{t.units}</td><td className="text-right tabular-nums">{formatMoney(t.valuePesewas)}</td></tr>)}</tbody>
-            </TableFrame>
-          ) : <p className="text-sm text-muted">No delivered orders yet.</p>}
-        </section>
+      <div className="grid gap-4 md:gap-5 xl:grid-cols-2">
+        <Card>
+          <CardHeader><div><CardTitle>Sales by state</CardTitle><p className="text-xs text-muted">Order value by delivery state</p></div></CardHeader>
+          <CardContent>
+            <ShareList label="Sales by state" empty="No paid orders in this period."
+              rows={states.slice(0, 10).map((s) => ({ key: s.state, label: STATE_NAME.get(s.state) ?? s.state, value: s.valuePesewas, display: money(s.valuePesewas), detail: `${s.orders} order${s.orders === 1 ? "" : "s"}` }))} />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader><div><CardTitle>Sales by category</CardTitle><p className="text-xs text-muted">Merchandise value</p></div></CardHeader>
+          <CardContent>
+            {slices.length ? <DonutChart slices={slices} title={`Sales by category, last ${p.days} days`} centerLabel="Total" centerValue={money(categories.reduce((s, c) => s + c.valuePesewas, 0))} />
+              : <p className="py-6 text-center text-sm text-muted">No paid orders in this period.</p>}
+          </CardContent>
+        </Card>
       </div>
-      <section className="mt-6" aria-labelledby="monthly"><h2 id="monthly" className="mb-3 text-lg font-bold">By month</h2>
+      <section aria-labelledby="monthly"><h2 id="monthly" className="mb-3 text-lg font-bold text-navy">By month</h2>
         {monthly.length ? (
           <TableFrame label="Monthly collections">
             <thead><tr><th scope="col">Month</th><th scope="col" className="text-right">Gross</th><th scope="col" className="text-right">Refunds</th><th scope="col" className="text-right">Net</th></tr></thead>
@@ -62,6 +110,125 @@ export default async function AdminReportsPage({ searchParams }: { searchParams:
           </TableFrame>
         ) : <p className="text-sm text-muted">No settled payments yet.</p>}
       </section>
-    </>
+    </div>
+  );
+}
+
+function Thumb({ src }: { src: string | null }) {
+  return (
+    <span className="flex size-11 shrink-0 items-center justify-center overflow-hidden rounded-md border border-line-soft bg-surface">
+      {/* eslint-disable-next-line @next/next/no-img-element -- remote product photos, as in the product list */}
+      {src ? <img src={src} alt="" className="size-full object-contain" loading="lazy" /> : <IconGrid aria-hidden className="size-5 text-muted" />}
+    </span>
+  );
+}
+
+async function ProductsTab({ ctx, p }: { ctx: Ctx; p: P }) {
+  const [best, slow] = await Promise.all([getProductSales(ctx, p.from, p.to, 10), getSlowMovers(ctx, p.from, p.to, 10)]);
+  return (
+    <div className="grid gap-4 md:gap-5 xl:grid-cols-2">
+      <Card>
+        <CardHeader><div><CardTitle>Best sellers</CardTitle><p className="text-xs text-muted">Units sold, last {p.days} days</p></div></CardHeader>
+        <CardContent>
+          {best.length ? (
+            <ol className="divide-y divide-line-soft">
+              {best.map((b, i) => (
+                <li key={b.productId ?? b.name}>
+                  <Link href={b.productId ? `/admin/products/${b.productId}` : "/admin/products"} className="flex items-center gap-3 rounded-md py-2 hover:bg-canvas-admin">
+                    <span className="w-5 text-center text-xs font-bold text-muted tabular-nums">{i + 1}</span><Thumb src={b.imageUrl} />
+                    <span className="min-w-0 flex-1 text-sm font-medium [overflow-wrap:anywhere]">{b.name}<span className="block text-xs text-muted">{money(b.valuePesewas)}</span></span>
+                    <span className="shrink-0 rounded-full bg-success-50 px-2.5 py-1 text-xs font-bold text-success tabular-nums">{b.units} sold</span>
+                  </Link>
+                </li>
+              ))}
+            </ol>
+          ) : <p className="py-6 text-center text-sm text-muted">No paid orders in this period.</p>}
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader><div><CardTitle>Slow movers</CardTitle><p className="text-xs text-muted">On sale, in stock, no sales in the last {p.days} days</p></div></CardHeader>
+        <CardContent>
+          {slow.length ? (
+            <ul className="divide-y divide-line-soft">
+              {slow.map((s) => (
+                <li key={s.productId}>
+                  <Link href={`/admin/products/${s.productId}`} className="flex items-center gap-3 rounded-md py-2 hover:bg-canvas-admin">
+                    <Thumb src={s.imageUrl} />
+                    <span className="min-w-0 flex-1 text-sm font-medium [overflow-wrap:anywhere]">{s.name}<span className="block text-xs text-muted">{s.stock} in stock · {money(s.stockValuePesewas)} at retail</span></span>
+                    <IconNext aria-hidden className="size-4 text-muted" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="flex items-center justify-center gap-2 py-6 text-sm text-success"><IconSuccess aria-hidden className="size-4" />Every product on sale sold in this period.</p>}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+async function CustomersTab({ ctx, p, now, before, vs }: { ctx: Ctx; p: P; now: S; before: S; vs: string }) {
+  const top = await getTopCustomers(ctx, p.from, p.to, 10);
+  const repeatShare = now.customers ? Math.round((now.returningCustomers / now.customers) * 100) : null;
+  return (
+    <div className="space-y-4 md:space-y-5">
+      <section aria-label="Customer figures" className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <StatTile tone="feature" label="Customers who bought" value={String(now.customers)} icon={IconCustomers} growth={growth(now.customers, before.customers)} comparison={vs} href="/admin/customers" />
+        <StatTile label="New customers" value={String(now.newCustomers)} icon={IconCustomers} growth={growth(now.newCustomers, before.newCustomers)} comparison={vs} />
+        <StatTile label="Returning customers" value={String(now.returningCustomers)} icon={IconCustomers} growth={growth(now.returningCustomers, before.returningCustomers)} comparison={vs} />
+        <StatTile label="Repeat share" value={repeatShare === null ? "—" : `${repeatShare}%`} icon={IconStock} hint="Of customers who bought" />
+      </section>
+      <Card>
+        <CardHeader><div><CardTitle>Top customers</CardTitle><p className="text-xs text-muted">By order value, last {p.days} days</p></div></CardHeader>
+        <CardContent>
+          <ShareList label="Top customers" empty="No paid orders in this period."
+            rows={top.map((c) => ({ key: c.userId, label: c.name, value: c.valuePesewas, display: money(c.valuePesewas), detail: `${c.orders} order${c.orders === 1 ? "" : "s"}${c.isNew ? " · New customer" : " · Returning"}`, href: `/admin/customers?q=${encodeURIComponent(c.name)}` }))} />
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+async function FulfilmentTab({ ctx, p }: { ctx: Ctx; p: P }) {
+  const f = await getFulfilment(ctx, p.from, p.to);
+  const waiting = f.confirmed + f.processing;
+  const rows = [
+    { key: "waiting", label: "Waiting to ship", value: waiting, href: "/admin/orders?status=confirmed" },
+    { key: "shipped", label: "On the way", value: f.shipped, href: "/admin/orders?status=shipped" },
+    { key: "delivered", label: "Delivered", value: f.delivered, href: "/admin/orders?status=delivered" },
+    { key: "cancelled", label: "Cancelled", value: f.cancelled, href: "/admin/orders?status=cancelled" },
+  ];
+  return (
+    <div className="space-y-4 md:space-y-5">
+      <section aria-label="Fulfilment figures" className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <StatTile tone="feature" label="Paid orders" value={String(f.paid)} icon={IconOrders} hint={`Last ${p.days} days`} href="/admin/orders" />
+        <StatTile tone={waiting ? "alert" : "good"} label="Waiting to ship" value={String(waiting)} icon={waiting ? IconWarning : IconShipping} hint={waiting ? "Paid, not yet shipped" : "Nothing waiting"} href="/admin/orders?status=confirmed" />
+        <StatTile label="Average time to ship" value={duration(f.hoursToShip)} icon={IconTime} hint="From payment to shipped" />
+        <StatTile label="Average delivery time" value={duration(f.hoursToDeliver)} icon={IconShipping} hint="From shipped to delivered" />
+      </section>
+      <Card>
+        <CardHeader><div><CardTitle>Where paid orders are now</CardTitle><p className="text-xs text-muted">Orders paid in the last {p.days} days, by current status</p></div></CardHeader>
+        <CardContent>
+          <ShareList label="Orders by status" empty="No paid orders in this period."
+            rows={f.paid ? rows.map((r) => ({ key: r.key, label: r.label, value: r.value, display: `${r.value} · ${Math.round((r.value / f.paid) * 100)}%`, href: r.href })) : []} />
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+async function MarketingTab({ ctx, p }: { ctx: Ctx; p: P }) {
+  const m = await getMarketingStats(ctx, p.from, p.to);
+  return (
+    <div className="space-y-4 md:space-y-5">
+      <section aria-label="Marketing figures" className="grid grid-cols-2 gap-3 md:grid-cols-3">
+        <StatTile tone="feature" label="New sign-ups" value={String(m.signUps)} icon={IconMail} hint={`${m.subscribers} subscribed in total`} href="/admin/marketing?channel=email&show=all" />
+        <StatTile label="Unsubscribes" value={String(m.unsubscribes)} icon={IconMail} hint={`Last ${p.days} days`} />
+        <StatTile label="Checkouts started" value={String(m.checkoutsStarted)} icon={IconOrders} hint="By people who asked for offers" />
+        <StatTile tone={m.abandoned ? "alert" : "good"} label="Abandoned checkouts" value={String(m.abandoned)} icon={m.abandoned ? IconWarning : IconSuccess} hint={m.abandoned ? "No order placed afterwards" : "None in this period"} href="/admin/marketing?channel=email" />
+        <StatTile label="Reminders sent" value={String(m.remindersSent)} icon={IconMail} hint="Checkout reminder emails" />
+      </section>
+      <p className="text-xs text-muted">Email opens, clicks and ad results are not tracked yet, so they are not shown.</p>
+    </div>
   );
 }

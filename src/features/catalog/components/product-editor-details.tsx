@@ -10,10 +10,11 @@ import { draftDescription, findDuplicates, uniqueSlug, type CatalogEntry } from 
 import type { FieldErrors, ProductDetails, VariantDraft } from "../product-schema";
 import type { EditorCatalog } from "../server/admin-catalog";
 import type { EditorCategory } from "./product-editor";
+import { KeyFeaturesField } from "./product-editor-shipping";
 
 const REASON = { sku: "same SKU", slug: "same URL", name: "same name", similar: "similar name" } as const;
 
-/** Step 1: name, URL, category, brand and description, with suggestions from the catalogue only. */
+/** Step 1: name, URL, category, brand, description and key features, with suggestions from the catalogue only. */
 export function DetailsStep({ details, onChange, errors, categories, catalog, productId, slugLocked, fields, variants }: {
   details: ProductDetails; onChange: (patch: Partial<ProductDetails>) => void; errors: FieldErrors;
   categories: EditorCategory[]; catalog: EditorCatalog; productId?: string; slugLocked: boolean;
@@ -41,8 +42,8 @@ export function DetailsStep({ details, onChange, errors, categories, catalog, pr
   const suggestion = draftDescription({ name: details.name, brand: details.brand, category: categoryName(details.categoryId), options: variants, fields });
 
   return (
-    <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-      <div className="md:col-span-2">
+    <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2 xl:grid-cols-3">
+      <div className="md:col-span-2 xl:col-span-3">
         <Label htmlFor="name">Product name</Label>
         <Combobox
           id="name" value={details.name} onChange={setName} items={nameItems} onPick={startFrom} maxLength={120} placeholder="e.g. ESPR 4K UHD Smart TV" {...aria("name")}
@@ -69,7 +70,7 @@ export function DetailsStep({ details, onChange, errors, categories, catalog, pr
           onBlur={() => setCategoryText(null)}
           itemKey={(c) => c.id} itemLabel={(c) => c.name}
         />
-        {message("categoryId", fields.length ? `Options for this category: ${fields.join(", ")}` : "Choose the category shoppers will find it in.")}
+        {message("categoryId", fields.length ? `Options: ${fields.join(", ")}` : "Where shoppers will find it.")}
       </div>
 
       <div>
@@ -78,7 +79,7 @@ export function DetailsStep({ details, onChange, errors, categories, catalog, pr
         {message("brand")}
       </div>
 
-      <div className="md:col-span-2">
+      <div className="md:col-span-2 xl:col-span-1">
         <Label htmlFor="slug">Web address</Label>
         <div className="flex items-center rounded-md border border-line-strong bg-canvas focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-navy aria-[invalid=true]:border-danger" aria-invalid={!!errors.slug}>
           <span className="shrink-0 pl-3 text-sm text-muted">/products/</span>
@@ -88,18 +89,22 @@ export function DetailsStep({ details, onChange, errors, categories, catalog, pr
             className="h-11 min-w-0 flex-1 rounded-r-md bg-surface px-2 text-base text-ink outline-none md:text-sm"
           />
         </div>
-        {message("slug", slugTouched ? "Changing the address of a product already in the store breaks old links." : "Created from the name and kept unique.")}
+        {message("slug", slugTouched ? "Changing it breaks old links." : "Made from the name; kept unique.")}
       </div>
 
-      <div className="md:col-span-2">
+      <div className="md:col-span-2 xl:col-span-3">
         <div className="mb-1.5 flex flex-wrap items-end justify-between gap-2">
           <Label htmlFor="description" className="mb-0">Description</Label>
           <Button type="button" variant="ghost" size="sm" disabled={!!details.description.trim() || details.name.trim().length < 2} onClick={() => onChange({ description: suggestion })} title={details.description.trim() ? "Clear the description to use a suggestion" : undefined}>
             <IconSuggestions aria-hidden /> Suggest from details
           </Button>
         </div>
-        <Textarea id="description" rows={6} maxLength={4000} value={details.description} onChange={(e) => onChange({ description: e.target.value })} {...aria("description")} />
+        <Textarea id="description" rows={3} maxLength={4000} value={details.description} onChange={(e) => onChange({ description: e.target.value })} {...aria("description")} />
         {message("description", "Start lines with “-” to show them as a checklist on the product page. Add only facts you have checked.")}
+      </div>
+
+      <div className="md:col-span-2 xl:col-span-3">
+        <KeyFeaturesField value={details.keyFeatures} onChange={(keyFeatures) => onChange({ keyFeatures })} error={errors.keyFeatures} />
       </div>
     </div>
   );

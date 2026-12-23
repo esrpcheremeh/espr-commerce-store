@@ -1,3 +1,4 @@
+import { fromGrams, fromMillimetres } from "@/features/catalog/shipping-units";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { IconBack } from "@/components/ui/icons";
@@ -27,7 +28,11 @@ export default async function EditProductPage({ params, searchParams }: { params
         mode="edit" live={ctx.mode === "live"} productId={product.id}
         status={product.status === "active" || product.status === "archived" ? product.status : "draft"}
         initialStep={Number(step) || 1}
-        details={{ name: product.name, slug: product.slug, categoryId: product.categoryId ?? "", brand: product.brand ?? "", description: product.description ?? "" }}
+        details={{
+          name: product.name, slug: product.slug, categoryId: product.categoryId ?? "", brand: product.brand ?? "", description: product.description ?? "",
+          keyFeatures: product.keyFeatures, specifications: product.specifications,
+          weight: fromGrams(product.weightGrams), length: fromMillimetres(product.packageMm[0]), width: fromMillimetres(product.packageMm[1]), height: fromMillimetres(product.packageMm[2]),
+        }}
         variants={product.variants.filter((v) => v.active).map((v) => ({
           key: v.id, id: v.id, name: v.name, sku: v.sku, price: money(v.pricePesewas), compareAt: money(v.compareAtPesewas),
           threshold: String(v.threshold), attributes: v.attributes, stock: v.stock, openingStock: "", cost: money(v.costPesewas),

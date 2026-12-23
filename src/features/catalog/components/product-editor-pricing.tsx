@@ -11,16 +11,24 @@ import { discountOf } from "../pricing";
 import { optionName } from "../product-codes";
 import type { FieldErrors, VariantDraft } from "../product-schema";
 
+/** Step 2: each option's category fields, name and SKU. */
+export function VariantsStep(props: Omit<Parameters<typeof PricingStep>[0], "part">) {
+  return <PricingStep {...props} part="variants" />;
+}
+
 /**
- * Step 3: one row per option with the category's fields, SKU, price, original price, low-stock alert
+ * Steps 2 and 3 share one list of options: `part` "variants" shows the category fields, name and SKU
+ * (and adds or removes options); "pricing" shows price, original price, cost, low-stock alert and stock.
+ * Step 3 detail: one row per option with the category's fields, SKU, price, original price, low-stock alert
  * and stock. Stock already held is read-only (it changes only through recorded movements); an option
  * without stock takes an opening quantity, recorded once as a restock.
  */
-export function PricingStep({ variants, onChange, onRemove, newVariant, errors, fields, values }: {
+export function PricingStep({ variants, onChange, onRemove, newVariant, errors, fields, values, part = "pricing" }: {
   variants: VariantDraft[]; onChange: (fn: (vs: VariantDraft[]) => VariantDraft[]) => void; onRemove: (v: VariantDraft) => void;
   newVariant: (index: number, base?: Partial<VariantDraft>) => VariantDraft; errors: (v: VariantDraft) => FieldErrors;
-  fields: string[]; values: Record<string, string[]>;
+  fields: string[]; values: Record<string, string[]>; part?: "variants" | "pricing";
 }) {
+  const isVariants = part === "variants";
   // Option names follow the field values until the admin types their own.
   const [namedByHand, setNamedByHand] = useState<Set<string>>(() => new Set(variants.filter((v) => v.name !== optionName(v.attributes, fields)).map((v) => v.key)));
   const patch = (key: string, p: Partial<VariantDraft>) => onChange((vs) => vs.map((v) => (v.key === key ? { ...v, ...p } : v)));
@@ -34,7 +42,7 @@ export function PricingStep({ variants, onChange, onRemove, newVariant, errors, 
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <ol className="divide-y divide-line">
         {variants.map((v, i) => {
           const e = errors(v);
@@ -45,11 +53,12 @@ export function PricingStep({ variants, onChange, onRemove, newVariant, errors, 
           const compare = parseMoneyToMinor(v.compareAt);
           const off = price && compare ? discountOf(price.toString(), compare.toString()) : null;
           return (
-            <li key={v.key} className="grid grid-cols-1 gap-4 py-5 first:pt-0 last:pb-0 sm:grid-cols-2 lg:grid-cols-4" aria-label={`Option ${i + 1}`}>
-              <div className="flex items-center justify-between gap-2 sm:col-span-2 lg:col-span-4">
+            <li key={v.key} className={`grid grid-cols-1 gap-x-4 gap-y-3 py-4 first:pt-0 last:pb-0 sm:grid-cols-2 ${isVariants ? "lg:grid-cols-4" : "lg:grid-cols-5"}`} aria-label={`Option ${i + 1}`}>
+              <div className="col-span-full flex items-center justify-between gap-2">
                 <h3 className="text-sm font-semibold text-navy">Option {i + 1}{v.name && v.name !== "Default" ? `: ${v.name}` : ""}</h3>
-                {variants.length > 1 ? <Button type="button" size="sm" variant="ghost" className="text-danger" onClick={() => onRemove(v)}><IconDelete aria-hidden /> Remove</Button> : null}
+                {isVariants && variants.length > 1 ? <Button type="button" size="sm" variant="ghost" className="text-danger" onClick={() => onRemove(v)}><IconDelete aria-hidden /> Remove</Button> : null}
               </div>
+              {isVariants ? (<>
               {fields.map((f) => (
                 <div key={f}>
                   <Label htmlFor={id(`attr-${f}`)}>{f}</Label>
@@ -66,6 +75,7 @@ export function PricingStep({ variants, onChange, onRemove, newVariant, errors, 
                 <Input {...aria("sku")} value={v.sku} maxLength={64} autoCapitalize="characters" onChange={(ev) => patch(v.key, { sku: ev.target.value.toUpperCase() })} />
                 {msg("sku", "Created automatically and kept unique.")}
               </div>
+              </>) : (<>
               <div>
                 <Label htmlFor={id("price")}>Price ({MARKET.currencySymbol})</Label>
                 <Input {...aria("price")} inputMode="decimal" placeholder="0.00" value={v.price} onChange={(ev) => patch(v.key, { price: ev.target.value })} />
@@ -101,11 +111,12 @@ export function PricingStep({ variants, onChange, onRemove, newVariant, errors, 
                   </>
                 )}
               </div>
+              </>)}
             </li>
           );
         })}
       </ol>
-      <Button type="button" variant="outline" onClick={add}><IconIncrease aria-hidden /> Add option</Button>
+      {isVariants ? <Button type="button" variant="outline" onClick={add}><IconIncrease aria-hidden /> Add option</Button> : null}
     </div>
   );
 }
@@ -114,7 +125,7 @@ export function PricingStep({ variants, onChange, onRemove, newVariant, errors, 
 function costHint(price: string, cost: string | undefined): string {
   const p = parseMoneyToMinor(price);
   const c = cost?.trim() ? parseMoneyToMinor(cost) : null;
-  if (c === null || c === undefined) return "Only admins see this. Used for profit.";
+  if (c === null || c === undefined) return "Admins only; used for profit.";
   if (!p || p <= 0n) return "Only admins see this.";
   const margin = Number(((p - c) * 1000n) / p) / 10;
   return `Profit ${formatMoney((p - c).toString())} each (${margin.toFixed(1)}% margin)`;

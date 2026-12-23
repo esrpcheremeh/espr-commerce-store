@@ -1,9 +1,24 @@
 import { z } from "zod";
 import { parseMoneyToMinor } from "@/lib/money/format";
 import { MARKET } from "@/config/market";
+import { toGrams, toMillimetres } from "./shipping-units";
 
 /** Product editor: the product's own fields (step 1). Status is changed only by Publish / Move to draft / Archive. */
-export type ProductDetails = { name: string; slug: string; categoryId: string; brand: string; description: string };
+export type ProductDetails = {
+  name: string; slug: string; categoryId: string; brand: string; description: string;
+  /** Up to 8 short selling points (step 1). */
+  keyFeatures: string[];
+  /** Specification table rows (step 4); only facts the admin has checked. */
+  specifications: Spec[];
+  /** Shipping weight and package size in the market's units (step 4); blank when unknown. */
+  weight: string; length: string; width: string; height: string;
+};
+export type Spec = { name: string; value: string };
+
+/** Fields of ProductDetails edited on the Shipping step; everything else is on step 1. */
+export const SHIPPING_FIELDS = ["weight", "length", "width", "height", "specifications"] as const;
+
+export const EMPTY_DETAILS: ProductDetails = { name: "", slug: "", categoryId: "", brand: "", description: "", keyFeatures: [], specifications: [], weight: "", length: "", width: "", height: "" };
 
 /** One option (variant) as edited in step 3. `key` identifies it in the browser before it has a database id. */
 export type VariantDraft = {
@@ -23,6 +38,17 @@ export const DetailsSchema = z.object({
   categoryId: z.string().min(1, "Choose a category"),
   brand: z.string().trim().max(80),
   description: z.string().max(4000),
+  keyFeatures: z.array(z.string().max(150, "Keep each feature under 150 characters")).max(8, "Up to 8 key features"),
+  specifications: z.array(z.object({ name: z.string().max(60), value: z.string().max(200) }))
+    .max(30, "Up to 30 specifications")
+    .refine((rows) => rows.every((r) => !r.name.trim() === !r.value.trim()), "Give every specification a name and a value"),
+  weight: z.string().refine((v) => toGrams(v) !== undefined, "Enter a weight, e.g. 2.5"),
+  length: z.string().refine((v) => toMillimetres(v) !== undefined, "Enter a length, e.g. 12"),
+  width: z.string().refine((v) => toMillimetres(v) !== undefined, "Enter a width, e.g. 8"),
+  height: z.string().refine((v) => toMillimetres(v) !== undefined, "Enter a height, e.g. 4"),
+}).superRefine((d, ctx) => {
+  const sizes = [d.length, d.width, d.height].filter((x) => x.trim()).length;
+  if (sizes > 0 && sizes < 3) for (const k of ["length", "width", "height"] as const) if (!d[k].trim()) ctx.addIssue({ code: "custom", path: [k], message: "Enter all three package sizes" });
 });
 
 const money = (v: string) => parseMoneyToMinor(v) ?? 0n;

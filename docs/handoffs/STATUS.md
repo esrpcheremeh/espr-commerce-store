@@ -87,6 +87,7 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 | Claude Code | `claude/admin-sidebar-products` | Admin sidebar: Products menu (All Products, Add Product, Categories, Reviews) per the approved mockup | Merged | 2026-12-23 |
 | Claude Code | `claude/product-editor-two-step` | Product editor in two steps (Product, Review & publish): name-or-link start, instant link pictures, folded optional sections, stock counts recorded as audited movements | Merged | 2026-12-23 |
 | Claude Code | `claude/products-list-quick-edit` | All Products: photo, fewer columns, price and stock changed from the list (stock via the audited adjustment function) | Merged | 2026-12-23 |
+| Claude Code | `claude/products-module-tidy` | Inventory counts recorded in place; Categories, Inventory and Reviews tidied (stale read-only notices removed). Category editing awaits owner approval of column grants | Merged | 2026-12-23 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 

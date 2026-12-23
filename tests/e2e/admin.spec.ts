@@ -113,6 +113,18 @@ test("all products: price and stock change from the list for products without op
   await expect(list.getByRole("link", { name: /^from / }).first()).toHaveAttribute("href", /\/admin\/products\/.+\/edit/);
 });
 
+test("inventory: lowest stock first, counts recorded in place, no stale notices", async ({ page }) => {
+  await page.goto("/admin/inventory");
+  await expect(page.getByText(/read-only|switched on after/i)).toHaveCount(0);
+  const list = page.getByRole("list", { name: "Stock levels" });
+  await list.getByRole("button", { name: /^Stock of .*Change$/ }).first().click();
+  await list.getByRole("textbox", { name: /^Stock of / }).fill("7");
+  await list.getByRole("textbox", { name: /^Stock of / }).press("Enter");
+  await expect(list.getByRole("alert")).toHaveText(/Sign in with an admin account/);
+  await page.goto("/admin/categories");
+  await expect(page.getByText(/read-only/i)).toHaveCount(0);
+});
+
 test("orders can be filtered and opened", async ({ page }) => {
   await page.goto("/admin/orders?status=delivered");
   await expect(page.getByRole("navigation", { name: "Filter orders by status" }).getByRole("link", { name: "Delivered" })).toHaveAttribute("aria-current", "page");

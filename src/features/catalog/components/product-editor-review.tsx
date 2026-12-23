@@ -1,7 +1,8 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { IconArchive, IconError, IconHide, IconLoading, IconSuccess, IconWarning } from "@/components/ui/icons";
-import { parseMoneyToMinor } from "@/lib/money/format";
+import { formatMoney, parseMoneyToMinor } from "@/lib/money/format";
+import { toGrams, toMillimetres } from "../shipping-units";
 import { cn } from "@/lib/cn";
 import { CatalogPreviewContext } from "../live-variants";
 import type { CatalogProduct } from "../types";
@@ -32,10 +33,44 @@ function previewProduct(details: ProductDetails, variants: VariantDraft[], photo
     id: "preview", slug: details.slug || "preview", name: details.name, description: details.description.trim() || null, brand: details.brand.trim() || null,
     categoryName: category?.name ?? "", categorySlug: category?.slug ?? null,
     imageUrl: photos[0]?.src ?? null, images: photos.map((p) => ({ src: p.src, alt: p.alt })), variants: priced,
+    keyFeatures: details.keyFeatures, specifications: details.specifications,
+    shipping: { weightGrams: toGrams(details.weight) ?? null, lengthMm: toMillimetres(details.length) ?? null, widthMm: toMillimetres(details.width) ?? null, heightMm: toMillimetres(details.height) ?? null },
   };
 }
 
-/** Step 4: checks, the real product card and product page, then Publish (or Move to draft / Archive). */
+/**
+ * Live preview beside steps 1–4 on wide screens: the real product card from the editor's values,
+ * updating as the admin types. Nothing is filled in that the admin has not entered.
+ */
+export function EditorPreview({ details, variants, photos, category }: { details: ProductDetails; variants: VariantDraft[]; photos: AdminPhoto[]; category: EditorCategory | null }) {
+  const product = previewProduct(details, variants, photos, category);
+  const features = details.keyFeatures.filter((f) => f.trim()).slice(0, 3);
+  return (
+    <aside aria-labelledby="live-preview" className="sticky top-20 hidden space-y-2 xl:block">
+      <h3 id="live-preview" className="text-xs font-semibold tracking-wide text-muted uppercase">Live preview</h3>
+      {product ? (
+        <CatalogPreviewContext.Provider value={true}>
+          <div inert><ProductCard product={product} /></div>
+        </CatalogPreviewContext.Provider>
+      ) : (
+        <div className="space-y-2 rounded-xl border border-dashed border-line-strong bg-surface p-3">
+          {/* eslint-disable-next-line @next/next/no-img-element -- photos come from storage or approved hosts */}
+          {photos[0] ? <img src={photos[0].src} alt="" className="aspect-square w-full rounded-lg object-cover" /> : <div className="aspect-square w-full rounded-lg bg-canvas" />}
+          <p className="line-clamp-2 text-sm font-semibold">{details.name || "Product name"}</p>
+          <p className="text-xs text-muted">The card appears here once an option has a price.</p>
+        </div>
+      )}
+      {features.length ? (
+        <ul className="space-y-1 text-xs text-ink">
+          {features.map((f, i) => <li key={i} className="line-clamp-1">· {f}</li>)}
+        </ul>
+      ) : null}
+      {product ? <p className="text-xs text-muted">From {formatMoney(product.variants.reduce((m, v) => (BigInt(v.pricePesewas) < BigInt(m) ? v.pricePesewas : m), product.variants[0]!.pricePesewas))} · {product.variants.length} option{product.variants.length > 1 ? "s" : ""}</p> : null}
+    </aside>
+  );
+}
+
+/** Step 5: checks, the real product card and product page, then Publish (or Move to draft / Archive). */
 export function ReviewStep({ details, variants, photos, category, status, busy, onStatus, message, goTo, live }: {
   details: ProductDetails; variants: VariantDraft[]; photos: AdminPhoto[]; category: EditorCategory | null;
   status: ProductStatus; busy: boolean; onStatus: (s: ProductStatus) => void; message: ProductSaveResult | null; goTo: (step: number) => void; live: boolean;
@@ -43,10 +78,11 @@ export function ReviewStep({ details, variants, photos, category, status, busy, 
   const product = previewProduct(details, variants, photos, category);
   const stock = variants.reduce((s, v) => s + v.stock, 0);
   const checks: { ok: boolean; text: string; step: number; required: boolean }[] = [
-    { ok: photos.length > 0, text: photos.length ? `${photos.length} photo${photos.length > 1 ? "s" : ""}` : "Add at least one photo", step: 2, required: true },
+    { ok: photos.length > 0, text: photos.length ? `${photos.length} photo${photos.length > 1 ? "s" : ""}` : "Add at least one photo", step: 1, required: true },
     { ok: !!product && product.variants.length === variants.length, text: product ? `${variants.length} option${variants.length > 1 ? "s" : ""} with a price` : "Set a price", step: 3, required: true },
     { ok: stock > 0, text: stock > 0 ? `${stock} in stock` : "No stock yet: shown as out of stock", step: 3, required: false },
     { ok: !!details.description.trim(), text: details.description.trim() ? "Description added" : "No description yet", step: 1, required: false },
+    { ok: !!details.weight.trim(), text: details.weight.trim() ? "Shipping weight added" : "No shipping weight yet", step: 4, required: false },
   ];
   const ready = checks.every((c) => c.ok || !c.required);
 
@@ -82,7 +118,7 @@ export function ReviewStep({ details, variants, photos, category, status, busy, 
                     </div>
                   </div>
                 </SelectedVariantProvider>
-                <Description text={product.description} />
+                <Description text={product.description} features={product.keyFeatures} />
                 <Specifications product={product} />
               </div>
             </section>

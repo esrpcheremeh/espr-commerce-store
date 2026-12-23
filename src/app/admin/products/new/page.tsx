@@ -1,3 +1,4 @@
+import { EMPTY_DETAILS } from "@/features/catalog/product-schema";
 import Link from "next/link";
 import { IconBack } from "@/components/ui/icons";
 import { AdminPageHeader } from "@/components/shared/admin-page";
@@ -16,7 +17,7 @@ export default async function NewProductPage() {
       <AdminPageHeader title="Add product" />
       <ProductEditor
         mode="new" live={ctx.mode === "live"} status="draft" initialStep={1}
-        details={{ name: "", slug: "", categoryId: "", brand: "", description: "" }} variants={[]} photos={[]}
+        details={EMPTY_DETAILS} variants={[]} photos={[]}
         categories={categories.filter((c) => c.active).map((c) => ({ id: c.id, name: c.name, slug: c.slug }))} catalog={catalog}
       />
     </>

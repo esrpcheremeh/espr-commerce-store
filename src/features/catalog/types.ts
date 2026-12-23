@@ -29,6 +29,11 @@ export type CatalogProduct = {
   /** Star rating from visible customer reviews; absent until the first review. Never invented. */
   rating?: { average: number; count: number };
   variants: CatalogVariant[];
+  /** Product page only: short selling points and the admin's specification rows (never invented). */
+  keyFeatures?: string[];
+  specifications?: { name: string; value: string }[];
+  /** Product page only: shipping weight (grams) and package size (millimetres), when recorded. */
+  shipping?: { weightGrams: number | null; lengthMm: number | null; widthMm: number | null; heightMm: number | null };
 };
 
 export type ProductPhoto = { src: string; alt: string };

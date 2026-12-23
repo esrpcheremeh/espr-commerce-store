@@ -7,6 +7,7 @@ import { getSupabasePublicEnv } from "@/lib/supabase/env";
 import { previewFixturesEnabled, starterCatalogEnabled } from "@/server/config/flags";
 import { MARKET } from "@/config/market";
 import { FIXTURE_CATEGORIES, FIXTURE_PRODUCTS } from "../fixtures";
+import { specRows } from "../spec-rows";
 import { applyProductQuery, productFacets, groupCatalogRows, type ListingFacets, safeImageUrl, type CatalogRow } from "../query";
 import { isDeal, isInStock, type CatalogCategory, type CatalogProduct, type DataSource, type ProductPage, type ProductQuery } from "../types";
 
@@ -121,8 +122,32 @@ export async function listCategories(): Promise<{ categories: CatalogCategory[];
 
 export async function getProductBySlug(slug: string): Promise<{ product: CatalogProduct | null; source: DataSource }> {
   const { products, source } = await loadCatalog();
-  return { product: products.find((p) => p.slug === slug) ?? null, source };
+  const product = products.find((p) => p.slug === slug) ?? null;
+  if (!product || source !== "live") return { product, source };
+  const extras = await readProductExtras(product.id).catch(() => null);
+  return { product: extras ? { ...product, ...extras } : product, source };
 }
+
+/**
+ * Product-page fields kept on `products` (key features, specifications, shipping size), read as
+ * the anonymous role (published products only, by RLS) and cached with the catalogue.
+ */
+const readProductExtras = unstable_cache(
+  async (id: string): Promise<Pick<CatalogProduct, "keyFeatures" | "specifications" | "shipping"> | null> => {
+    const env = getSupabasePublicEnv();
+    if (!env || !/^[0-9a-f-]{36}$/i.test(id)) return null;
+    const supabase = createClient<Database>(env.url, env.publishableKey, { auth: { persistSession: false, autoRefreshToken: false } });
+    const { data, error } = await supabase.from("products")
+      .select("key_features,specifications,weight_grams,package_length_mm,package_width_mm,package_height_mm").eq("id", id).maybeSingle();
+    if (error || !data) return null;
+    return {
+      keyFeatures: data.key_features ?? [], specifications: specRows(data.specifications),
+      shipping: { weightGrams: data.weight_grams, lengthMm: data.package_length_mm, widthMm: data.package_width_mm, heightMm: data.package_height_mm },
+    };
+  },
+  ["product-extras"],
+  { revalidate: CATALOG_REVALIDATE_SECONDS, tags: ["catalog"] },
+);
 
 export type CategorySection = { category: CatalogCategory; products: CatalogProduct[] };
 

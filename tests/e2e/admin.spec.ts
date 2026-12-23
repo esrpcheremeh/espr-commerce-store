@@ -13,13 +13,19 @@ test("admin preview is clearly labelled and read-only", async ({ page }) => {
   await expect(page.getByTestId("editor-next")).toBeDisabled();
 });
 
-test("product editor walks through four steps with chevron navigation", async ({ page }) => {
+test("product editor walks through five steps with chevron navigation and a live preview", async ({ page }) => {
   await page.goto("/admin/products/fx-prod-1/edit");
   const steps = page.getByRole("navigation", { name: "Product editor steps" });
-  await expect(steps.getByText("Pricing & Stock")).toBeVisible();
+  await expect(steps.getByText("Inventory & pricing")).toBeVisible();
   await expect(page.getByLabel("Product name")).not.toHaveValue("");
-  await page.getByTestId("editor-next").click();
   await expect(page.getByRole("button", { name: "Upload photos" })).toBeVisible();
+  await page.getByRole("button", { name: "Add feature" }).click();
+  await page.getByLabel("Key feature 1", { exact: true }).fill("Braided 6 ft cable");
+  // The live preview sits beside the form on wide screens only.
+  if ((page.viewportSize()?.width ?? 0) >= 1280) await expect(page.getByRole("complementary", { name: "Live preview" }).getByText("Braided 6 ft cable")).toBeVisible();
+  await page.getByTestId("editor-next").click();
+  await expect(page.getByLabel("SKU").first()).toBeVisible();
+  await expect(page.getByLabel(`Price (${MARKET.currencySymbol})`)).toHaveCount(0);
   await page.getByTestId("editor-next").click();
   const price = page.getByLabel(`Price (${MARKET.currencySymbol})`).first();
   await price.fill("12.345");
@@ -27,10 +33,23 @@ test("product editor walks through four steps with chevron navigation", async ({
   await expect(page.getByText(`Enter a price in ${MARKET.currencyName}`)).toBeVisible();
   await price.fill("12.50");
   await page.getByTestId("editor-next").click();
+  await page.getByLabel(/^Weight/).fill("abc1.2.3");
+  await page.getByLabel("Length", { exact: true }).fill("12");
+  await page.getByTestId("editor-next").click();
+  await expect(page.getByText("Enter all three package sizes").first()).toBeVisible();
+  await page.getByLabel("Width", { exact: true }).fill("8");
+  await page.getByLabel("Height", { exact: true }).fill("4");
+  await page.getByLabel(/^Weight/).fill("2.5");
+  await page.getByRole("button", { name: "Add specification" }).click();
+  await page.getByLabel("Specification 1 name").fill("Length");
+  await page.getByLabel("Specification 1 value").fill("6 ft");
+  await page.getByTestId("editor-next").click();
   await expect(page.getByRole("heading", { name: "Product card" })).toBeVisible();
+  await expect(page.getByText("Key features")).toBeVisible();
+  await expect(page.getByText("Shipping weight", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Move to draft" })).toBeDisabled();
   await page.getByRole("button", { name: "Back", exact: true }).click();
-  await expect(price).toHaveValue("12.50");
+  await expect(page.getByLabel(/^Weight/)).toHaveValue("2.5");
 });
 
 test("orders can be filtered and opened", async ({ page }) => {

@@ -2,6 +2,7 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import { getAdminContext } from "@/server/auth/viewer";
+import { toGrams, toMillimetres } from "./shipping-units";
 import { parseMoneyToMinor } from "@/lib/money/format";
 import { MARKET } from "@/config/market";
 import { DetailsSchema, VariantSchema, issuesToErrors, type FieldErrors } from "./product-schema";
@@ -56,7 +57,13 @@ export async function saveProductDraft(input: unknown, id?: string): Promise<Pro
   const details = DetailsSchema.safeParse(shape.data.product);
   if (!details.success) return { ok: false, message: "Please check the highlighted fields.", fieldErrors: issuesToErrors(details.error.issues) };
   const d = details.data;
-  const product = { name: d.name, slug: d.slug, category_id: d.categoryId, brand: d.brand || null, description: d.description.trim() || null };
+  const product = {
+    name: d.name, slug: d.slug, category_id: d.categoryId, brand: d.brand || null, description: d.description.trim() || null,
+    key_features: d.keyFeatures.map((f) => f.trim()).filter(Boolean),
+    specifications: d.specifications.map((s) => ({ name: s.name.trim(), value: s.value.trim() })).filter((s) => s.name && s.value),
+    weight_grams: toGrams(d.weight) ?? null, package_length_mm: toMillimetres(d.length) ?? null,
+    package_width_mm: toMillimetres(d.width) ?? null, package_height_mm: toMillimetres(d.height) ?? null,
+  };
 
   let productId = id;
   let oldSlug: string | undefined;

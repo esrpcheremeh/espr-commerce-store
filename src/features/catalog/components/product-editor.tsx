@@ -8,18 +8,24 @@ import { Notice } from "@/components/ui/notice";
 import { IconLoading, IconSave } from "@/components/ui/icons";
 import { MARKET } from "@/config/market";
 import { SITE } from "@/config/site";
-import { DetailsSchema, issuesToErrors, variantErrors, type FieldErrors, type ProductDetails, type VariantDraft } from "../product-schema";
+import { DetailsSchema, issuesToErrors, SHIPPING_FIELDS, variantErrors, type FieldErrors, type ProductDetails, type VariantDraft } from "../product-schema";
 import { makeSku, nextProductNumber, skuPrefix } from "../product-codes";
 import { fieldsFor } from "../category-fields";
 import { saveProductDraft, setProductStatus, type ProductSaveResult } from "../admin-actions";
 import type { EditorCatalog } from "../server/admin-catalog";
 import { ProductPhotos, type AdminPhoto } from "./product-photos";
 import { DetailsStep } from "./product-editor-details";
-import { PricingStep } from "./product-editor-pricing";
-import { ReviewStep } from "./product-editor-review";
+import { PricingStep, VariantsStep } from "./product-editor-pricing";
+import { ShippingStep } from "./product-editor-shipping";
+import { EditorPreview, ReviewStep } from "./product-editor-review";
 
-export const EDITOR_STEPS = ["Product", "Media", "Pricing & Stock", "Review"] as const;
-const NEXT_LABELS = ["Next: Add Media", "Next: Pricing & Stock", "Next: Review"] as const;
+export const EDITOR_STEPS = ["Details & images", "Variants", "Inventory & pricing", "Shipping", "Review & publish"] as const;
+const NEXT_LABELS = ["Next: Variants", "Next: Inventory & pricing", "Next: Shipping", "Next: Review"] as const;
+const LAST = EDITOR_STEPS.length;
+/** Option fields checked on each step; the server still checks every field on save. */
+const OPTION_FIELDS: Record<number, readonly string[]> = { 2: ["name", "sku", "attributes"], 3: ["price", "compareAt", "threshold", "openingStock", "cost"] };
+const pick = (e: FieldErrors, keys: readonly string[]) => Object.fromEntries(Object.entries(e).filter(([k]) => keys.includes(k)));
+const omit = (e: FieldErrors, keys: readonly string[]) => Object.fromEntries(Object.entries(e).filter(([k]) => !keys.includes(k)));
 const LOCAL_KEY = "hc:product-editor:new";
 const AUTOSAVE_MS = 1200;
 
@@ -28,13 +34,13 @@ export type ProductStatus = "draft" | "active" | "archived";
 type SaveState = { kind: "idle" | "saving" | "saved" | "local" | "error"; message?: string; at?: number };
 
 const noSubscribe = () => () => {};
-let localCache: { raw: string | null; value: ProductDetails | null } = { raw: null, value: null };
-function readLocal(): ProductDetails | null {
+let localCache: { raw: string | null; value: Partial<ProductDetails> | null } = { raw: null, value: null };
+function readLocal(): Partial<ProductDetails> | null {
   let raw: string | null = null;
   try { raw = sessionStorage.getItem(LOCAL_KEY); } catch { /* storage unavailable */ }
   if (raw !== localCache.raw) {
-    let value: ProductDetails | null = null;
-    try { const d = raw ? (JSON.parse(raw) as { details?: ProductDetails }).details : undefined; value = d?.name ? d : null; } catch { /* unreadable */ }
+    let value: Partial<ProductDetails> | null = null;
+    try { const d = raw ? (JSON.parse(raw) as { details?: Partial<ProductDetails> }).details : undefined; value = d?.name ? d : null; } catch { /* unreadable */ }
     localCache = { raw, value };
   }
   return localCache.value;
@@ -47,8 +53,9 @@ let keySeq = 0;
 const newKey = () => `k${Date.now().toString(36)}${(keySeq++).toString(36)}`;
 
 /**
- * Add / Edit product: one editor in four steps (Product, Media, Pricing & Stock, Review) for every
- * screen size. Changes autosave as a draft (to this device until the product exists, then to the
+ * Add / Edit product: one editor in five steps (Details & images, Variants, Inventory & pricing,
+ * Shipping, Review & publish) for every screen size, with a live product-card preview beside it on
+ * wide screens. Changes autosave as a draft (to this device until the product exists, then to the
  * catalogue); publishing is a separate, explicit action. Everything shown comes from the database
  * or from what the admin typed: no specs, prices or stock are invented.
  */
@@ -70,7 +77,7 @@ export function ProductEditor(props: {
   const [variants, setVariants] = useState<VariantDraft[]>(props.variants);
   const [removed, setRemoved] = useState<string[]>([]);
   const [status, setStatus] = useState<ProductStatus>(props.status);
-  const [step, setStep] = useState(mode === "new" ? 1 : Math.min(4, Math.max(1, props.initialStep)));
+  const [step, setStep] = useState(mode === "new" ? 1 : Math.min(LAST, Math.max(1, props.initialStep)));
   const [attempted, setAttempted] = useState<Set<number>>(new Set());
   const [serverErrors, setServerErrors] = useState<{ fields: FieldErrors; variants: Record<string, FieldErrors> }>({ fields: {}, variants: {} });
   const [save, setSave] = useState<SaveState>({ kind: "idle" });
@@ -152,20 +159,25 @@ export function ProductEditor(props: {
   }, [details.brand, taken, variants]);
 
   const goTo = (n: number) => {
-    // Products saved before this editor may have no option yet: start one so step 3 is never empty.
-    if (n === 3 && variants.length === 0) setVariants([newVariant(0)]);
+    // Products saved before this editor may have no option yet: start one so the option steps are never empty.
+    if ((n === 2 || n === 3) && variants.length === 0) setVariants([newVariant(0)]);
     setStep(n);
     if (productId) window.history.replaceState(null, "", `/admin/products/${productId}/edit?step=${n}`);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const stepValid = (n: number) => n === 1 ? !Object.keys(detailErrors).length : n === 3 ? variants.length > 0 && variants.every((v) => !Object.keys(variantErrors(v)).length) : true;
+  const stepDetailErrors = (n: number) => (n === 1 ? omit(detailErrors, SHIPPING_FIELDS) : n === 4 ? pick(detailErrors, SHIPPING_FIELDS) : {});
+  const stepValid = (n: number) => {
+    if (n === 1 || n === 4) return !Object.keys(stepDetailErrors(n)).length;
+    const keys = OPTION_FIELDS[n];
+    return keys ? variants.length > 0 && variants.every((v) => !Object.keys(pick(variantErrors(v), keys)).length) : true;
+  };
 
   async function next() {
     setAttempted((a) => new Set(a).add(step));
     if (!stepValid(step)) return;
     if (!live) { if (mode === "edit") goTo(step + 1); return; }
-    if (step === 1 || step === 3) {
+    if (step <= 4) {
       const r = await runSave(step === 3);
       if (!r?.id) return;
       if (mode === "new") {
@@ -173,15 +185,15 @@ export function ProductEditor(props: {
         router.replace(`/admin/products/${r.id}/edit?step=2&created=1`);
         return;
       }
-      // Step 1 only needs the product saved; step 3 needs every option saved.
+      // Product fields must save on every step; prices (step 3) need every option saved.
       if (r.fieldErrors || (step === 3 && !r.ok)) return;
     }
     goTo(step + 1);
   }
 
   async function saveDraftNow() {
-    setAttempted((a) => new Set(a).add(1));
-    if (Object.keys(detailErrors).length) { goTo(1); return; }
+    setAttempted((a) => new Set(a).add(1).add(4));
+    if (Object.keys(detailErrors).length) { goTo(Object.keys(stepDetailErrors(1)).length ? 1 : 4); return; }
     const r = await runSave(true);
     if (mode === "new" && r?.id) {
       clearLocal();
@@ -198,8 +210,14 @@ export function ProductEditor(props: {
   });
 
   const show = (n: number) => attempted.has(n);
-  const errors = { ...(show(1) ? detailErrors : {}), ...serverErrors.fields };
-  const optionErrors = (v: VariantDraft): FieldErrors => (show(3) ? { ...variantErrors(v), ...serverErrors.variants[v.key] } : {});
+  const errors = { ...(show(1) ? stepDetailErrors(1) : {}), ...(show(4) ? stepDetailErrors(4) : {}), ...serverErrors.fields };
+  const optionErrors = (v: VariantDraft): FieldErrors => {
+    const e = variantErrors(v);
+    return { ...(show(2) ? pick(e, OPTION_FIELDS[2]!) : {}), ...(show(3) ? pick(e, OPTION_FIELDS[3]!) : {}), ...serverErrors.variants[v.key] };
+  };
+  const removeOption = (v: VariantDraft) => { if (v.id) setRemoved((r) => [...r, v.id!]); editVariants((vs) => vs.filter((x) => x.key !== v.key)); };
+  const optionProps = { variants, onChange: editVariants, onRemove: removeOption, newVariant, errors: optionErrors, fields, values: catalog.values[details.categoryId] ?? {} };
+  const readyPhotos = photos.filter((p) => !p.uploading);
   const saving = save.kind === "saving";
 
   return (
@@ -221,28 +239,41 @@ export function ProductEditor(props: {
         </Notice>
       ) : null}
 
-      <StepProgress steps={EDITOR_STEPS} current={step} label="Product editor steps" onSelect={mode === "edit" ? goTo : undefined} reachable={mode === "edit" ? 4 : 0} />
+      <StepProgress steps={EDITOR_STEPS} current={step} label="Product editor steps" onSelect={mode === "edit" ? goTo : undefined} reachable={mode === "edit" ? LAST : 0} />
 
-      <Card>
-        <CardContent className="space-y-5 p-4 md:p-6">
-          {step === 1 ? (
-            <DetailsStep details={details} onChange={editDetails} errors={errors} categories={categories} catalog={catalog} productId={productId} slugLocked={mode === "edit"} fields={fields} variants={variants} />
-          ) : step === 2 && productId ? (
-            <ProductPhotos productId={productId} photos={photos} onChange={setPhotos} />
-          ) : step === 3 ? (
-            <PricingStep variants={variants} onChange={editVariants} onRemove={(v) => { if (v.id) setRemoved((r) => [...r, v.id!]); editVariants((vs) => vs.filter((x) => x.key !== v.key)); }} newVariant={newVariant} errors={optionErrors} fields={fields} values={catalog.values[details.categoryId] ?? {}} />
-          ) : step === 4 ? (
-            <ReviewStep details={details} variants={variants} photos={photos.filter((p) => !p.uploading)} category={category} status={status} busy={busy} onStatus={changeStatus} message={statusMsg} goTo={goTo} live={live} />
-          ) : null}
-        </CardContent>
-      </Card>
+      <div className={step < LAST ? "grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_15rem]" : undefined}>
+        <Card>
+          <CardContent className="space-y-5 p-4 md:p-5">
+            {step === 1 ? (
+              <>
+                <DetailsStep details={details} onChange={editDetails} errors={errors} categories={categories} catalog={catalog} productId={productId} slugLocked={mode === "edit"} fields={fields} variants={variants} />
+                <section aria-labelledby="photos-h" className="space-y-2 border-t border-line pt-4">
+                  <h3 id="photos-h" className="text-sm font-semibold text-navy">Images</h3>
+                  {productId ? <ProductPhotos productId={productId} photos={photos} onChange={setPhotos} /> : (
+                    <p className="text-sm text-muted">Photos can be added once the product is saved. Use <span className="font-semibold">Save as Draft</span> to add them now, or continue and add them later from this step.</p>
+                  )}
+                </section>
+              </>
+            ) : step === 2 ? (
+              <VariantsStep {...optionProps} />
+            ) : step === 3 ? (
+              <PricingStep {...optionProps} />
+            ) : step === 4 ? (
+              <ShippingStep details={details} onChange={editDetails} errors={errors} />
+            ) : (
+              <ReviewStep details={details} variants={variants} photos={readyPhotos} category={category} status={status} busy={busy} onStatus={changeStatus} message={statusMsg} goTo={goTo} live={live} />
+            )}
+          </CardContent>
+        </Card>
+        {step < LAST ? <EditorPreview details={details} variants={variants} photos={readyPhotos} category={category} /> : null}
+      </div>
 
-      {step < 4 ? (
+      {step < LAST ? (
         step > 1
           ? <StepNav nextLabel={NEXT_LABELS[step - 1]} onNext={next} busy={saving} nextTestId="editor-next" onBack={() => goTo(step - 1)} />
           : <StepNav nextLabel={NEXT_LABELS[0]} onNext={next} busy={saving} disabled={!live && mode === "new"} nextTestId="editor-next" />
       ) : (
-        <StepNav nextLabel="Done" onNext={() => router.push("/admin/products")} onBack={() => goTo(3)} />
+        <StepNav nextLabel="Done" onNext={() => router.push("/admin/products")} onBack={() => goTo(LAST - 1)} />
       )}
     </div>
   );

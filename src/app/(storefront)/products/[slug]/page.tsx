@@ -102,7 +102,7 @@ export default async function ProductPage({ params }: Props) {
       <section className="mt-8 md:mt-12" aria-label="Product details">
         <ProductTabs
           tabs={[
-            { id: "description", label: "Description", content: <Description text={product.description} /> },
+            { id: "description", label: "Description", content: <Description text={product.description} features={product.keyFeatures} /> },
             { id: "specifications", label: "Specifications", content: <Specifications product={product} /> },
             { id: "shipping", label: "Shipping & Returns", content: <ShippingReturns tv={product.categorySlug === "espr-tvs"} /> },
             { id: "reviews", label: reviews.length ? `Reviews (${reviews.length})` : "Reviews", content: <ProductReviews reviews={reviews} productId={product.id} slug={product.slug} productName={product.name} /> },

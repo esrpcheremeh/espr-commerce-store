@@ -925,6 +925,12 @@ export type Database = {
           category_id: string
           created_at: string
           description: string | null
+          key_features: string[]
+          specifications: Json
+          weight_grams: number | null
+          package_length_mm: number | null
+          package_width_mm: number | null
+          package_height_mm: number | null
           id: string
           is_starter: boolean
           name: string
@@ -938,6 +944,12 @@ export type Database = {
           category_id: string
           created_at?: string
           description?: string | null
+          key_features?: string[]
+          specifications?: Json
+          weight_grams?: number | null
+          package_length_mm?: number | null
+          package_width_mm?: number | null
+          package_height_mm?: number | null
           id?: string
           is_starter?: boolean
           name: string
@@ -950,6 +962,12 @@ export type Database = {
           category_id?: string
           created_at?: string
           description?: string | null
+          key_features?: string[]
+          specifications?: Json
+          weight_grams?: number | null
+          package_length_mm?: number | null
+          package_width_mm?: number | null
+          package_height_mm?: number | null
           id?: string
           is_starter?: boolean
           name?: string

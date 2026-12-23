@@ -10,11 +10,15 @@ import { formatStoreDate, formatShortDay } from "@/lib/time/format";
 import { foldSlices } from "@/features/reporting/chart-data";
 import { DonutChart } from "@/features/reporting/components/donut-chart";
 import { StatTile } from "@/features/reporting/components/stat-tile";
+import { InsightsCard } from "@/features/reporting/components/insights-card";
 import { TrendCard } from "@/features/reporting/components/trend-card";
 import { WelcomeBanner } from "@/features/reporting/components/welcome-banner";
 import { firstName, greeting, growth, parseRange, periodFor, todayIn } from "@/features/reporting/periods";
 import { getAttention, getCategorySales, getProductSales, getSalesPeriod, getViewerName } from "@/features/reporting/server/dashboard";
 import { getDailySalesBetween, getOverview } from "@/features/reporting/server/reporting";
+import { getFulfilment, getSalesByState, getSlowMovers } from "@/features/reporting/server/analytics";
+import { buildInsights } from "@/features/reporting/insights";
+import { US_STATES } from "@/config/us-states";
 import { OrderStatusBadge } from "@/features/orders/components/order-status-badge";
 import { listAdminOrders } from "@/features/orders/server/admin-orders";
 import { getAdminContext } from "@/server/auth/viewer";
@@ -22,6 +26,7 @@ import { getAdminContext } from "@/server/auth/viewer";
 export const metadata = { title: "Dashboard" };
 
 const money = (cents: number) => formatMoney(String(Math.round(cents)));
+const STATE_NAME = new Map<string, string>(US_STATES.map(([code, n]) => [code, n]));
 
 /**
  * Admin dashboard (owner mockup 2026-12-23). Every figure comes from the database: period figures from
@@ -33,12 +38,22 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
   const days = parseRange(sp.range);
   const p = periodFor(days, todayIn(TIME_ZONE));
   const ctx = await getAdminContext();
-  const [name, overview, attention, now, before, daily, best, categories, recent] = await Promise.all([
+  const [name, overview, attention, now, before, daily, best, categories, recent, states, fulfilment, slow] = await Promise.all([
     getViewerName(ctx), getOverview(ctx), getAttention(ctx),
     getSalesPeriod(ctx, p.from, p.to), getSalesPeriod(ctx, p.prevFrom, p.prevTo),
     getDailySalesBetween(ctx, p.from, p.to), getProductSales(ctx, p.from, p.to, 5), getCategorySales(ctx, p.from, p.to),
     listAdminOrders(ctx, { page: 1 }),
+    getSalesByState(ctx, p.from, p.to).catch(() => []), getFulfilment(ctx, p.from, p.to).catch(() => null), getSlowMovers(ctx, p.from, p.to, 100).catch(() => []),
   ]);
+  const top = best[0];
+  const insights = buildInsights({
+    days, net: now.netPesewas, netBefore: before.netPesewas, orders: now.paidOrders, ordersBefore: before.paidOrders,
+    newCustomers: now.newCustomers, returningCustomers: now.returningCustomers,
+    topState: states[0] ? { name: STATE_NAME.get(states[0].state) ?? states[0].state, valuePesewas: states[0].valuePesewas } : null,
+    totalStateValuePesewas: states.reduce((s, x) => s + x.valuePesewas, 0),
+    bestSeller: top ? { name: top.name, units: top.units, href: top.productId ? `/admin/products/${top.productId}` : "/admin/products" } : null,
+    slowMovers: slow.length, lowStock: attention.lowStock, toShip: attention.toShip, hoursToShip: fulfilment?.hoursToShip ?? null, formatMoney: money,
+  });
   const vs = `vs previous ${days} days`;
   const rangeQs = days === 14 ? "" : `?range=${days}`;
   const slices = foldSlices(categories.map((c) => ({ key: c.categoryId ?? "none", label: c.name, value: c.valuePesewas, display: money(c.valuePesewas) })), 4, money);
@@ -78,6 +93,8 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
           ? <StatTile tone="alert" label="Low stock" value={String(overview.lowStockVariants)} icon={IconWarning} hint="At or below reorder level" href="/admin/inventory?filter=low" />
           : <StatTile tone="good" label="Low stock" value="0" icon={IconInventory} hint="All items above threshold" href="/admin/inventory" />}
       </section>
+
+      <InsightsCard insights={insights} />
 
       <div className="grid gap-4 md:gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
         <TrendCard

@@ -9,6 +9,8 @@ import { SignOutButton } from "@/features/auth/components/sign-out-button";
 import { cn } from "@/lib/cn";
 import { ADDITIONAL_TOOLS, adminNavFor, isActive, type AdminNavItem } from "./admin-nav";
 import { AdminAccountMenu } from "./admin-account-menu";
+import { AdminAlertsMenu, type AdminAlertItem } from "./admin-alerts-menu";
+import { AdminCommand } from "./admin-command";
 import { BrandMark } from "./brand-mark";
 
 export type AdminShellUser = { name: string | null; email: string | null; roleLabel: string; signedIn: boolean; isOwner: boolean };
@@ -19,7 +21,7 @@ export type AdminShellUser = { name: string | null; email: string | null; roleLa
  * on phones a bottom bar (Dashboard, Products, Orders, Customers, More). `badges` are live counts
  * from the database (for example orders waiting to ship).
  */
-export function AdminShell({ children, user, banner, badges = {} }: { children: React.ReactNode; user: AdminShellUser; banner?: React.ReactNode; badges?: Partial<Record<string, number>> }) {
+export function AdminShell({ children, user, banner, badges = {}, alerts }: { children: React.ReactNode; user: AdminShellUser; banner?: React.ReactNode; badges?: Partial<Record<string, number>>; alerts?: AdminAlertItem[] }) {
   const nav = adminNavFor(user.isOwner);
   const path = usePathname();
   const [collapsed, setCollapsed] = useState(false);
@@ -79,7 +81,8 @@ export function AdminShell({ children, user, banner, badges = {} }: { children: 
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line-soft bg-surface/95 px-4 backdrop-blur md:px-6 lg:h-[4.5rem] lg:border-0 lg:bg-canvas-admin/90 lg:px-8">
             <span className="lg:hidden"><BrandMark href="/admin" className="[&_img]:h-9" /></span>
-            <span className="hidden lg:block" />
+            <div className="flex min-w-0 flex-1 justify-end sm:justify-start lg:pl-0"><AdminCommand pages={nav.map((n) => ({ label: n.label, href: n.href }))} /></div>
+            {alerts ? <AdminAlertsMenu items={alerts} /> : null}
             <AdminAccountMenu name={user.name} email={user.email} roleLabel={user.roleLabel} isOwner={user.isOwner} signedIn={user.signedIn} />
           </header>
           <main id="main" className="min-w-0 flex-1 px-4 pt-4 pb-28 md:px-6 lg:px-8 lg:pt-1 lg:pb-10">{children}</main>

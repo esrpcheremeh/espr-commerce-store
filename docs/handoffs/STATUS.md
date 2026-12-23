@@ -83,6 +83,7 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 | Claude Code | `claude/compact-dashboard` | Compact one-screen admin dashboard and the permanent compact-workspace principle (constitution Annex G) | Merged | 2026-12-23 |
 | Claude Code | `claude/admin-profit` | Admin command centre step 4: profit (admin-only cost history, cost captured on order lines, Analytics profit), migration `20261223140000`; fixes product links to the editor | Migration applied 2026-12-23; merged | 2026-12-23 |
 | Claude Code | `claude/product-editor-five-steps` | Product editor in five steps (Details & images, Variants, Inventory & pricing, Shipping, Review & publish) with live preview; key features, specifications, weight and package size (migration `20261223150000`) | Migration applied 2026-12-23; merged | 2026-12-23 |
+| Claude Code | `claude/product-import` | Product editor step 1 per the approved mockup: import from any link (page or image), upload, media library, picture rights record (migration `20261223160000`) | In review | 2026-12-23 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 

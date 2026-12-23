@@ -1,8 +1,5 @@
 import { fromGrams, fromMillimetres } from "@/features/catalog/shipping-units";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { IconBack } from "@/components/ui/icons";
-import { AdminPageHeader } from "@/components/shared/admin-page";
 import { ProductEditor } from "@/features/catalog/components/product-editor";
 import { Notice } from "@/components/ui/notice";
 import { getAdminProduct, getEditorCatalog, listAdminCategories } from "@/features/catalog/server/admin-catalog";
@@ -20,17 +17,15 @@ export default async function EditProductPage({ params, searchParams }: { params
   if (!product) notFound();
   return (
     <>
-      <Link href="/admin/products" className="mb-2 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-navy hover:underline"><IconBack aria-hidden className="size-4" /> Products</Link>
-      <AdminPageHeader title={product.name} />
-      {created ? <Notice tone="success" className="mb-4">Product created as a draft. It stays hidden until you publish it.</Notice> : null}
       <ProductEditor
-        key={product.id}
+        key={product.id} title={product.name}
+        notice={created ? <Notice tone="success">Product created as a draft. It stays hidden until you publish it.</Notice> : undefined}
         mode="edit" live={ctx.mode === "live"} productId={product.id}
         status={product.status === "active" || product.status === "archived" ? product.status : "draft"}
         initialStep={Number(step) || 1}
         details={{
           name: product.name, slug: product.slug, categoryId: product.categoryId ?? "", brand: product.brand ?? "", description: product.description ?? "",
-          keyFeatures: product.keyFeatures, specifications: product.specifications,
+          keyFeatures: product.keyFeatures, specifications: product.specifications, sourceUrl: product.sourceUrl ?? "",
           weight: fromGrams(product.weightGrams), length: fromMillimetres(product.packageMm[0]), width: fromMillimetres(product.packageMm[1]), height: fromMillimetres(product.packageMm[2]),
         }}
         variants={product.variants.filter((v) => v.active).map((v) => ({

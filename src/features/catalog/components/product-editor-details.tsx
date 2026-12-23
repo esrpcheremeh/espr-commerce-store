@@ -15,10 +15,12 @@ import { KeyFeaturesField } from "./product-editor-shipping";
 const REASON = { sku: "same SKU", slug: "same URL", name: "same name", similar: "similar name" } as const;
 
 /** Step 1: name, URL, category, brand, description and key features, with suggestions from the catalogue only. */
-export function DetailsStep({ details, onChange, errors, categories, catalog, productId, slugLocked, fields, variants }: {
+export function DetailsStep({ details, onChange, errors, categories, catalog, productId, slugLocked, fields, variants, suggestedCategory = null }: {
   details: ProductDetails; onChange: (patch: Partial<ProductDetails>) => void; errors: FieldErrors;
   categories: EditorCategory[]; catalog: EditorCatalog; productId?: string; slugLocked: boolean;
   fields: string[]; variants: VariantDraft[];
+  /** Category chosen from an imported page's words, until the admin changes it. */
+  suggestedCategory?: string | null;
 }) {
   const [slugTouched, setSlugTouched] = useState(slugLocked);
   const [categoryText, setCategoryText] = useState<string | null>(null);
@@ -42,15 +44,15 @@ export function DetailsStep({ details, onChange, errors, categories, catalog, pr
   const suggestion = draftDescription({ name: details.name, brand: details.brand, category: categoryName(details.categoryId), options: variants, fields });
 
   return (
-    <div className="grid grid-cols-1 gap-x-4 gap-y-3 md:grid-cols-2 xl:grid-cols-3">
-      <div className="md:col-span-2 xl:col-span-3">
-        <Label htmlFor="name">Product name</Label>
+    <div className="grid grid-cols-1 content-start gap-x-3 gap-y-2.5 sm:grid-cols-2">
+      <div className="sm:col-span-2">
+        <Label htmlFor="name">Product title <Req /></Label>
         <Combobox
           id="name" value={details.name} onChange={setName} items={nameItems} onPick={startFrom} maxLength={120} placeholder="e.g. ESPR 4K UHD Smart TV" {...aria("name")}
           itemKey={(e) => e.id} itemLabel={(e) => `${e.name}, ${categoryName(e.categoryId) || "no category"}`}
           renderItem={(e) => <span className="flex min-w-0 flex-1 items-center justify-between gap-3"><span className="truncate">{e.name}</span><span className="shrink-0 text-xs text-muted">{categoryName(e.categoryId)}{e.status !== "active" ? ` · ${e.status}` : ""}</span></span>}
         />
-        {message("name", "Existing products appear as you type. Pick one to copy its brand and category.")}
+        {message("name", "Pick an existing product to copy its brand and category.")}
         {duplicates.length ? (
           <Notice tone="warning" className="mt-2">
             Possible duplicate:{" "}
@@ -62,7 +64,7 @@ export function DetailsStep({ details, onChange, errors, categories, catalog, pr
       </div>
 
       <div>
-        <Label htmlFor="categoryId">Category</Label>
+        <Label htmlFor="categoryId">Category <Req /></Label>
         <Combobox
           id="categoryId" value={categoryText ?? categoryName(details.categoryId)} placeholder="Search categories" {...aria("categoryId")}
           onChange={setCategoryText} items={categoryItems} emptyText="No category matches"
@@ -70,16 +72,16 @@ export function DetailsStep({ details, onChange, errors, categories, catalog, pr
           onBlur={() => setCategoryText(null)}
           itemKey={(c) => c.id} itemLabel={(c) => c.name}
         />
-        {message("categoryId", fields.length ? `Options: ${fields.join(", ")}` : "Where shoppers will find it.")}
+        {message("categoryId", suggestedCategory ? "Suggested from the source page. Check it." : fields.length ? `Options: ${fields.join(", ")}` : "Where shoppers will find it.")}
       </div>
 
       <div>
-        <Label htmlFor="brand">Brand <span className="font-normal text-muted">(optional)</span></Label>
+        <Label htmlFor="brand">Brand</Label>
         <Combobox id="brand" value={details.brand} onChange={(brand) => onChange({ brand })} items={brandItems} onPick={(brand) => onChange({ brand })} itemKey={(b) => b} itemLabel={(b) => b} maxLength={80} {...aria("brand")} />
         {message("brand")}
       </div>
 
-      <div className="md:col-span-2 xl:col-span-1">
+      <div className="sm:col-span-2">
         <Label htmlFor="slug">Web address</Label>
         <div className="flex items-center rounded-md border border-line-strong bg-canvas focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-navy aria-[invalid=true]:border-danger" aria-invalid={!!errors.slug}>
           <span className="shrink-0 pl-3 text-sm text-muted">/products/</span>
@@ -92,7 +94,7 @@ export function DetailsStep({ details, onChange, errors, categories, catalog, pr
         {message("slug", slugTouched ? "Changing it breaks old links." : "Made from the name; kept unique.")}
       </div>
 
-      <div className="md:col-span-2 xl:col-span-3">
+      <div className="sm:col-span-2">
         <div className="mb-1.5 flex flex-wrap items-end justify-between gap-2">
           <Label htmlFor="description" className="mb-0">Description</Label>
           <Button type="button" variant="ghost" size="sm" disabled={!!details.description.trim() || details.name.trim().length < 2} onClick={() => onChange({ description: suggestion })} title={details.description.trim() ? "Clear the description to use a suggestion" : undefined}>
@@ -100,12 +102,21 @@ export function DetailsStep({ details, onChange, errors, categories, catalog, pr
           </Button>
         </div>
         <Textarea id="description" rows={3} maxLength={4000} value={details.description} onChange={(e) => onChange({ description: e.target.value })} {...aria("description")} />
-        {message("description", "Start lines with “-” to show them as a checklist on the product page. Add only facts you have checked.")}
+        <div className="flex items-start justify-between gap-3">
+          {message("description", "Lines starting with “-” show as a checklist.") ?? <span />}
+          <span className="mt-1 shrink-0 text-xs text-muted tabular-nums" aria-live="off">{details.description.length} / 4000</span>
+        </div>
       </div>
 
-      <div className="md:col-span-2 xl:col-span-3">
+      <div className="sm:col-span-2">
         <KeyFeaturesField value={details.keyFeatures} onChange={(keyFeatures) => onChange({ keyFeatures })} error={errors.keyFeatures} />
       </div>
     </div>
   );
 }
+
+/** Required-field marker (the label is also checked on Next). */
+function Req() {
+  return <span aria-hidden className="text-accent">*</span>;
+}
+

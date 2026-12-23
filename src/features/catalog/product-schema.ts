@@ -12,6 +12,8 @@ export type ProductDetails = {
   specifications: Spec[];
   /** Shipping weight and package size in the market's units (step 4); blank when unknown. */
   weight: string; length: string; width: string; height: string;
+  /** Page the details were imported from (admins only); blank when entered by hand. */
+  sourceUrl?: string;
 };
 export type Spec = { name: string; value: string };
 
@@ -30,6 +32,8 @@ export type VariantDraft = {
   openingStock: string;
   /** Optional unit cost (admins only; for profit). Blank keeps the last recorded cost. */
   cost?: string;
+  /** Price came from an import: it must be checked (confirmed or changed) before it is saved. */
+  importedPrice?: boolean;
 };
 
 export const DetailsSchema = z.object({
@@ -46,6 +50,7 @@ export const DetailsSchema = z.object({
   length: z.string().refine((v) => toMillimetres(v) !== undefined, "Enter a length, e.g. 12"),
   width: z.string().refine((v) => toMillimetres(v) !== undefined, "Enter a width, e.g. 8"),
   height: z.string().refine((v) => toMillimetres(v) !== undefined, "Enter a height, e.g. 4"),
+  sourceUrl: z.string().max(2048).regex(/^(https?:\/\/\S+)?$/).optional(),
 }).superRefine((d, ctx) => {
   const sizes = [d.length, d.width, d.height].filter((x) => x.trim()).length;
   if (sizes > 0 && sizes < 3) for (const k of ["length", "width", "height"] as const) if (!d[k].trim()) ctx.addIssue({ code: "custom", path: [k], message: "Enter all three package sizes" });
@@ -62,7 +67,9 @@ export const VariantSchema = z.object({
   openingStock: z.string().regex(/^\d{0,5}$/, "Enter a whole number"),
   cost: z.string().optional().refine((v) => !v?.trim() || parseMoneyToMinor(v) !== null, "Enter a cost, e.g. 42.50"),
   attributes: z.record(z.string().max(40), z.string().trim().max(60)),
+  importedPrice: z.boolean().optional(),
 }).superRefine((v, ctx) => {
+  if (v.importedPrice) ctx.addIssue({ code: "custom", path: ["price"], message: "Imported price: check it against your own price, then confirm" });
   if (v.compareAt.trim() && money(v.compareAt) <= money(v.price)) ctx.addIssue({ code: "custom", path: ["compareAt"], message: "Original price must be higher than the price" });
 });
 

@@ -1,7 +1,7 @@
 "use client";
 import { Button } from "@/components/ui/button";
-import { IconArchive, IconError, IconHide, IconLoading, IconSuccess, IconWarning } from "@/components/ui/icons";
-import { formatMoney, parseMoneyToMinor } from "@/lib/money/format";
+import { IconArchive, IconError, IconHide, IconLoading, IconShow, IconSuccess, IconWarning } from "@/components/ui/icons";
+import { parseMoneyToMinor } from "@/lib/money/format";
 import { toGrams, toMillimetres } from "../shipping-units";
 import { cn } from "@/lib/cn";
 import { CatalogPreviewContext } from "../live-variants";
@@ -40,32 +40,42 @@ function previewProduct(details: ProductDetails, variants: VariantDraft[], photo
 
 /**
  * Live preview beside steps 1–4 on wide screens: the real product card from the editor's values,
- * updating as the admin types. Nothing is filled in that the admin has not entered.
+ * updating as the admin types, with the options and availability shoppers would see. Ratings and
+ * stock are only ever the recorded ones (a new product has no reviews and only confirmed stock).
  */
 export function EditorPreview({ details, variants, photos, category }: { details: ProductDetails; variants: VariantDraft[]; photos: AdminPhoto[]; category: EditorCategory | null }) {
   const product = previewProduct(details, variants, photos, category);
-  const features = details.keyFeatures.filter((f) => f.trim()).slice(0, 3);
+  const stock = variants.reduce((s, v) => s + v.stock + Number(v.openingStock || 0), 0);
+  const options = variants.map((v) => v.name).filter((n) => n && n !== "Default");
   return (
-    <aside aria-labelledby="live-preview" className="sticky top-20 hidden space-y-2 xl:block">
-      <h3 id="live-preview" className="text-xs font-semibold tracking-wide text-muted uppercase">Live preview</h3>
+    <aside aria-labelledby="live-preview" className="sticky top-20 hidden rounded-xl border border-line-soft bg-surface p-3 shadow-sm xl:block">
+      <div className="mb-2.5 flex items-center justify-between">
+        <h3 id="live-preview" className="text-base font-bold text-navy">Live Preview</h3>
+        <span className="inline-flex items-center gap-1 rounded-full bg-success-50 px-2 py-0.5 text-xs font-semibold text-success"><IconShow aria-hidden className="size-3.5" />Preview</span>
+      </div>
       {product ? (
         <CatalogPreviewContext.Provider value={true}>
           <div inert><ProductCard product={product} /></div>
         </CatalogPreviewContext.Provider>
       ) : (
-        <div className="space-y-2 rounded-xl border border-dashed border-line-strong bg-surface p-3">
+        <div className="space-y-2 rounded-xl border border-dashed border-line-strong p-3">
           {/* eslint-disable-next-line @next/next/no-img-element -- photos come from storage or approved hosts */}
-          {photos[0] ? <img src={photos[0].src} alt="" className="aspect-square w-full rounded-lg object-cover" /> : <div className="aspect-square w-full rounded-lg bg-canvas" />}
-          <p className="line-clamp-2 text-sm font-semibold">{details.name || "Product name"}</p>
-          <p className="text-xs text-muted">The card appears here once an option has a price.</p>
+          {photos[0] ? <img src={photos[0].src} alt="" className="aspect-square w-full rounded-lg object-contain" /> : <div className="aspect-square w-full rounded-lg bg-canvas" />}
+          <p className="line-clamp-2 text-sm font-semibold">{details.name || "Product title"}</p>
+          <p className="text-xs text-muted">The price shows once an option has one.</p>
         </div>
       )}
-      {features.length ? (
-        <ul className="space-y-1 text-xs text-ink">
-          {features.map((f, i) => <li key={i} className="line-clamp-1">· {f}</li>)}
+      <div className="mt-2.5 flex items-center justify-between gap-2 text-xs">
+        <span className="text-muted">{options.length ? `${options.length} option${options.length > 1 ? "s" : ""}` : "One option"}</span>
+        <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold", stock > 0 ? "bg-success-50 text-success" : "bg-canvas text-muted")}>
+          {stock > 0 ? <><IconSuccess aria-hidden className="size-3.5" />In stock</> : "No confirmed stock"}
+        </span>
+      </div>
+      {options.length ? (
+        <ul className="mt-2 flex flex-wrap gap-1" aria-label="Options">
+          {options.slice(0, 6).map((o, n) => <li key={`${o}-${n}`} className="rounded-md border border-line-soft px-1.5 py-0.5 text-xs">{o}</li>)}
         </ul>
       ) : null}
-      {product ? <p className="text-xs text-muted">From {formatMoney(product.variants.reduce((m, v) => (BigInt(v.pricePesewas) < BigInt(m) ? v.pricePesewas : m), product.variants[0]!.pricePesewas))} · {product.variants.length} option{product.variants.length > 1 ? "s" : ""}</p> : null}
     </aside>
   );
 }

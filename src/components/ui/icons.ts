@@ -109,6 +109,8 @@ export {
   Phone as IconPhone,
   Printer as IconPrint,
   Link as IconLink,
+  Image as IconImage,
+  LibraryBig as IconMediaLibrary,
   Unlink as IconUnlink,
   GripVertical as IconDragHandle,
   Pin as IconPin

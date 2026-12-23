@@ -79,6 +79,7 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 | Claude Code | `claude/admin-command-centre` | Admin command centre step 1 (owner-approved plan 2026-12-23): seven-module navigation + Additional tools, admin visual language, new dashboard, one low-stock rule, US Eastern business days, migration `20261223120000` (A–C) | Migration applied 2026-12-23; merged | 2026-12-23 |
 | Claude Code | `claude/admin-analytics` | Admin command centre step 2: Analytics tabs (sales by state, products and slow movers, customers, fulfilment, marketing), migration `20261223130000` (change B) | Migration applied 2026-12-23; merged | 2026-12-23 |
 | Claude Code | `claude/admin-search-insights` | Admin command centre step 3: Ctrl+K search, alerts bell, rule-based dashboard insights (no DB change) | Merged | 2026-12-23 |
+| Claude Code | `claude/espr-e-icon` | Square "E" favicon and app icons from the official logo (owner-approved) | Merged | 2026-12-23 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 

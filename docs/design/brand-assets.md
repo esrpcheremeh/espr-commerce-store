@@ -5,8 +5,8 @@
 | Asset | Status | Location |
 |---|---|---|
 | Official logo: ESPR (navy lettering with cart, red arc, blue-to-red swoosh) | **In use** on every surface (owner, 2026-12-20). Vector paths traced from the owner's file; never redrawn, recoloured or stretched; white version (same paths in white) in the footer, owner 2026-12-22 | `public/brand/espr/espr-logo.svg`; original `docs/design/espr/espr-logo-original.png`; email PNG `public/brand/espr/espr-logo-email.png`; white `public/brand/espr/espr-logo-white.svg` |
-| Favicon | The official logo on a white square (2026-12-20) | `public/brand/espr/espr-favicon.svg` |
-| App icons (PNG) | Rendered from the official logo on white: Apple touch icon 180 px, PWA 192/512 px, maskable 512 px | `public/brand/espr/espr-apple-icon.png`, `public/brand/espr/espr-icon-*.png` |
+| Favicon | The logo's "E" (red top bar over the navy body, the exact logo outlines, no recolouring) on a white rounded square (owner-approved 2026-12-23) | `public/brand/espr/espr-favicon.svg` |
+| App icons (PNG) | The logo's "E" on white (2026-12-23; maskable keeps the E inside the safe zone): Apple touch icon 180 px, PWA 192/512 px, maskable 512 px | `public/brand/espr/espr-apple-icon.png`, `public/brand/espr/espr-icon-*.png` |
 | Hug Choice LLC logo set | Retired as the logo 2026-12-20 (files removed from `public/`); palette history in `docs/design/hugchoice/README.md` | `docs/design/hugchoice/` |
 | ESPR Ghana archive | Permanent (2026-12-07) | `design-archive/ESPR-Ghana/` |
 | Home banner photography | **Interim** (2026-12-06): cut from the owner's approved mockups (desktop and mobile hero). `hero-desktop-plain.webp` is the same photo cropped to remove the ESPR orange swoosh, used for other brands | `public/preview/hero-desktop.webp`, `public/preview/hero-desktop-plain.webp`, `public/preview/hero-mobile.webp` |

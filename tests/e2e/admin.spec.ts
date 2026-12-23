@@ -94,6 +94,25 @@ test("links a site refuses fall back to entering details by hand", async ({ page
   await expect(page.getByText(/Sign in with an admin account to import/)).toBeVisible();
 });
 
+test("all products: price and stock change from the list for products without options", async ({ page }) => {
+  await page.goto("/admin/products");
+  const list = page.getByRole("list", { name: "Products" });
+  await expect(list.getByRole("listitem").first()).toBeVisible();
+  await list.getByRole("button", { name: /^Price of .*Change$/ }).first().click();
+  const input = list.getByRole("textbox", { name: /^Price of / });
+  await expect(input).toBeFocused();
+  await input.press("Escape");
+  await expect(input).toHaveCount(0);
+  await list.getByRole("button", { name: /^Stock of .*Change$/ }).first().click();
+  await list.getByRole("textbox", { name: /^Stock of / }).fill("12a");
+  await expect(list.getByRole("textbox", { name: /^Stock of / })).toHaveValue("12");
+  await list.getByRole("button", { name: "Save" }).click();
+  // Preview cannot change anything; a signed-in admin's count is recorded as an inventory movement.
+  await expect(list.getByRole("alert")).toHaveText(/Sign in with an admin account/);
+  // Products with options open the editor instead.
+  await expect(list.getByRole("link", { name: /^from / }).first()).toHaveAttribute("href", /\/admin\/products\/.+\/edit/);
+});
+
 test("orders can be filtered and opened", async ({ page }) => {
   await page.goto("/admin/orders?status=delivered");
   await expect(page.getByRole("navigation", { name: "Filter orders by status" }).getByRole("link", { name: "Delivered" })).toHaveAttribute("aria-current", "page");

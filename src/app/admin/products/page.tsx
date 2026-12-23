@@ -1,20 +1,17 @@
 import Link from "next/link";
 import { Package, Plus } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { AdminPageHeader, TableFrame } from "@/components/shared/admin-page";
+import { AdminPageHeader } from "@/components/shared/admin-page";
 import { EmptyState } from "@/components/shared/empty-state";
 import { FilterTabs } from "@/components/shared/filter-tabs";
 import { Pagination } from "@/components/shared/pagination";
-import { formatMoney } from "@/lib/money/format";
 import { AdminSearch } from "@/components/shared/admin-search";
 import { listAdminProducts, countStarterProducts } from "@/features/catalog/server/admin-catalog";
+import { AdminProductsList } from "@/features/catalog/components/admin-products-list";
 import { RemoveStarterData } from "@/features/catalog/components/remove-starter-data";
 import { getAdminContext } from "@/server/auth/viewer";
 
 export const metadata = { title: "Products" };
-
-const STATUS_TONE = { active: "success", draft: "neutral", archived: "warning" } as const;
 
 export default async function AdminProductsPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string; page?: string }> }) {
   const sp = await searchParams;
@@ -37,21 +34,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
         </EmptyState>
       ) : (
         <>
-          <TableFrame label="Products">
-            <thead><tr><th scope="col">Product</th><th scope="col">Category</th><th scope="col">Status</th><th scope="col" className="text-right">Price</th><th scope="col" className="text-right">Stock</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
-            <tbody>
-              {rows.map((p) => (
-                <tr key={p.id} className="hover:bg-canvas">
-                  <td><p className="font-semibold text-navy">{p.name}</p><p className="text-xs text-muted">{p.variants} option{p.variants === 1 ? "" : "s"}{p.brand ? ` · ${p.brand}` : ""}</p></td>
-                  <td className="text-muted">{p.category}</td>
-                  <td><Badge tone={STATUS_TONE[p.status]}>{p.status[0]!.toUpperCase() + p.status.slice(1)}</Badge></td>
-                  <td className="text-right tabular-nums">{p.variants > 1 ? "from " : ""}{formatMoney(p.minPricePesewas)}</td>
-                  <td className="text-right tabular-nums">{p.stock}</td>
-                  <td className="text-right"><Link href={`/admin/products/${p.id}/edit`} className="font-semibold text-navy hover:underline">Edit</Link></td>
-                </tr>
-              ))}
-            </tbody>
-          </TableFrame>
+          <AdminProductsList rows={rows} />
           <Pagination page={page} pageCount={pageCount} basePath="/admin/products" params={{ q: sp.q, status: sp.status }} />
         </>
       )}

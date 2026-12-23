@@ -132,13 +132,8 @@ export async function saveProductDraft(input: unknown, id?: string): Promise<Pro
   const stock: Record<string, number> = {};
   const counted = shape.data.recordStock ? saved.filter((s) => s.count !== "" && Number(s.count) !== s.seen) : [];
   for (const s of counted) {
-    const delta = Number(s.count) - s.seen;
-    const first = s.seen === 0 && delta > 0;
-    const { error } = await ctx.supabase.rpc("adjust_inventory", {
-      p_variant_id: s.id, p_movement_type: first ? "restock" : "adjustment", p_quantity_delta: delta,
-      p_idempotency_key: `stock:${s.id}:${s.stockKey ?? "first"}`, p_reason: first ? "Opening stock" : "Stock count (product editor)",
-    });
-    if (error) variantErrs[s.key] = { ...variantErrs[s.key], stockCount: "Stock not recorded. Please try again." };
+    const ok = await recordStockCount(ctx, s.id, Number(s.count), s.seen, s.stockKey ?? "first", "product editor");
+    if (!ok) variantErrs[s.key] = { ...variantErrs[s.key], stockCount: "Stock not recorded. Please try again." };
   }
   if (counted.length) {
     const { data: after } = await ctx.supabase.from("product_variants").select("id,stock_quantity").eq("product_id", productId);
@@ -154,6 +149,57 @@ export async function saveProductDraft(input: unknown, id?: string): Promise<Pro
     variantErrors: problems ? variantErrs : undefined,
     message: problems ? "Saved. Some options need attention." : "Draft saved.",
   };
+}
+
+type LiveCtx = NonNullable<Awaited<ReturnType<typeof live>>>;
+
+/**
+ * The one path for a counted stock figure: the difference from the stock the admin saw is recorded
+ * through the audited adjustment function (a restock for a first count, otherwise an adjustment), once
+ * per key, so sales made meanwhile are kept and a repeated save records nothing twice.
+ */
+async function recordStockCount(ctx: LiveCtx, variantId: string, count: number, seen: number, key: string, where: string): Promise<boolean> {
+  const delta = count - seen;
+  if (delta === 0) return true;
+  const first = seen === 0 && delta > 0;
+  const { error } = await ctx.supabase.rpc("adjust_inventory", {
+    p_variant_id: variantId, p_movement_type: first ? "restock" : "adjustment", p_quantity_delta: delta,
+    p_idempotency_key: `stock:${variantId}:${key}`, p_reason: first ? "Opening stock" : `Stock count (${where})`,
+  });
+  return !error;
+}
+
+export type QuickEditResult = { ok: boolean; message: string; pricePesewas?: string; stock?: number };
+const Count = z.number().int().min(0).max(99999);
+const CountKey = z.string().regex(/^[a-z0-9]{1,40}$/);
+
+/** Products list: a new price for a product's only option (the original price must stay higher). */
+export async function quickSetPrice(variantId: unknown, price: unknown): Promise<QuickEditResult> {
+  const ctx = await live();
+  if (!ctx) return { ok: false, message: "Sign in with an admin account to do this." };
+  if (!Id.safeParse(variantId).success || typeof price !== "string") return { ok: false, message: "Unknown product." };
+  const minor = parseMoneyToMinor(price);
+  if (minor === null || minor === undefined || minor <= 0n || minor > 99_999_999n) return { ok: false, message: `Enter a price, e.g. 125.50` };
+  const { data: v } = await ctx.supabase.from("product_variants").select("product_id,compare_at_price_pesewas,products(slug)").eq("id", variantId as string).maybeSingle();
+  if (!v) return { ok: false, message: "Unknown product." };
+  if (v.compare_at_price_pesewas !== null && minor >= BigInt(v.compare_at_price_pesewas)) return { ok: false, message: "Must be lower than the original price. Change both in the editor." };
+  const { error } = await ctx.supabase.from("product_variants").update({ price_pesewas: Number(minor) }).eq("id", variantId as string);
+  if (error) return { ok: false, message: "Price not saved. Please try again." };
+  refresh(v.product_id, (v.products as { slug: string } | null)?.slug);
+  return { ok: true, message: "Price saved.", pricePesewas: minor.toString() };
+}
+
+/** Products list: a counted stock figure for a product's only option, recorded as an inventory movement. */
+export async function quickSetStock(variantId: unknown, count: unknown, seen: unknown, key: unknown): Promise<QuickEditResult> {
+  const ctx = await live();
+  if (!ctx) return { ok: false, message: "Sign in with an admin account to do this." };
+  if (!Id.safeParse(variantId).success || !Count.safeParse(count).success || !Count.safeParse(seen).success || !CountKey.safeParse(key).success) return { ok: false, message: "Enter a whole number." };
+  const { data: v } = await ctx.supabase.from("product_variants").select("product_id,products(slug)").eq("id", variantId as string).maybeSingle();
+  if (!v) return { ok: false, message: "Unknown product." };
+  if (!(await recordStockCount(ctx, variantId as string, count as number, seen as number, key as string, "products list"))) return { ok: false, message: "Stock not recorded. Please try again." };
+  const { data: after } = await ctx.supabase.from("product_variants").select("stock_quantity").eq("id", variantId as string).maybeSingle();
+  refresh(v.product_id, (v.products as { slug: string } | null)?.slug);
+  return { ok: true, message: "Stock recorded.", stock: after?.stock_quantity ?? (count as number) };
 }
 
 /** Publishes, unpublishes or archives a product. The database refuses to publish without a photo. */

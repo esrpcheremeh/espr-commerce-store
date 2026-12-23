@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
 import { Combobox, filterOptions } from "@/components/ui/combobox";
 import { Button } from "@/components/ui/button";
 import { FieldError, FieldHint, Input, Label } from "@/components/ui/input";
@@ -10,129 +9,148 @@ import { formatMoney, parseMoneyToMinor } from "@/lib/money/format";
 import { discountOf } from "../pricing";
 import { optionName } from "../product-codes";
 import type { FieldErrors, VariantDraft } from "../product-schema";
+import { Req } from "./product-editor-details";
 
-/** Step 2: each option's category fields, name and SKU. */
-export function VariantsStep(props: Omit<Parameters<typeof PricingStep>[0], "part">) {
-  return <PricingStep {...props} part="variants" />;
+type PatchOption = (key: string, p: Partial<VariantDraft>) => void;
+let countSeq = 0;
+const countKey = () => `c${Date.now().toString(36)}${(countSeq++).toString(36)}`;
+
+function field(v: VariantDraft, e: FieldErrors, f: string, prefix: string) {
+  const id = `${prefix}${f}`;
+  return {
+    id,
+    aria: { id, "aria-invalid": !!e[f], "aria-describedby": e[f] ? `${id}-error` : undefined },
+    msg: (hint?: React.ReactNode) => e[f] ? <FieldError id={`${id}-error`}>{e[f]}</FieldError> : hint ? <FieldHint>{hint}</FieldHint> : null,
+  };
+}
+
+/** Selling price, with the check an imported price needs before it can be saved. */
+export function PriceField({ v, e, patch, prefix = "", label = `Selling price (${MARKET.currencySymbol})` }: { v: VariantDraft; e: FieldErrors; patch: PatchOption; prefix?: string; label?: string }) {
+  const f = field(v, e, "price", prefix);
+  return (
+    <div>
+      <Label htmlFor={f.id}>{label} <Req /></Label>
+      <Input {...f.aria} inputMode="decimal" placeholder="0.00" value={v.price} onChange={(ev) => patch(v.key, { price: ev.target.value, importedPrice: false })} />
+      {v.importedPrice ? (
+        <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs">
+          <span className="font-medium text-ink">Price from the source. Check it.</span>
+          <button type="button" className="font-semibold text-navy underline" onClick={() => patch(v.key, { importedPrice: false })}>Confirm price</button>
+        </p>
+      ) : f.msg()}
+    </div>
+  );
 }
 
 /**
- * Steps 2 and 3 share one list of options: `part` "variants" shows the category fields, name and SKU
- * (and adds or removes options); "pricing" shows price, original price, cost, low-stock alert and stock.
- * Step 3 detail: one row per option with the category's fields, SKU, price, original price, low-stock alert
- * and stock. Stock already held is read-only (it changes only through recorded movements); an option
- * without stock takes an opening quantity, recorded once as a restock.
+ * Stock on hand, counted by the admin. A change is recorded as an inventory movement (with its reason)
+ * when the admin reviews or saves; until then it is only typed here. Never filled in automatically.
  */
-export function PricingStep({ variants, onChange, onRemove, newVariant, errors, fields, values, part = "pricing" }: {
+export function StockField({ v, e, patch, prefix = "", label = "Stock quantity" }: { v: VariantDraft; e: FieldErrors; patch: PatchOption; prefix?: string; label?: string }) {
+  const f = field(v, e, "stockCount", prefix);
+  const value = v.stockKey ? v.stockCount : v.stock > 0 ? String(v.stock) : "";
+  const changed = !!v.stockKey && v.stockCount !== "" && Number(v.stockCount) !== v.stock;
+  return (
+    <div>
+      <Label htmlFor={f.id}>{label}</Label>
+      <Input {...f.aria} inputMode="numeric" placeholder="0" value={value}
+        onChange={(ev) => patch(v.key, { stockCount: ev.target.value.replace(/\D/g, "").slice(0, 5), stockKey: v.stockKey ?? countKey() })} />
+      {f.msg(changed ? (v.stock > 0 ? `Now ${v.stock}. Recorded as a stock count when you review.` : "Recorded when you review.") : undefined)}
+    </div>
+  );
+}
+
+/** SKU, original price, cost and low-stock alert for one option (under "Shipping & more" for a single product). */
+export function OptionExtras({ v, e, patch, prefix = "" }: { v: VariantDraft; e: FieldErrors; patch: PatchOption; prefix?: string }) {
+  const sku = field(v, e, "sku", prefix), compare = field(v, e, "compareAt", prefix), cost = field(v, e, "cost", prefix), alert = field(v, e, "threshold", prefix);
+  const price = parseMoneyToMinor(v.price);
+  const was = parseMoneyToMinor(v.compareAt);
+  const off = price && was ? discountOf(price.toString(), was.toString()) : null;
+  return (
+    <>
+      <div>
+        <Label htmlFor={sku.id}>SKU</Label>
+        <Input {...sku.aria} value={v.sku} maxLength={64} autoCapitalize="characters" onChange={(ev) => patch(v.key, { sku: ev.target.value.toUpperCase() })} />
+        {sku.msg()}
+      </div>
+      <div>
+        <Label htmlFor={compare.id}>Original price</Label>
+        <Input {...compare.aria} inputMode="decimal" placeholder="Only a real former price" value={v.compareAt} onChange={(ev) => patch(v.key, { compareAt: ev.target.value })} />
+        {compare.msg(off ? `Shown as ${off.percent}% off` : undefined)}
+      </div>
+      <div>
+        <Label htmlFor={cost.id}>Cost ({MARKET.currencySymbol})</Label>
+        <Input {...cost.aria} inputMode="decimal" placeholder="Admins only" value={v.cost ?? ""} onChange={(ev) => patch(v.key, { cost: ev.target.value })} />
+        {cost.msg(costHint(v.price, v.cost))}
+      </div>
+      <div>
+        <Label htmlFor={alert.id}>Low-stock alert at</Label>
+        <Input {...alert.aria} inputMode="numeric" value={v.threshold} onChange={(ev) => patch(v.key, { threshold: ev.target.value.replace(/\D/g, "") })} />
+        {alert.msg()}
+      </div>
+    </>
+  );
+}
+
+/**
+ * Options (size, colour…), shown only when the product has them: the category's fields, name, price,
+ * stock and the extras for each option. Names follow the field values until the admin types their own.
+ */
+export function OptionsList({ variants, onChange, onRemove, newVariant, errors, fields, values }: {
   variants: VariantDraft[]; onChange: (fn: (vs: VariantDraft[]) => VariantDraft[]) => void; onRemove: (v: VariantDraft) => void;
   newVariant: (index: number, base?: Partial<VariantDraft>) => VariantDraft; errors: (v: VariantDraft) => FieldErrors;
-  fields: string[]; values: Record<string, string[]>; part?: "variants" | "pricing";
+  fields: string[]; values: Record<string, string[]>;
 }) {
-  const isVariants = part === "variants";
-  // Option names follow the field values until the admin types their own.
   const [namedByHand, setNamedByHand] = useState<Set<string>>(() => new Set(variants.filter((v) => v.name !== optionName(v.attributes, fields)).map((v) => v.key)));
-  const patch = (key: string, p: Partial<VariantDraft>) => onChange((vs) => vs.map((v) => (v.key === key ? { ...v, ...p } : v)));
-  const setAttr = (v: VariantDraft, field: string, value: string) => {
-    const attributes = { ...v.attributes, [field]: value };
+  const patch: PatchOption = (key, p) => onChange((vs) => vs.map((v) => (v.key === key ? { ...v, ...p } : v)));
+  const setAttr = (v: VariantDraft, f: string, value: string) => {
+    const attributes = { ...v.attributes, [f]: value };
     patch(v.key, { attributes, ...(namedByHand.has(v.key) ? {} : { name: optionName(attributes, fields) }) });
   };
   const add = () => {
     const last = variants.at(-1);
     onChange((vs) => [...vs, newVariant(vs.length, last ? { price: last.price, compareAt: last.compareAt, threshold: last.threshold } : undefined)]);
   };
-
   return (
-    <div className="space-y-4">
-      <ol className="divide-y divide-line">
+    <div className="space-y-3">
+      <ol className="divide-y divide-line-soft rounded-lg border border-line-soft">
         {variants.map((v, i) => {
           const e = errors(v);
-          const id = (f: string) => `${v.key}-${f}`;
-          const aria = (f: string) => ({ id: id(f), "aria-invalid": !!e[f], "aria-describedby": e[f] ? `${id(f)}-error` : undefined });
-          const msg = (f: string, hint?: string) => e[f] ? <FieldError id={`${id(f)}-error`}>{e[f]}</FieldError> : hint ? <FieldHint>{hint}</FieldHint> : null;
-          const price = parseMoneyToMinor(v.price);
-          const compare = parseMoneyToMinor(v.compareAt);
-          const off = price && compare ? discountOf(price.toString(), compare.toString()) : null;
+          const prefix = `${v.key}-`;
+          const name = field(v, e, "name", prefix);
           return (
-            <li key={v.key} className={`grid grid-cols-1 gap-x-4 gap-y-3 py-4 first:pt-0 last:pb-0 sm:grid-cols-2 ${isVariants ? "lg:grid-cols-4" : "lg:grid-cols-5"}`} aria-label={`Option ${i + 1}`}>
+            <li key={v.key} aria-label={`Option ${i + 1}`} className="grid grid-cols-2 gap-x-3 gap-y-2 p-3 sm:grid-cols-4">
               <div className="col-span-full flex items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-navy">Option {i + 1}{v.name && v.name !== "Default" ? `: ${v.name}` : ""}</h3>
-                {isVariants && variants.length > 1 ? <Button type="button" size="sm" variant="ghost" className="text-danger" onClick={() => onRemove(v)}><IconDelete aria-hidden /> Remove</Button> : null}
+                <h4 className="text-sm font-semibold text-navy">Option {i + 1}{v.name && v.name !== "Default" ? `: ${v.name}` : ""}</h4>
+                {variants.length > 1 ? <Button type="button" size="sm" variant="ghost" className="text-danger" onClick={() => onRemove(v)} aria-label={`Remove option ${i + 1}`}><IconDelete aria-hidden /> Remove</Button> : null}
               </div>
-              {isVariants ? (<>
               {fields.map((f) => (
                 <div key={f}>
-                  <Label htmlFor={id(`attr-${f}`)}>{f}</Label>
-                  <Combobox id={id(`attr-${f}`)} value={v.attributes[f] ?? ""} onChange={(val) => setAttr(v, f, val)} items={filterOptions(values[f] ?? [], v.attributes[f] ?? "", (x) => x, 10).filter((x) => x !== v.attributes[f])} onPick={(val) => setAttr(v, f, val)} itemKey={(x) => x} itemLabel={(x) => x} maxLength={60} />
+                  <Label htmlFor={`${prefix}attr-${f}`}>{f}</Label>
+                  <Combobox id={`${prefix}attr-${f}`} value={v.attributes[f] ?? ""} onChange={(val) => setAttr(v, f, val)} items={filterOptions(values[f] ?? [], v.attributes[f] ?? "", (x) => x, 10).filter((x) => x !== v.attributes[f])} onPick={(val) => setAttr(v, f, val)} itemKey={(x) => x} itemLabel={(x) => x} maxLength={60} />
                 </div>
               ))}
               <div>
-                <Label htmlFor={id("name")}>Option name</Label>
-                <Input {...aria("name")} value={v.name} maxLength={80} onChange={(ev) => { setNamedByHand((s) => new Set(s).add(v.key)); patch(v.key, { name: ev.target.value }); }} />
-                {msg("name", fields.length ? "Filled from the fields above." : "e.g. Default, 6 ft, Black")}
+                <Label htmlFor={name.id}>Option name</Label>
+                <Input {...name.aria} value={v.name} maxLength={80} placeholder="e.g. Black, 6 ft" onChange={(ev) => { setNamedByHand((s) => new Set(s).add(v.key)); patch(v.key, { name: ev.target.value }); }} />
+                {name.msg()}
               </div>
-              <div>
-                <Label htmlFor={id("sku")}>SKU</Label>
-                <Input {...aria("sku")} value={v.sku} maxLength={64} autoCapitalize="characters" onChange={(ev) => patch(v.key, { sku: ev.target.value.toUpperCase() })} />
-                {msg("sku", "Created automatically and kept unique.")}
-              </div>
-              </>) : (<>
-              <div>
-                <Label htmlFor={id("price")}>Price ({MARKET.currencySymbol})</Label>
-                <Input {...aria("price")} inputMode="decimal" placeholder="0.00" value={v.price} onChange={(ev) => patch(v.key, { price: ev.target.value, importedPrice: false })} />
-                {v.importedPrice ? (
-                  <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs">
-                    <span className="font-medium text-ink">Imported price. Check it.</span>
-                    <button type="button" className="font-semibold text-navy underline" onClick={() => patch(v.key, { importedPrice: false })}>Confirm price</button>
-                  </p>
-                ) : msg("price", price ? `Shoppers see ${formatMoney(price)}` : undefined)}
-              </div>
-              <div>
-                <Label htmlFor={id("compareAt")}>Original price <span className="font-normal text-muted">(optional)</span></Label>
-                <Input {...aria("compareAt")} inputMode="decimal" placeholder="For a discount" value={v.compareAt} onChange={(ev) => patch(v.key, { compareAt: ev.target.value })} />
-                {msg("compareAt", off ? `Shown as ${off.percent}% off` : "Only a real former price.")}
-              </div>
-              <div>
-                <Label htmlFor={id("cost")}>Cost ({MARKET.currencySymbol}) <span className="font-normal text-muted">(optional)</span></Label>
-                <Input {...aria("cost")} inputMode="decimal" placeholder="What you pay" value={v.cost ?? ""} onChange={(ev) => patch(v.key, { cost: ev.target.value })} />
-                {msg("cost", costHint(v.price, v.cost))}
-              </div>
-              <div>
-                <Label htmlFor={id("threshold")}>Low-stock alert at</Label>
-                <Input {...aria("threshold")} inputMode="numeric" value={v.threshold} onChange={(ev) => patch(v.key, { threshold: ev.target.value.replace(/\D/g, "") })} />
-                {msg("threshold")}
-              </div>
-              <div>
-                {v.stock > 0 ? (
-                  <>
-                    <p className="mb-1.5 text-sm font-medium text-navy">In stock</p>
-                    <p className="flex h-11 items-center text-base font-semibold">{v.stock}</p>
-                    <FieldHint>Change it under <Link href="/admin/inventory" className="underline">Inventory</Link>.</FieldHint>
-                  </>
-                ) : (
-                  <>
-                    <Label htmlFor={id("openingStock")}>Opening stock</Label>
-                    <Input {...aria("openingStock")} inputMode="numeric" placeholder="0" value={v.openingStock} onChange={(ev) => patch(v.key, { openingStock: ev.target.value.replace(/\D/g, "").slice(0, 5) })} />
-                    {msg("openingStock", "Recorded as a restock when you continue.")}
-                  </>
-                )}
-              </div>
-              </>)}
+              <PriceField v={v} e={e} patch={patch} prefix={prefix} label={`Price (${MARKET.currencySymbol})`} />
+              <StockField v={v} e={e} patch={patch} prefix={prefix} label="Stock" />
+              <OptionExtras v={v} e={e} patch={patch} prefix={prefix} />
             </li>
           );
         })}
       </ol>
-      {isVariants ? <Button type="button" variant="outline" onClick={add}><IconIncrease aria-hidden /> Add option</Button> : null}
+      <Button type="button" variant="outline" size="sm" onClick={add}><IconIncrease aria-hidden /> Add option</Button>
     </div>
   );
 }
 
 /** Margin hint from the admin's own figures; only admins see costs. */
-function costHint(price: string, cost: string | undefined): string {
+function costHint(price: string, cost: string | undefined): string | undefined {
   const p = parseMoneyToMinor(price);
   const c = cost?.trim() ? parseMoneyToMinor(cost) : null;
-  if (c === null || c === undefined) return "Admins only; used for profit.";
-  if (!p || p <= 0n) return "Only admins see this.";
+  if (c === null || c === undefined || !p || p <= 0n) return undefined;
   const margin = Number(((p - c) * 1000n) / p) / 10;
   return `Profit ${formatMoney((p - c).toString())} each (${margin.toFixed(1)}% margin)`;
 }
-

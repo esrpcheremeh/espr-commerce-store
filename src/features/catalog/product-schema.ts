@@ -17,19 +17,22 @@ export type ProductDetails = {
 };
 export type Spec = { name: string; value: string };
 
-/** Fields of ProductDetails edited on the Shipping step; everything else is on step 1. */
-export const SHIPPING_FIELDS = ["weight", "length", "width", "height", "specifications"] as const;
 
 export const EMPTY_DETAILS: ProductDetails = { name: "", slug: "", categoryId: "", brand: "", description: "", keyFeatures: [], specifications: [], weight: "", length: "", width: "", height: "" };
 
-/** One option (variant) as edited in step 3. `key` identifies it in the browser before it has a database id. */
+/** One option (variant) as edited in the product editor. `key` identifies it in the browser before it has a database id. */
 export type VariantDraft = {
   key: string; id?: string; name: string; sku: string; price: string; compareAt: string; threshold: string;
   attributes: Record<string, string>;
-  /** Stock held now (recorded movements only); read-only in the editor. */
+  /** Stock held now, from recorded movements. */
   stock: number;
-  /** Recorded once as a restock movement when the option has no stock yet. */
-  openingStock: string;
+  /**
+   * Stock the admin counted ("" = unchanged). On an explicit save the difference from `stock` is
+   * recorded as an inventory movement (a restock for a first count, otherwise an adjustment), once per `stockKey`.
+   */
+  stockCount: string;
+  /** Identifies one count, so saving it twice records it once. */
+  stockKey?: string;
   /** Optional unit cost (admins only; for profit). Blank keeps the last recorded cost. */
   cost?: string;
   /** Price came from an import: it must be checked (confirmed or changed) before it is saved. */
@@ -64,7 +67,9 @@ export const VariantSchema = z.object({
   price: z.string().refine((v) => money(v) > 0n, `Enter a price in ${MARKET.currencyName}, e.g. 125.50`),
   compareAt: z.string(),
   threshold: z.string().regex(/^\d{1,5}$/, "Enter a whole number"),
-  openingStock: z.string().regex(/^\d{0,5}$/, "Enter a whole number"),
+  stockCount: z.string().regex(/^\d{0,5}$/, "Enter a whole number"),
+  stockKey: z.string().regex(/^[a-z0-9]{1,40}$/).optional(),
+  stock: z.number().int().min(0).optional(),
   cost: z.string().optional().refine((v) => !v?.trim() || parseMoneyToMinor(v) !== null, "Enter a cost, e.g. 42.50"),
   attributes: z.record(z.string().max(40), z.string().trim().max(60)),
   importedPrice: z.boolean().optional(),

@@ -1,20 +1,21 @@
 "use client";
-import { Button } from "@/components/ui/button";
-import { IconArchive, IconError, IconHide, IconLoading, IconShow, IconSuccess, IconWarning } from "@/components/ui/icons";
+import { IconError, IconShow, IconSuccess, IconWarning } from "@/components/ui/icons";
 import { parseMoneyToMinor } from "@/lib/money/format";
 import { toGrams, toMillimetres } from "../shipping-units";
 import { cn } from "@/lib/cn";
 import { CatalogPreviewContext } from "../live-variants";
 import type { CatalogProduct } from "../types";
 import type { ProductDetails, VariantDraft } from "../product-schema";
-import type { ProductSaveResult } from "../admin-actions";
 import { ProductCard } from "./product-card";
 import { ProductGallery } from "./product-gallery";
 import { PurchasePanel } from "./purchase-panel";
 import { SelectedVariantProvider } from "./selected-variant";
 import { Description, Specifications } from "./product-details";
 import type { AdminPhoto } from "./product-photos";
-import type { EditorCategory, ProductStatus } from "./product-editor";
+import type { EditorCategory } from "./product-editor";
+
+/** Stock the option will have: the admin's count once typed, otherwise the recorded stock. */
+export const stockOf = (v: VariantDraft) => (v.stockKey && v.stockCount !== "" ? Number(v.stockCount) : v.stock);
 
 /** The product exactly as shoppers would get it, built from the editor's values (nothing added). */
 function previewProduct(details: ProductDetails, variants: VariantDraft[], photos: AdminPhoto[], category: EditorCategory | null): CatalogProduct | null {
@@ -24,7 +25,7 @@ function previewProduct(details: ProductDetails, variants: VariantDraft[], photo
     const compare = parseMoneyToMinor(v.compareAt);
     return [{
       id: v.id ?? v.key, name: v.name, sku: v.sku, pricePesewas: price.toString(), compareAtPesewas: compare && compare > price ? compare.toString() : null,
-      inStock: v.stock + Number(v.openingStock || 0) > 0,
+      inStock: stockOf(v) > 0,
       attributes: Object.fromEntries(Object.entries(v.attributes).filter(([, x]) => x.trim())),
     }];
   });
@@ -39,13 +40,13 @@ function previewProduct(details: ProductDetails, variants: VariantDraft[], photo
 }
 
 /**
- * Live preview beside steps 1–4 on wide screens: the real product card from the editor's values,
+ * Live preview beside the Product step on wide screens: the real product card from the editor's values,
  * updating as the admin types, with the options and availability shoppers would see. Ratings and
  * stock are only ever the recorded ones (a new product has no reviews and only confirmed stock).
  */
 export function EditorPreview({ details, variants, photos, category }: { details: ProductDetails; variants: VariantDraft[]; photos: AdminPhoto[]; category: EditorCategory | null }) {
   const product = previewProduct(details, variants, photos, category);
-  const stock = variants.reduce((s, v) => s + v.stock + Number(v.openingStock || 0), 0);
+  const stock = variants.reduce((s, v) => s + stockOf(v), 0);
   const options = variants.map((v) => v.name).filter((n) => n && n !== "Default");
   return (
     <aside aria-labelledby="live-preview" className="sticky top-20 hidden rounded-xl border border-line-soft bg-surface p-3 shadow-sm xl:block">
@@ -80,46 +81,40 @@ export function EditorPreview({ details, variants, photos, category }: { details
   );
 }
 
-/** Step 5: checks, the real product card and product page, then Publish (or Move to draft / Archive). */
-export function ReviewStep({ details, variants, photos, category, status, busy, onStatus, message, goTo, live }: {
-  details: ProductDetails; variants: VariantDraft[]; photos: AdminPhoto[]; category: EditorCategory | null;
-  status: ProductStatus; busy: boolean; onStatus: (s: ProductStatus) => void; message: ProductSaveResult | null; goTo: (step: number) => void; live: boolean;
+export type EditorSection = "core" | "images" | "options" | "more";
+
+/** Review & publish: what is ready and what is missing (each with a way back to it), then the card and page as shoppers see them. */
+export function ReviewStep({ details, variants, photos, linkPhotos, category, fix }: {
+  details: ProductDetails; variants: VariantDraft[]; photos: AdminPhoto[]; linkPhotos: number; category: EditorCategory | null; fix: (section: EditorSection) => void;
 }) {
   const product = previewProduct(details, variants, photos, category);
-  const stock = variants.reduce((s, v) => s + v.stock, 0);
-  const checks: { ok: boolean; text: string; step: number; required: boolean }[] = [
-    { ok: photos.length > 0, text: photos.length ? `${photos.length} photo${photos.length > 1 ? "s" : ""}` : "Add at least one photo", step: 1, required: true },
-    { ok: !!product && product.variants.length === variants.length, text: product ? `${variants.length} option${variants.length > 1 ? "s" : ""} with a price` : "Set a price", step: 3, required: true },
-    { ok: stock > 0, text: stock > 0 ? `${stock} in stock` : "No stock yet: shown as out of stock", step: 3, required: false },
-    { ok: !!details.description.trim(), text: details.description.trim() ? "Description added" : "No description yet", step: 1, required: false },
-    { ok: !!details.weight.trim(), text: details.weight.trim() ? "Shipping weight added" : "No shipping weight yet", step: 4, required: false },
-  ];
-  const ready = checks.every((c) => c.ok || !c.required);
+  const stock = variants.reduce((s, v) => s + stockOf(v), 0);
+  const checks = reviewChecks({ details, variants, photos, linkPhotos, priced: !!product && product.variants.length === variants.length && !variants.some((v) => v.importedPrice), stock });
 
   return (
-    <div className="space-y-6">
-      <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+    <div className="space-y-5">
+      <ul className="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-2" aria-label="Checks">
         {checks.map((c) => (
           <li key={c.text} className="flex items-center gap-2 text-sm">
             {c.ok ? <IconSuccess aria-hidden className="size-4 text-success" /> : c.required ? <IconError aria-hidden className="size-4 text-danger" /> : <IconWarning aria-hidden className="size-4 text-warning" />}
             <span className={cn(!c.ok && c.required && "font-medium text-danger")}>{c.text}</span>
-            {!c.ok ? <button type="button" onClick={() => goTo(c.step)} className="font-semibold text-navy underline">Fix</button> : null}
+            {!c.ok ? <button type="button" onClick={() => fix(c.section)} className="font-semibold text-navy underline">Fix</button> : null}
           </li>
         ))}
       </ul>
 
       {product ? (
         <CatalogPreviewContext.Provider value={true}>
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
             <section aria-labelledby="preview-card">
               <h3 id="preview-card" className="mb-2 text-sm font-semibold text-navy">Product card</h3>
-              <div inert className="max-w-64"><ProductCard product={product} /></div>
+              <div inert className="max-w-60"><ProductCard product={product} /></div>
             </section>
             <section aria-labelledby="preview-page" className="min-w-0">
               <h3 id="preview-page" className="mb-2 text-sm font-semibold text-navy">Product page</h3>
-              <div inert className="space-y-6 rounded-xl border border-line p-4 md:p-6">
+              <div inert className="space-y-5 rounded-xl border border-line-soft p-4">
                 <SelectedVariantProvider initialId={(product.variants.find((v) => v.inStock) ?? product.variants[0]!).id}>
-                  <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                     <ProductGallery photos={product.images ?? []} name={product.name} slug={product.slug} categorySlug={product.categorySlug} />
                     <div className="min-w-0">
                       {product.brand ? <p className="text-sm font-medium text-muted">{product.brand}</p> : null}
@@ -135,24 +130,20 @@ export function ReviewStep({ details, variants, photos, category, status, busy, 
           </div>
         </CatalogPreviewContext.Provider>
       ) : null}
-
-      <div className="flex flex-wrap items-center gap-3 border-t border-line pt-5">
-        {status !== "active" ? (
-          <Button type="button" size="lg" disabled={busy || !ready || !live} onClick={() => onStatus("active")} data-testid="publish">
-            {busy ? <IconLoading aria-hidden className="animate-spin" /> : <IconSuccess aria-hidden />} Publish
-          </Button>
-        ) : (
-          <Button type="button" size="lg" variant="outline" disabled={busy || !live} onClick={() => onStatus("draft")}>
-            <IconHide aria-hidden /> Move to draft
-          </Button>
-        )}
-        {status !== "archived" ? (
-          <Button type="button" variant="ghost" disabled={busy || !live} onClick={() => onStatus("archived")}><IconArchive aria-hidden /> Archive</Button>
-        ) : null}
-        <p role="status" aria-live="polite" className={message ? (message.ok ? "text-sm font-medium text-success" : "text-sm font-medium text-danger") : "sr-only"}>
-          {message?.message ?? ""}
-        </p>
-      </div>
     </div>
   );
+}
+
+/** Publishing needs a photo, a name and category, and a confirmed price for every option; the rest is advice. */
+export function reviewChecks({ details, variants, photos, linkPhotos, priced, stock }: {
+  details: ProductDetails; variants: VariantDraft[]; photos: AdminPhoto[]; linkPhotos: number; priced: boolean; stock: number;
+}): { ok: boolean; text: string; section: EditorSection; required: boolean }[] {
+  const saved = photos.filter((p) => !p.pending).length;
+  return [
+    { ok: saved > 0, text: saved ? `${saved} photo${saved > 1 ? "s" : ""}` : "Add at least one photo", section: "images", required: true },
+    ...(linkPhotos ? [{ ok: false, text: `Confirm you may use ${linkPhotos > 1 ? `${linkPhotos} pictures` : "the picture"} from a link`, section: "core" as const, required: false }] : []),
+    { ok: priced, text: priced ? `${variants.length > 1 ? `${variants.length} options, each` : "Price"} confirmed` : "Set and confirm the price", section: variants.length > 1 ? "options" : "core", required: true },
+    { ok: stock > 0, text: stock > 0 ? `${stock} in stock` : "No stock: shown as out of stock", section: variants.length > 1 ? "options" : "core", required: false },
+    { ok: !!details.description.trim(), text: details.description.trim() ? "Description added" : "No description", section: "images", required: false },
+  ];
 }

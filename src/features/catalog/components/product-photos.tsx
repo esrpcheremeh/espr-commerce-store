@@ -1,8 +1,7 @@
 "use client";
 import { useRef, useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { IconBack, IconDelete, IconImage, IconLoading, IconNext, IconUpload } from "@/components/ui/icons";
+import { IconBack, IconDelete, IconLoading, IconNext, IconUpload } from "@/components/ui/icons";
 import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { cn } from "@/lib/cn";
 import { PHOTO_BUCKET, PHOTO_TYPES, photoPath, photoProblem } from "../photo-upload";
@@ -12,17 +11,16 @@ export type AdminPhoto = {
   id: string; src: string; alt: string; isPrimary: boolean;
   /** Shown from the chosen file while it uploads. */
   uploading?: boolean;
-  /** Imported picture for a product not saved yet: copied into storage on the first save. */
+  /** Picture from a link, shown straight away: copied into storage once the admin confirms the rights. */
   pending?: boolean;
 };
 
 /**
  * A product's photos: upload (straight to storage from the browser), reorder and remove. Each upload
  * shows at once from the chosen file, then the saved copy replaces it. The list is owned by the
- * editor, so the live preview and Review show the same photos straight away.
+ * editor (the single copy on screen), so the live preview and Review show the same photos straight away.
  */
 export function usePhotoManager({ productId, onChange }: { productId?: string; onChange: (update: (photos: AdminPhoto[]) => AdminPhoto[]) => void }) {
-  const router = useRouter();
   const [pending, start] = useTransition();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [result, setResult] = useState<PhotoActionResult | null>(null);
@@ -60,7 +58,6 @@ export function usePhotoManager({ productId, onChange }: { productId?: string; o
     }
     if (added) {
       setResult({ ok: true, message: added > 1 ? `${added} photos added.` : "Photo added." });
-      router.refresh();
     }
   }
 
@@ -71,7 +68,6 @@ export function usePhotoManager({ productId, onChange }: { productId?: string; o
       if (r.ok) onChange(apply);
       setResult(r);
       setBusyId(null);
-      router.refresh();
     });
   };
   const shift = (list: AdminPhoto[], id: string, d: -1 | 1) => {
@@ -90,69 +86,45 @@ export function usePhotoManager({ productId, onChange }: { productId?: string; o
 
 export type PhotoManager = ReturnType<typeof usePhotoManager>;
 
-/** Large photo with a thumbnail strip; the chosen photo can be moved or removed. The first photo is the cover. */
-export function EditorGallery({ photos, manager, selected, onSelect }: { photos: AdminPhoto[]; manager: PhotoManager; selected: number; onSelect: (i: number) => void }) {
-  const strip = useRef<HTMLUListElement>(null);
-  const i = Math.min(selected, Math.max(photos.length - 1, 0));
-  const p = photos[i];
-  const busy = manager.pending || !!p?.uploading;
+/** The product's photos as a compact grid: the first is the cover; each can be moved or removed. */
+export function PhotoGrid({ photos, manager }: { photos: AdminPhoto[]; manager: PhotoManager }) {
+  if (!photos.length) return null;
   return (
-    <div className="space-y-2">
-      <div className={cn("relative overflow-hidden rounded-xl border border-line-soft bg-canvas", p ? "aspect-[4/3]" : "h-36 md:h-auto md:aspect-[4/3]")}>
-        {p ? (
-          <>
-            {/* eslint-disable-next-line @next/next/no-img-element -- photos come from storage, approved hosts or a pending import */}
-            <img src={p.src} alt={p.alt} className={cn("size-full object-contain", p.uploading && "opacity-80")} />
-            {i === 0 ? <span className="absolute top-2 left-2 rounded bg-navy px-2 py-0.5 text-xs font-semibold text-white">Cover</span> : null}
-            {p.pending ? <span className="absolute top-2 right-2 rounded bg-warning-50 px-2 py-0.5 text-xs font-semibold text-ink">Saved when you continue</span> : null}
-            {p.uploading ? <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-1.5 bg-navy/80 py-1.5 text-xs font-semibold text-white"><IconLoading aria-hidden className="size-3.5 animate-spin" /> Uploading</span> : null}
-            <div className="absolute right-2 bottom-2 flex gap-1 rounded-lg bg-surface/95 p-0.5 shadow-sm">
-              <Button type="button" size="icon" variant="ghost" className="size-9" disabled={busy || i === 0} aria-label={i === 1 ? "Make cover photo" : "Move photo earlier"} title={i === 1 ? "Make cover photo" : "Move earlier"} onClick={() => { manager.move(p, -1); onSelect(i - 1); }}>
-                {manager.busyId === p.id ? <IconLoading aria-hidden className="animate-spin" /> : <IconBack aria-hidden />}
-              </Button>
-              <Button type="button" size="icon" variant="ghost" className="size-9" disabled={busy || i === photos.length - 1} aria-label="Move photo later" title="Move later" onClick={() => { manager.move(p, 1); onSelect(i + 1); }}><IconNext aria-hidden /></Button>
-              <Button type="button" size="icon" variant="ghost" className="size-9 text-danger" disabled={busy} aria-label={`Remove photo ${i + 1}`} title="Remove" onClick={() => { manager.remove(p); onSelect(Math.max(0, i - 1)); }}><IconDelete aria-hidden /></Button>
-            </div>
-          </>
-        ) : (
-          <div className="flex size-full flex-col items-center justify-center gap-2 p-4 text-center text-sm text-muted">
-            <IconImage aria-hidden className="size-8" />
-            Import from a link, upload or pick from the library. A product needs one photo before it can be published.
-          </div>
-        )}
-      </div>
-      {photos.length > 1 ? (
-        <div className="flex items-center gap-1">
-          <Button type="button" size="icon" variant="ghost" className="size-8 shrink-0" aria-label="Scroll photos left" onClick={() => strip.current?.scrollBy({ left: -160, behavior: "smooth" })}><IconBack aria-hidden /></Button>
-          <ul ref={strip} className="flex min-w-0 flex-1 gap-2 overflow-x-auto [scrollbar-width:none]" aria-label="Product photos">
-            {photos.map((ph, n) => (
-              <li key={ph.id} className="shrink-0">
-                <button type="button" onClick={() => onSelect(n)} aria-label={`Show photo ${n + 1}`} aria-current={n === i ? "true" : undefined}
-                  className={cn("block size-14 overflow-hidden rounded-lg border-2 bg-canvas", n === i ? "border-navy" : "border-line-soft hover:border-line-strong")}>
-                  {/* eslint-disable-next-line @next/next/no-img-element -- as above */}
-                  <img src={ph.src} alt="" className="size-full object-cover" />
-                </button>
-              </li>
-            ))}
-          </ul>
-          <Button type="button" size="icon" variant="ghost" className="size-8 shrink-0" aria-label="Scroll photos right" onClick={() => strip.current?.scrollBy({ left: 160, behavior: "smooth" })}><IconNext aria-hidden /></Button>
-        </div>
-      ) : null}
-    </div>
+    <ul className="grid grid-cols-3 gap-2 sm:grid-cols-5 lg:grid-cols-6" aria-label="Product photos">
+      {photos.map((p, i) => {
+        const busy = manager.pending || !!p.uploading;
+        return (
+          <li key={p.id} className="group relative aspect-square overflow-hidden rounded-lg border border-line-soft bg-canvas">
+            {/* eslint-disable-next-line @next/next/no-img-element -- photos come from storage, approved hosts or a pasted link */}
+            <img src={p.src} alt={p.alt || `Photo ${i + 1}`} referrerPolicy="no-referrer" className={cn("size-full object-contain", p.uploading && "opacity-70")} />
+            {i === 0 ? <span className="absolute top-1 left-1 rounded bg-navy px-1.5 py-0.5 text-[0.6875rem] font-semibold text-white">Cover</span> : null}
+            {p.pending ? <span className="absolute inset-x-0 top-auto bottom-8 bg-warning-50/95 px-1 py-0.5 text-center text-[0.6875rem] font-semibold text-ink">From a link</span> : null}
+            {p.uploading ? <span className="absolute inset-0 flex items-center justify-center"><IconLoading aria-label="Uploading" className="size-5 animate-spin text-navy" /></span> : (
+              <div className="absolute inset-x-0 bottom-0 flex justify-between bg-surface/90">
+                <Button type="button" size="icon" variant="ghost" className="size-8" disabled={busy || i === 0} aria-label={i === 1 ? `Make photo ${i + 1} the cover` : `Move photo ${i + 1} earlier`} onClick={() => manager.move(p, -1)}>
+                  {manager.busyId === p.id ? <IconLoading aria-hidden className="animate-spin" /> : <IconBack aria-hidden />}
+                </Button>
+                <Button type="button" size="icon" variant="ghost" className="size-8 text-danger" disabled={busy} aria-label={`Remove photo ${i + 1}`} onClick={() => manager.remove(p)}><IconDelete aria-hidden /></Button>
+                <Button type="button" size="icon" variant="ghost" className="size-8" disabled={busy || i === photos.length - 1} aria-label={`Move photo ${i + 1} later`} onClick={() => manager.move(p, 1)}><IconNext aria-hidden /></Button>
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
-/** Upload tab: choose files from this device. */
-export function UploadPanel({ manager, productId }: { manager: PhotoManager; productId?: string }) {
+/** Choose photos from this device (JPEG, PNG or WebP, up to 5 MB each). */
+export function UploadButton({ manager, productId }: { manager: PhotoManager; productId?: string }) {
   const input = useRef<HTMLInputElement>(null);
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <>
       <input ref={input} id="photo-upload" type="file" accept={Object.keys(PHOTO_TYPES).join(",")} multiple className="sr-only"
         onChange={(e) => { const files = Array.from(e.target.files ?? []); e.target.value = ""; void manager.upload(files); }} />
-      <Button type="button" variant="outline" disabled={manager.pending || !productId} onClick={() => input.current?.click()}>
+      <Button type="button" variant="outline" size="sm" disabled={manager.pending || !productId} onClick={() => input.current?.click()} title={productId ? "JPEG, PNG or WebP, up to 5 MB each" : "Enter the name and category first"}>
         {manager.uploading ? <IconLoading aria-hidden className="animate-spin" /> : <IconUpload aria-hidden />}{manager.uploading ? `Uploading ${manager.uploading}…` : "Upload photos"}
       </Button>
-      <p className="text-xs text-muted">{productId ? "JPEG, PNG or WebP, up to 5 MB each." : "Save the product first (Save as draft), then upload."}</p>
-    </div>
+    </>
   );
 }

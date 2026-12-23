@@ -8,35 +8,33 @@ test("admin preview is clearly labelled and read-only", async ({ page }) => {
   await expect(page.getByRole("heading", { name: /^Good (morning|afternoon|evening)/ })).toBeVisible();
   await expect(page.getByRole("img", { name: /Net collections per day/ })).toBeVisible();
   await page.goto("/admin/products/new");
-  await page.getByLabel("Product title").fill("Test Kettle 1.7 L");
+  await page.getByLabel("Product name or online URL").fill("Test Kettle 1.7 L");
+  await page.getByRole("button", { name: /Shipping & more/ }).click();
   await expect(page.getByLabel("Web address")).toHaveValue("test-kettle-1-7-l");
-  await expect(page.getByTestId("editor-next")).toBeDisabled();
+  await page.getByTestId("editor-next").click();
+  await expect(page.getByText("Choose a category")).toBeVisible();
 });
 
-test("product editor walks through five steps with chevron navigation and a live preview", async ({ page }) => {
+test("product editor: two steps, folded sections, checks on review and a live preview", async ({ page }) => {
   await page.goto("/admin/products/fx-prod-1/edit");
   const steps = page.getByRole("navigation", { name: "Product editor steps" });
-  await expect(steps.getByText("Inventory & pricing")).toBeVisible();
-  await expect(page.getByLabel("Product title")).not.toHaveValue("");
-  await page.getByRole("tab", { name: "Upload Images" }).click();
+  await expect(steps.getByText("Review & publish")).toBeVisible();
+  await expect(page.getByLabel("Product name or online URL")).not.toHaveValue("");
+  await page.getByRole("button", { name: /Images & description/ }).click();
   await expect(page.getByRole("button", { name: "Upload photos" })).toBeVisible();
   await page.getByRole("button", { name: "Add feature" }).click();
   await page.getByLabel("Key feature 1", { exact: true }).fill("Braided 6 ft cable");
   // The live preview sits beside the form on wide screens only.
   if ((page.viewportSize()?.width ?? 0) >= 1280) {
-    await page.getByLabel("Product title").fill("Wireless Headphones Pro");
+    await page.getByLabel("Product name or online URL").fill("Wireless Headphones Pro");
     await expect(page.getByRole("complementary", { name: "Live Preview" }).getByText("Wireless Headphones Pro")).toBeVisible();
   }
-  await page.getByTestId("editor-next").click();
-  await expect(page.getByLabel("SKU").first()).toBeVisible();
-  await expect(page.getByLabel(`Price (${MARKET.currencySymbol})`)).toHaveCount(0);
-  await page.getByTestId("editor-next").click();
-  const price = page.getByLabel(`Price (${MARKET.currencySymbol})`).first();
+  const price = page.getByLabel(`Selling price (${MARKET.currencySymbol})`);
   await price.fill("12.345");
   await page.getByTestId("editor-next").click();
   await expect(page.getByText(`Enter a price in ${MARKET.currencyName}`)).toBeVisible();
   await price.fill("12.50");
-  await page.getByTestId("editor-next").click();
+  await page.getByRole("button", { name: /Shipping & more/ }).click();
   await page.getByLabel(/^Weight/).fill("abc1.2.3");
   await page.getByLabel("Length", { exact: true }).fill("12");
   await page.getByTestId("editor-next").click();
@@ -44,6 +42,7 @@ test("product editor walks through five steps with chevron navigation and a live
   await page.getByLabel("Width", { exact: true }).fill("8");
   await page.getByLabel("Height", { exact: true }).fill("4");
   await page.getByLabel(/^Weight/).fill("2.5");
+  await page.getByRole("button", { name: /Options & specifications/ }).click();
   await page.getByRole("button", { name: "Add specification" }).click();
   await page.getByLabel("Specification 1 name").fill("Length");
   await page.getByLabel("Specification 1 value").fill("6 ft");
@@ -56,34 +55,34 @@ test("product editor walks through five steps with chevron navigation and a live
   await expect(page.getByLabel(/^Weight/)).toHaveValue("2.5");
 });
 
-test("import from a link fills the form for review, and the media library lists stored pictures", async ({ page }) => {
+test("a pasted link fills the form for review, and the media library lists stored pictures", async ({ page }) => {
   await page.goto("/admin/products/fx-prod-1/edit");
-  const before = await page.getByLabel("Product title").inputValue();
-  await page.getByLabel("Product page or image link").fill("https://import.example/travel-mug");
-  await page.getByTestId("import-product").click();
-  await expect(page.getByText("Product details imported from Example Maker.")).toBeVisible();
-  await expect(page.getByRole("link", { name: /View source/ })).toHaveAttribute("href", "https://import.example/travel-mug");
-  await expect(page.getByLabel("Product title")).toHaveValue("Insulated Travel Mug 16 oz");
-  await expect(page.getByLabel("Description")).toHaveValue(/Keeps drinks hot for 6 hours\.\n- Leak-proof lid/);
-  await expect(page.getByText("Pictures found (2)")).toBeVisible();
+  const box = page.getByLabel("Product name or online URL");
+  const before = await box.inputValue();
+  await box.fill("https://import.example/travel-mug");
+  await expect(page.getByText("Details from Example Maker. Check them.")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Source/ })).toHaveAttribute("href", "https://import.example/travel-mug");
+  await expect(box).toHaveValue("Insulated Travel Mug 16 oz");
+  await expect(page.getByText("2 images")).toBeVisible();
   // Pictures are copied only with the rights confirmation (and never in preview).
-  await page.getByLabel("I have the right to use these pictures in the store").check();
-  await expect(page.getByRole("button", { name: /Add 2 pictures/ })).toBeDisabled();
-  // Imported specifications must be checked before Shipping can be left.
-  for (let i = 0; i < 3; i++) await page.getByTestId("editor-next").click();
+  await expect(page.getByLabel("I have the right to use these 2 pictures in the store")).toBeDisabled();
+  await page.getByRole("button", { name: /Images & description/ }).click();
+  await expect(page.getByLabel("Description", { exact: true })).toHaveValue(/Keeps drinks hot for 6 hours\.\n- Leak-proof lid/);
+  // Imported specifications must be checked, and every option needs its own price, before review.
+  await page.getByTestId("editor-next").click();
   await expect(page.getByText(/The specifications came from import\.example/)).toBeVisible();
   await expect(page.getByLabel("Specification 1 value")).toHaveValue("TM-16");
-  await page.getByTestId("editor-next").click();
   await expect(page.getByRole("heading", { name: "Product card" })).toHaveCount(0);
   await page.getByLabel(/I have checked them/).check();
+  for (const field of await page.getByLabel(`Price (${MARKET.currencySymbol})`).all()) await field.fill("120");
   await page.getByTestId("editor-next").click();
   await expect(page.getByRole("heading", { name: "Product card" })).toBeVisible();
   await page.goto("/admin/products/fx-prod-1/edit");
-  await page.getByLabel("Product page or image link").fill("https://import.example/travel-mug");
-  await page.getByTestId("import-product").click();
+  await box.fill("https://import.example/travel-mug");
   await page.getByRole("button", { name: "Undo" }).click();
-  await expect(page.getByLabel("Product title")).toHaveValue(before);
-  await page.getByRole("tab", { name: "Media Library" }).click();
+  await expect(box).toHaveValue(before);
+  await page.getByRole("button", { name: /Images & description/ }).click();
+  await page.getByRole("button", { name: "Media library" }).click();
   await expect(page.getByRole("list", { name: "Pictures in your store" }).getByRole("button")).toHaveCount(4);
   await page.getByPlaceholder("Search by product").fill("backpack");
   await expect(page.getByRole("list", { name: "Pictures in your store" }).getByRole("button")).toHaveCount(1);
@@ -91,11 +90,7 @@ test("import from a link fills the form for review, and the media library lists 
 
 test("links a site refuses fall back to entering details by hand", async ({ page }) => {
   await page.goto("/admin/products/fx-prod-1/edit");
-  await page.getByLabel("Product page or image link").fill("not a link");
-  await page.getByTestId("import-product").click();
-  await expect(page.getByText("Paste a full web address starting with https://")).toBeVisible();
-  await page.getByLabel("Product page or image link").fill("https://www.amazon.com/dp/B0CNS3Z7K4");
-  await page.getByTestId("import-product").click();
+  await page.getByLabel("Product name or online URL").fill("https://www.amazon.com/dp/B0CNS3Z7K4");
   await expect(page.getByText(/Sign in with an admin account to import/)).toBeVisible();
 });
 
@@ -174,11 +169,11 @@ test("dashboard fits one desktop screen without scrolling (constitution: compact
   }
 });
 
-test("the product editor's pricing step takes an optional, admin-only cost", async ({ page }) => {
+test("the product editor takes an optional, admin-only cost", async ({ page }) => {
   await page.goto("/admin/products");
   await page.locator('a[href^="/admin/products/"][href$="/edit"]').first().click();
   await expect(page).toHaveURL(/\/admin\/products\/[^/]+\/edit/);
-  await page.goto(page.url().split("?")[0] + "?step=3");
+  await page.getByRole("button", { name: /Shipping & more/ }).click();
   await expect(page.getByLabel(/^Cost/).first()).toBeVisible();
 });
 

@@ -7,37 +7,37 @@ import { cn } from "@/lib/cn";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Notice } from "@/components/ui/notice";
-import { IconBack, IconCart, IconInventory, IconLoading, IconNext, IconSave, IconSelected, IconShipping, IconVariants } from "@/components/ui/icons";
+import { IconArchive, IconBack, IconCollapse, IconExpand, IconHide, IconLoading, IconNext, IconSuccess } from "@/components/ui/icons";
 import { MARKET } from "@/config/market";
 import { SITE } from "@/config/site";
-import { DetailsSchema, issuesToErrors, SHIPPING_FIELDS, variantErrors, type FieldErrors, type ProductDetails, type VariantDraft } from "../product-schema";
-import { makeSku, nextProductNumber, skuPrefix, uniqueSlug } from "../product-codes";
+import { DetailsSchema, issuesToErrors, variantErrors, type FieldErrors, type ProductDetails, type VariantDraft } from "../product-schema";
+import { makeSku, nextProductNumber, skuPrefix, uniqueSlug, type CatalogEntry } from "../product-codes";
 import { suggestCategory } from "../import/suggest-category";
 import { importProductPhotos, type ImportResult } from "../import-actions";
 import { fieldsFor } from "../category-fields";
+import { UNITS } from "../shipping-units";
 import { saveProductDraft, setProductStatus, type ProductSaveResult } from "../admin-actions";
 import type { EditorCatalog } from "../server/admin-catalog";
-import { EditorGallery, usePhotoManager, type AdminPhoto } from "./product-photos";
-import { MediaTabs } from "./product-editor-media";
-import { DetailsStep } from "./product-editor-details";
-import { PricingStep, VariantsStep } from "./product-editor-pricing";
-import { ShippingStep } from "./product-editor-shipping";
-import { EditorPreview, ReviewStep } from "./product-editor-review";
+import { usePhotoManager, type AdminPhoto } from "./product-photos";
+import { ImagesPanel } from "./product-editor-media";
+import { ProductStart } from "./product-editor-start";
+import { CategoryBrandFields, DescriptionFields, WebAddressField } from "./product-editor-details";
+import { OptionExtras, OptionsList, PriceField, StockField } from "./product-editor-pricing";
+import { ShippingFields, SpecificationsField } from "./product-editor-shipping";
+import { EditorPreview, ReviewStep, reviewChecks, stockOf, type EditorSection } from "./product-editor-review";
 
-export const EDITOR_STEPS = ["Product details", "Variants", "Inventory & pricing", "Shipping", "Review & publish"] as const;
-const STEP_ICONS = [IconCart, IconVariants, IconInventory, IconShipping, IconSelected];
-const NEXT_LABELS = ["Next: Variants", "Next: Inventory & pricing", "Next: Shipping", "Next: Review"] as const;
-const LAST = EDITOR_STEPS.length;
-/** Option fields checked on each step; the server still checks every field on save. */
-const OPTION_FIELDS: Record<number, readonly string[]> = { 2: ["name", "sku", "attributes"], 3: ["price", "compareAt", "threshold", "openingStock", "cost"] };
-const pick = (e: FieldErrors, keys: readonly string[]) => Object.fromEntries(Object.entries(e).filter(([k]) => keys.includes(k)));
-const omit = (e: FieldErrors, keys: readonly string[]) => Object.fromEntries(Object.entries(e).filter(([k]) => !keys.includes(k)));
+export const EDITOR_STEPS = ["Product", "Review & publish"] as const;
 const LOCAL_KEY = "hc:product-editor:new";
 const AUTOSAVE_MS = 1200;
+const MAX_LINK_PICTURES = 6;
+/** Which folded section holds each field, so a problem opens the right one. */
+const DETAIL_SECTION: Record<string, EditorSection> = { name: "core", categoryId: "core", brand: "core", description: "images", keyFeatures: "images", specifications: "options", slug: "more", weight: "more", length: "more", width: "more", height: "more" };
+const SINGLE_SECTION: Record<string, EditorSection> = { price: "core", stockCount: "core", name: "core", sku: "more", compareAt: "more", cost: "more", threshold: "more", attributes: "more" };
 
 export type EditorCategory = { id: string; name: string; slug: string };
 export type ProductStatus = "draft" | "active" | "archived";
 type SaveState = { kind: "idle" | "saving" | "saved" | "local" | "error"; message?: string; at?: number };
+type Imported = Extract<ImportResult, { ok: true }>;
 
 const noSubscribe = () => () => {};
 let localCache: { raw: string | null; value: Partial<ProductDetails> | null } = { raw: null, value: null };
@@ -58,46 +58,58 @@ function clearLocal() {
 let keySeq = 0;
 const newKey = () => `k${Date.now().toString(36)}${(keySeq++).toString(36)}`;
 
+/** A new option with the catalogue's SKU pattern (e.g. ESPR-US-016-01); SKUs are never reused. */
+function makeVariant(brand: string, taken: Set<string>, existing: VariantDraft[], index: number, base?: Partial<VariantDraft>): VariantDraft {
+  const prefix = skuPrefix(brand, MARKET.id, SITE.shortName.split(/\s+/).map((w) => w[0]).join(""));
+  const own = existing.map((v) => new RegExp(`^${prefix}-(\\d{3,})-\\d+$`).exec(v.sku.toUpperCase())?.[1]).find(Boolean);
+  const number = own ? Number(own) : nextProductNumber(prefix, taken);
+  return { key: newKey(), name: "Default", sku: makeSku(prefix, number, index, taken), price: "", compareAt: "", threshold: "5", attributes: {}, stock: 0, stockCount: "", ...base };
+}
+
 /**
- * Add / Edit product: one editor in five steps (Details & images, Variants, Inventory & pricing,
- * Shipping, Review & publish) for every screen size, with a live product-card preview beside it on
- * wide screens. Changes autosave as a draft (to this device until the product exists, then to the
- * catalogue); publishing is a separate, explicit action. Everything shown comes from the database
- * or from what the admin typed: no specs, prices or stock are invented.
+ * Add / Edit product in two steps: Product, then Review & publish. The product's name or a link is
+ * the starting point; a link fills the form from what the page states and shows its picture at once.
+ * Only category, brand, price and stock are always shown; everything else sits in folded sections.
+ * Changes save as a hidden draft automatically (once the name and category are set); stock and
+ * publishing change only on an explicit action. Nothing is invented: no specs, prices or stock.
  */
 export function ProductEditor(props: {
   mode: "new" | "edit"; live: boolean; productId?: string; status: ProductStatus; initialStep: number;
   details: ProductDetails; variants: VariantDraft[]; photos: AdminPhoto[];
   categories: EditorCategory[]; catalog: EditorCatalog;
-  /** Page title (the product's name when editing) and a notice shown under it. */
-  title: string; notice?: React.ReactNode;
+  /** Page title (the product's name when editing). */
+  title: string;
 }) {
-  const { mode, live, productId, categories, catalog } = props;
+  const { mode, live, categories, catalog } = props;
   const router = useRouter();
+  // The product's id: given when editing, set by the first autosave when adding.
+  const [productId, setProductId] = useState(props.productId);
+  const idRef = useRef(props.productId);
   const [details, setDetails] = useState<ProductDetails>(props.details);
-  // Photos change at once on upload, reorder and removal; a fresh server copy replaces them when it arrives.
   const [photos, setPhotos] = useState<AdminPhoto[]>(props.photos);
-  const [serverPhotos, setServerPhotos] = useState(props.photos);
-  if (serverPhotos !== props.photos) {
-    setServerPhotos(props.photos);
-    setPhotos((now) => [...props.photos, ...now.filter((p) => p.uploading)]);
-  }
-  const [variants, setVariants] = useState<VariantDraft[]>(props.variants);
+  const taken = useMemo(() => new Set(catalog.entries.filter((e) => e.id !== props.productId).flatMap((e) => e.skus).map((s) => s.toUpperCase())), [catalog.entries, props.productId]);
+  const [variants, setVariants] = useState<VariantDraft[]>(() => (props.variants.length ? props.variants : [makeVariant(props.details.brand, taken, [], 0)]));
+  const [hasOptions, setHasOptions] = useState(props.variants.length > 1);
   const [removed, setRemoved] = useState<string[]>([]);
-  const [gallery, setGallery] = useState(0);
-  // Import: what the form held before, so the admin can undo it; imported specifications must be checked.
+  const [slugTouched, setSlugTouched] = useState(mode === "edit");
+  const [open, setOpen] = useState<Set<EditorSection>>(new Set());
+  // Import: what the form held before (for Undo); imported specifications must be checked.
+  const [imported, setImported] = useState<Imported | null>(null);
   const [beforeImport, setBeforeImport] = useState<{ details: ProductDetails; variants: VariantDraft[] } | null>(null);
   const [specsToCheck, setSpecsToCheck] = useState(false);
   const [specsChecked, setSpecsChecked] = useState(false);
   const [suggestedCategory, setSuggestedCategory] = useState<string | null>(null);
+  const [rights, setRights] = useState(false);
+  const [linkMessage, setLinkMessage] = useState<string | null>(null);
   const [status, setStatus] = useState<ProductStatus>(props.status);
-  const [step, setStep] = useState(mode === "new" ? 1 : Math.min(LAST, Math.max(1, props.initialStep)));
-  const [attempted, setAttempted] = useState<Set<number>>(new Set());
+  const [step, setStep] = useState(props.initialStep >= 2 ? 2 : 1);
+  const [attempted, setAttempted] = useState(false);
   const [serverErrors, setServerErrors] = useState<{ fields: FieldErrors; variants: Record<string, FieldErrors> }>({ fields: {}, variants: {} });
   const [save, setSave] = useState<SaveState>({ kind: "idle" });
   const [statusMsg, setStatusMsg] = useState<ProductSaveResult | null>(null);
   const [busy, startBusy] = useTransition();
   const dirty = useRef(false);
+  const copying = useRef(false);
   const inFlight = useRef<Promise<ProductSaveResult | null> | null>(null);
   const ids = useRef(new Map<string, string>());
   const latest = useRef({ details, variants, removed });
@@ -106,9 +118,10 @@ export function ProductEditor(props: {
   const category = categories.find((c) => c.id === details.categoryId) ?? null;
   const fields = useMemo(() => fieldsFor(category?.slug, Object.keys(catalog.values[details.categoryId] ?? {})), [category?.slug, catalog.values, details.categoryId]);
   const detailErrors = useMemo(() => { const r = DetailsSchema.safeParse(details); return r.success ? {} : issuesToErrors(r.error.issues); }, [details]);
+  const linkPhotos = photos.filter((p) => p.pending);
 
-  // New product: unsaved work is kept on this device and offered back after a reload.
-  const stored = useSyncExternalStore(noSubscribe, () => (mode === "new" ? readLocal() : null), () => null);
+  // Adding without an admin session (preview): unsaved work is kept on this device and offered back.
+  const stored = useSyncExternalStore(noSubscribe, () => (mode === "new" && !live ? readLocal() : null), () => null);
   const [localHandled, setLocalHandled] = useState(false);
   const offerRestore = !!stored && !localHandled && !details.name;
 
@@ -118,122 +131,92 @@ export function ProductEditor(props: {
     return () => window.removeEventListener("beforeunload", warn);
   }, []);
 
-  const runSave = useCallback(async (recordOpeningStock: boolean): Promise<ProductSaveResult | null> => {
+  const runSave = useCallback(async (recordStock: boolean): Promise<ProductSaveResult | null> => {
     if (!live) return { ok: false, message: "Sign in with an admin account to save." };
     while (inFlight.current) await inFlight.current; // one save at a time; the next one sends the newest values
     const snap = latest.current;
     dirty.current = false;
     setSave({ kind: "saving" });
-    const payload = {
-      product: snap.details,
-      variants: snap.variants.map((v) => ({ ...v, id: v.id ?? ids.current.get(v.key) })),
-      removed: snap.removed,
-      recordOpeningStock,
-    };
-    const job = saveProductDraft(payload, productId).catch(() => ({ ok: false, message: "Not saved. Check your connection and try again." }) as ProductSaveResult);
+    const payload = { product: snap.details, variants: snap.variants.map((v) => ({ ...v, id: v.id ?? ids.current.get(v.key) })), removed: snap.removed, recordStock };
+    const job = saveProductDraft(payload, idRef.current).catch(() => ({ ok: false, message: "Not saved. Check your connection and try again." }) as ProductSaveResult);
     inFlight.current = job;
     const r = await job;
     inFlight.current = null;
+    if (r.id && !idRef.current) {
+      // The draft now exists: keep editing it here, under its own address.
+      idRef.current = r.id;
+      setProductId(r.id);
+      window.history.replaceState(null, "", `/admin/products/${r.id}/edit`);
+      clearLocal();
+    }
     if (r.variantIds) for (const [k, id] of Object.entries(r.variantIds)) ids.current.set(k, id);
-    if (r.id || r.ok) {
+    if (r.id) {
       setVariants((vs) => vs.map((v) => {
         const id = v.id ?? ids.current.get(v.key);
         const stock = r.stock?.[v.key];
-        return { ...v, id, ...(stock !== undefined ? { stock, openingStock: stock > 0 ? "" : v.openingStock } : {}) };
+        return { ...v, id, ...(stock !== undefined ? { stock, stockCount: "", stockKey: undefined } : {}) };
       }));
       setRemoved((rm) => rm.filter((x) => !snap.removed.includes(x)));
     }
     setServerErrors({ fields: r.fieldErrors ?? {}, variants: r.variantErrors ?? {} });
-    setSave(r.id ? { kind: r.ok ? "saved" : "error", message: r.message, at: Date.now() } : { kind: "error", message: r.message });
+    setSave(r.id ? { kind: r.fieldErrors ? "error" : "saved", message: r.message, at: Date.now() } : { kind: "error", message: r.message });
     return r;
-  }, [live, productId]);
+  }, [live]);
 
-  // Autosave: to the catalogue once the product exists, otherwise to this device.
+  // Autosave: a hidden draft once the name and category are valid; on this device in preview.
   useEffect(() => {
     if (!dirty.current) return;
     const t = setTimeout(() => {
-      if (mode === "new") {
-        try { sessionStorage.setItem(LOCAL_KEY, JSON.stringify({ details })); setSave({ kind: "local" }); } catch { /* storage unavailable */ }
+      if (!live) {
+        if (mode === "new") { try { sessionStorage.setItem(LOCAL_KEY, JSON.stringify({ details })); setSave({ kind: "local" }); } catch { /* storage unavailable */ } }
         dirty.current = false;
       } else if (!Object.keys(detailErrors).length) void runSave(false);
     }, AUTOSAVE_MS);
     return () => clearTimeout(t);
-  }, [details, variants, removed, mode, detailErrors, runSave]);
+  }, [details, variants, removed, mode, live, detailErrors, runSave]);
+
+  // Pictures from links: copied into our storage as soon as the rights are confirmed and the draft exists.
+  useEffect(() => {
+    if (!rights || !productId || !linkPhotos.length || copying.current) return;
+    copying.current = true;
+    const urls = linkPhotos.map((p) => p.src);
+    void importProductPhotos(productId, urls, true).catch(() => null).then((r) => {
+      copying.current = false;
+      const failed = new Set(r?.failed ?? urls);
+      setPhotos((list) => [...list.filter((p) => !(p.pending && urls.includes(p.src))), ...(r?.photos ?? []).map((p) => ({ ...p, isPrimary: false }))]);
+      setLinkMessage(failed.size ? `${failed.size} picture${failed.size > 1 ? "s" : ""} could not be copied. Download ${failed.size > 1 ? "them" : "it"} and use Upload photos.` : null);
+    });
+  }, [rights, productId, linkPhotos]);
 
   const editDetails = (patch: Partial<ProductDetails>) => { dirty.current = true; setLocalHandled(true); setDetails((d) => ({ ...d, ...patch })); };
   const editVariants = (fn: (vs: VariantDraft[]) => VariantDraft[]) => { dirty.current = true; setVariants(fn); };
+  const patchVariant = (key: string, p: Partial<VariantDraft>) => editVariants((vs) => vs.map((v) => (v.key === key ? { ...v, ...p } : v)));
+  const allTaken = useMemo(() => new Set([...taken, ...variants.map((v) => v.sku.toUpperCase())]), [taken, variants]);
+  const newVariant = useCallback((index: number, base?: Partial<VariantDraft>) => makeVariant(details.brand, allTaken, variants, index, base), [details.brand, allTaken, variants]);
+  const takenSlugs = useMemo(() => new Set(catalog.entries.filter((e) => e.id !== productId).map((e) => e.slug)), [catalog.entries, productId]);
 
-  // SKUs follow the catalogue's pattern (e.g. ESPR-US-016-01) and are never reused.
-  const taken = useMemo(() => new Set([...catalog.entries.filter((e) => e.id !== productId).flatMap((e) => e.skus), ...variants.map((v) => v.sku)].map((s) => s.toUpperCase())), [catalog.entries, productId, variants]);
-  const newVariant = useCallback((index: number, base?: Partial<VariantDraft>): VariantDraft => {
-    const prefix = skuPrefix(details.brand, MARKET.id, SITE.shortName.split(/\s+/).map((w) => w[0]).join(""));
-    const own = variants.map((v) => new RegExp(`^${prefix}-(\\d{3,})-\\d+$`).exec(v.sku.toUpperCase())?.[1]).find(Boolean);
-    const number = own ? Number(own) : nextProductNumber(prefix, taken);
-    return { key: newKey(), name: "Default", sku: makeSku(prefix, number, index, taken), price: "", compareAt: "", threshold: "5", attributes: {}, stock: 0, openingStock: "", ...base };
-  }, [details.brand, taken, variants]);
-
-  const goTo = (n: number) => {
-    // Products saved before this editor may have no option yet: start one so the option steps are never empty.
-    if ((n === 2 || n === 3) && variants.length === 0) setVariants([newVariant(0)]);
-    setStep(n);
-    if (productId) window.history.replaceState(null, "", `/admin/products/${productId}/edit?step=${n}`);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
-  const stepDetailErrors = (n: number) => (n === 1 ? omit(detailErrors, SHIPPING_FIELDS) : n === 4 ? pick(detailErrors, SHIPPING_FIELDS) : {});
-  const stepValid = (n: number) => {
-    if (n === 4 && specsToCheck && !specsChecked) return false;
-    if (n === 1 || n === 4) return !Object.keys(stepDetailErrors(n)).length;
-    const keys = OPTION_FIELDS[n];
-    return keys ? variants.length > 0 && variants.every((v) => !Object.keys(pick(variantErrors(v), keys)).length) : true;
-  };
-
-  async function next() {
-    setAttempted((a) => new Set(a).add(step));
-    if (!stepValid(step)) return;
-    if (!live) { if (mode === "edit") goTo(step + 1); return; }
-    if (step <= 4) {
-      const r = await runSave(step === 3);
-      if (!r?.id) return;
-      if (mode === "new") {
-        await copyPending(r.id);
-        clearLocal();
-        router.replace(`/admin/products/${r.id}/edit?step=2&created=1`);
-        return;
-      }
-      // Product fields must save on every step; prices (step 3) need every option saved.
-      if (r.fieldErrors || (step === 3 && !r.ok)) return;
-    }
-    goTo(step + 1);
-  }
-
-  async function saveDraftNow() {
-    setAttempted((a) => new Set(a).add(1).add(4));
-    if (Object.keys(detailErrors).length) { goTo(Object.keys(stepDetailErrors(1)).length ? 1 : 4); return; }
-    const r = await runSave(true);
-    if (mode === "new" && r?.id) {
-      await copyPending(r.id);
-      clearLocal();
-      router.replace(`/admin/products/${r.id}/edit?step=1&created=1`);
-    }
-  }
-
-  /** Imported pictures chosen before the product existed (rights already confirmed): copy them now. */
-  async function copyPending(id: string) {
-    const urls = photos.filter((p) => p.pending).map((p) => p.src);
-    if (urls.length) await importProductPhotos(id, urls, true).catch(() => null);
-  }
+  const setName = (name: string) => editDetails({ name, ...(slugTouched ? {} : { slug: uniqueSlug(name, takenSlugs) }) });
+  // Picking an existing product copies its brand and category as a starting point.
+  const startFrom = (e: CatalogEntry) => editDetails({
+    name: e.name, ...(slugTouched ? {} : { slug: uniqueSlug(e.name, takenSlugs) }),
+    ...(e.brand ? { brand: e.brand } : {}), ...(e.categoryId && categories.some((c) => c.id === e.categoryId) ? { categoryId: e.categoryId } : {}),
+  });
+  const addLinkPhotos = (srcs: string[]) => setPhotos((list) => {
+    const fresh = srcs.filter((s) => !list.some((p) => p.src === s)).slice(0, MAX_LINK_PICTURES);
+    return [...list, ...fresh.map((src) => ({ id: `link-${src}`, src, alt: "", isPrimary: false, pending: true }))];
+  });
 
   // Applies what an import found. Only fields the page stated change; prices wait for the admin's check; stock never.
-  const applyImport = (r: Extract<ImportResult, { ok: true }>) => {
+  const applyImport = (r: Imported) => {
     setBeforeImport({ details, variants });
+    setImported(r);
+    addLinkPhotos(r.images);
     const p = r.product;
     if (!p) return;
-    const takenSlugs = new Set(catalog.entries.filter((e) => e.id !== productId).map((e) => e.slug));
     const suggestion = details.categoryId ? null : suggestCategory(categories, p.categoryHints, p.name);
     setSuggestedCategory(suggestion?.id ?? null);
     editDetails({
-      ...(p.name ? { name: p.name, ...(mode === "new" ? { slug: uniqueSlug(p.name, takenSlugs) } : {}) } : {}),
+      ...(p.name ? { name: p.name, ...(slugTouched ? {} : { slug: uniqueSlug(p.name, takenSlugs) }) } : {}),
       ...(p.brand ? { brand: p.brand } : {}),
       ...(p.description ? { description: p.description } : {}),
       ...(p.specifications.length ? { specifications: p.specifications } : {}),
@@ -241,68 +224,113 @@ export function ProductEditor(props: {
       sourceUrl: r.sourceUrl,
     });
     if (p.specifications.length) { setSpecsToCheck(true); setSpecsChecked(false); }
-    const pristine = variants.every((v) => !v.id && !v.price.trim()) && variants.length <= 1;
+    const pristine = variants.length <= 1 && variants.every((v) => !v.id && !v.price.trim());
     const priceOf = (x?: { amount: string; currency: string }) => (x && x.currency === MARKET.currency ? x.amount : "");
     if (pristine && (p.variants.length || p.price)) {
       const list = p.variants.length ? p.variants : [{ name: "Default", attributes: {}, price: p.price }];
-      editVariants(() => list.map((v, i) => newVariant(i, { name: v.name, attributes: v.attributes, price: priceOf(v.price), importedPrice: !!priceOf(v.price) })));
+      editVariants(() => list.map((v, i) => makeVariant(p.brand ?? details.brand, taken, [], i, { name: v.name, attributes: v.attributes, price: priceOf(v.price), importedPrice: !!priceOf(v.price) })));
+      setHasOptions(list.length > 1);
     }
   };
   const undoImport = () => {
     if (!beforeImport) return;
     setDetails(beforeImport.details);
     setVariants(beforeImport.variants);
+    setHasOptions(beforeImport.variants.length > 1);
     setPhotos((list) => list.filter((p) => !p.pending));
     setSpecsToCheck(false);
     setSuggestedCategory(null);
     setBeforeImport(null);
+    setImported(null);
     dirty.current = true;
   };
 
+  // Problems shown once the admin asks to review (and whatever the server reported).
+  const allVariantErrors = (v: VariantDraft): FieldErrors => ({ ...variantErrors(v), ...serverErrors.variants[v.key] });
+  const errors = attempted ? { ...detailErrors, ...serverErrors.fields } : serverErrors.fields;
+  // Autosave skips options that are not finished yet; those problems show only once the admin asks to review.
+  const optionErrors = (v: VariantDraft): FieldErrors => (attempted ? allVariantErrors(v) : {});
+  const specsPending = specsToCheck && !specsChecked;
+  const problemSections = (): EditorSection[] => {
+    const out = new Set<EditorSection>(Object.keys({ ...detailErrors, ...serverErrors.fields }).map((k) => DETAIL_SECTION[k] ?? "core"));
+    for (const v of variants) for (const k of Object.keys(allVariantErrors(v))) out.add(hasOptions ? "options" : SINGLE_SECTION[k] ?? "more");
+    if (specsPending) out.add("options");
+    return [...out];
+  };
+
+  const toggle = (s: EditorSection, force?: boolean) => setOpen((o) => { const n = new Set(o); if (force ?? !n.has(s)) n.add(s); else n.delete(s); return n; });
+  const showSection = (s: EditorSection) => {
+    setStep(1);
+    if (s !== "core") toggle(s, true);
+    window.setTimeout(() => document.getElementById(`section-${s}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  };
+
+  async function review() {
+    setAttempted(true);
+    const problems = problemSections();
+    if (problems.length) { for (const s of problems) if (s !== "core") toggle(s, true); showSection(problems[0]!); return; }
+    if (live) {
+      const r = await runSave(true);
+      if (!r?.id || r.fieldErrors || !r.ok) { for (const s of problemSections()) if (s !== "core") toggle(s, true); return; }
+    }
+    setStep(2);
+    if (idRef.current) window.history.replaceState(null, "", `/admin/products/${idRef.current}/edit?step=review`);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  const back = () => {
+    setStep(1);
+    if (idRef.current) window.history.replaceState(null, "", `/admin/products/${idRef.current}/edit`);
+  };
+
+  async function saveDraftNow() {
+    setAttempted(true);
+    if (Object.keys(detailErrors).length) { showSection(problemSections()[0] ?? "core"); return; }
+    await runSave(true);
+  }
+
   const changeStatus = (to: ProductStatus) => startBusy(async () => {
-    if (!productId) return;
+    if (!idRef.current) return;
     if (dirty.current || inFlight.current) await runSave(true);
-    const r = await setProductStatus(productId, to);
+    const r = await setProductStatus(idRef.current, to);
     setStatusMsg(r);
     if (r.ok) setStatus(to);
   });
 
-  const show = (n: number) => attempted.has(n);
-  const errors = { ...(show(1) ? stepDetailErrors(1) : {}), ...(show(4) ? stepDetailErrors(4) : {}), ...serverErrors.fields };
-  const optionErrors = (v: VariantDraft): FieldErrors => {
-    const e = variantErrors(v);
-    return { ...(show(2) ? pick(e, OPTION_FIELDS[2]!) : {}), ...(show(3) ? pick(e, OPTION_FIELDS[3]!) : {}), ...serverErrors.variants[v.key] };
-  };
   const removeOption = (v: VariantDraft) => { if (v.id) setRemoved((r) => [...r, v.id!]); editVariants((vs) => vs.filter((x) => x.key !== v.key)); };
-  const optionProps = { variants, onChange: editVariants, onRemove: removeOption, newVariant, errors: optionErrors, fields, values: catalog.values[details.categoryId] ?? {} };
   const readyPhotos = photos.filter((p) => !p.uploading);
   const saving = save.kind === "saving";
   const manager = usePhotoManager({ productId, onChange: setPhotos });
+  const single = variants[0]!;
+  const stock = variants.reduce((s, v) => s + stockOf(v), 0);
+  const priced = variants.every((v) => !Object.keys(variantErrors(v)).length);
+  const publishable = reviewChecks({ details, variants, photos: readyPhotos, linkPhotos: linkPhotos.length, priced, stock }).every((c) => c.ok || !c.required);
 
   const statusText = saving ? "Saving…" : save.kind === "saved" ? `Draft saved ${new Date(save.at!).toLocaleTimeString(MARKET.lang, { hour: "numeric", minute: "2-digit", timeZone: MARKET.timeZone })}` : save.kind === "local" ? "Saved on this device" : save.kind === "error" ? null : status === "active" ? "In the store" : status === "archived" ? "Archived" : "Draft: hidden from the store";
+  const sectionSummary: Record<EditorSection, string> = {
+    core: "",
+    images: [readyPhotos.length ? `${readyPhotos.length} photo${readyPhotos.length > 1 ? "s" : ""}` : "No photos", details.description.trim() ? "description" : "", details.keyFeatures.filter(Boolean).length ? `${details.keyFeatures.filter(Boolean).length} features` : ""].filter(Boolean).join(" · "),
+    options: [hasOptions ? `${variants.length} options` : "One option", details.specifications.length ? `${details.specifications.length} specs` : ""].filter(Boolean).join(" · "),
+    more: [single.sku && !hasOptions ? single.sku : "", details.weight ? `${details.weight} ${UNITS.weight}` : ""].filter(Boolean).join(" · "),
+  };
 
   return (
-    <div className="space-y-3 md:space-y-4">
-      <header className="flex flex-wrap items-start justify-between gap-3">
+    <div className="space-y-3">
+      <header className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
         <div className="min-w-0">
-          <nav aria-label="Breadcrumb" className="mb-1 text-sm">
+          <nav aria-label="Breadcrumb" className="text-sm">
             <ol className="flex items-center gap-1.5 text-muted">
               <li><Link href="/admin/products" className="font-medium text-navy hover:underline">Products</Link></li>
               <li aria-hidden><IconNext className="size-3.5" /></li>
               <li aria-current="page" className="truncate font-medium text-ink">{mode === "new" ? "Add Product" : "Edit Product"}</li>
             </ol>
           </nav>
-          <h1 className="text-2xl leading-tight font-bold text-navy md:text-[1.75rem]">{props.title}</h1>
-          <p className="mt-0.5 text-sm text-muted">
-            {mode === "new" ? "Create a new product or import it from a link." : "Change details, options, prices and shipping."}{" "}
-            <span role="status" aria-live="polite" className="whitespace-nowrap">{save.kind === "error" ? <span className="font-medium text-danger">{save.message}</span> : <>· {statusText}</>}</span>
-          </p>
+          <h1 className="truncate text-2xl leading-tight font-bold text-navy">{props.title}</h1>
+          <p role="status" aria-live="polite" className="text-sm text-muted">{save.kind === "error" ? <span className="font-medium text-danger">{save.message}</span> : statusText}</p>
         </div>
-        <Button type="button" variant="outline" size="sm" className="md:h-11 md:px-4" onClick={saveDraftNow} disabled={saving || !live}>
-          {saving ? <IconLoading aria-hidden className="animate-spin" /> : <IconSave aria-hidden />} Save as draft
+        <Button type="button" variant="ghost" size="sm" onClick={saveDraftNow} disabled={saving || !live}>
+          {saving ? <IconLoading aria-hidden className="animate-spin" /> : null}Save draft
         </Button>
       </header>
-      {props.notice}
 
       {offerRestore ? (
         <Notice tone="info">
@@ -312,60 +340,112 @@ export function ProductEditor(props: {
         </Notice>
       ) : null}
 
-      <StepProgress steps={EDITOR_STEPS} icons={STEP_ICONS} numbered current={step} label="Product editor steps" onSelect={mode === "edit" ? goTo : undefined} reachable={mode === "edit" ? LAST : 0} />
+      <StepProgress steps={EDITOR_STEPS} current={step} label="Product editor steps" onSelect={(n) => (n === 1 ? back() : void review())} reachable={2} className="max-w-md" />
 
-      <div className={step < LAST ? "grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_17rem]" : undefined}>
+      <div className={step === 1 ? "grid grid-cols-1 items-start gap-4 xl:grid-cols-[minmax(0,1fr)_17rem]" : undefined}>
         <Card>
-          <CardContent className="space-y-4 p-3.5 md:p-4">
+          <CardContent className="p-3.5 md:p-4">
             {step === 1 ? (
-              <>
-                <MediaTabs productId={productId} live={live} photos={photos} setPhotos={setPhotos} manager={manager} onImported={applyImport} onUndo={undoImport} canUndo={!!beforeImport} />
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-                  <EditorGallery photos={photos} manager={manager} selected={gallery} onSelect={setGallery} />
-                  <DetailsStep details={details} onChange={editDetails} errors={errors} categories={categories} catalog={catalog} productId={productId} slugLocked={mode === "edit"} fields={fields} variants={variants}
-                    suggestedCategory={suggestedCategory === details.categoryId ? suggestedCategory : null} />
+              <div className="space-y-1">
+                <div id="section-core" className="space-y-3 pb-3">
+                  <ProductStart
+                    name={details.name} onName={setName} onPickExisting={startFrom} error={errors.name}
+                    catalog={catalog} categories={categories} productId={productId} skus={variants.map((v) => v.sku)} slug={details.slug}
+                    photos={photos} onLinkPhoto={(src) => addLinkPhotos([src])} onImported={applyImport} onUndo={undoImport} imported={beforeImport ? imported : null}
+                    live={live} rights={rights} onRights={setRights}
+                  />
+                  {linkMessage ? <p role="status" className="text-sm font-medium text-danger">{linkMessage}</p> : null}
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-2.5">
+                    <CategoryBrandFields details={details} onChange={editDetails} errors={errors} categories={categories} catalog={catalog} suggestedCategory={!!suggestedCategory && suggestedCategory === details.categoryId} />
+                    {hasOptions ? (
+                      <p className="col-span-2 text-sm text-muted">Price and stock are set for each option under <button type="button" className="font-semibold text-navy underline" onClick={() => showSection("options")}>Options & specifications</button>.</p>
+                    ) : (
+                      <>
+                        <PriceField v={single} e={optionErrors(single)} patch={patchVariant} />
+                        <StockField v={single} e={optionErrors(single)} patch={patchVariant} />
+                      </>
+                    )}
+                  </div>
                 </div>
-              </>
-            ) : step === 2 ? (
-              <VariantsStep {...optionProps} />
-            ) : step === 3 ? (
-              <PricingStep {...optionProps} />
-            ) : step === 4 ? (
-              <>
-                {specsToCheck ? (
-                  <Notice tone={specsChecked ? "success" : "warning"}>
-                    <label className="flex items-center gap-2"><input type="checkbox" className="size-4 accent-navy" checked={specsChecked} onChange={(e) => setSpecsChecked(e.target.checked)} /> The specifications came from {details.sourceUrl ? new URL(details.sourceUrl).hostname.replace(/^www\./, "") : "another site"}. I have checked them.</label>
-                  </Notice>
-                ) : null}
-                <ShippingStep details={details} onChange={editDetails} errors={errors} />
-              </>
+
+                <Section id="images" title="Images & description" summary={sectionSummary.images} open={open.has("images")} onToggle={() => toggle("images")}>
+                  <ImagesPanel productId={productId} live={live} photos={photos} setPhotos={setPhotos} manager={manager} />
+                  <DescriptionFields details={details} onChange={editDetails} errors={errors} category={category?.name ?? ""} variants={variants} fields={fields} />
+                </Section>
+
+                <Section id="options" title="Options & specifications" summary={sectionSummary.options} open={open.has("options")} onToggle={() => toggle("options")}>
+                  <label className="flex min-h-9 items-center gap-2 text-sm">
+                    <input type="checkbox" className="size-4 accent-navy" checked={hasOptions} disabled={hasOptions && variants.length > 1}
+                      onChange={(e) => { setHasOptions(e.target.checked); if (e.target.checked && variants.length === 1) editVariants((vs) => [...vs, newVariant(1, { price: vs[0]!.price, threshold: vs[0]!.threshold })]); }} />
+                    This product comes in options{fields.length ? ` (${fields.join(", ").toLowerCase()})` : " (size, colour…)"}
+                    {hasOptions && variants.length > 1 ? <span className="text-xs text-muted">Remove options to turn this off.</span> : null}
+                  </label>
+                  {hasOptions ? <OptionsList variants={variants} onChange={editVariants} onRemove={removeOption} newVariant={newVariant} errors={optionErrors} fields={fields} values={catalog.values[details.categoryId] ?? {}} /> : null}
+                  {specsToCheck ? (
+                    <Notice tone={specsChecked ? "success" : "warning"}>
+                      <label className="flex items-center gap-2"><input type="checkbox" className="size-4 accent-navy" checked={specsChecked} onChange={(e) => setSpecsChecked(e.target.checked)} /> The specifications came from {details.sourceUrl ? new URL(details.sourceUrl).hostname.replace(/^www\./, "") : "another site"}. I have checked them.</label>
+                    </Notice>
+                  ) : null}
+                  <SpecificationsField details={details} onChange={editDetails} errors={errors} />
+                </Section>
+
+                <Section id="more" title="Shipping & more" summary={sectionSummary.more} open={open.has("more")} onToggle={() => toggle("more")}>
+                  <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 sm:grid-cols-4">
+                    <div className="col-span-2 sm:col-span-4"><WebAddressField details={details} onChange={editDetails} errors={errors} catalog={catalog} productId={productId} locked={slugTouched} onTouch={() => setSlugTouched(true)} /></div>
+                    {!hasOptions ? <OptionExtras v={single} e={optionErrors(single)} patch={patchVariant} /> : null}
+                    <ShippingFields details={details} onChange={editDetails} errors={errors} />
+                  </div>
+                </Section>
+              </div>
             ) : (
-              <ReviewStep details={details} variants={variants} photos={readyPhotos} category={category} status={status} busy={busy} onStatus={changeStatus} message={statusMsg} goTo={goTo} live={live} />
+              <ReviewStep details={details} variants={variants} photos={readyPhotos} linkPhotos={linkPhotos.length} category={category} fix={showSection} />
             )}
           </CardContent>
         </Card>
-        {step < LAST ? <EditorPreview details={details} variants={variants} photos={readyPhotos} category={category} /> : null}
+        {step === 1 ? <EditorPreview details={details} variants={variants} photos={readyPhotos} category={category} /> : null}
       </div>
 
       <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-20 -mx-4 border-t border-line-soft bg-surface/95 backdrop-blur lg:bottom-0 lg:-mx-6">
-        <div className="flex items-center gap-3 px-4 py-2.5 lg:px-6">
+        <div className="flex flex-wrap items-center gap-2 px-4 py-2.5 lg:px-6">
           {step === 1 ? (
-            <Button type="button" variant="outline" onClick={() => router.push("/admin/products")}>Cancel</Button>
+            <>
+              <Button type="button" variant="outline" onClick={() => router.push("/admin/products")}>Cancel</Button>
+              <Button type="button" className="ml-auto" onClick={review} disabled={saving} data-testid="editor-next">
+                {saving ? <IconLoading aria-hidden className="animate-spin" /> : null}Review product<IconNext aria-hidden />
+              </Button>
+            </>
           ) : (
-            <Button type="button" variant="outline" onClick={() => goTo(step - 1)}><IconBack aria-hidden /> Back</Button>
-          )}
-          <ol aria-hidden className="ml-auto hidden items-center gap-1.5 sm:flex">
-            {EDITOR_STEPS.map((s2, i) => <li key={s2} className={cn("size-2 rounded-full", i + 1 === step ? "bg-accent" : i + 1 < step ? "bg-navy" : "bg-line")} />)}
-          </ol>
-          {step < LAST ? (
-            <Button type="button" variant="secondary" className="ml-auto sm:ml-3" onClick={next} disabled={saving || (!live && mode === "new")} data-testid="editor-next">
-              {saving ? <IconLoading aria-hidden className="animate-spin" /> : null}{NEXT_LABELS[step - 1]}<IconNext aria-hidden />
-            </Button>
-          ) : (
-            <Button type="button" variant="secondary" className="ml-auto sm:ml-3" onClick={() => router.push("/admin/products")}>Done<IconNext aria-hidden /></Button>
+            <>
+              <Button type="button" variant="outline" onClick={back}><IconBack aria-hidden /> Back</Button>
+              <p role="status" aria-live="polite" className={cn("min-w-0 flex-1 text-sm font-medium", statusMsg ? (statusMsg.ok ? "text-success" : "text-danger") : "sr-only")}>{statusMsg?.message ?? ""}</p>
+              {status !== "archived" && productId ? <Button type="button" variant="ghost" disabled={busy || !live} onClick={() => changeStatus("archived")}><IconArchive aria-hidden /> Archive</Button> : null}
+              {status !== "active" ? (
+                <Button type="button" disabled={busy || !publishable || !live || !productId} onClick={() => changeStatus("active")} data-testid="publish">
+                  {busy ? <IconLoading aria-hidden className="animate-spin" /> : <IconSuccess aria-hidden />} Publish
+                </Button>
+              ) : (
+                <Button type="button" variant="outline" disabled={busy || !live} onClick={() => changeStatus("draft")}><IconHide aria-hidden /> Move to draft</Button>
+              )}
+            </>
           )}
         </div>
       </div>
     </div>
+  );
+}
+
+/** A folded group of optional fields: one row with its title, a short summary and a chevron. */
+function Section({ id, title, summary, open, onToggle, children }: { id: EditorSection; title: string; summary: string; open: boolean; onToggle: () => void; children: React.ReactNode }) {
+  return (
+    <section id={`section-${id}`} aria-labelledby={`section-${id}-h`} className="scroll-mt-20 border-t border-line-soft">
+      <h3 id={`section-${id}-h`}>
+        <button type="button" aria-expanded={open} aria-controls={`section-${id}-body`} onClick={onToggle} className="flex min-h-12 w-full items-center gap-3 text-left">
+          <span className="text-base font-medium text-ink">{title}</span>
+          <span className="ml-auto truncate text-xs text-muted">{summary}</span>
+          {open ? <IconCollapse aria-hidden className="size-5 shrink-0 text-muted" /> : <IconExpand aria-hidden className="size-5 shrink-0 text-muted" />}
+        </button>
+      </h3>
+      {open ? <div id={`section-${id}-body`} className="space-y-3 pb-4">{children}</div> : null}
+    </section>
   );
 }

@@ -288,13 +288,13 @@ The owner approved the recommended corrections ("do as you recommend"), includin
 **Measurement.** Core pixel colours of the original: lettering #012A74, red #FC0303, swoosh from #0355DE through #4E0675 to red. Tokens are in section 2.
 
 **Applied.**
-- Every brand configuration uses the ESPR logo, favicon (`espr-favicon.svg`, the logo on a white square) and app icons (Apple 180 px, PWA 192/512 px, maskable 512 px, the logo on white); the Hug Choice logo files and the earlier ESPR logo files were removed from `public/brand/`.
+- Every brand configuration uses the ESPR logo, favicon (`espr-favicon.svg`) and app icons (Apple 180 px, PWA 192/512 px, maskable 512 px), all showing the logo's "E" on white (owner-approved 2026-12-23); the Hug Choice logo files and the earlier ESPR logo files were removed from `public/brand/`.
 - Header, admin sidebar, receipt page and print use the full-colour logo; the footer shows the white version with no plate (owner 2026-12-22); the sign-in panel shows the full-colour logo on a white plate.
 - Every store email (receipts, review requests, offers, team invites) starts with the logo PNG on white (`src/config/email-brand.ts`), with the store name as its text alternative.
 - One palette for all brands: the archived `[data-brand="espr"]` orange overrides were removed.
 
 **Open items for the owner.**
-1. Small icons: at 16–32 px the full logo is very small in a browser tab. A square icon (for example the logo's cart or "E") would be a new design and needs the owner's approval and artwork.
+1. Small icons: **approved 2026-12-23 and done.** The favicon and app icons use the logo's "E", cut from the official artwork (red top bar, navy body, unchanged colours).
 2. White version: approved by the owner on 2026-12-22 and used in the footer (`espr-logo-white.svg`, same paths in white).
 
 

@@ -1,6 +1,6 @@
 "use client";
-import { IconError, IconShow, IconSuccess, IconWarning } from "@/components/ui/icons";
-import { parseMoneyToMinor } from "@/lib/money/format";
+import { IconCart, IconDecrease, IconError, IconImage, IconIncrease, IconShow, IconSuccess, IconWarning, IconWishlist } from "@/components/ui/icons";
+import { formatMoney, parseMoneyToMinor } from "@/lib/money/format";
 import { toGrams, toMillimetres } from "../shipping-units";
 import { cn } from "@/lib/cn";
 import { CatalogPreviewContext } from "../live-variants";
@@ -40,56 +40,66 @@ function previewProduct(details: ProductDetails, variants: VariantDraft[], photo
 }
 
 /**
- * Live preview beside the Product step on wide screens: the real product card from the editor's values,
- * updating as the admin types, with the options and availability shoppers would see. Ratings and
- * stock are only ever the recorded ones (a new product has no reviews and only confirmed stock).
+ * Live preview beside the Product step on wide screens, as a shopper sees the product: main image,
+ * name, price, availability and the buy controls (not clickable). Only the editor's own values are
+ * used: a new product has no rating, and stock shows only once counted.
  */
-export function EditorPreview({ details, variants, photos, category }: { details: ProductDetails; variants: VariantDraft[]; photos: AdminPhoto[]; category: EditorCategory | null }) {
-  const product = previewProduct(details, variants, photos, category);
+export function EditorPreview({ details, variants, photos }: { details: ProductDetails; variants: VariantDraft[]; photos: AdminPhoto[] }) {
   const stock = variants.reduce((s, v) => s + stockOf(v), 0);
+  const prices = variants.map((v) => parseMoneyToMinor(v.price)).filter((p): p is bigint => !!p && p > 0n);
+  const low = prices.length ? prices.reduce((a, b) => (b < a ? b : a)) : null;
+  const compare = variants.length === 1 ? parseMoneyToMinor(variants[0]!.compareAt) : null;
   const options = variants.map((v) => v.name).filter((n) => n && n !== "Default");
+  const cover = photos[0];
   return (
-    <aside aria-labelledby="live-preview" className="sticky top-20 hidden rounded-xl border border-line-soft bg-surface p-3 shadow-sm xl:block">
-      <div className="mb-2.5 flex items-center justify-between">
-        <h3 id="live-preview" className="text-base font-bold text-navy">Live Preview</h3>
-        <span className="inline-flex items-center gap-1 rounded-full bg-success-50 px-2 py-0.5 text-xs font-semibold text-success"><IconShow aria-hidden className="size-3.5" />Preview</span>
+    <aside aria-labelledby="live-preview" className="sticky top-20 hidden rounded-xl border border-line-soft bg-surface shadow-card xl:block">
+      <div className="flex items-center justify-between border-b border-line-soft px-4 py-3">
+        <h2 id="live-preview" className="text-lg font-bold text-navy">Live Preview</h2>
+        <span className="inline-flex items-center gap-1 rounded-md bg-success-50 px-2 py-1 text-xs font-semibold text-success"><IconShow aria-hidden className="size-4" />Preview</span>
       </div>
-      {product ? (
-        <CatalogPreviewContext.Provider value={true}>
-          <div inert><ProductCard product={product} /></div>
-        </CatalogPreviewContext.Provider>
-      ) : (
-        <div className="space-y-2 rounded-xl border border-dashed border-line-strong p-3">
-          {/* eslint-disable-next-line @next/next/no-img-element -- photos come from storage or approved hosts */}
-          {photos[0] ? <img src={photos[0].src} alt="" className="aspect-square w-full rounded-lg object-contain" /> : <div className="aspect-square w-full rounded-lg bg-canvas" />}
-          <p className="line-clamp-2 text-sm font-semibold">{details.name || "Product title"}</p>
-          <p className="text-xs text-muted">The price shows once an option has one.</p>
+      <div inert className="space-y-3 p-4">
+        <div className="aspect-[4/3] overflow-hidden rounded-lg bg-canvas">
+          {/* eslint-disable-next-line @next/next/no-img-element -- stored pictures, or a pasted link while it is copied */}
+          {cover ? <img src={cover.src} alt="" referrerPolicy="no-referrer" className="size-full object-contain" /> : <IconImage aria-hidden className="m-auto mt-[22%] size-8 text-line-strong" />}
         </div>
-      )}
-      <div className="mt-2.5 flex items-center justify-between gap-2 text-xs">
-        <span className="text-muted">{options.length ? `${options.length} option${options.length > 1 ? "s" : ""}` : "One option"}</span>
-        <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-semibold", stock > 0 ? "bg-success-50 text-success" : "bg-canvas text-muted")}>
-          {stock > 0 ? <><IconSuccess aria-hidden className="size-3.5" />In stock</> : "No confirmed stock"}
-        </span>
+        <p className={cn("line-clamp-2 text-lg leading-snug font-bold", details.name ? "text-navy" : "text-muted")}>{details.name || "Product name"}</p>
+        <div className="flex items-center justify-between gap-2">
+          <p className="flex items-baseline gap-2">
+            <span className={cn("text-2xl font-bold tabular-nums", low ? "text-ink" : "text-muted")}>{low ? `${prices.length > 1 && prices.some((p) => p !== low) ? "From " : ""}${formatMoney(low.toString())}` : formatMoney("0")}</span>
+            {compare && low && compare > low ? <s className="text-sm text-muted">{formatMoney(compare.toString())}</s> : null}
+          </p>
+          <span className={cn("inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold", stock > 0 ? "bg-success-50 text-success" : "bg-canvas text-muted")}>
+            {stock > 0 ? <><IconSuccess aria-hidden className="size-4" />In Stock</> : "Out of stock"}
+          </span>
+        </div>
+        {options.length ? (
+          <ul className="flex flex-wrap gap-1" aria-label="Options">
+            {options.slice(0, 6).map((o, n) => <li key={`${o}-${n}`} className="rounded-md border border-line-soft px-2 py-0.5 text-xs">{o}</li>)}
+          </ul>
+        ) : null}
+        <div className="inline-flex h-10 items-center rounded-md border border-line-strong">
+          <span className="flex size-10 items-center justify-center text-ink"><IconDecrease aria-hidden className="size-4" /></span>
+          <span className="w-8 text-center font-semibold">1</span>
+          <span className="flex size-10 items-center justify-center text-ink"><IconIncrease aria-hidden className="size-4" /></span>
+        </div>
+        <div className="flex gap-2">
+          <span className={cn("flex h-11 flex-1 items-center justify-center gap-2 rounded-md font-semibold text-white", stock > 0 ? "bg-accent" : "bg-accent/50")}><IconCart aria-hidden className="size-5" />Add to Cart</span>
+          <span className="flex size-11 items-center justify-center rounded-md border border-line-strong text-navy"><IconWishlist aria-hidden className="size-5" /></span>
+        </div>
       </div>
-      {options.length ? (
-        <ul className="mt-2 flex flex-wrap gap-1" aria-label="Options">
-          {options.slice(0, 6).map((o, n) => <li key={`${o}-${n}`} className="rounded-md border border-line-soft px-1.5 py-0.5 text-xs">{o}</li>)}
-        </ul>
-      ) : null}
     </aside>
   );
 }
 
-export type EditorSection = "core" | "images" | "options" | "more";
+export type EditorSection = "core" | "options" | "more";
 
 /** Review & publish: what is ready and what is missing (each with a way back to it), then the card and page as shoppers see them. */
-export function ReviewStep({ details, variants, photos, linkPhotos, category, fix }: {
-  details: ProductDetails; variants: VariantDraft[]; photos: AdminPhoto[]; linkPhotos: number; category: EditorCategory | null; fix: (section: EditorSection) => void;
+export function ReviewStep({ details, variants, photos, category, fix }: {
+  details: ProductDetails; variants: VariantDraft[]; photos: AdminPhoto[]; category: EditorCategory | null; fix: (section: EditorSection) => void;
 }) {
   const product = previewProduct(details, variants, photos, category);
   const stock = variants.reduce((s, v) => s + stockOf(v), 0);
-  const checks = reviewChecks({ details, variants, photos, linkPhotos, priced: !!product && product.variants.length === variants.length && !variants.some((v) => v.importedPrice), stock });
+  const checks = reviewChecks({ details, variants, photos, priced: !!product && product.variants.length === variants.length, stock });
 
   return (
     <div className="space-y-5">
@@ -134,16 +144,16 @@ export function ReviewStep({ details, variants, photos, linkPhotos, category, fi
   );
 }
 
-/** Publishing needs a photo, a name and category, and a confirmed price for every option; the rest is advice. */
-export function reviewChecks({ details, variants, photos, linkPhotos, priced, stock }: {
-  details: ProductDetails; variants: VariantDraft[]; photos: AdminPhoto[]; linkPhotos: number; priced: boolean; stock: number;
+/** Publishing needs a saved photo, a name and category, and a price for every option; the rest is advice. */
+export function reviewChecks({ details, variants, photos, priced, stock }: {
+  details: ProductDetails; variants: VariantDraft[]; photos: AdminPhoto[]; priced: boolean; stock: number;
 }): { ok: boolean; text: string; section: EditorSection; required: boolean }[] {
-  const saved = photos.filter((p) => !p.pending).length;
+  const saved = photos.filter((p) => !p.state).length;
+  const waiting = photos.length - saved;
   return [
-    { ok: saved > 0, text: saved ? `${saved} photo${saved > 1 ? "s" : ""}` : "Add at least one photo", section: "images", required: true },
-    ...(linkPhotos ? [{ ok: false, text: `Confirm you may use ${linkPhotos > 1 ? `${linkPhotos} pictures` : "the picture"} from a link`, section: "core" as const, required: false }] : []),
-    { ok: priced, text: priced ? `${variants.length > 1 ? `${variants.length} options, each` : "Price"} confirmed` : "Set and confirm the price", section: variants.length > 1 ? "options" : "core", required: true },
+    { ok: saved > 0, text: saved ? `${saved} image${saved > 1 ? "s" : ""}` : waiting ? "Images are still being saved" : "Add at least one image", section: "core", required: true },
+    { ok: priced, text: priced ? (variants.length > 1 ? `${variants.length} options priced` : "Price set") : "Set the price", section: variants.length > 1 ? "options" : "core", required: true },
     { ok: stock > 0, text: stock > 0 ? `${stock} in stock` : "No stock: shown as out of stock", section: variants.length > 1 ? "options" : "core", required: false },
-    { ok: !!details.description.trim(), text: details.description.trim() ? "Description added" : "No description", section: "images", required: false },
+    { ok: !!details.description.trim(), text: details.description.trim() ? "Description added" : "No description", section: "core", required: false },
   ];
 }

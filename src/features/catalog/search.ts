@@ -1,6 +1,7 @@
 // Product search matching (DESIGN_SYSTEM.md "Search"). Pure functions shared by the search results
 // page and the as-you-type suggestions, so both always agree.
 import type { CatalogProduct } from "./types";
+import { plainText } from "./rich-text";
 
 /** Shopper words mapped to the words the catalogue uses. Keys and values are normalised, singular. */
 const SYNONYMS: Record<string, string[]> = {
@@ -76,7 +77,7 @@ export function indexProduct(p: CatalogProduct): SearchIndex {
   return {
     name: field(p.name),
     meta: field(`${p.brand ?? ""} ${p.categoryName} ${variants}`),
-    desc: field(p.description ?? ""),
+    desc: field(plainText(p.description ?? "")),
     initials: field(`${p.name} ${p.categoryName}`.replace(new RegExp(`\\b${escapeRe(p.brand ?? "")}\\b`, "gi"), " ")),
   };
 }

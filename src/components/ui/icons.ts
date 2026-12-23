@@ -113,5 +113,12 @@ export {
   LibraryBig as IconMediaLibrary,
   Unlink as IconUnlink,
   GripVertical as IconDragHandle,
-  Pin as IconPin
+  Pin as IconPin,
+  Bold as IconBold,
+  Italic as IconItalic,
+  Underline as IconUnderline,
+  ListChecks as IconBulletList,
+  ListOrdered as IconNumberedList,
+  Copy as IconCopy, // copy to the clipboard
+  RefreshCcw as IconReplace
 } from "lucide-react";

@@ -88,6 +88,7 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 | Claude Code | `claude/product-editor-two-step` | Product editor in two steps (Product, Review & publish): name-or-link start, instant link pictures, folded optional sections, stock counts recorded as audited movements | Merged | 2026-12-23 |
 | Claude Code | `claude/products-list-quick-edit` | All Products: photo, fewer columns, price and stock changed from the list (stock via the audited adjustment function) | Merged | 2026-12-23 |
 | Claude Code | `claude/products-module-tidy` | Inventory counts recorded in place; Categories, Inventory and Reviews tidied (stale read-only notices removed). Category editing awaits owner approval of column grants | Merged | 2026-12-23 |
+| Claude Code | `claude/add-product-parity` | Add Product 1:1 with the owner's mockup: images from pasted links (one or many) appear at once and are stored in our bucket; upload and media library tabs; main/reorder/replace/remove; no import button or rights checkbox (importing admin recorded); name, category, brand, description, specs suggested from the page; formatted description; auto SKU and web address with copy; price and stock on the main form | Merged | 2026-12-23 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 

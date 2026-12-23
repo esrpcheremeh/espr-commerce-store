@@ -15,7 +15,7 @@ export type ProductSaveResult = {
   variantErrors?: Record<string, FieldErrors>;
   /** Database ids of options created by this save, keyed by browser key. */
   variantIds?: Record<string, string>;
-  /** Stock after this save, keyed by browser key (changes only when opening stock was recorded). */
+  /** Stock after this save, keyed by browser key (only for options whose counted stock was recorded). */
   stock?: Record<string, number>;
 };
 export type PhotoActionResult = { ok: boolean; message: string; /** The saved photo, for an upload. */ photo?: { id: string; src: string; alt: string } };
@@ -39,14 +39,16 @@ const SaveInput = z.object({
   product: z.unknown(),
   variants: z.array(z.object({ key: z.string().min(1).max(40), id: z.uuid().optional() }).passthrough()).max(50),
   removed: z.array(z.uuid()).max(50),
-  /** Explicit saves (Next, Save as draft) record opening stock; background autosave never does. */
-  recordOpeningStock: z.boolean(),
+  /** Explicit saves (Review, Save as draft, Publish) record counted stock; background autosave never does. */
+  recordStock: z.boolean(),
 });
 
 /**
  * Saves the product editor as a draft: the product's fields and every option that is complete.
  * New products are always created as drafts (publishing is a separate, explicit step). Options with
- * problems are skipped and reported. Opening stock is recorded once per option as a restock movement.
+ * problems are skipped and reported. Counted stock is recorded as an inventory movement (with a reason)
+ * through the audited adjustment function, once per count: the difference from the stock the admin saw,
+ * so sales made meanwhile are kept.
  */
 export async function saveProductDraft(input: unknown, id?: string): Promise<ProductSaveResult> {
   const ctx = await live();
@@ -83,7 +85,7 @@ export async function saveProductDraft(input: unknown, id?: string): Promise<Pro
   const variantErrs: Record<string, FieldErrors> = {};
   const variantIds: Record<string, string> = {};
   const seenSkus = new Set<string>();
-  const saved: { key: string; id: string; opening: number }[] = [];
+  const saved: { key: string; id: string; count: string; seen: number; stockKey?: string }[] = [];
   const costs: { key: string; id: string; cost: number }[] = [];
   for (const raw of shape.data.variants) {
     const parsed = VariantSchema.safeParse(raw);
@@ -98,13 +100,13 @@ export async function saveProductDraft(input: unknown, id?: string): Promise<Pro
     if (raw.id) {
       const { data, error } = await ctx.supabase.from("product_variants").update(row).eq("id", raw.id).eq("product_id", productId).select("id").maybeSingle();
       if (error || !data) { variantErrs[raw.key] = variantRefusal(error); continue; }
-      saved.push({ key: raw.key, id: raw.id, opening: Number(v.openingStock || 0) });
+      saved.push({ key: raw.key, id: raw.id, count: v.stockCount, seen: v.stock ?? 0, stockKey: v.stockKey });
       if (v.cost?.trim()) costs.push({ key: raw.key, id: raw.id, cost: Number(parseMoneyToMinor(v.cost) ?? 0n) });
     } else {
       const { data, error } = await ctx.supabase.from("product_variants").insert({ ...row, product_id: productId, currency: MARKET.currency, stock_quantity: 0, is_active: true }).select("id").single();
       if (error || !data) { variantErrs[raw.key] = variantRefusal(error); continue; }
       variantIds[raw.key] = data.id;
-      saved.push({ key: raw.key, id: data.id, opening: Number(v.openingStock || 0) });
+      saved.push({ key: raw.key, id: data.id, count: v.stockCount, seen: 0, stockKey: v.stockKey });
       if (v.cost?.trim()) costs.push({ key: raw.key, id: data.id, cost: Number(parseMoneyToMinor(v.cost) ?? 0n) });
     }
   }
@@ -128,17 +130,20 @@ export async function saveProductDraft(input: unknown, id?: string): Promise<Pro
   }
 
   const stock: Record<string, number> = {};
-  if (shape.data.recordOpeningStock && saved.some((s) => s.opening > 0)) {
-    const { data: rows } = await ctx.supabase.from("product_variants").select("id,stock_quantity").eq("product_id", productId);
-    const current = new Map((rows ?? []).map((r) => [r.id, r.stock_quantity]));
-    for (const s of saved) {
-      if (s.opening <= 0 || current.get(s.id) !== 0) continue;
-      const { error } = await ctx.supabase.rpc("adjust_inventory", { p_variant_id: s.id, p_movement_type: "restock", p_quantity_delta: s.opening, p_idempotency_key: `opening:${s.id}`, p_reason: "Opening stock" });
-      if (error) variantErrs[s.key] = { ...variantErrs[s.key], openingStock: "Opening stock not recorded. Please try again." };
-    }
+  const counted = shape.data.recordStock ? saved.filter((s) => s.count !== "" && Number(s.count) !== s.seen) : [];
+  for (const s of counted) {
+    const delta = Number(s.count) - s.seen;
+    const first = s.seen === 0 && delta > 0;
+    const { error } = await ctx.supabase.rpc("adjust_inventory", {
+      p_variant_id: s.id, p_movement_type: first ? "restock" : "adjustment", p_quantity_delta: delta,
+      p_idempotency_key: `stock:${s.id}:${s.stockKey ?? "first"}`, p_reason: first ? "Opening stock" : "Stock count (product editor)",
+    });
+    if (error) variantErrs[s.key] = { ...variantErrs[s.key], stockCount: "Stock not recorded. Please try again." };
+  }
+  if (counted.length) {
     const { data: after } = await ctx.supabase.from("product_variants").select("id,stock_quantity").eq("product_id", productId);
     const byId = new Map((after ?? []).map((r) => [r.id, r.stock_quantity]));
-    for (const s of saved) if (byId.has(s.id)) stock[s.key] = byId.get(s.id)!;
+    for (const s of counted) if (byId.has(s.id) && !variantErrs[s.key]?.stockCount) stock[s.key] = byId.get(s.id)!;
   }
 
   refresh(productId, d.slug);

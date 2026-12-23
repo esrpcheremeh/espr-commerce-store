@@ -41,12 +41,12 @@ export async function importFromLink(raw: unknown): Promise<ImportResult> {
   }
   if (ctx.mode !== "live") return { ok: false, message: "Sign in with an admin account to do this.", manual: true };
 
-  if (!(await robotsPermit(url.href))) {
-    return { ok: false, manual: true, message: `${url.hostname} does not allow automatic reading. Enter the details yourself, or paste a direct image link.` };
-  }
+  // robots.txt governs reading pages. A site that refuses is still asked for this one link as an
+  // image only (the admin pasted it); anything other than a picture is discarded unread.
+  const pagesAllowed = await robotsPermit(url.href);
   let res;
   try {
-    res = await safeFetch(url.href, { accept: "text/html,application/xhtml+xml,image/jpeg,image/png,image/webp;q=0.9,*/*;q=0.5", maxBytes: PHOTO_MAX_BYTES });
+    res = await safeFetch(url.href, { accept: pagesAllowed ? "text/html,application/xhtml+xml,image/jpeg,image/png,image/webp;q=0.9,*/*;q=0.5" : "image/jpeg,image/png,image/webp", maxBytes: PHOTO_MAX_BYTES });
   } catch (e) {
     const why = e instanceof ImportFetchError ? e.message : "The site could not be reached.";
     return { ok: false, manual: true, message: `${why} Enter the details yourself, or paste a direct image link.` };
@@ -57,6 +57,7 @@ export async function importFromLink(raw: unknown): Promise<ImportResult> {
     if (!SUPPORTED[type] || !sniff(res.body)) return { ok: false, manual: true, message: "That image type is not supported. Use a JPEG, PNG or WebP image." };
     return { ok: true, kind: "image", sourceUrl: res.url, host, images: [res.url], message: `Image found on ${host}.` };
   }
+  if (!pagesAllowed) return { ok: false, manual: true, message: `${url.hostname} does not allow automatic reading. Enter the details yourself, or paste a direct image link.` };
   if (!type.includes("html")) return { ok: false, manual: true, message: "That link is not a product page or an image." };
   const product = extractProduct(res.body.toString("utf8"), res.url);
   if (!product.name && !product.images.length) {
@@ -84,7 +85,8 @@ export async function importProductPhotos(productId: unknown, urls: unknown, rig
   for (const src of list.data) {
     const url = checkImportUrl(src);
     try {
-      if (!url || !(await robotsPermit(url.href))) throw new Error("not allowed");
+      // Pictures the admin chose and confirmed the rights to; only a real JPEG, PNG or WebP is kept.
+      if (!url) throw new Error("not allowed");
       const res = await safeFetch(url.href, { accept: "image/jpeg,image/png,image/webp", maxBytes: PHOTO_MAX_BYTES });
       const type = sniff(res.body);
       if (!type) throw new Error("not an image");

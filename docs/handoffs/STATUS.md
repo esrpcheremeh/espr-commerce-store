@@ -85,6 +85,7 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 | Claude Code | `claude/product-editor-five-steps` | Product editor in five steps (Details & images, Variants, Inventory & pricing, Shipping, Review & publish) with live preview; key features, specifications, weight and package size (migration `20261223150000`) | Migration applied 2026-12-23; merged | 2026-12-23 |
 | Claude Code | `claude/product-import` | Product editor step 1 per the approved mockup: import from any link (page or image), upload, media library, picture rights record (migration `20261223160000`) | Migration applied 2026-12-23; merged | 2026-12-23 |
 | Claude Code | `claude/admin-sidebar-products` | Admin sidebar: Products menu (All Products, Add Product, Categories, Reviews) per the approved mockup | Merged | 2026-12-23 |
+| Claude Code | `claude/product-editor-two-step` | Product editor in two steps (Product, Review & publish): name-or-link start, instant link pictures, folded optional sections, stock counts recorded as audited movements | Merged | 2026-12-23 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 

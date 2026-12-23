@@ -1,7 +1,7 @@
 "use client";
 import { Button } from "@/components/ui/button";
 import { FieldError, FieldHint, Input, Label } from "@/components/ui/input";
-import { IconDelete, IconIncrease } from "@/components/ui/icons";
+import { IconDelete, IconIncrease, IconSelected } from "@/components/ui/icons";
 import { UNITS } from "../shipping-units";
 import type { FieldErrors, ProductDetails, Spec } from "../product-schema";
 
@@ -80,13 +80,16 @@ export function KeyFeaturesField({ value, onChange, error }: { value: string[]; 
         <ol className="grid grid-cols-1 gap-2 md:grid-cols-2">
           {value.map((f, i) => (
             <li key={i} className="flex items-center gap-1">
-              <Input aria-label={`Key feature ${i + 1}`} maxLength={150} value={f} onChange={(e) => onChange(value.map((x, j) => (j === i ? e.target.value : x)))} />
+              <div className="relative min-w-0 flex-1">
+                <IconSelected aria-hidden className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-success" strokeWidth={2.5} />
+                <Input aria-label={`Key feature ${i + 1}`} maxLength={150} value={f} className="h-10 pl-8 text-sm" onChange={(e) => onChange(value.map((x, j) => (j === i ? e.target.value : x)))} />
+              </div>
               <Button type="button" size="icon" variant="ghost" aria-label={`Remove key feature ${i + 1}`} onClick={() => onChange(value.filter((_, j) => j !== i))}><IconDelete aria-hidden /></Button>
             </li>
           ))}
         </ol>
       ) : null}
-      {error ? <FieldError id="keyFeatures-error">{error}</FieldError> : <FieldHint>Short, checked facts, e.g. “Braided 6 ft cable”.</FieldHint>}
+      {error ? <FieldError id="keyFeatures-error">{error}</FieldError> : value.length ? null : <FieldHint>Short, checked facts, e.g. “Braided 6 ft cable”.</FieldHint>}
       <Button type="button" size="sm" variant="outline" disabled={value.length >= 8} onClick={() => onChange([...value, ""])}><IconIncrease aria-hidden /> Add feature</Button>
     </fieldset>
   );

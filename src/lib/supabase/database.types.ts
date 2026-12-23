@@ -682,6 +682,9 @@ export type Database = {
       product_images: {
         Row: {
           alt_text: string | null
+          source_url: string | null
+          rights_confirmed_at: string | null
+          rights_confirmed_by: string | null
           created_at: string
           id: string
           is_primary: boolean
@@ -692,6 +695,9 @@ export type Database = {
         ComputedFields: never
         Insert: {
           alt_text?: string | null
+          source_url?: string | null
+          rights_confirmed_at?: string | null
+          rights_confirmed_by?: string | null
           created_at?: string
           id?: string
           is_primary?: boolean
@@ -701,6 +707,9 @@ export type Database = {
         }
         Update: {
           alt_text?: string | null
+          source_url?: string | null
+          rights_confirmed_at?: string | null
+          rights_confirmed_by?: string | null
           created_at?: string
           id?: string
           is_primary?: boolean
@@ -925,6 +934,7 @@ export type Database = {
           category_id: string
           created_at: string
           description: string | null
+          source_url: string | null
           key_features: string[]
           specifications: Json
           weight_grams: number | null
@@ -944,6 +954,7 @@ export type Database = {
           category_id: string
           created_at?: string
           description?: string | null
+          source_url?: string | null
           key_features?: string[]
           specifications?: Json
           weight_grams?: number | null
@@ -962,6 +973,7 @@ export type Database = {
           category_id?: string
           created_at?: string
           description?: string | null
+          source_url?: string | null
           key_features?: string[]
           specifications?: Json
           weight_grams?: number | null

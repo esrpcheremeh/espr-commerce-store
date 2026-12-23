@@ -63,6 +63,7 @@ export async function saveProductDraft(input: unknown, id?: string): Promise<Pro
     specifications: d.specifications.map((s) => ({ name: s.name.trim(), value: s.value.trim() })).filter((s) => s.name && s.value),
     weight_grams: toGrams(d.weight) ?? null, package_length_mm: toMillimetres(d.length) ?? null,
     package_width_mm: toMillimetres(d.width) ?? null, package_height_mm: toMillimetres(d.height) ?? null,
+    ...(d.sourceUrl !== undefined ? { source_url: d.sourceUrl || null } : {}),
   };
 
   let productId = id;
@@ -205,9 +206,13 @@ export async function removeProductPhoto(imageId: string): Promise<PhotoActionRe
   if (!img) return { ok: false, message: "Unknown photo." };
   const { error } = await ctx.supabase.from("product_images").delete().eq("id", imageId);
   if (error) return { ok: false, message: /keep at least one photo/.test(error.message) ? "A product in the store needs at least one photo. Add another first, or set it to Draft." : "Not removed. Please try again." };
+  // The stored file is shared through the media library: delete it only when no product uses it any more.
   const marker = `/object/public/${PHOTO_BUCKET}/`;
   const at = img.storage_path.indexOf(marker);
-  if (at >= 0) await ctx.supabase.storage.from(PHOTO_BUCKET).remove([decodeURIComponent(img.storage_path.slice(at + marker.length))]);
+  if (at >= 0) {
+    const { count } = await ctx.supabase.from("product_images").select("id", { count: "exact", head: true }).eq("storage_path", img.storage_path);
+    if (count === 0) await ctx.supabase.storage.from(PHOTO_BUCKET).remove([decodeURIComponent(img.storage_path.slice(at + marker.length))]);
+  }
   if (img.is_primary) {
     const { data: next } = await ctx.supabase.from("product_images").select("id").eq("product_id", img.product_id).order("sort_order").limit(1).maybeSingle();
     if (next) await ctx.supabase.from("product_images").update({ is_primary: true }).eq("id", next.id);

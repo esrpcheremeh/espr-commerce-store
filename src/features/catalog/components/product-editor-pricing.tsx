@@ -78,8 +78,13 @@ export function PricingStep({ variants, onChange, onRemove, newVariant, errors, 
               </>) : (<>
               <div>
                 <Label htmlFor={id("price")}>Price ({MARKET.currencySymbol})</Label>
-                <Input {...aria("price")} inputMode="decimal" placeholder="0.00" value={v.price} onChange={(ev) => patch(v.key, { price: ev.target.value })} />
-                {msg("price", price ? `Shoppers see ${formatMoney(price)}` : undefined)}
+                <Input {...aria("price")} inputMode="decimal" placeholder="0.00" value={v.price} onChange={(ev) => patch(v.key, { price: ev.target.value, importedPrice: false })} />
+                {v.importedPrice ? (
+                  <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs">
+                    <span className="font-medium text-ink">Imported price. Check it.</span>
+                    <button type="button" className="font-semibold text-navy underline" onClick={() => patch(v.key, { importedPrice: false })}>Confirm price</button>
+                  </p>
+                ) : msg("price", price ? `Shoppers see ${formatMoney(price)}` : undefined)}
               </div>
               <div>
                 <Label htmlFor={id("compareAt")}>Original price <span className="font-normal text-muted">(optional)</span></Label>

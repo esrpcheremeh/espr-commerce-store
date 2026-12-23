@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
 import { cn } from "@/lib/cn";
 import { formatMoney, lineTotal } from "@/lib/money/format";
-import { formatAccraDate } from "@/lib/time/format";
+import { formatStoreDate } from "@/lib/time/format";
 import { useCart, useHydrated } from "@/features/cart/use-cart";
 import { clearCheckoutStorage } from "@/features/checkout/checkout-storage";
 import { US_CANCELLATION, US_RETURNS } from "@/config/us-policies";
@@ -82,7 +82,7 @@ export function OrderList({ empty }: { empty?: React.ReactNode }) {
               <Link href={`/track?order=${orderKey(o)}`} className="flex items-center gap-3 p-4 hover:bg-canvas">
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-navy">Order #{o.number}</p>
-                  <p className="truncate text-sm text-muted">{formatAccraDate(o.createdAt)} · {items} item{items === 1 ? "" : "s"} · {o.location.place}</p>
+                  <p className="truncate text-sm text-muted">{formatStoreDate(o.createdAt)} · {items} item{items === 1 ? "" : "s"} · {o.location.place}</p>
                 </div>
                 <div className="flex flex-col items-end gap-1">
                   {p ? <OrderStatusBadge status={p.status} /> : null}

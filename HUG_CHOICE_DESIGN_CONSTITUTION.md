@@ -202,7 +202,7 @@ The constitution text above is the owner's document, unchanged except for the St
 **Open items, resolved (owner 2026-12-14: "All above let's do as per constitution"; branch `claude/constitution-followups`):**
 1. Email in US checkout: asked on the Delivery step after the name (filled in for signed-in customers), shown on Review, kept with the order's delivery address (migration `20261215090000`, applied 2026-12-14 on owner approval).
 2. Icon registry: `src/components/ui/icons.ts` exports one icon per purpose (`IconBack`, `IconNext`, `IconCart`, …). Older Lucide names were replaced across the app, and ESLint blocks them and arrow icons.
-3. Admin sidebar: grouped in the section 9 module order (Overview, Catalogue, Inventory, Orders, Customers, Reports, Settings), showing only implemented modules; phones keep the bottom bar with More (`UX_NAVIGATION_DOCTRINE.md`).
+3. Admin sidebar: superseded by Annex F (seven main modules, then Additional tools); phones keep the bottom bar with More (`UX_NAVIGATION_DOCTRINE.md`).
 4. Home page "View All" and hero links use `ChevronRight`.
 
 ## Annex B. Revision 2: the logo as the colour source of truth (owner, 2026-12-14)
@@ -297,3 +297,15 @@ The owner approved the recommended corrections ("do as you recommend"), includin
 1. Small icons: at 16–32 px the full logo is very small in a browser tab. A square icon (for example the logo's cart or "E") would be a new design and needs the owner's approval and artwork.
 2. White version: approved by the owner on 2026-12-22 and used in the footer (`espr-logo-white.svg`, same paths in white).
 
+
+## Annex F. Revision 6: admin command centre (owner, 2026-12-23)
+
+Owner request: revamp the admin into a commerce command centre following the supplied dashboard mockups; plan approved 2026-12-23 ("approved"), delivered in four pull requests (dashboard, analytics, search and insights, profit).
+
+**Navigation.** Seven main modules always visible, in this order: Dashboard, Products, Orders, Customers, Marketing, Analytics, Settings. Then an "Additional tools" section: Categories, Inventory, Reviews, Team (super admins). View storefront and Log out stay at the bottom. Each destination appears once. Phones: bottom bar Dashboard, Products, Orders, Customers, More. This supersedes the grouping in Annex A item 3. Live counts may appear as small red badges (Orders: paid orders waiting to ship).
+
+**Admin visual language.** Blue-grey canvas (`canvas-admin` #eef2f8), white cards with soft borders (`line-soft`) and minimal shadows, navy figures and headings, light-blue icon squares, restrained red for work to do. No yellow backgrounds, pastel or rainbow cards, or decorative gradients. Alerts use the compact admin alert (`src/components/shared/admin-alert.tsx`): white, thin red left accent, warning icon, short title, one compact red action. Key figures use `StatTile`; the lead figure may be the navy card. Growth chips appear only when the database holds a previous-period figure ("No earlier sales to compare" otherwise).
+
+**Dashboard.** Personal greeting in the store's time zone with a light brand illustration (the official logo file on a shipping box, unaltered); date filter in the URL (7, 14, 30, 90 days); compact alerts; key figures; sales trend with tabs (one measure per chart, labelled value axis); sales by category (validated four-colour order plus grey "Other", always labelled); quick actions; best sellers with product photos; recent orders. Every figure and list opens its records. All figures come from the database (US Eastern business days); nothing is estimated or invented.
+
+**Charts.** Follow the dataviz method: one axis, thin marks, labels in HTML (never stretched), hover and keyboard tooltips, screen-reader values. Chart colours are tokens (`chart-1`…`chart-4`, `chart-other`).

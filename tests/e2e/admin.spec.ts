@@ -5,7 +5,7 @@ test("admin preview is clearly labelled and read-only", async ({ page }) => {
   await page.goto("/admin");
   await expect(page.getByText("Preview.", { exact: true })).toBeVisible();
   await expect(page.getByText(/sample|dummy|demo/i)).toHaveCount(0);
-  await expect(page.getByRole("heading", { name: "Overview" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Good (morning|afternoon|evening)/ })).toBeVisible();
   await expect(page.getByRole("img", { name: /Net collections per day/ })).toBeVisible();
   await page.goto("/admin/products/new");
   await page.getByLabel("Product name").fill("Test Kettle 1.7 L");
@@ -49,8 +49,9 @@ test("mobile admin uses bottom navigation with a More drawer", async ({ page, is
   await expect(nav.getByRole("link", { name: "Orders" })).toBeVisible();
   await nav.getByRole("button", { name: "More" }).click();
   const drawer = page.getByRole("dialog", { name: "More" });
-  await drawer.getByRole("link", { name: "Customers" }).click();
-  await expect(page).toHaveURL(/\/admin\/customers$/);
+  await expect(drawer.getByText("Additional tools")).toBeVisible();
+  await drawer.getByRole("link", { name: "Inventory" }).click();
+  await expect(page).toHaveURL(/\/admin\/inventory$/);
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
@@ -60,7 +61,24 @@ test("desktop sidebar collapses and keeps logout reachable", async ({ page, isMo
   await expect(page.getByRole("link", { name: "Last 7 days" })).toHaveAttribute("aria-current", "page");
   await page.getByRole("button", { name: "Collapse sidebar" }).click();
   await expect(page.getByRole("button", { name: "Expand sidebar" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Sales & Reports" })).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("link", { name: "Analytics" })).toHaveAttribute("aria-current", "page");
+});
+
+test("dashboard: seven main modules, date filter, figures that open their records", async ({ page, isMobile }) => {
+  await page.goto("/admin");
+  if (!isMobile) {
+    const nav = page.getByRole("navigation", { name: "Admin sections" }).first();
+    for (const label of ["Dashboard", "Products", "Orders", "Customers", "Marketing", "Analytics", "Settings"]) await expect(nav.getByRole("link", { name: new RegExp(`^${label}`) })).toBeVisible();
+    await expect(nav.getByRole("group", { name: "Additional tools" }).getByRole("link", { name: "Inventory" })).toBeVisible();
+  }
+  await expect(page.getByRole("link", { name: /Net collections/ }).first()).toHaveAttribute("href", "/admin/reports");
+  await page.getByRole("button", { name: "Date range: last 14 days" }).click();
+  await page.getByRole("menuitem", { name: "Last 30 days" }).click();
+  await expect(page).toHaveURL(/range=30/);
+  await expect(page.getByRole("button", { name: "Date range: last 30 days" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Net collections per day, last 30 days" })).toBeVisible();
+  await page.getByRole("tab", { name: "Paid orders" }).click();
+  await expect(page.getByRole("img", { name: "Paid orders per day, last 30 days" })).toBeVisible();
 });
 
 test("review request emails: off until set up, previewable, and protected", async ({ page, request }) => {

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Card, CardContent } from "@/components/ui/card";
-import { formatAccraDate } from "@/lib/time/format";
+import { formatStoreDate } from "@/lib/time/format";
 import { getMyProfile } from "@/features/customers/server/profile";
 import { requireViewer } from "@/server/auth/viewer";
 
@@ -13,7 +13,7 @@ export default async function ProfilePage() {
     ["Full name", profile?.full_name || "Not provided"],
     ["Email", viewer.email ?? "Not provided"],
     ["Phone", profile?.phone || "Not provided"],
-    ["Member since", profile?.created_at ? formatAccraDate(profile.created_at) : "—"],
+    ["Member since", profile?.created_at ? formatStoreDate(profile.created_at) : "—"],
   ];
   return (
     <Card className="max-w-xl">

@@ -6,7 +6,7 @@ import { US_RETURNS, US_WARRANTY } from "@/config/us-policies";
 import { MARKET } from "@/config/market";
 import { cn } from "@/lib/cn";
 import { formatMoney, lineTotal } from "@/lib/money/format";
-import { formatAccraDate } from "@/lib/time/format";
+import { formatStoreDate } from "@/lib/time/format";
 import type { LocalOrder, Progress } from "../local-orders";
 import { receiptSummary } from "../receipt";
 
@@ -32,7 +32,7 @@ export function OrderReceipt({ order, paymentState, address = "full", qr, action
       <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-4 gap-y-0.5 text-xs">
         {s.receiptNo ? <><dt className="text-muted">Receipt</dt><dd className="text-right font-semibold" data-testid="receipt-number">{s.receiptNo}</dd></> : null}
         <dt className="text-muted">Order</dt><dd className="text-right">{order.number}</dd>
-        <dt className="text-muted">Date</dt><dd className="text-right">{formatAccraDate(order.createdAt, true)}</dd>
+        <dt className="text-muted">Date</dt><dd className="text-right">{formatStoreDate(order.createdAt, true)}</dd>
         <dt className="text-muted">Sold by</dt><dd className="text-right">{SITE.legalName}</dd>
       </dl>
 

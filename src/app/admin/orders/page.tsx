@@ -5,7 +5,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { FilterTabs } from "@/components/shared/filter-tabs";
 import { Pagination } from "@/components/shared/pagination";
 import { formatMoney } from "@/lib/money/format";
-import { formatAccraDate } from "@/lib/time/format";
+import { formatStoreDate } from "@/lib/time/format";
 import { OrderStatusBadge } from "@/features/orders/components/order-status-badge";
 import { listAdminOrders } from "@/features/orders/server/admin-orders";
 import { ADMIN_STATUS_LABEL, ORDER_STATUSES } from "@/features/orders/status";
@@ -34,7 +34,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                 <Link href={`/admin/orders/${o.id}`} className="flex items-center gap-3 rounded-lg border border-line bg-surface p-4">
                   <div className="min-w-0 flex-1">
                     <p className="font-semibold text-navy">#{o.orderNumber} · {o.customer}</p>
-                    <p className="truncate text-xs text-muted">{o.place || "—"} · {formatAccraDate(o.createdAt)}</p>
+                    <p className="truncate text-xs text-muted">{o.place || "—"} · {formatStoreDate(o.createdAt)}</p>
                     <div className="mt-2 flex items-center gap-3"><OrderStatusBadge status={o.status} audience="admin" /><span className="font-bold tabular-nums">{formatMoney(o.totalPesewas)}</span></div>
                   </div>
                   <ChevronRight aria-hidden className="size-4 text-muted" />
@@ -51,7 +51,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                     <td><Link href={`/admin/orders/${o.id}`} className="font-semibold text-navy hover:underline">#{o.orderNumber}</Link></td>
                     <td>{o.customer}</td>
                     <td className="text-muted">{o.place || "—"}</td>
-                    <td className="whitespace-nowrap text-muted">{formatAccraDate(o.createdAt, true)}</td>
+                    <td className="whitespace-nowrap text-muted">{formatStoreDate(o.createdAt, true)}</td>
                     <td><OrderStatusBadge status={o.status} audience="admin" /></td>
                     <td className="text-right font-semibold tabular-nums">{formatMoney(o.totalPesewas)}</td>
                   </tr>

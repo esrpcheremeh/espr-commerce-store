@@ -6,8 +6,8 @@ import { AdminSearch } from "@/components/shared/admin-search";
 import { EmptyState } from "@/components/shared/empty-state";
 import { FilterTabs } from "@/components/shared/filter-tabs";
 import { formatMoney } from "@/lib/money/format";
-import { formatAccraDate } from "@/lib/time/format";
-import { getInventory, getRecentMovements } from "@/features/inventory/server/inventory";
+import { formatStoreDate } from "@/lib/time/format";
+import { getInventory, getRecentMovements, isLowStock } from "@/features/inventory/server/inventory";
 import { getAdminContext } from "@/server/auth/viewer";
 
 export const metadata = { title: "Inventory" };
@@ -36,7 +36,7 @@ export default async function AdminInventoryPage({ searchParams }: { searchParam
                 <td className="text-muted">{r.sku}</td>
                 <td className="text-right font-semibold tabular-nums">{r.stock}</td>
                 <td className="text-right tabular-nums text-muted">{r.threshold}</td>
-                <td>{r.stock === 0 ? <Badge tone="danger">Out of stock</Badge> : r.stock <= r.threshold ? <Badge tone="warning">Low</Badge> : <Badge tone="success">OK</Badge>}</td>
+                <td>{!r.active ? <Badge tone="neutral">Not on sale</Badge> : r.stock === 0 ? <Badge tone="danger">Out of stock</Badge> : isLowStock(r) ? <Badge tone="warning">Low</Badge> : <Badge tone="success">OK</Badge>}</td>
                 <td className="text-right tabular-nums">{formatMoney(r.pricePesewas)}</td>
               </tr>
             ))}
@@ -50,7 +50,7 @@ export default async function AdminInventoryPage({ searchParams }: { searchParam
         ) : (
           <TableFrame label="Recent stock movements">
             <thead><tr><th scope="col">When</th><th scope="col">SKU</th><th scope="col">Type</th><th scope="col" className="text-right">Change</th><th scope="col">Reason</th></tr></thead>
-            <tbody>{movements.map((m) => <tr key={m.id}><td className="whitespace-nowrap text-muted">{formatAccraDate(m.at, true)}</td><td>{m.sku}</td><td>{m.type}</td><td className="text-right tabular-nums">{m.delta > 0 ? `+${m.delta}` : m.delta}</td><td className="text-muted">{m.reason ?? "—"}</td></tr>)}</tbody>
+            <tbody>{movements.map((m) => <tr key={m.id}><td className="whitespace-nowrap text-muted">{formatStoreDate(m.at, true)}</td><td>{m.sku}</td><td>{m.type}</td><td className="text-right tabular-nums">{m.delta > 0 ? `+${m.delta}` : m.delta}</td><td className="text-muted">{m.reason ?? "—"}</td></tr>)}</tbody>
           </TableFrame>
         )}
       </section>

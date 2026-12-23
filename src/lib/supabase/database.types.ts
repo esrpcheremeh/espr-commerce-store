@@ -1437,6 +1437,18 @@ export type Database = {
         Args: { p_limit?: number; p_user_id?: string | null }
         Returns: { action: string; actor_email: string | null; id: number; occurred_at: string; previous_role: string | null; role: string | null; subject_email: string | null; subject_user_id: string | null }[]
       }
+      admin_sales_period: {
+        Args: { p_from: string; p_to: string }
+        Returns: { gross_collections_pesewas: number; refunds_pesewas: number; net_collections_pesewas: number; paid_orders: number; average_order_value_pesewas: number; customers_who_bought: number; new_customers: number; returning_customers: number; items_sold: number }[]
+      }
+      admin_product_sales: {
+        Args: { p_from: string; p_to: string }
+        Returns: { product_id: string | null; product_name: string; units_sold: number; merchandise_value_pesewas: number }[]
+      }
+      admin_category_sales: {
+        Args: { p_from: string; p_to: string }
+        Returns: { category_id: string | null; category_name: string | null; units_sold: number; merchandise_value_pesewas: number }[]
+      }
       cancel_my_order: { Args: { p_order_id: string }; Returns: undefined }
       create_admin_invite: { Args: { p_email: string; p_role: string }; Returns: string }
       espr_unsubscribe_marketing: { Args: { p_contact_id: string }; Returns: boolean }

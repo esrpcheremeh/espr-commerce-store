@@ -4,6 +4,8 @@ import { FIXTURE_ORDERS } from "@/features/orders/fixtures";
 import { FIXTURE_CATEGORIES, FIXTURE_PRODUCTS } from "@/features/catalog/fixtures";
 import { fixtureDailySales, type DailySales } from "../fixtures";
 import { getInventory } from "@/features/inventory/server/inventory";
+import { TIME_ZONE } from "@/config/locale";
+import { datesBetween, todayIn } from "../periods";
 
 /**
  * Admin reporting through the existing security_invoker reference views. Each view also checks
@@ -40,19 +42,27 @@ export async function getOverview(ctx: AdminContext): Promise<Overview> {
   };
 }
 
-/** Daily sales for the last `days` Accra business days (days without sales are filled with zero). */
+/** Daily sales for the last `days` US business days, ending today (days without sales are zero). */
 export async function getDailySales(ctx: AdminContext, days: number): Promise<DailySales[]> {
-  if (ctx.mode === "preview") return fixtureDailySales(days);
-  const today = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Accra" }));
-  const from = new Date(today.getTime() - (days - 1) * 86400000).toISOString().slice(0, 10);
-  const { data, error } = await ctx.supabase.from("v_daily_sales").select("*").gte("sales_date", from).order("sales_date");
+  const to = todayIn(TIME_ZONE);
+  return getDailySalesBetween(ctx, addDaysIso(to, -(days - 1)), to);
+}
+
+/** Daily sales from `from` to `to` (US business days, inclusive), one row per day. Source: v_daily_sales. */
+export async function getDailySalesBetween(ctx: AdminContext, from: string, to: string): Promise<DailySales[]> {
+  const dates = datesBetween(from, to);
+  if (ctx.mode === "preview") return fixtureDailySales(dates.length, to);
+  const { data, error } = await ctx.supabase.from("v_daily_sales").select("*").gte("sales_date", from).lte("sales_date", to).order("sales_date");
   if (error) throw new Error("Sales are temporarily unavailable.");
   const byDate = new Map((data ?? []).map((r) => [r.sales_date, r]));
-  return Array.from({ length: days }, (_, i) => {
-    const date = new Date(Date.parse(`${from}T00:00:00Z`) + i * 86400000).toISOString().slice(0, 10);
+  return dates.map((date) => {
     const r = byDate.get(date);
     return { date, orders: Number(r?.paid_order_count ?? 0), grossPesewas: String(r?.gross_collections_pesewas ?? 0), refundsPesewas: String(r?.refunds_pesewas ?? 0), netPesewas: String(r?.net_collections_pesewas ?? 0) };
   });
+}
+
+function addDaysIso(iso: string, days: number): string {
+  return new Date(Date.parse(`${iso}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
 }
 
 export type RankedRow = { id: string; name: string; units: number; valuePesewas: string };

@@ -331,3 +331,13 @@ test("email sign-up above the footer checks the address; checkout offers are opt
   await expect(page.getByRole("region", { name: "Get deals by email" })).toHaveCount(0);
   await expect(page.getByTestId("email-offers")).not.toBeChecked();
 });
+
+test("US admin: dashboard and orders show US places and Eastern Time, no Ghana or Accra", async ({ page }) => {
+  for (const path of ["/admin", "/admin/orders", "/admin/reports", "/admin/inventory"]) {
+    await page.goto(path);
+    await expect(page.locator("main")).toBeVisible();
+    await expect(page.locator("body")).not.toContainText(/Accra|Ghana|GH₵|cedi/);
+  }
+  await page.goto("/admin/reports");
+  await expect(page.getByText("US Eastern business days")).toBeVisible();
+});

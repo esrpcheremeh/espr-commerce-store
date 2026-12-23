@@ -1,7 +1,7 @@
 import { LOCALE, TIME_ZONE } from "@/config/locale";
 
-/** Timestamps are stored in UTC and presented in the market's time zone (historical name). */
-export function formatAccraDate(value: string | Date, withTime = false): string {
+/** Timestamps are stored in UTC and presented in the market's time zone (US: America/New_York). */
+export function formatStoreDate(value: string | Date, withTime = false): string {
   const date = typeof value === "string" ? new Date(value) : value;
   return new Intl.DateTimeFormat(LOCALE, {
     timeZone: TIME_ZONE,

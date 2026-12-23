@@ -5,6 +5,7 @@ import { SITE } from "@/config/site";
 import { BRAND } from "@/config/brand";
 import { MARKET } from "@/config/market";
 import { CopyrightYear } from "./copyright-year";
+import { CurrencyPicker } from "@/components/shared/local-price";
 
 const SHORTCUTS = [
   { href: "/track", label: "Track Order", Icon: PackageSearch },
@@ -82,6 +83,7 @@ export function StorefrontFooter() {
         </nav>
 
         <div className="mt-4 space-y-1.5 pb-8 text-center text-xs text-white/85 sm:text-sm md:pb-10">
+          <CurrencyPicker className="justify-center pb-1.5" />
           <p>© <CopyrightYear fallback={new Date().getUTCFullYear()} /> {BRAND.copyrightHolder}. All rights reserved.</p>
           <p className="text-[0.6875rem] text-white/55">
             Developed by{" "}

@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { CHECKOUT_STEPS, StepNav, StepProgress } from "@/components/shared/steps";
 import { cn } from "@/lib/cn";
 import { formatMoney, lineTotal } from "@/lib/money/format";
+import { ChargedInNote } from "@/components/shared/local-price";
 import { formatPhone, normalisePhone, usPhoneError } from "@/lib/phone";
 import { LOCALE, TIME_ZONE } from "@/config/locale";
 import { useCartCheck } from "@/features/cart/use-cart-check";
@@ -428,6 +429,7 @@ export function UsCheckout({ stripeKey, emailReceipts = false }: { stripeKey?: s
       <div className="flex justify-between"><dt className="text-muted">Sales tax</dt><dd>{q ? formatMoney(q.tax) : <span className="text-muted">{pendingLabel}</span>}</dd></div>
       {q && q.recyclingFee > 0n ? <div className="flex justify-between"><dt className="text-muted">California e-waste fee</dt><dd data-testid="recycling-fee">{formatMoney(q.recyclingFee)}</dd></div> : null}
       <div className="flex items-baseline justify-between border-t border-line pt-2"><dt className="font-bold">{q ? "Total" : "Estimated total"}</dt><dd className="text-lg font-bold text-accent-700" data-testid="checkout-total">{formatMoney(total)}</dd></div>
+      {total > 0n ? <div><ChargedInNote minor={total} /></div> : null}
     </dl>
   );
 

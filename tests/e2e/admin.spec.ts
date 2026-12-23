@@ -134,7 +134,15 @@ test("dashboard: seven main modules, date filter, figures that open their record
   await page.goto("/admin");
   if (!isMobile) {
     const nav = page.getByRole("navigation", { name: "Admin sections" }).first();
-    for (const label of ["Dashboard", "Products", "Orders", "Customers", "Marketing", "Analytics", "Settings"]) await expect(nav.getByRole("link", { name: new RegExp(`^${label}`) })).toBeVisible();
+    for (const label of ["Dashboard", "Orders", "Customers", "Marketing", "Analytics", "Settings"]) await expect(nav.getByRole("link", { name: new RegExp(`^${label}`) })).toBeVisible();
+    // Products opens to its own pages (approved mockup).
+    const products = nav.getByRole("button", { name: "Products" });
+    await expect(products).toHaveAttribute("aria-expanded", "true");
+    const menu = nav.getByRole("group", { name: "Products" });
+    for (const label of ["All Products", "Add Product", "Categories", "Reviews"]) await expect(menu.getByRole("link", { name: label })).toBeVisible();
+    await products.click();
+    await expect(menu).toHaveCount(0);
+    await products.click();
     await expect(nav.getByRole("group", { name: "Additional tools" }).getByRole("link", { name: "Inventory" })).toBeVisible();
   }
   await expect(page.getByRole("link", { name: /Net collections/ }).first()).toHaveAttribute("href", "/admin/reports");

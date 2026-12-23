@@ -161,7 +161,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
                   return (
                     <li key={b.productId ?? b.name} className={i === 3 ? short : undefined}>
                       {b.productId
-                        ? <Link href={`/admin/products/${b.productId}`} className="flex min-h-10 items-center gap-2.5 rounded-md py-1 hover:bg-canvas-admin">{row}</Link>
+                        ? <Link href={`/admin/products/${b.productId}`} className="flex min-h-10 items-center gap-2.5 rounded-md py-1 hover:bg-canvas-admin [@media(min-width:1280px)_and_(max-height:800px)]:min-h-9">{row}</Link>
                         : <div className="flex min-h-10 items-center gap-2.5 py-1">{row}</div>}
                     </li>
                   );
@@ -191,7 +191,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
                 </thead>
                 <tbody className="divide-y divide-line-soft">
                   {recent.rows.slice(0, 4).map((o, i) => (
-                    <tr key={o.id} className={cn("h-10 hover:bg-canvas-admin", i === 3 && short)}>
+                    <tr key={o.id} className={cn("h-10 hover:bg-canvas-admin [@media(min-width:1280px)_and_(max-height:800px)]:h-9", i === 3 && short)}>
                       <td><Link href={`/admin/orders/${o.id}`} className="font-semibold text-navy hover:underline">#{o.orderNumber}</Link></td>
                       <td className="truncate text-ink" title={o.customer}>{o.customer}</td>
                       <td className="text-right font-semibold tabular-nums">{formatMoney(o.totalPesewas)}</td>

@@ -8,8 +8,8 @@ import { BarChart, type BarDatum } from "./bar-chart";
 export type TrendSeries = { id: string; label: string; total: string; axis: "money" | "count"; data: BarDatum[] };
 
 /** Sales trend with contextual tabs (one measure at a time: never two scales on one chart) and a summary row. */
-/** Chart height follows the viewport (about 120–210px) so the dashboard fits one desktop screen. */
-const CHART_HEIGHT = "clamp(7.5rem, calc(100dvh - 43rem), 13rem)";
+/** Chart height follows the viewport (about 105–210px) so the dashboard fits one desktop screen. */
+const CHART_HEIGHT = "clamp(6.5rem, calc(100dvh - 44.5rem), 13rem)";
 
 export function TrendCard({ series, days, summary, className }: { series: TrendSeries[]; days: number; summary: { label: string; value: string }[]; className?: string }) {
   const [active, setActive] = useState(series[0]?.id ?? "");

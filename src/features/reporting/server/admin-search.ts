@@ -20,7 +20,7 @@ export async function searchAdmin(ctx: AdminContext, query: string): Promise<Sea
 
   if (ctx.mode === "preview") {
     return [
-      ...FIXTURE_PRODUCTS.filter((p) => p.name.toLowerCase().includes(lower)).slice(0, 5).map((p) => ({ kind: "product" as const, id: p.id, title: p.name, detail: p.categoryName, href: `/admin/products/${p.id}` })),
+      ...FIXTURE_PRODUCTS.filter((p) => p.name.toLowerCase().includes(lower)).slice(0, 5).map((p) => ({ kind: "product" as const, id: p.id, title: p.name, detail: p.categoryName, href: `/admin/products/${p.id}/edit` })),
       ...FIXTURE_ORDERS.filter((o) => (isNumber && String(o.orderNumber).includes(num)) || o.customer.toLowerCase().includes(lower)).slice(0, 5).map((o) => ({ kind: "order" as const, id: o.id, title: `Order #${o.orderNumber}`, detail: `${o.customer} · ${o.city}, ${o.region}`, href: `/admin/orders/${o.id}` })),
     ];
   }
@@ -35,10 +35,10 @@ export async function searchAdmin(ctx: AdminContext, query: string): Promise<Sea
 
   if (byName.error || bySku.error || people.error || ("error" in orders && orders.error)) throw new Error("Search is temporarily unavailable.");
   const products = new Map<string, SearchHit>();
-  for (const p of byName.data ?? []) products.set(p.id, { kind: "product", id: p.id, title: p.name, detail: p.status === "active" ? "On sale" : p.status === "draft" ? "Draft" : "Archived", href: `/admin/products/${p.id}` });
+  for (const p of byName.data ?? []) products.set(p.id, { kind: "product", id: p.id, title: p.name, detail: p.status === "active" ? "On sale" : p.status === "draft" ? "Draft" : "Archived", href: `/admin/products/${p.id}/edit` });
   for (const v of bySku.data ?? []) {
     const p = v.products as unknown as { id: string; name: string } | null;
-    if (p && !products.has(p.id)) products.set(p.id, { kind: "product", id: p.id, title: p.name, detail: `SKU ${v.sku}`, href: `/admin/products/${p.id}` });
+    if (p && !products.has(p.id)) products.set(p.id, { kind: "product", id: p.id, title: p.name, detail: `SKU ${v.sku}`, href: `/admin/products/${p.id}/edit` });
   }
   return [
     ...[...products.values()].slice(0, 5),

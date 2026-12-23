@@ -17,7 +17,7 @@ import { ShareList } from "@/features/reporting/components/share-list";
 import { StatTile } from "@/features/reporting/components/stat-tile";
 import { growth, parseRange, periodFor, todayIn } from "@/features/reporting/periods";
 import { getCategorySales, getProductSales, getSalesPeriod } from "@/features/reporting/server/dashboard";
-import { getFulfilment, getMarketingStats, getSalesByState, getSlowMovers, getTopCustomers } from "@/features/reporting/server/analytics";
+import { getFulfilment, getMarketingStats, getProductProfit, getProfit, getSalesByState, getSlowMovers, getTopCustomers } from "@/features/reporting/server/analytics";
 import { getDailySalesBetween, getMonthlySales } from "@/features/reporting/server/reporting";
 import { getAdminContext } from "@/server/auth/viewer";
 
@@ -68,7 +68,8 @@ type P = ReturnType<typeof periodFor>;
 type S = Awaited<ReturnType<typeof getSalesPeriod>>;
 
 async function SalesTab({ ctx, p, now, before, vs }: { ctx: Ctx; p: P; now: S; before: S; vs: string }) {
-  const [daily, states, categories, monthly] = await Promise.all([getDailySalesBetween(ctx, p.from, p.to), getSalesByState(ctx, p.from, p.to), getCategorySales(ctx, p.from, p.to), getMonthlySales(ctx)]);
+  const [daily, states, categories, monthly, profit] = await Promise.all([getDailySalesBetween(ctx, p.from, p.to), getSalesByState(ctx, p.from, p.to), getCategorySales(ctx, p.from, p.to), getMonthlySales(ctx), getProfit(ctx, p.from, p.to)]);
+  const margin = profit.costedMerchandisePesewas > 0 ? (profit.grossProfitPesewas / profit.costedMerchandisePesewas) * 100 : null;
   const slices = foldSlices(categories.map((c) => ({ key: c.categoryId ?? "none", label: c.name, value: c.valuePesewas, display: money(c.valuePesewas) })), 4, money);
   return (
     <div className="space-y-4 md:space-y-5">
@@ -79,6 +80,19 @@ async function SalesTab({ ctx, p, now, before, vs }: { ctx: Ctx; p: P; now: S; b
         <StatTile label="Paid orders" value={String(now.paidOrders)} icon={IconOrders} growth={growth(now.paidOrders, before.paidOrders)} comparison={vs} href="/admin/orders" />
         <StatTile label="Average order value" value={money(now.averageOrderPesewas)} icon={IconStock} growth={growth(now.averageOrderPesewas, before.averageOrderPesewas)} comparison={vs} />
         <StatTile label="Items sold" value={String(now.itemsSold)} icon={IconGrid} growth={growth(now.itemsSold, before.itemsSold)} comparison={vs} />
+      </section>
+      <section aria-label="Profit" className="grid grid-cols-2 gap-3 md:grid-cols-3">
+        {profit.costedLines > 0 ? (
+          <>
+            <StatTile tone="good" label="Gross profit" title="Line value minus recorded cost, before shipping, tax and discounts" value={money(profit.grossProfitPesewas)} icon={IconRevenue} hint="Before shipping, tax and discounts" />
+            <StatTile label="Margin" value={margin === null ? "—" : `${margin.toFixed(1)}%`} icon={IconStock} hint={`On ${money(profit.costedMerchandisePesewas)} of sales`} />
+            <StatTile label="Cost recorded" value={`${profit.costedLines} of ${profit.lines}`} icon={IconGrid} hint="Order lines with a cost" href="/admin/products" />
+          </>
+        ) : (
+          <p className="col-span-full rounded-xl border border-line-soft bg-surface p-3 text-sm text-muted">
+            Profit appears once you add a cost to your products (Products, then Pricing &amp; Stock). It counts orders placed after the cost is recorded.
+          </p>
+        )}
       </section>
       <Card>
         <CardHeader><div><CardTitle>Net collections per day</CardTitle><p className="text-xs text-muted">Settled payments minus refunds, last {p.days} days</p></div></CardHeader>
@@ -124,9 +138,18 @@ function Thumb({ src }: { src: string | null }) {
 }
 
 async function ProductsTab({ ctx, p }: { ctx: Ctx; p: P }) {
-  const [best, slow] = await Promise.all([getProductSales(ctx, p.from, p.to, 10), getSlowMovers(ctx, p.from, p.to, 10)]);
+  const [best, slow, profits] = await Promise.all([getProductSales(ctx, p.from, p.to, 10), getSlowMovers(ctx, p.from, p.to, 10), getProductProfit(ctx, p.from, p.to, 10)]);
   return (
-    <div className="grid gap-4 md:gap-5 xl:grid-cols-2">
+    <div className="grid gap-3 xl:grid-cols-2">
+      <Card className="xl:col-span-2">
+        <CardHeader><div><CardTitle>Profit by product</CardTitle><p className="text-xs text-muted">Order lines with a recorded cost, last {p.days} days</p></div></CardHeader>
+        <CardContent>
+          <ShareList label="Profit by product" empty="No sales with a recorded cost in this period. Add costs under Products to see profit."
+            rows={profits.map((r) => ({ key: r.productId ?? r.name, label: r.name, value: Math.max(r.profitPesewas, 0), display: money(r.profitPesewas),
+              detail: `${r.units} sold · ${money(r.merchandisePesewas)} sales · ${r.merchandisePesewas ? ((r.profitPesewas / r.merchandisePesewas) * 100).toFixed(1) : "0"}% margin`,
+              href: r.productId ? `/admin/products/${r.productId}/edit?step=3` : undefined }))} />
+        </CardContent>
+      </Card>
       <Card>
         <CardHeader><div><CardTitle>Best sellers</CardTitle><p className="text-xs text-muted">Units sold, last {p.days} days</p></div></CardHeader>
         <CardContent>
@@ -134,7 +157,7 @@ async function ProductsTab({ ctx, p }: { ctx: Ctx; p: P }) {
             <ol className="divide-y divide-line-soft">
               {best.map((b, i) => (
                 <li key={b.productId ?? b.name}>
-                  <Link href={b.productId ? `/admin/products/${b.productId}` : "/admin/products"} className="flex items-center gap-3 rounded-md py-2 hover:bg-canvas-admin">
+                  <Link href={b.productId ? `/admin/products/${b.productId}/edit` : "/admin/products"} className="flex items-center gap-3 rounded-md py-2 hover:bg-canvas-admin">
                     <span className="w-5 text-center text-xs font-bold text-muted tabular-nums">{i + 1}</span><Thumb src={b.imageUrl} />
                     <span className="min-w-0 flex-1 text-sm font-medium [overflow-wrap:anywhere]">{b.name}<span className="block text-xs text-muted">{money(b.valuePesewas)}</span></span>
                     <span className="shrink-0 rounded-full bg-success-50 px-2.5 py-1 text-xs font-bold text-success tabular-nums">{b.units} sold</span>
@@ -152,7 +175,7 @@ async function ProductsTab({ ctx, p }: { ctx: Ctx; p: P }) {
             <ul className="divide-y divide-line-soft">
               {slow.map((s) => (
                 <li key={s.productId}>
-                  <Link href={`/admin/products/${s.productId}`} className="flex items-center gap-3 rounded-md py-2 hover:bg-canvas-admin">
+                  <Link href={`/admin/products/${s.productId}/edit`} className="flex items-center gap-3 rounded-md py-2 hover:bg-canvas-admin">
                     <Thumb src={s.imageUrl} />
                     <span className="min-w-0 flex-1 text-sm font-medium [overflow-wrap:anywhere]">{s.name}<span className="block text-xs text-muted">{s.stock} in stock · {money(s.stockValuePesewas)} at retail</span></span>
                     <IconNext aria-hidden className="size-4 text-muted" />

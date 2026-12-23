@@ -100,6 +100,14 @@ test("dashboard fits one desktop screen without scrolling (constitution: compact
   }
 });
 
+test("the product editor's pricing step takes an optional, admin-only cost", async ({ page }) => {
+  await page.goto("/admin/products");
+  await page.locator('a[href^="/admin/products/"][href$="/edit"]').first().click();
+  await expect(page).toHaveURL(/\/admin\/products\/[^/]+\/edit/);
+  await page.goto(page.url().split("?")[0] + "?step=3");
+  await expect(page.getByLabel(/^Cost/).first()).toBeVisible();
+});
+
 test("quick search (Ctrl+K) and the alerts bell open their records", async ({ page }) => {
   await page.goto("/admin");
   await page.keyboard.press("Control+k");

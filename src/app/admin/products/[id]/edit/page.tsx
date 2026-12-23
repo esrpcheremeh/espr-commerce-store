@@ -30,7 +30,7 @@ export default async function EditProductPage({ params, searchParams }: { params
         details={{ name: product.name, slug: product.slug, categoryId: product.categoryId ?? "", brand: product.brand ?? "", description: product.description ?? "" }}
         variants={product.variants.filter((v) => v.active).map((v) => ({
           key: v.id, id: v.id, name: v.name, sku: v.sku, price: money(v.pricePesewas), compareAt: money(v.compareAtPesewas),
-          threshold: String(v.threshold), attributes: v.attributes, stock: v.stock, openingStock: "",
+          threshold: String(v.threshold), attributes: v.attributes, stock: v.stock, openingStock: "", cost: money(v.costPesewas),
         }))}
         photos={product.photos}
         categories={categories.filter((c) => c.active || c.id === product.categoryId).map((c) => ({ id: c.id, name: c.name, slug: c.slug }))}

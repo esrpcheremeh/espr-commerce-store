@@ -123,3 +123,28 @@ export async function getMarketingStats(ctx: AdminContext, from: string, to: str
     subscribers: rows.filter((r) => !r.unsubscribed_at).length,
   };
 }
+
+export type Profit = { merchandisePesewas: number; costedMerchandisePesewas: number; costPesewas: number; grossProfitPesewas: number; lines: number; costedLines: number };
+
+/** Gross profit on order lines that have a recorded cost (admin-only cost records; nothing estimated). */
+export async function getProfit(ctx: AdminContext, from: string, to: string): Promise<Profit> {
+  const empty = { merchandisePesewas: 0, costedMerchandisePesewas: 0, costPesewas: 0, grossProfitPesewas: 0, lines: 0, costedLines: 0 };
+  if (ctx.mode === "preview") return empty;
+  const { data, error } = await ctx.supabase.rpc("admin_profit_period", { p_from: from, p_to: to });
+  if (error) throw new Error("Profit figures are temporarily unavailable.");
+  const r = data?.[0];
+  if (!r) return empty;
+  return {
+    merchandisePesewas: Number(r.merchandise_pesewas), costedMerchandisePesewas: Number(r.costed_merchandise_pesewas), costPesewas: Number(r.cost_pesewas),
+    grossProfitPesewas: Number(r.gross_profit_pesewas), lines: Number(r.lines), costedLines: Number(r.costed_lines),
+  };
+}
+
+export type ProductProfit = { productId: string | null; name: string; units: number; merchandisePesewas: number; costPesewas: number; profitPesewas: number };
+
+export async function getProductProfit(ctx: AdminContext, from: string, to: string, limit = 8): Promise<ProductProfit[]> {
+  if (ctx.mode === "preview") return [];
+  const { data, error } = await ctx.supabase.rpc("admin_product_profit", { p_from: from, p_to: to, p_limit: limit });
+  if (error) throw new Error("Profit by product is temporarily unavailable.");
+  return (data ?? []).map((r) => ({ productId: r.product_id, name: r.product_name, units: Number(r.units_sold), merchandisePesewas: Number(r.merchandise_pesewas), costPesewas: Number(r.cost_pesewas), profitPesewas: Number(r.gross_profit_pesewas) }));
+}

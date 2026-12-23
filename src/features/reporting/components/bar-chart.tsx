@@ -11,7 +11,7 @@ export type BarDatum = { key: string; label: string; value: number; display: str
  * hover/focus tooltip and a screen-reader table. Labels are HTML (never stretched with the plot).
  * `axis` formats the tick labels: whole dollars or plain counts. A bar with `href` opens its records.
  */
-export function BarChart({ data, title, valueLabel, height = 200, axis = "money" }: { data: BarDatum[]; title: string; valueLabel: string; height?: number; axis?: "money" | "count" }) {
+export function BarChart({ data, title, valueLabel, height = 200, axis = "money" }: { data: BarDatum[]; title: string; valueLabel: string; height?: number | string; axis?: "money" | "count" }) {
   const id = useId();
   const [active, setActive] = useState<number | null>(null);
   const max = Math.max(...data.map((d) => d.value), 0);

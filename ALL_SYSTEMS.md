@@ -152,3 +152,5 @@ Before implementation, provide gap report with evidence, severity, proposed fix,
 - [ ] Regression tests and evidence recorded; exceptions explicitly approved.
 
 **Final rule:** Build once where possible, reuse consistently, improve deliberately, and never regress approved functionality. The user should experience a coherent system, not a collection of disconnected features.
+
+**Compact admin workspace (owner, 2026-12-23).** Admin overview screens fit one desktop or laptop screen (1280×800 and larger, and 1366×768) without vertical scrolling or zoom. Use tabs, pagination, drawers and detail pages for more information. Phones scroll naturally. Sizes and rules: HUG_CHOICE_DESIGN_CONSTITUTION.md Annex G.

@@ -7,16 +7,18 @@ import { DateRangeMenu } from "./date-range-menu";
  * line of context and the date filter, with a light brand illustration (a shipping box carrying the
  * official logo file, unaltered, and a cart) on a blue-grey panel edged by the logo's blue and red sweep.
  */
-export function WelcomeBanner({ greeting, name, range }: { greeting: string; name: string | null; range: RangeDays }) {
+export function WelcomeBanner({ greeting, name, range, children }: { greeting: string; name: string | null; range: RangeDays; children?: React.ReactNode }) {
   return (
     <section aria-labelledby="welcome" className="relative overflow-hidden rounded-xl border border-line-soft bg-surface shadow-card">
-      <BannerArt className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-auto sm:block" />
-      <div className="relative max-w-xl p-5 md:p-6">
-        <h1 id="welcome" className="text-2xl font-bold text-navy md:text-[1.75rem]">
-          {greeting}{name ? `, ${name}` : ""} <span aria-hidden>👋</span>
-        </h1>
-        <p className="mt-1 text-sm text-muted md:text-base">Here&apos;s how your store is performing.</p>
-        <div className="mt-4"><DateRangeMenu value={range} /></div>
+      <BannerArt className="pointer-events-none absolute inset-y-0 right-0 hidden h-full w-auto md:block" />
+      <div className="relative flex min-h-[5.5rem] flex-wrap items-center justify-between gap-x-4 gap-y-2 p-3.5 md:justify-start md:gap-x-8 md:pr-48 lg:min-h-24 lg:p-4 lg:pr-52">
+        <div className="min-w-0">
+          <h1 id="welcome" className="text-xl leading-tight font-bold text-navy lg:text-2xl">
+            {greeting}{name ? `, ${name}` : ""} <span aria-hidden>👋</span>
+          </h1>
+          {children ? <div className="mt-1.5">{children}</div> : <p className="mt-0.5 text-sm text-muted">Here&apos;s your store performance at a glance.</p>}
+        </div>
+        <DateRangeMenu value={range} />
       </div>
     </section>
   );

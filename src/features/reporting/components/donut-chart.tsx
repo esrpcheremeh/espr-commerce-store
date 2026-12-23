@@ -20,9 +20,9 @@ export function DonutChart({ slices, title, centerLabel, centerValue }: { slices
   const color = (i: number, key: string) => (key === "other" ? OTHER : COLORS[i] ?? OTHER);
   const pct = (v: number) => (total ? Math.round((v / total) * 100) : 0);
   return (
-    <figure className="flex flex-col items-center gap-4 sm:flex-row sm:items-center">
+    <figure className="flex items-center gap-3">
       <figcaption className="sr-only">{title}</figcaption>
-      <div className="relative size-36 shrink-0">
+      <div className="relative size-28 shrink-0 xl:size-[7.5rem]">
         <svg viewBox="0 0 100 100" className="size-full -rotate-90" role="img" aria-labelledby={`${id}-t`}>
           <title id={`${id}-t`}>{title}</title>
           <circle cx="50" cy="50" r={r} fill="none" stroke="var(--color-line-soft)" strokeWidth="12" />
@@ -42,7 +42,7 @@ export function DonutChart({ slices, title, centerLabel, centerValue }: { slices
           <span className="text-[0.6875rem] text-muted">{centerLabel}</span>
         </div>
       </div>
-      <ul className="w-full min-w-0 space-y-1.5 text-sm" onMouseLeave={() => setActive(null)}>
+      <ul className="w-full min-w-0 space-y-1 text-sm" onMouseLeave={() => setActive(null)}>
         {slices.map((s, i) => (
           <li key={s.key} tabIndex={0} onMouseEnter={() => setActive(s.key)} onFocus={() => setActive(s.key)} onBlur={() => setActive(null)}
             className="flex items-center gap-2 rounded-md px-1 py-0.5 outline-none focus-visible:bg-canvas-admin">

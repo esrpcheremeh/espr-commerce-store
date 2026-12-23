@@ -13,6 +13,7 @@ import { MAX_LINE_QUANTITY } from "../cart-model";
 import { CartUpdates } from "./cart-updates";
 import { useCartCheck } from "../use-cart-check";
 import { WasPrice } from "@/features/catalog/components/price";
+import { ChargedInNote } from "@/components/shared/local-price";
 
 export function CartView() {
   const { hydrated, setQuantity, remove, state, check, lines, payable, subtotal, savings, updates, dismissUpdates } = useCartCheck();
@@ -71,6 +72,7 @@ export function CartView() {
           {savings > 0n ? <div className="flex justify-between font-semibold text-danger"><dt>You save</dt><dd>{formatMoney(savings)}</dd></div> : null}
           <div className="flex justify-between"><dt>{US ? "Shipping and tax" : "Delivery"}</dt><dd className="text-muted">{US ? "Calculated at checkout" : "Added at checkout"}</dd></div>
         </dl>
+        {check !== "loading" && subtotal > 0n ? <ChargedInNote minor={subtotal} className="mt-2" /> : null}
         <p className="mt-2 text-xs text-muted">{US ? `Free standard shipping on small items over ${formatMoney(BigInt(US_SHIPPING.freeOverCents))}.` : "At checkout you choose where to deliver. The delivery fee depends on the distance, like a ride fare."}</p>
         {/* Usable while prices are being checked: checkout checks them again and shows any change. */}
         {payable.length ? (

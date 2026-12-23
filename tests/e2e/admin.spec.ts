@@ -81,6 +81,25 @@ test("dashboard: seven main modules, date filter, figures that open their record
   await expect(page.getByRole("img", { name: "Paid orders per day, last 30 days" })).toBeVisible();
 });
 
+test("dashboard fits one desktop screen without scrolling (constitution: compact admin)", async ({ page, isMobile }) => {
+  test.skip(isMobile, "phones scroll naturally");
+  for (const size of [{ width: 1440, height: 900 }, { width: 1366, height: 768 }]) {
+    await page.setViewportSize(size);
+    await page.goto("/admin");
+    await expect(page.getByRole("heading", { name: "Best sellers" })).toBeVisible();
+    // The preview-only notice above the workspace is not part of the production layout.
+    const overflow = await page.evaluate(() => {
+      const main = document.querySelector("main")!;
+      let shell: HTMLElement | null = main;
+      while (shell && !shell.classList.contains("min-h-dvh")) shell = shell.parentElement;
+      const notice = shell && shell.firstElementChild !== main.closest(".flex") ? (shell.firstElementChild as HTMLElement).getBoundingClientRect().height : 0;
+      const last = main.firstElementChild!.lastElementChild!.getBoundingClientRect().bottom;
+      return last - notice - window.innerHeight;
+    });
+    expect(overflow, `dashboard overflows ${size.width}x${size.height}`).toBeLessThanOrEqual(0);
+  }
+});
+
 test("quick search (Ctrl+K) and the alerts bell open their records", async ({ page }) => {
   await page.goto("/admin");
   await page.keyboard.press("Control+k");

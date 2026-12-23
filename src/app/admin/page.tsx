@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  IconAddress, IconCustomers, IconGrid, IconIncrease, IconInventory, IconMail, IconNext, IconOrders, IconRating, IconRevenue, IconShipping, IconStock, IconWarning,
+  IconCustomers, IconGrid, IconIncrease, IconInventory, IconMail, IconNext, IconOrders, IconRating, IconRevenue, IconShipping, IconStock, IconWarning,
 } from "@/components/ui/icons";
-import { AdminAlert } from "@/components/shared/admin-alert";
+import { cn } from "@/lib/cn";
 import { TIME_ZONE } from "@/config/locale";
 import { formatMoney } from "@/lib/money/format";
 import { formatStoreDate, formatShortDay } from "@/lib/time/format";
@@ -59,45 +59,41 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
   const slices = foldSlices(categories.map((c) => ({ key: c.categoryId ?? "none", label: c.name, value: c.valuePesewas, display: money(c.valuePesewas) })), 4, money);
   const categoryTotal = categories.reduce((s, c) => s + c.valuePesewas, 0);
 
+  const work = [
+    { n: attention.toShip, label: "to ship", href: "/admin/orders?status=confirmed", aria: "paid orders waiting to ship" },
+    { n: attention.awaitingPayment, label: "unpaid", href: "/admin/orders?status=pending", aria: "orders awaiting payment" },
+    { n: attention.lowStock, label: "low stock", href: "/admin/inventory?filter=low", aria: "items at or below the reorder level" },
+  ].filter((w) => w.n > 0);
+  const short = "[@media(min-width:1280px)_and_(max-height:800px)]:hidden";
+
   return (
-    <div className="space-y-4 md:space-y-5">
-      <WelcomeBanner greeting={greeting(TIME_ZONE)} name={firstName(name)} range={days} />
+    <div className="space-y-3">
+      <WelcomeBanner greeting={greeting(TIME_ZONE)} name={firstName(name)} range={days}>
+        {work.length ? (
+          <nav aria-label="Needs attention" className="flex flex-wrap gap-2">
+            {work.map((w) => (
+              <Link key={w.href} href={w.href} aria-label={`${w.n} ${w.aria}`} className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-accent/25 bg-accent-50 pr-2.5 pl-1 text-xs font-semibold whitespace-nowrap text-accent-700 hover:border-accent/50">
+                <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-accent px-1.5 font-bold text-white tabular-nums">{w.n}</span>{w.label}
+              </Link>
+            ))}
+          </nav>
+        ) : null}
+      </WelcomeBanner>
 
-      {attention.lowStock > 0 || attention.toShip > 0 || attention.awaitingPayment > 0 ? (
-        <section aria-label="Needs attention" className="grid gap-2.5 lg:grid-cols-2 2xl:grid-cols-3">
-          {attention.lowStock > 0 ? (
-            <AdminAlert title={`${attention.lowStock} item${attention.lowStock === 1 ? "" : "s"} at or below the reorder level`} action={{ label: "Check inventory", href: "/admin/inventory?filter=low" }}>
-              Restock to avoid stockouts.
-            </AdminAlert>
-          ) : null}
-          {attention.toShip > 0 ? (
-            <AdminAlert title={`${attention.toShip} paid order${attention.toShip === 1 ? "" : "s"} waiting to ship`} action={{ label: "View orders", href: "/admin/orders?status=confirmed" }}>
-              Pack and ship them.
-            </AdminAlert>
-          ) : null}
-          {attention.awaitingPayment > 0 ? (
-            <AdminAlert title={`${attention.awaitingPayment} order${attention.awaitingPayment === 1 ? "" : "s"} awaiting payment`} action={{ label: "Review", href: "/admin/orders?status=pending" }}>
-              Released automatically if not paid.
-            </AdminAlert>
-          ) : null}
-        </section>
-      ) : null}
-
-      <section aria-label="Key figures" className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
+      <section aria-label="Key figures" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <StatTile tone="feature" label="Net collections" value={money(now.netPesewas)} icon={IconRevenue} growth={growth(now.netPesewas, before.netPesewas)} comparison={vs} href={`/admin/reports${rangeQs}`} />
         <StatTile label="Paid orders" value={String(now.paidOrders)} icon={IconOrders} growth={growth(now.paidOrders, before.paidOrders)} comparison={vs} href="/admin/orders" />
-        <StatTile label="Customers who bought" value={String(now.customers)} icon={IconCustomers} growth={growth(now.customers, before.customers)} comparison={vs} href="/admin/customers" />
-        <StatTile label="Average order value" value={money(now.averageOrderPesewas)} icon={IconStock} growth={growth(now.averageOrderPesewas, before.averageOrderPesewas)} comparison={vs} href={`/admin/reports${rangeQs}`} />
+        <StatTile label="Customers" title="Customers who bought in this period" value={String(now.customers)} icon={IconCustomers} growth={growth(now.customers, before.customers)} comparison={vs} href="/admin/customers" />
+        <StatTile label="Avg. order value" title="Average order value" value={money(now.averageOrderPesewas)} icon={IconStock} growth={growth(now.averageOrderPesewas, before.averageOrderPesewas)} comparison={vs} href={`/admin/reports${rangeQs}`} />
         <StatTile label="Active products" value={String(overview.activeProducts)} icon={IconGrid} hint="On sale in the store" href="/admin/products?status=active" />
         {overview.lowStockVariants > 0
           ? <StatTile tone="alert" label="Low stock" value={String(overview.lowStockVariants)} icon={IconWarning} hint="At or below reorder level" href="/admin/inventory?filter=low" />
           : <StatTile tone="good" label="Low stock" value="0" icon={IconInventory} hint="All items above threshold" href="/admin/inventory" />}
       </section>
 
-      <InsightsCard insights={insights} />
-
-      <div className="grid gap-4 md:gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,0.78fr)]">
         <TrendCard
+          className="md:col-span-2 xl:col-span-1"
           days={days}
           series={[
             { id: "net", label: "Net collections", axis: "money", total: money(now.netPesewas), data: daily.map((d) => ({ key: d.date, label: formatShortDay(d.date), value: Number(d.netPesewas) / 100, display: formatMoney(d.netPesewas) })) },
@@ -107,68 +103,66 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
             { label: "Gross collections", value: money(now.grossPesewas) },
             { label: "Refunds", value: money(now.refundsPesewas) },
             { label: "Items sold", value: String(now.itemsSold) },
-            { label: "New / returning customers", value: `${now.newCustomers} / ${now.returningCustomers}` },
+            { label: "New / returning", value: `${now.newCustomers} / ${now.returningCustomers}` },
           ]}
         />
-        <div className="grid gap-4 md:grid-cols-2 md:gap-5 xl:grid-cols-1">
-          <Card>
-            <CardHeader>
-              <div><CardTitle>Sales by category</CardTitle><p className="text-xs text-muted">Merchandise value, last {days} days</p></div>
-              <Link href={`/admin/reports${rangeQs}`} className="inline-flex min-h-9 items-center gap-0.5 text-sm font-semibold text-royal hover:underline">Analytics<IconNext aria-hidden className="size-4" /></Link>
-            </CardHeader>
-            <CardContent>
-              {slices.length ? <DonutChart slices={slices} title={`Sales by category, last ${days} days`} centerLabel="Total" centerValue={money(categoryTotal)} />
-                : <p className="py-6 text-center text-sm text-muted">No sales in this period yet.</p>}
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader><CardTitle>Quick actions</CardTitle></CardHeader>
-            <CardContent>
-              <ul className="grid grid-cols-2 gap-2">
-                {[
-                  { href: "/admin/products/new", label: "Add product", icon: IconIncrease },
-                  { href: "/admin/inventory", label: "Manage inventory", icon: IconInventory },
-                  { href: "/admin/orders?status=confirmed", label: "Ship orders", icon: IconShipping },
-                  { href: "/admin/marketing?channel=email", label: "Send offer", icon: IconMail },
-                ].map(({ href, label, icon: Icon }) => (
-                  <li key={href}>
-                    <Link href={href} className="flex min-h-[4.5rem] flex-col items-center justify-center gap-1.5 rounded-lg border border-line-soft bg-surface px-2 text-center text-xs font-semibold text-navy hover:border-royal/40 hover:bg-canvas-admin">
-                      <Icon aria-hidden className="size-5 text-accent" strokeWidth={1.75} />{label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-
-      <div className="grid gap-4 md:gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
         <Card>
           <CardHeader>
-            <div className="flex items-center gap-2"><IconRating aria-hidden className="size-5 text-accent" strokeWidth={1.75} /><CardTitle>Best sellers</CardTitle></div>
-            <Link href={`/admin/reports${rangeQs}`} className="inline-flex min-h-9 items-center gap-0.5 text-sm font-semibold text-royal hover:underline">View report<IconNext aria-hidden className="size-4" /></Link>
+            <div><CardTitle>Sales by category</CardTitle><p className="text-xs text-muted">Merchandise value, last {days} days</p></div>
+            <Link href={`/admin/reports${rangeQs}`} className="inline-flex min-h-8 items-center gap-0.5 text-xs font-semibold text-royal hover:underline">Analytics<IconNext aria-hidden className="size-4" /></Link>
+          </CardHeader>
+          <CardContent>
+            {slices.length ? <DonutChart slices={slices} title={`Sales by category, last ${days} days`} centerLabel="Total" centerValue={money(categoryTotal)} />
+              : <p className="py-6 text-center text-sm text-muted">No sales in this period yet.</p>}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader><CardTitle>Quick actions</CardTitle></CardHeader>
+          <CardContent>
+            <ul className="grid grid-cols-2 gap-2">
+              {[
+                { href: "/admin/products/new", label: "Add product", icon: IconIncrease },
+                { href: "/admin/inventory", label: "Manage inventory", icon: IconInventory },
+                { href: "/admin/orders?status=confirmed", label: "Ship orders", icon: IconShipping },
+                { href: "/admin/marketing?channel=email", label: "Send offer", icon: IconMail },
+              ].map(({ href, label, icon: Icon }) => (
+                <li key={href}>
+                  <Link href={href} className="flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg border border-line-soft bg-surface px-1.5 py-1.5 text-center text-xs leading-tight font-semibold text-navy hover:border-royal/40 hover:bg-canvas-admin">
+                    <Icon aria-hidden className="size-4 text-accent" strokeWidth={1.75} />{label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)_minmax(0,1fr)]">
+        <Card>
+          <CardHeader>
+            <div className="flex items-center gap-2"><IconRating aria-hidden className="size-4 text-accent" strokeWidth={1.75} /><CardTitle>Best sellers</CardTitle></div>
+            <Link href={`/admin/reports${days === 14 ? "?tab=products" : `${rangeQs}&tab=products`}`} className="inline-flex min-h-8 items-center gap-0.5 text-xs font-semibold text-royal hover:underline">View report<IconNext aria-hidden className="size-4" /></Link>
           </CardHeader>
           <CardContent>
             {best.length ? (
               <ol className="divide-y divide-line-soft">
-                {best.map((b, i) => {
+                {best.slice(0, 4).map((b, i) => {
                   const row = (
                     <>
-                      <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-navy-50 text-xs font-bold text-navy">{i + 1}</span>
-                      <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-md border border-line-soft bg-surface">
+                      <span aria-hidden className="flex size-6 shrink-0 items-center justify-center rounded-full bg-navy-50 text-[0.6875rem] font-bold text-navy">{i + 1}</span>
+                      <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-md border border-line-soft bg-surface">
                         {/* eslint-disable-next-line @next/next/no-img-element -- product photos are remote; matches the product list */}
-                        {b.imageUrl ? <img src={b.imageUrl} alt="" className="size-full object-contain" loading="lazy" /> : <IconGrid aria-hidden className="size-5 text-muted" />}
+                        {b.imageUrl ? <img src={b.imageUrl} alt="" className="size-full object-contain" loading="lazy" /> : <IconGrid aria-hidden className="size-4 text-muted" />}
                       </span>
-                      <span className="min-w-0 flex-1 text-sm font-medium text-ink [overflow-wrap:anywhere]">{b.name}</span>
-                      <span className="shrink-0 rounded-full bg-success-50 px-2.5 py-1 text-xs font-bold text-success tabular-nums">{b.units} sold</span>
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium text-ink" title={b.name}>{b.name}</span>
+                      <span className="shrink-0 rounded-full bg-success-50 px-2 py-0.5 text-xs font-bold text-success tabular-nums">{b.units} sold</span>
                     </>
                   );
                   return (
-                    <li key={b.productId ?? b.name}>
+                    <li key={b.productId ?? b.name} className={i === 3 ? short : undefined}>
                       {b.productId
-                        ? <Link href={`/admin/products/${b.productId}`} className="flex items-center gap-3 rounded-md py-2.5 hover:bg-canvas-admin">{row}</Link>
-                        : <div className="flex items-center gap-3 py-2.5">{row}</div>}
+                        ? <Link href={`/admin/products/${b.productId}`} className="flex min-h-10 items-center gap-2.5 rounded-md py-1 hover:bg-canvas-admin [@media(min-width:1280px)_and_(max-height:800px)]:min-h-9">{row}</Link>
+                        : <div className="flex min-h-10 items-center gap-2.5 py-1">{row}</div>}
                     </li>
                   );
                 })}
@@ -179,27 +173,39 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
 
         <Card>
           <CardHeader>
-            <div className="flex items-center gap-2"><IconOrders aria-hidden className="size-5 text-accent" strokeWidth={1.75} /><CardTitle>Recent orders</CardTitle></div>
-            <Link href="/admin/orders" className="inline-flex min-h-9 items-center gap-0.5 text-sm font-semibold text-royal hover:underline">View all orders<IconNext aria-hidden className="size-4" /></Link>
+            <div className="flex items-center gap-2"><IconOrders aria-hidden className="size-4 text-accent" strokeWidth={1.75} /><CardTitle>Recent orders</CardTitle></div>
+            <Link href="/admin/orders" className="inline-flex min-h-8 items-center gap-0.5 text-xs font-semibold text-royal hover:underline">View all orders<IconNext aria-hidden className="size-4" /></Link>
           </CardHeader>
           <CardContent>
             {recent.rows.length ? (
-              <ul className="divide-y divide-line-soft">
-                {recent.rows.slice(0, 5).map((o) => (
-                  <li key={o.id}>
-                    <Link href={`/admin/orders/${o.id}`} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 rounded-md py-2.5 hover:bg-canvas-admin sm:grid-cols-[6rem_minmax(0,1fr)_auto_auto_auto]">
-                      <span className="font-semibold text-navy">#{o.orderNumber}</span>
-                      <span className="text-right font-semibold tabular-nums sm:order-4">{formatMoney(o.totalPesewas)}</span>
-                      <span className="min-w-0 truncate text-sm text-ink sm:order-2">{o.customer}{o.place ? <span className="text-muted"> · <IconAddress aria-hidden className="inline size-3" /> {o.place}</span> : null}</span>
-                      <span className="sm:order-3"><OrderStatusBadge status={o.status} audience="admin" /></span>
-                      <span className="text-right text-xs whitespace-nowrap text-muted sm:order-5">{formatStoreDate(o.createdAt)}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <table className="w-full table-fixed text-sm">
+                <caption className="sr-only">Recent orders</caption>
+                <thead>
+                  <tr className="text-left text-[0.6875rem] font-semibold text-muted">
+                    <th scope="col" className="w-[4.5rem] pb-1 font-semibold">Order</th>
+                    <th scope="col" className="pb-1 font-semibold">Customer</th>
+                    <th scope="col" className="w-20 pb-1 text-right font-semibold">Amount</th>
+                    <th scope="col" className="hidden w-[6.5rem] pb-1 pl-3 font-semibold sm:table-cell">Status</th>
+                    <th scope="col" className="hidden w-[5.5rem] pb-1 text-right font-semibold 2xl:table-cell">Date</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line-soft">
+                  {recent.rows.slice(0, 4).map((o, i) => (
+                    <tr key={o.id} className={cn("h-10 hover:bg-canvas-admin [@media(min-width:1280px)_and_(max-height:800px)]:h-9", i === 3 && short)}>
+                      <td><Link href={`/admin/orders/${o.id}`} className="font-semibold text-navy hover:underline">#{o.orderNumber}</Link></td>
+                      <td className="truncate text-ink" title={o.customer}>{o.customer}</td>
+                      <td className="text-right font-semibold tabular-nums">{formatMoney(o.totalPesewas)}</td>
+                      <td className="hidden pl-3 sm:table-cell"><OrderStatusBadge status={o.status} audience="admin" /></td>
+                      <td className="hidden text-right text-xs whitespace-nowrap text-muted 2xl:table-cell">{formatStoreDate(o.createdAt)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             ) : <p className="py-6 text-center text-sm text-muted">Orders appear here as soon as customers check out.</p>}
           </CardContent>
         </Card>
+
+        <InsightsCard insights={insights.slice(0, 3)} stacked hideFrom={2} hideClass={short} className="md:col-span-2 xl:col-span-1" />
       </div>
     </div>
   );

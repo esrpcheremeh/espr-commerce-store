@@ -38,7 +38,7 @@ export function AdminShell({ children, user, banner, badges = {}, alerts }: { ch
     const Icon = item.icon;
     return (
       <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} title={collapsed ? item.label : undefined}
-        className={cn("relative flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-medium", active ? "bg-navy text-white shadow-card" : "text-ink hover:bg-canvas-admin hover:text-navy", collapsed && "justify-center px-0")}>
+        className={cn("relative flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium", active ? "bg-navy text-white shadow-card" : "text-ink hover:bg-canvas-admin hover:text-navy", collapsed && "justify-center px-0")}>
         <Icon aria-hidden className="size-5 shrink-0" strokeWidth={1.75} />
         <span className={cn("flex-1", collapsed && "sr-only")}>{item.label}</span>
         {count > 0 ? (
@@ -57,20 +57,20 @@ export function AdminShell({ children, user, banner, badges = {}, alerts }: { ch
       <div className="flex">
         {/* Desktop sidebar */}
         <aside className={cn("sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line-soft bg-surface lg:flex", collapsed ? "w-[4.75rem]" : "w-64")} aria-label="Admin">
-          <div className={cn("flex h-20 items-center", collapsed ? "justify-center" : "justify-between pr-3 pl-5")}>
+          <div className={cn("flex h-16 shrink-0 items-center", collapsed ? "justify-center" : "justify-between pr-3 pl-5")}>
             {collapsed ? null : <BrandMark href="/admin" />}
             <button type="button" onClick={() => setCollapsed((c) => !c)} className="inline-flex size-9 items-center justify-center rounded-md text-muted hover:bg-canvas-admin hover:text-navy" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!collapsed}>
               {collapsed ? <IconSidebarExpand className="size-4" /> : <IconSidebarCollapse className="size-4" />}
             </button>
           </div>
           <nav className="flex-1 overflow-y-auto px-3 pb-3" aria-label="Admin sections">
-            <div className="space-y-1">{main.map(navLink)}</div>
-            <div role="group" aria-label={ADDITIONAL_TOOLS} className="mt-4 space-y-1 border-t border-line-soft pt-4">
+            <div className="space-y-0.5">{main.map(navLink)}</div>
+            <div role="group" aria-label={ADDITIONAL_TOOLS} className="mt-3 space-y-0.5 border-t border-line-soft pt-3">
               {collapsed ? null : <p aria-hidden className="px-3 pb-1 text-xs font-semibold text-muted">{ADDITIONAL_TOOLS}</p>}
               {tools.map(navLink)}
             </div>
           </nav>
-          <div className="space-y-1 border-t border-line-soft p-3">
+          <div className="space-y-1 border-t border-line-soft p-2.5">
             <Link href="/" className={cn("flex min-h-11 items-center gap-3 rounded-lg border border-navy/25 px-3 text-sm font-semibold text-navy hover:bg-canvas-admin", collapsed && "justify-center border-0 px-0")} title={collapsed ? "View storefront" : undefined}>
               <IconExternal aria-hidden className="size-4" /><span className={cn("flex-1", collapsed && "sr-only")}>View storefront</span>
             </Link>
@@ -79,13 +79,13 @@ export function AdminShell({ children, user, banner, badges = {}, alerts }: { ch
         </aside>
 
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line-soft bg-surface/95 px-4 backdrop-blur md:px-6 lg:h-[4.5rem] lg:border-0 lg:bg-canvas-admin/90 lg:px-8">
+          <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line-soft bg-surface/95 px-4 backdrop-blur md:px-6 lg:h-14 lg:border-0 lg:bg-canvas-admin/90 lg:px-6">
             <span className="lg:hidden"><BrandMark href="/admin" className="[&_img]:h-9" /></span>
             <div className="flex min-w-0 flex-1 justify-end sm:justify-start lg:pl-0"><AdminCommand pages={nav.map((n) => ({ label: n.label, href: n.href }))} /></div>
             {alerts ? <AdminAlertsMenu items={alerts} /> : null}
             <AdminAccountMenu name={user.name} email={user.email} roleLabel={user.roleLabel} isOwner={user.isOwner} signedIn={user.signedIn} />
           </header>
-          <main id="main" className="min-w-0 flex-1 px-4 pt-4 pb-28 md:px-6 lg:px-8 lg:pt-1 lg:pb-10">{children}</main>
+          <main id="main" className="min-w-0 flex-1 px-4 pt-4 pb-28 md:px-6 lg:px-6 lg:pt-0 lg:pb-6">{children}</main>
         </div>
       </div>
 

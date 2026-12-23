@@ -76,6 +76,7 @@ export async function saveProductDraft(input: unknown, id?: string): Promise<Pro
   const variantIds: Record<string, string> = {};
   const seenSkus = new Set<string>();
   const saved: { key: string; id: string; opening: number }[] = [];
+  const costs: { key: string; id: string; cost: number }[] = [];
   for (const raw of shape.data.variants) {
     const parsed = VariantSchema.safeParse(raw);
     if (!parsed.success) { variantErrs[raw.key] = issuesToErrors(parsed.error.issues); continue; }
@@ -90,11 +91,25 @@ export async function saveProductDraft(input: unknown, id?: string): Promise<Pro
       const { data, error } = await ctx.supabase.from("product_variants").update(row).eq("id", raw.id).eq("product_id", productId).select("id").maybeSingle();
       if (error || !data) { variantErrs[raw.key] = variantRefusal(error); continue; }
       saved.push({ key: raw.key, id: raw.id, opening: Number(v.openingStock || 0) });
+      if (v.cost?.trim()) costs.push({ key: raw.key, id: raw.id, cost: Number(parseMoneyToMinor(v.cost) ?? 0n) });
     } else {
       const { data, error } = await ctx.supabase.from("product_variants").insert({ ...row, product_id: productId, currency: MARKET.currency, stock_quantity: 0, is_active: true }).select("id").single();
       if (error || !data) { variantErrs[raw.key] = variantRefusal(error); continue; }
       variantIds[raw.key] = data.id;
       saved.push({ key: raw.key, id: data.id, opening: Number(v.openingStock || 0) });
+      if (v.cost?.trim()) costs.push({ key: raw.key, id: data.id, cost: Number(parseMoneyToMinor(v.cost) ?? 0n) });
+    }
+  }
+
+  // Costs are append-only history (admins only): record a new entry only when the cost changed.
+  if (costs.length) {
+    const { data: latest } = await ctx.supabase.from("variant_costs").select("variant_id,unit_cost_pesewas").in("variant_id", costs.map((c) => c.id)).order("set_at", { ascending: false }).order("id", { ascending: false });
+    const current = new Map<string, number>();
+    for (const r of latest ?? []) if (!current.has(r.variant_id)) current.set(r.variant_id, r.unit_cost_pesewas);
+    const changed = costs.filter((c) => current.get(c.id) !== c.cost);
+    if (changed.length) {
+      const { error } = await ctx.supabase.from("variant_costs").insert(changed.map((c) => ({ variant_id: c.id, unit_cost_pesewas: c.cost, set_by: ctx.viewer.userId })));
+      if (error) for (const c of changed) variantErrs[c.key] = { ...variantErrs[c.key], cost: "Cost not saved. Please try again." };
     }
   }
 

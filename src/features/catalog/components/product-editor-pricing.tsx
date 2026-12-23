@@ -77,6 +77,11 @@ export function PricingStep({ variants, onChange, onRemove, newVariant, errors, 
                 {msg("compareAt", off ? `Shown as ${off.percent}% off` : "Only a real former price.")}
               </div>
               <div>
+                <Label htmlFor={id("cost")}>Cost ({MARKET.currencySymbol}) <span className="font-normal text-muted">(optional)</span></Label>
+                <Input {...aria("cost")} inputMode="decimal" placeholder="What you pay" value={v.cost ?? ""} onChange={(ev) => patch(v.key, { cost: ev.target.value })} />
+                {msg("cost", costHint(v.price, v.cost))}
+              </div>
+              <div>
                 <Label htmlFor={id("threshold")}>Low-stock alert at</Label>
                 <Input {...aria("threshold")} inputMode="numeric" value={v.threshold} onChange={(ev) => patch(v.key, { threshold: ev.target.value.replace(/\D/g, "") })} />
                 {msg("threshold")}
@@ -104,3 +109,14 @@ export function PricingStep({ variants, onChange, onRemove, newVariant, errors, 
     </div>
   );
 }
+
+/** Margin hint from the admin's own figures; only admins see costs. */
+function costHint(price: string, cost: string | undefined): string {
+  const p = parseMoneyToMinor(price);
+  const c = cost?.trim() ? parseMoneyToMinor(cost) : null;
+  if (c === null || c === undefined) return "Only admins see this. Used for profit.";
+  if (!p || p <= 0n) return "Only admins see this.";
+  const margin = Number(((p - c) * 1000n) / p) / 10;
+  return `Profit ${formatMoney((p - c).toString())} each (${margin.toFixed(1)}% margin)`;
+}
+

@@ -403,6 +403,12 @@ export type Database = {
           },
         ]
       }
+      order_item_costs: {
+        Row: { order_item_id: string; unit_cost_pesewas: number; recorded_at: string }
+        Insert: { order_item_id: string; unit_cost_pesewas: number; recorded_at?: string }
+        Update: { order_item_id?: string; unit_cost_pesewas?: number; recorded_at?: string }
+        Relationships: []
+      }
       order_items: {
         Row: {
           created_at: string
@@ -906,6 +912,12 @@ export type Database = {
             referencedColumns: ["product_id"]
           },
         ]
+      }
+      variant_costs: {
+        Row: { id: number; variant_id: string; unit_cost_pesewas: number; set_at: string; set_by: string | null }
+        Insert: { id?: never; variant_id: string; unit_cost_pesewas: number; set_at?: string; set_by?: string | null }
+        Update: { id?: never; variant_id?: string; unit_cost_pesewas?: number; set_at?: string; set_by?: string | null }
+        Relationships: []
       }
       products: {
         Row: {
@@ -1460,6 +1472,14 @@ export type Database = {
       admin_customer_sales: {
         Args: { p_from: string; p_to: string; p_limit?: number }
         Returns: { user_id: string; paid_orders: number; order_value_pesewas: number | null; first_order_at: string; is_new: boolean }[]
+      }
+      admin_profit_period: {
+        Args: { p_from: string; p_to: string }
+        Returns: { merchandise_pesewas: number; costed_merchandise_pesewas: number; cost_pesewas: number; gross_profit_pesewas: number; lines: number; costed_lines: number }[]
+      }
+      admin_product_profit: {
+        Args: { p_from: string; p_to: string; p_limit?: number }
+        Returns: { product_id: string | null; product_name: string; units_sold: number; merchandise_pesewas: number; cost_pesewas: number; gross_profit_pesewas: number }[]
       }
       cancel_my_order: { Args: { p_order_id: string }; Returns: undefined }
       create_admin_invite: { Args: { p_email: string; p_role: string }; Returns: string }

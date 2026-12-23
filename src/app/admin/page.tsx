@@ -51,7 +51,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
     newCustomers: now.newCustomers, returningCustomers: now.returningCustomers,
     topState: states[0] ? { name: STATE_NAME.get(states[0].state) ?? states[0].state, valuePesewas: states[0].valuePesewas } : null,
     totalStateValuePesewas: states.reduce((s, x) => s + x.valuePesewas, 0),
-    bestSeller: top ? { name: top.name, units: top.units, href: top.productId ? `/admin/products/${top.productId}` : "/admin/products" } : null,
+    bestSeller: top ? { name: top.name, units: top.units, href: top.productId ? `/admin/products/${top.productId}/edit` : "/admin/products" } : null,
     slowMovers: slow.length, lowStock: attention.lowStock, toShip: attention.toShip, hoursToShip: fulfilment?.hoursToShip ?? null, formatMoney: money,
   });
   const vs = `vs previous ${days} days`;
@@ -161,7 +161,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
                   return (
                     <li key={b.productId ?? b.name} className={i === 3 ? short : undefined}>
                       {b.productId
-                        ? <Link href={`/admin/products/${b.productId}`} className="flex min-h-10 items-center gap-2.5 rounded-md py-1 hover:bg-canvas-admin [@media(min-width:1280px)_and_(max-height:800px)]:min-h-9">{row}</Link>
+                        ? <Link href={`/admin/products/${b.productId}/edit`} className="flex min-h-10 items-center gap-2.5 rounded-md py-1 hover:bg-canvas-admin [@media(min-width:1280px)_and_(max-height:800px)]:min-h-9">{row}</Link>
                         : <div className="flex min-h-10 items-center gap-2.5 py-1">{row}</div>}
                     </li>
                   );

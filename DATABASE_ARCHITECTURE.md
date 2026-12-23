@@ -33,3 +33,5 @@ Read DATABASE_REGISTRY.md before any database change. Inspect actual objects, gr
 
 ## Implementation status
 This document is the target contract and is not relaxed to match the live database. Current status of each capability (implemented, verified, proposed, planned, pending) is kept in DATABASE_REGISTRY.md; the reconciliation plan is `docs/decisions/0001-database-reconciliation-plan.md`.
+
+**Cost and profit (2026-12-23).** Product costs are financial data visible to admins only, so they never sit on tables shoppers or customers can read. `variant_costs` is append-only history (the latest row is the current cost, and every change records who and when). `order_item_costs` keeps the cost at the time of sale for each order line, copied by a trigger when the line is created. Profit is shown only for lines with a recorded cost, together with the coverage (lines with a cost out of all lines). It is gross profit on merchandise, before shipping, tax and order-level discounts.

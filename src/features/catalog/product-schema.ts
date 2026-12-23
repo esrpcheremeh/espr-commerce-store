@@ -13,6 +13,8 @@ export type VariantDraft = {
   stock: number;
   /** Recorded once as a restock movement when the option has no stock yet. */
   openingStock: string;
+  /** Optional unit cost (admins only; for profit). Blank keeps the last recorded cost. */
+  cost?: string;
 };
 
 export const DetailsSchema = z.object({
@@ -32,6 +34,7 @@ export const VariantSchema = z.object({
   compareAt: z.string(),
   threshold: z.string().regex(/^\d{1,5}$/, "Enter a whole number"),
   openingStock: z.string().regex(/^\d{0,5}$/, "Enter a whole number"),
+  cost: z.string().optional().refine((v) => !v?.trim() || parseMoneyToMinor(v) !== null, "Enter a cost, e.g. 42.50"),
   attributes: z.record(z.string().max(40), z.string().trim().max(60)),
 }).superRefine((v, ctx) => {
   if (v.compareAt.trim() && money(v.compareAt) <= money(v.price)) ctx.addIssue({ code: "custom", path: ["compareAt"], message: "Original price must be higher than the price" });

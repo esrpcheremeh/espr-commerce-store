@@ -51,7 +51,7 @@ export async function listAdminProducts(ctx: AdminContext, opts: { q?: string; s
 
 export type AdminProductDetail = {
   id: string; name: string; slug: string; status: string; categoryId: string | null; brand: string | null; description: string | null;
-  variants: { id: string; name: string; sku: string; pricePesewas: string; compareAtPesewas: string | null; stock: number; threshold: number; active: boolean; attributes: Record<string, string> }[];
+  variants: { id: string; name: string; sku: string; pricePesewas: string; compareAtPesewas: string | null; costPesewas: string | null; stock: number; threshold: number; active: boolean; attributes: Record<string, string> }[];
   photos: { id: string; src: string; alt: string; isPrimary: boolean }[];
 };
 
@@ -61,7 +61,7 @@ export async function getAdminProduct(ctx: AdminContext, id: string): Promise<Ad
     if (!p) return null;
     return {
       id: p.id, name: p.name, slug: p.slug, status: "active", categoryId: FIXTURE_CATEGORIES.find((c) => c.slug === p.categorySlug)?.id ?? null, brand: p.brand, description: p.description,
-      variants: p.variants.map((v) => ({ id: v.id, name: v.name, sku: v.sku, pricePesewas: v.pricePesewas, compareAtPesewas: v.compareAtPesewas, stock: v.inStock ? 10 : 0, threshold: 5, active: true, attributes: v.attributes })),
+      variants: p.variants.map((v) => ({ id: v.id, name: v.name, sku: v.sku, pricePesewas: v.pricePesewas, compareAtPesewas: v.compareAtPesewas, costPesewas: null, stock: v.inStock ? 10 : 0, threshold: 5, active: true, attributes: v.attributes })),
       photos: [],
     };
   }
@@ -69,10 +69,17 @@ export async function getAdminProduct(ctx: AdminContext, id: string): Promise<Ad
   const { data, error } = await ctx.supabase.from("products").select("id,name,slug,status,category_id,brand,description,product_variants(id,name,sku,price_pesewas,compare_at_price_pesewas,stock_quantity,low_stock_threshold,is_active,attributes,created_at),product_images(id,storage_path,alt_text,is_primary,sort_order)").eq("id", id).maybeSingle();
   if (error) throw new Error("This product is temporarily unavailable.");
   if (!data) return null;
+  // Latest recorded cost per option (admin-only table; history is append-only).
+  const variantIds = (data.product_variants ?? []).map((v) => v.id);
+  const costs = new Map<string, string>();
+  if (variantIds.length) {
+    const { data: rows } = await ctx.supabase.from("variant_costs").select("variant_id,unit_cost_pesewas,set_at,id").in("variant_id", variantIds).order("set_at", { ascending: false }).order("id", { ascending: false });
+    for (const r of rows ?? []) if (!costs.has(r.variant_id)) costs.set(r.variant_id, String(r.unit_cost_pesewas));
+  }
   return {
     id: data.id, name: data.name, slug: data.slug, status: data.status, categoryId: data.category_id, brand: data.brand, description: data.description,
     variants: [...(data.product_variants ?? [])].sort((a, b) => a.created_at.localeCompare(b.created_at) || a.sku.localeCompare(b.sku)).map((v) => ({
-      id: v.id, name: v.name, sku: v.sku, pricePesewas: String(v.price_pesewas), compareAtPesewas: v.compare_at_price_pesewas === null ? null : String(v.compare_at_price_pesewas),
+      id: v.id, name: v.name, sku: v.sku, pricePesewas: String(v.price_pesewas), compareAtPesewas: v.compare_at_price_pesewas === null ? null : String(v.compare_at_price_pesewas), costPesewas: costs.get(v.id) ?? null,
       stock: v.stock_quantity, threshold: v.low_stock_threshold, active: v.is_active, attributes: stringAttributes(v.attributes),
     })),
     photos: [...(data.product_images ?? [])].sort((a, b) => Number(b.is_primary) - Number(a.is_primary) || a.sort_order - b.sort_order)

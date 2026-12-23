@@ -1,86 +1,189 @@
 import Link from "next/link";
-import { Banknote, Boxes, Clock, Package, TriangleAlert, Users } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Notice } from "@/components/ui/notice";
-import { AdminPageHeader } from "@/components/shared/admin-page";
+import {
+  IconAddress, IconCustomers, IconGrid, IconIncrease, IconInventory, IconMail, IconNext, IconOrders, IconRating, IconRevenue, IconShipping, IconStock, IconWarning,
+} from "@/components/ui/icons";
+import { AdminAlert } from "@/components/shared/admin-alert";
+import { TIME_ZONE } from "@/config/locale";
 import { formatMoney } from "@/lib/money/format";
-import { formatShortDay } from "@/lib/time/format";
-import { BarChart } from "@/features/reporting/components/bar-chart";
+import { formatStoreDate, formatShortDay } from "@/lib/time/format";
+import { foldSlices } from "@/features/reporting/chart-data";
+import { DonutChart } from "@/features/reporting/components/donut-chart";
 import { StatTile } from "@/features/reporting/components/stat-tile";
-import { getDailySales, getOverview, getTopProducts } from "@/features/reporting/server/reporting";
-import { getInventory } from "@/features/inventory/server/inventory";
+import { TrendCard } from "@/features/reporting/components/trend-card";
+import { WelcomeBanner } from "@/features/reporting/components/welcome-banner";
+import { firstName, greeting, growth, parseRange, periodFor, todayIn } from "@/features/reporting/periods";
+import { getAttention, getCategorySales, getProductSales, getSalesPeriod, getViewerName } from "@/features/reporting/server/dashboard";
+import { getDailySalesBetween, getOverview } from "@/features/reporting/server/reporting";
+import { OrderStatusBadge } from "@/features/orders/components/order-status-badge";
+import { listAdminOrders } from "@/features/orders/server/admin-orders";
 import { getAdminContext } from "@/server/auth/viewer";
 
-export const metadata = { title: "Overview" };
+export const metadata = { title: "Dashboard" };
 
-export default async function AdminOverviewPage() {
+const money = (cents: number) => formatMoney(String(Math.round(cents)));
+
+/**
+ * Admin dashboard (owner mockup 2026-12-23). Every figure comes from the database: period figures from
+ * admin_sales_period / admin_product_sales / admin_category_sales, the chart from v_daily_sales, counts
+ * from v_business_overview and v_low_stock. Growth is shown only when the previous period has a figure.
+ */
+export default async function AdminDashboardPage({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
+  const sp = await searchParams;
+  const days = parseRange(sp.range);
+  const p = periodFor(days, todayIn(TIME_ZONE));
   const ctx = await getAdminContext();
-  const [overview, daily, low, top] = await Promise.all([getOverview(ctx), getDailySales(ctx, 14), getInventory(ctx, { lowOnly: true }), getTopProducts(ctx, 5)]);
-  const period = daily.reduce((s, d) => s + BigInt(d.netPesewas), 0n);
-  return (
-    <>
-      <AdminPageHeader title="Overview" description="What needs attention today, then how sales are going." />
+  const [name, overview, attention, now, before, daily, best, categories, recent] = await Promise.all([
+    getViewerName(ctx), getOverview(ctx), getAttention(ctx),
+    getSalesPeriod(ctx, p.from, p.to), getSalesPeriod(ctx, p.prevFrom, p.prevTo),
+    getDailySalesBetween(ctx, p.from, p.to), getProductSales(ctx, p.from, p.to, 5), getCategorySales(ctx, p.from, p.to),
+    listAdminOrders(ctx, { page: 1 }),
+  ]);
+  const vs = `vs previous ${days} days`;
+  const rangeQs = days === 14 ? "" : `?range=${days}`;
+  const slices = foldSlices(categories.map((c) => ({ key: c.categoryId ?? "none", label: c.name, value: c.valuePesewas, display: money(c.valuePesewas) })), 4, money);
+  const categoryTotal = categories.reduce((s, c) => s + c.valuePesewas, 0);
 
-      {overview.pendingOrders > 0 || low.length > 0 ? (
-        <section aria-labelledby="attention" className="mb-6">
-          <h2 id="attention" className="sr-only">Needs attention</h2>
-          <div className="grid gap-3 md:grid-cols-2">
-            {overview.pendingOrders > 0 ? (
-              <Notice tone="warning" title={`${overview.pendingOrders} order${overview.pendingOrders === 1 ? "" : "s"} awaiting payment`}>
-                <Link href="/admin/orders?status=pending" className="font-semibold text-navy underline">Review pending orders</Link>
-              </Notice>
-            ) : null}
-            {low.length > 0 ? (
-              <Notice tone="warning" title={`${low.length} item${low.length === 1 ? "" : "s"} at or below the reorder level`}>
-                <Link href="/admin/inventory?filter=low" className="font-semibold text-navy underline">Check inventory</Link>
-              </Notice>
-            ) : null}
-          </div>
+  return (
+    <div className="space-y-4 md:space-y-5">
+      <WelcomeBanner greeting={greeting(TIME_ZONE)} name={firstName(name)} range={days} />
+
+      {attention.lowStock > 0 || attention.toShip > 0 || attention.awaitingPayment > 0 ? (
+        <section aria-label="Needs attention" className="grid gap-2.5 lg:grid-cols-2 2xl:grid-cols-3">
+          {attention.lowStock > 0 ? (
+            <AdminAlert title={`${attention.lowStock} item${attention.lowStock === 1 ? "" : "s"} at or below the reorder level`} action={{ label: "Check inventory", href: "/admin/inventory?filter=low" }}>
+              Restock to avoid stockouts.
+            </AdminAlert>
+          ) : null}
+          {attention.toShip > 0 ? (
+            <AdminAlert title={`${attention.toShip} paid order${attention.toShip === 1 ? "" : "s"} waiting to ship`} action={{ label: "View orders", href: "/admin/orders?status=confirmed" }}>
+              Pack and ship them.
+            </AdminAlert>
+          ) : null}
+          {attention.awaitingPayment > 0 ? (
+            <AdminAlert title={`${attention.awaitingPayment} order${attention.awaitingPayment === 1 ? "" : "s"} awaiting payment`} action={{ label: "Review", href: "/admin/orders?status=pending" }}>
+              Released automatically if not paid.
+            </AdminAlert>
+          ) : null}
         </section>
       ) : null}
 
-      <section aria-label="Key figures" className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
-        <StatTile label="Net collections" value={formatMoney(overview.netCollectionsPesewas)} hint="All time, payments minus refunds" icon={Banknote} href="/admin/reports" />
-        <StatTile label="Orders" value={String(overview.totalOrders)} hint={`${overview.deliveredOrders} delivered`} icon={Package} href="/admin/orders" />
-        <StatTile label="Pending" value={String(overview.pendingOrders)} hint="Awaiting payment" icon={Clock} href="/admin/orders?status=pending" tone={overview.pendingOrders ? "attention" : "default"} />
-        <StatTile label="Customers who bought" value={String(overview.purchasingCustomers)} icon={Users} href="/admin/customers" />
-        <StatTile label="Active products" value={String(overview.activeProducts)} icon={Boxes} href="/admin/products" />
-        <StatTile label="Low stock" value={String(overview.lowStockVariants)} hint="At or below threshold" icon={TriangleAlert} href="/admin/inventory?filter=low" tone={overview.lowStockVariants ? "attention" : "default"} />
+      <section aria-label="Key figures" className="grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-6">
+        <StatTile tone="feature" label="Net collections" value={money(now.netPesewas)} icon={IconRevenue} growth={growth(now.netPesewas, before.netPesewas)} comparison={vs} href={`/admin/reports${rangeQs}`} />
+        <StatTile label="Paid orders" value={String(now.paidOrders)} icon={IconOrders} growth={growth(now.paidOrders, before.paidOrders)} comparison={vs} href="/admin/orders" />
+        <StatTile label="Customers who bought" value={String(now.customers)} icon={IconCustomers} growth={growth(now.customers, before.customers)} comparison={vs} href="/admin/customers" />
+        <StatTile label="Average order value" value={money(now.averageOrderPesewas)} icon={IconStock} growth={growth(now.averageOrderPesewas, before.averageOrderPesewas)} comparison={vs} href={`/admin/reports${rangeQs}`} />
+        <StatTile label="Active products" value={String(overview.activeProducts)} icon={IconGrid} hint="On sale in the store" href="/admin/products?status=active" />
+        {overview.lowStockVariants > 0
+          ? <StatTile tone="alert" label="Low stock" value={String(overview.lowStockVariants)} icon={IconWarning} hint="At or below reorder level" href="/admin/inventory?filter=low" />
+          : <StatTile tone="good" label="Low stock" value="0" icon={IconInventory} hint="All items above threshold" href="/admin/inventory" />}
       </section>
 
-      <div className="mt-6 grid gap-6 xl:grid-cols-[2fr_1fr]">
-        <Card>
-          <CardHeader>
-            <div>
-              <CardTitle>Net collections, last 14 days</CardTitle>
-              <p className="text-xs text-muted">Settled payments minus refunds, by Accra business day. Source: v_daily_sales.</p>
-            </div>
-            <p className="text-lg font-bold text-navy tabular-nums">{formatMoney(period)}</p>
-          </CardHeader>
-          <CardContent>
-            <BarChart
-              title="Net collections per day, last 14 days"
-              valueLabel="Net collections"
-              data={daily.map((d) => ({ key: d.date, label: formatShortDay(d.date), value: Number(d.netPesewas) / 100, display: formatMoney(d.netPesewas) }))}
-            />
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader><CardTitle>Best sellers</CardTitle><Link href="/admin/reports" className="text-sm font-semibold text-navy hover:underline">Reports</Link></CardHeader>
-          <CardContent>
-            {top.length ? (
-              <ol className="space-y-3">
-                {top.map((t, i) => (
-                  <li key={t.id} className="flex items-center justify-between gap-3 text-sm">
-                    <span className="min-w-0 truncate"><span className="mr-2 text-muted tabular-nums">{i + 1}.</span>{t.name}</span>
-                    <span className="shrink-0 font-semibold tabular-nums">{t.units} sold</span>
+      <div className="grid gap-4 md:gap-5 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+        <TrendCard
+          days={days}
+          series={[
+            { id: "net", label: "Net collections", axis: "money", total: money(now.netPesewas), data: daily.map((d) => ({ key: d.date, label: formatShortDay(d.date), value: Number(d.netPesewas) / 100, display: formatMoney(d.netPesewas) })) },
+            { id: "orders", label: "Paid orders", axis: "count", total: String(now.paidOrders), data: daily.map((d) => ({ key: d.date, label: formatShortDay(d.date), value: d.orders, display: `${d.orders} order${d.orders === 1 ? "" : "s"}` })) },
+          ]}
+          summary={[
+            { label: "Gross collections", value: money(now.grossPesewas) },
+            { label: "Refunds", value: money(now.refundsPesewas) },
+            { label: "Items sold", value: String(now.itemsSold) },
+            { label: "New / returning customers", value: `${now.newCustomers} / ${now.returningCustomers}` },
+          ]}
+        />
+        <div className="grid gap-4 md:grid-cols-2 md:gap-5 xl:grid-cols-1">
+          <Card>
+            <CardHeader>
+              <div><CardTitle>Sales by category</CardTitle><p className="text-xs text-muted">Merchandise value, last {days} days</p></div>
+              <Link href={`/admin/reports${rangeQs}`} className="inline-flex min-h-9 items-center gap-0.5 text-sm font-semibold text-royal hover:underline">Analytics<IconNext aria-hidden className="size-4" /></Link>
+            </CardHeader>
+            <CardContent>
+              {slices.length ? <DonutChart slices={slices} title={`Sales by category, last ${days} days`} centerLabel="Total" centerValue={money(categoryTotal)} />
+                : <p className="py-6 text-center text-sm text-muted">No sales in this period yet.</p>}
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader><CardTitle>Quick actions</CardTitle></CardHeader>
+            <CardContent>
+              <ul className="grid grid-cols-2 gap-2">
+                {[
+                  { href: "/admin/products/new", label: "Add product", icon: IconIncrease },
+                  { href: "/admin/inventory", label: "Manage inventory", icon: IconInventory },
+                  { href: "/admin/orders?status=confirmed", label: "Ship orders", icon: IconShipping },
+                  { href: "/admin/marketing?channel=email", label: "Send offer", icon: IconMail },
+                ].map(({ href, label, icon: Icon }) => (
+                  <li key={href}>
+                    <Link href={href} className="flex min-h-[4.5rem] flex-col items-center justify-center gap-1.5 rounded-lg border border-line-soft bg-surface px-2 text-center text-xs font-semibold text-navy hover:border-royal/40 hover:bg-canvas-admin">
+                      <Icon aria-hidden className="size-5 text-accent" strokeWidth={1.75} />{label}
+                    </Link>
                   </li>
                 ))}
+              </ul>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+
+      <div className="grid gap-4 md:gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+        <Card>
+          <CardHeader>
+            <div className="flex items-center gap-2"><IconRating aria-hidden className="size-5 text-accent" strokeWidth={1.75} /><CardTitle>Best sellers</CardTitle></div>
+            <Link href={`/admin/reports${rangeQs}`} className="inline-flex min-h-9 items-center gap-0.5 text-sm font-semibold text-royal hover:underline">View report<IconNext aria-hidden className="size-4" /></Link>
+          </CardHeader>
+          <CardContent>
+            {best.length ? (
+              <ol className="divide-y divide-line-soft">
+                {best.map((b, i) => {
+                  const row = (
+                    <>
+                      <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-navy-50 text-xs font-bold text-navy">{i + 1}</span>
+                      <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-md border border-line-soft bg-surface">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- product photos are remote; matches the product list */}
+                        {b.imageUrl ? <img src={b.imageUrl} alt="" className="size-full object-contain" loading="lazy" /> : <IconGrid aria-hidden className="size-5 text-muted" />}
+                      </span>
+                      <span className="min-w-0 flex-1 text-sm font-medium text-ink [overflow-wrap:anywhere]">{b.name}</span>
+                      <span className="shrink-0 rounded-full bg-success-50 px-2.5 py-1 text-xs font-bold text-success tabular-nums">{b.units} sold</span>
+                    </>
+                  );
+                  return (
+                    <li key={b.productId ?? b.name}>
+                      {b.productId
+                        ? <Link href={`/admin/products/${b.productId}`} className="flex items-center gap-3 rounded-md py-2.5 hover:bg-canvas-admin">{row}</Link>
+                        : <div className="flex items-center gap-3 py-2.5">{row}</div>}
+                    </li>
+                  );
+                })}
               </ol>
-            ) : <p className="text-sm text-muted">No delivered orders yet. Best sellers appear after the first deliveries.</p>}
+            ) : <p className="py-6 text-center text-sm text-muted">No paid orders in the last {days} days.</p>}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <div className="flex items-center gap-2"><IconOrders aria-hidden className="size-5 text-accent" strokeWidth={1.75} /><CardTitle>Recent orders</CardTitle></div>
+            <Link href="/admin/orders" className="inline-flex min-h-9 items-center gap-0.5 text-sm font-semibold text-royal hover:underline">View all orders<IconNext aria-hidden className="size-4" /></Link>
+          </CardHeader>
+          <CardContent>
+            {recent.rows.length ? (
+              <ul className="divide-y divide-line-soft">
+                {recent.rows.slice(0, 5).map((o) => (
+                  <li key={o.id}>
+                    <Link href={`/admin/orders/${o.id}`} className="grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 rounded-md py-2.5 hover:bg-canvas-admin sm:grid-cols-[6rem_minmax(0,1fr)_auto_auto_auto]">
+                      <span className="font-semibold text-navy">#{o.orderNumber}</span>
+                      <span className="text-right font-semibold tabular-nums sm:order-4">{formatMoney(o.totalPesewas)}</span>
+                      <span className="min-w-0 truncate text-sm text-ink sm:order-2">{o.customer}{o.place ? <span className="text-muted"> · <IconAddress aria-hidden className="inline size-3" /> {o.place}</span> : null}</span>
+                      <span className="sm:order-3"><OrderStatusBadge status={o.status} audience="admin" /></span>
+                      <span className="text-right text-xs whitespace-nowrap text-muted sm:order-5">{formatStoreDate(o.createdAt)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : <p className="py-6 text-center text-sm text-muted">Orders appear here as soon as customers check out.</p>}
           </CardContent>
         </Card>
       </div>
-    </>
+    </div>
   );
 }

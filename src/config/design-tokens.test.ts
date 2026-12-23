@@ -42,6 +42,8 @@ describe("design tokens", () => {
     expect(contrast(t.accent700, t.surface)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(t.complementary700, t.surface)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(t.muted, t.canvas)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(t.muted, t.canvasAdmin)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(t.navy, t.canvasAdmin)).toBeGreaterThanOrEqual(7);
     expect(contrast(t.lineStrong, t.surface)).toBeGreaterThanOrEqual(3);
     expect(contrast(t.navy, t.navy50)).toBeGreaterThanOrEqual(4.5);
   });

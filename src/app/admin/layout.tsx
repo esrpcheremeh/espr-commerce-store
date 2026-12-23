@@ -3,6 +3,7 @@ import { FlaskConical } from "lucide-react";
 import { AdminShell } from "@/components/layout/admin-shell";
 import { AdminLiveRefresh } from "@/components/layout/admin-live-refresh";
 import { getAdminContext } from "@/server/auth/viewer";
+import { getAttention, getViewerName } from "@/features/reporting/server/dashboard";
 import { SITE } from "@/config/site";
 
 export const metadata: Metadata = { title: { default: "Admin", template: `%s | ${SITE.shortName} Admin` } };
@@ -20,9 +21,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       </p>
     </div>
   ) : null;
-  const userLabel = ctx.viewer?.email ?? "Preview visitor";
+  const [name, attention] = await Promise.all([getViewerName(ctx), getAttention(ctx).catch(() => null)]);
+  const isOwner = ctx.mode === "live" && ctx.viewer.isOwner;
+  const user = { name, email: ctx.viewer?.email ?? null, roleLabel: ctx.mode === "preview" ? "Preview" : isOwner ? "Super admin" : "Admin", signedIn: !!ctx.viewer, isOwner };
+  // Orders badge: paid orders waiting to be shipped (live from the database; refreshed with every change).
+  const badges = attention ? { "/admin/orders": attention.toShip } : {};
   return (
-    <AdminShell userLabel={userLabel} signedIn={!!ctx.viewer} banner={banner} isOwner={ctx.mode === "live" && ctx.viewer.isOwner}>
+    <AdminShell user={user} banner={banner} badges={badges}>
       {/* Live updates only for staff viewing live data (RLS decides what Realtime sends). */}
       {ctx.mode === "live" ? <AdminLiveRefresh /> : null}
       {children}

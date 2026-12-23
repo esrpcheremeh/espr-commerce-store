@@ -11,7 +11,7 @@ import { getSupabaseBrowserClient } from "./browser";
  * every (re)connection listeners are called once to catch up on anything missed while offline.
  * When the channel is down, `useLiveTables` falls back to a slow check while the page is visible.
  */
-export type LiveTable = "orders" | "order_events" | "payment_transactions" | "product_variants";
+export type LiveTable = "orders" | "order_events" | "payment_transactions" | "product_variants" | "products" | "product_reviews" | "marketing_contacts";
 
 type Entry = { channel: RealtimeChannel; listeners: Set<() => void>; live: boolean; statusListeners: Set<() => void>; timer?: number };
 const channels = new Map<string, Entry>();

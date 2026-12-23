@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { MessageCircle } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Notice } from "@/components/ui/notice";
 import { IconMail } from "@/components/ui/icons";
 import { MARKET } from "@/config/market";
 import { sendingBlockers } from "@/features/marketing/server/email-marketing";
 import { OfferComposer, ReminderEmailButton } from "@/features/marketing/components/email-actions";
+import { AdminAlert } from "@/components/shared/admin-alert";
 import { AdminPageHeader } from "@/components/shared/admin-page";
 import { EmptyState } from "@/components/shared/empty-state";
 import { cn } from "@/lib/cn";
-import { formatAccraDate } from "@/lib/time/format";
+import { formatStoreDate } from "@/lib/time/format";
 import { formatPhone } from "@/lib/phone";
 import { listReminderContacts, type ReminderFilter } from "@/features/marketing/server/admin-reminders";
 import { reminderMessage, whatsappSendUrl } from "@/features/marketing/reminders";
@@ -70,8 +70,8 @@ export default async function AdminMarketingPage({ searchParams }: { searchParam
                 <div>
                   <p className="font-semibold text-navy">{c.name || "No name given"} · <span className="font-normal text-ink">{formatPhone(c.phone ?? "")}</span></p>
                   <p className="text-sm text-muted">
-                    {c.source === "checkout" ? `Ticked at checkout ${formatAccraDate(c.checkoutStartedAt ?? c.consentedAt)}` : `Joined WhatsApp deals ${formatAccraDate(c.consentedAt)}`}
-                    {c.lastContactedAt ? ` · Last message ${formatAccraDate(c.lastContactedAt)}` : " · Not messaged yet"}
+                    {c.source === "checkout" ? `Ticked at checkout ${formatStoreDate(c.checkoutStartedAt ?? c.consentedAt)}` : `Joined WhatsApp deals ${formatStoreDate(c.consentedAt)}`}
+                    {c.lastContactedAt ? ` · Last message ${formatStoreDate(c.lastContactedAt)}` : " · Not messaged yet"}
                   </p>
                 </div>
                 {c.unsubscribedAt ? <span className="rounded-full bg-canvas px-3 py-1 text-xs font-semibold text-muted">Stopped messages</span>
@@ -102,9 +102,9 @@ function EmailMarketing({ rows, counts, subscribed, filter, sample, channelNav }
         actions={sample ? null : <Link href="/admin/marketing/export" className="inline-flex min-h-11 items-center rounded-md border border-line bg-surface px-4 text-sm font-semibold text-navy hover:bg-canvas" prefetch={false}>Download CSV</Link>} />
       {channelNav}
       {blockers.length ? (
-        <Notice tone="warning" title="Email sending is not set up yet" className="mb-4">
+        <AdminAlert title="Email sending is not set up yet" className="mb-4">
           Sign-ups are being collected. To send emails, add {blockers.join(", ")}.
-        </Notice>
+        </AdminAlert>
       ) : null}
       <div className="grid gap-6 xl:grid-cols-[3fr_2fr]">
         <div>
@@ -130,8 +130,8 @@ function EmailMarketing({ rows, counts, subscribed, filter, sample, channelNav }
                       <div className="min-w-0">
                         <p className="truncate font-semibold text-navy">{c.name ? `${c.name} · ` : ""}<span className="font-normal text-ink">{c.email}</span></p>
                         <p className="text-sm text-muted">
-                          {c.source === "checkout" ? `Ticked at checkout ${formatAccraDate(c.checkoutStartedAt ?? c.consentedAt)}` : `Signed up ${formatAccraDate(c.consentedAt)}`}
-                          {c.lastContactedAt ? ` · Last email ${formatAccraDate(c.lastContactedAt)}` : ""}
+                          {c.source === "checkout" ? `Ticked at checkout ${formatStoreDate(c.checkoutStartedAt ?? c.consentedAt)}` : `Signed up ${formatStoreDate(c.consentedAt)}`}
+                          {c.lastContactedAt ? ` · Last email ${formatStoreDate(c.lastContactedAt)}` : ""}
                         </p>
                       </div>
                       {c.unsubscribedAt ? <span className="rounded-full bg-canvas px-3 py-1 text-xs font-semibold text-muted">Unsubscribed</span>

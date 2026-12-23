@@ -4,7 +4,7 @@ import { AdminSearch } from "@/components/shared/admin-search";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Pagination } from "@/components/shared/pagination";
 import { formatMoney } from "@/lib/money/format";
-import { formatAccraDate } from "@/lib/time/format";
+import { formatStoreDate } from "@/lib/time/format";
 import { listCustomers } from "@/features/customers/server/admin-customers";
 import { getAdminContext } from "@/server/auth/viewer";
 
@@ -29,10 +29,10 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
                 <tr key={c.id}>
                   <td className="font-semibold text-navy">{c.name}</td>
                   <td className="text-muted">{c.phone ?? "—"}</td>
-                  <td className="whitespace-nowrap text-muted">{formatAccraDate(c.joined)}</td>
+                  <td className="whitespace-nowrap text-muted">{formatStoreDate(c.joined)}</td>
                   <td className="text-right tabular-nums">{c.deliveredOrders}</td>
                   <td className="text-right tabular-nums">{formatMoney(c.deliveredValuePesewas)}</td>
-                  <td className="whitespace-nowrap text-muted">{c.lastOrderAt ? formatAccraDate(c.lastOrderAt) : "—"}</td>
+                  <td className="whitespace-nowrap text-muted">{c.lastOrderAt ? formatStoreDate(c.lastOrderAt) : "—"}</td>
                 </tr>
               ))}
             </tbody>

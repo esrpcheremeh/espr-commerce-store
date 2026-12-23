@@ -4,7 +4,7 @@ import { ChevronRight, Package } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { formatMoney } from "@/lib/money/format";
-import { formatAccraDate } from "@/lib/time/format";
+import { formatStoreDate } from "@/lib/time/format";
 import { OrderStatusBadge } from "@/features/orders/components/order-status-badge";
 import { OrderList } from "@/features/orders/components/orders-hub";
 import { listMyOrders } from "@/features/orders/server/customer-orders";
@@ -34,7 +34,7 @@ export default async function MyOrdersPage() {
           <Link href={`/account/orders/${o.order_id}`} className="flex items-center gap-3 p-4 hover:bg-canvas">
             <div className="min-w-0 flex-1">
               <p className="font-semibold text-navy">Order #{o.order_number}</p>
-              <p className="text-sm text-muted">{o.created_at ? formatAccraDate(o.created_at) : ""}</p>
+              <p className="text-sm text-muted">{o.created_at ? formatStoreDate(o.created_at) : ""}</p>
             </div>
             <div className="flex flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-4">
               <OrderStatusBadge status={o.status} />

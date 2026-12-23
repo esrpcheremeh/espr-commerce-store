@@ -1,5 +1,5 @@
 import { BadgeCheck, MessageSquareText } from "lucide-react";
-import { formatAccraDate } from "@/lib/time/format";
+import { formatStoreDate } from "@/lib/time/format";
 import { formatAverage, ratingDistribution, ratingSentence, reviewCountLabel } from "../rating";
 import type { Review } from "../schema";
 import { ReviewForm } from "./review-form";
@@ -62,7 +62,7 @@ export function ProductReviews({ reviews, productId, slug, productName }: { revi
                 <p className="mt-1 flex flex-wrap items-center gap-x-2 text-xs text-muted">
                   <span className="font-semibold text-ink">{r.authorName}</span>
                   <span aria-hidden>·</span>
-                  <time dateTime={r.createdAt}>{formatAccraDate(r.createdAt)}</time>
+                  <time dateTime={r.createdAt}>{formatStoreDate(r.createdAt)}</time>
                   {r.verifiedPurchase ? (
                     <span className="inline-flex items-center gap-1 font-semibold text-success"><BadgeCheck aria-hidden className="size-3.5" />Verified purchase</span>
                   ) : null}

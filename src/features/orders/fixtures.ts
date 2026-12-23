@@ -2,6 +2,7 @@
  * PREVIEW FIXTURES — sample orders for the admin workspace on preview deployments only.
  * Not real customers or transactions; never written to any database; always labelled "Sample data".
  */
+import { MARKET } from "@/config/market";
 import type { OrderStatus } from "./status";
 
 export type FixtureOrder = {
@@ -10,7 +11,9 @@ export type FixtureOrder = {
 };
 
 const NAMES = ["Customer A", "Customer B", "Customer C", "Customer D", "Customer E", "Customer F"];
-const PLACES: [string, string][] = [["Accra", "Greater Accra"], ["Kumasi", "Ashanti"], ["Tamale", "Northern"], ["Takoradi", "Western"], ["Cape Coast", "Central"], ["Ho", "Volta"]];
+const PLACES: [string, string][] = MARKET.id === "us"
+  ? [["New York", "NY"], ["Houston", "TX"], ["Atlanta", "GA"], ["Chicago", "IL"], ["Phoenix", "AZ"], ["Columbus", "OH"]]
+  : [["Accra", "Greater Accra"], ["Kumasi", "Ashanti"], ["Tamale", "Northern"], ["Takoradi", "Western"], ["Cape Coast", "Central"], ["Ho", "Volta"]];
 const STATUSES: OrderStatus[] = ["pending", "confirmed", "processing", "shipped", "delivered", "delivered", "cancelled", "delivered"];
 const ITEMS: [string, string, string, number][] = [
   ["Rice Cooker 1.8 L", "1.8 L", "SAMPLE-006-1", 45000], ["Rechargeable LED Lantern", "Standard", "SAMPLE-001-1", 18500],

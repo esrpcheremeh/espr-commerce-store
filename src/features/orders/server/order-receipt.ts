@@ -4,7 +4,7 @@ import { SITE } from "@/config/site";
 import { LOCALE, TIME_ZONE } from "@/config/locale";
 import { US_RETURNS } from "@/config/us-policies";
 import type { SupabaseServerClient } from "@/lib/supabase/server";
-import { formatAccraDate } from "@/lib/time/format";
+import { formatStoreDate } from "@/lib/time/format";
 import { receiptEmailCredentials } from "@/server/config/email";
 import { dbProgress } from "../local-orders";
 import { ORDER_SELECT, toOrder, type OrderRow } from "../order-row";
@@ -38,7 +38,7 @@ export async function orderReceipt(userDb: SupabaseServerClient, orderId: string
   const email = buildReceiptEmail({
     storeName: SITE.name, order, summary: receiptSummary(order, progress.payment),
     arrives: shipping ? `${day(progress.eta[0])} – ${day(progress.eta[1])}` : null,
-    orderUrl: url ?? `${SITE.url}/track?order=${orderId}`, placedAt: formatAccraDate(order.createdAt, true),
+    orderUrl: url ?? `${SITE.url}/track?order=${orderId}`, placedAt: formatStoreDate(order.createdAt, true),
     contactEmail: SITE.email, returnsDays: US_RETURNS.days,
   });
   try {

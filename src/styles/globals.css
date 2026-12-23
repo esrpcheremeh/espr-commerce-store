@@ -37,6 +37,20 @@
   /* Neutrals: readability only. */
   --color-surface: #ffffff;
   --color-canvas: #f6f8fa;
+  --color-canvas-admin: #eef2f8; /* admin workspace: refined blue-grey behind white cards (owner 2026-12-23) */
+  --color-line-soft: #e3e9f2; /* admin card edges on the blue-grey canvas */
+  /* Category chart: fixed order, passes the dataviz validator (light mode); grey folds "Other". */
+  --color-chart-1: #0355de;
+  --color-chart-2: #d90202;
+  --color-chart-3: #7c3aed;
+  --color-chart-4: #0e9f8e;
+  --color-chart-other: #94a3b8;
+  /* Dashboard banner illustration (shipping box and shelf). */
+  --color-art-box: #d9a86c;
+  --color-art-box-top: #e8c18f;
+  --color-art-box-side: #bf8c52;
+  --color-art-tape: #d4a46b;
+  --color-art-shelf: #d6e0f0;
   --color-ink: #172536;
   --color-muted: #526274;
   --color-line: #dce3ea; /* dividers and card edges */

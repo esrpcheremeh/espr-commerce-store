@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BadgeCheck, Star } from "lucide-react";
 import { AdminPageHeader } from "@/components/shared/admin-page";
 import { EmptyState } from "@/components/shared/empty-state";
-import { formatAccraDate } from "@/lib/time/format";
+import { formatStoreDate } from "@/lib/time/format";
 import { listAdminReviews } from "@/features/reviews/server/admin-reviews";
 import { ReviewVisibility } from "@/features/reviews/components/review-visibility";
 import { Stars } from "@/features/reviews/components/stars";
@@ -38,7 +38,7 @@ export default async function AdminReviewsPage() {
                   </p>
                   <p className="mt-1 flex flex-wrap items-center gap-2"><Stars average={r.rating} /><span className="sr-only">{r.rating} out of 5 stars.</span><span className="font-bold text-navy">{r.title}</span></p>
                   <p className="mt-1 text-xs text-muted">
-                    {r.authorName} · {formatAccraDate(r.createdAt)}
+                    {r.authorName} · {formatStoreDate(r.createdAt)}
                     {r.verifiedPurchase ? <span className="ml-2 inline-flex items-center gap-1 font-semibold text-success"><BadgeCheck aria-hidden className="size-3.5" />Verified purchase</span> : null}
                   </p>
                 </div>

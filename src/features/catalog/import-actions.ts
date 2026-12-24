@@ -1,5 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { z } from "zod";
 import { getAdminContext } from "@/server/auth/viewer";
 import { checkImportUrl } from "./import/network";
@@ -171,6 +172,75 @@ export async function addLibraryPhoto(productId: unknown, imageId: unknown): Pro
   revalidatePath(`/admin/products/${productId as string}/edit`);
   revalidatePath(`/products/${product.slug}`);
   return { ok: true, message: "Picture added.", photos: [{ id: row.id, src: src.storage_path, alt: product.name }], failed: [] };
+}
+
+export type CopyPhotosResult = { ok: boolean; copied: number; failed: string[]; remaining: number; message: string };
+const COPY_BATCH = 4;
+const OURS = `/object/public/${PHOTO_BUCKET}/`;
+
+/**
+ * One-time tidy-up: copies product photos that still load from another site (or from the app's
+ * built-in pictures) into our storage, a few addresses per call (the page calls again until none
+ * remain). A photo from another site gets a new entry with its source recorded, then the old one is
+ * removed (main photo and order kept); a built-in picture just gets its new address. A photo that
+ * can't be fetched is left as it was and reported.
+ */
+export async function copyOutsidePhotos(skip: unknown = []): Promise<CopyPhotosResult> {
+  const ctx = await admin();
+  if (ctx.mode !== "live") return { ok: false, copied: 0, failed: [], remaining: 0, message: "Sign in with an admin account to do this." };
+  const skipped = z.array(z.string().max(2048)).max(200).catch([]).parse(skip);
+  const { data: rows, error } = await ctx.supabase.from("product_images")
+    .select("id,product_id,storage_path,alt_text,sort_order,is_primary,products(slug)").not("storage_path", "like", `%${OURS}%`).order("storage_path").limit(500);
+  if (error) return { ok: false, copied: 0, failed: [], remaining: 0, message: "Photos couldn't be read. Please try again." };
+  const all = (rows ?? []).filter((r) => !skipped.includes(r.storage_path));
+  const batch = [...new Set(all.map((r) => r.storage_path))].slice(0, COPY_BATCH);
+  const origin = await siteOrigin();
+  const failed: string[] = [];
+  let copied = 0;
+  const slugs = new Set<string>();
+  for (const path of batch) {
+    const external = /^https?:\/\//i.test(path);
+    let body: Buffer | null = null;
+    try {
+      if (external) body = (await safeFetch(path, { accept: "image/jpeg,image/png,image/webp", maxBytes: PHOTO_MAX_BYTES })).body;
+      else if (path.startsWith("/") && !path.startsWith("//") && origin) {
+        const res = await fetch(new URL(path, origin), { signal: AbortSignal.timeout(8000) });
+        if (res.ok) body = Buffer.from(await res.arrayBuffer());
+      }
+    } catch { body = null; }
+    const stored = body && body.length <= PHOTO_MAX_BYTES ? await storeBytes(ctx, body, path) : null;
+    if (!stored?.path) { failed.push(path); continue; }
+    const uses = all.filter((r) => r.storage_path === path);
+    for (const r of uses) {
+      if ((r.products as { slug: string } | null)?.slug) slugs.add((r.products as { slug: string }).slug);
+      if (!external) {
+        const { error: e } = await ctx.supabase.from("product_images").update({ storage_path: stored.src }).eq("id", r.id);
+        if (!e) copied++;
+        continue;
+      }
+      const { data: fresh, error: e1 } = await ctx.supabase.from("product_images").insert({
+        product_id: r.product_id, storage_path: stored.src, alt_text: r.alt_text, sort_order: r.sort_order, is_primary: false,
+        source_url: path, rights_confirmed_at: new Date().toISOString(), rights_confirmed_by: ctx.viewer.userId,
+      }).select("id").single();
+      if (e1 || !fresh) continue;
+      const { error: e2 } = await ctx.supabase.from("product_images").delete().eq("id", r.id);
+      if (e2) { await ctx.supabase.from("product_images").delete().eq("id", fresh.id); continue; }
+      if (r.is_primary) await ctx.supabase.from("product_images").update({ is_primary: true }).eq("id", fresh.id);
+      copied++;
+    }
+  }
+  for (const slug of slugs) revalidatePath(`/products/${slug}`);
+  revalidatePath("/admin/products");
+  revalidatePath("/", "layout");
+  const remaining = all.filter((r) => !batch.includes(r.storage_path)).length;
+  return { ok: true, copied, failed, remaining: Math.max(0, remaining), message: "" };
+}
+
+async function siteOrigin(): Promise<string | null> {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") ?? h.get("host");
+  if (!host || !/^[a-z0-9.-]+(?::\d+)?$/i.test(host)) return null;
+  return `${h.get("x-forwarded-proto") === "http" ? "http" : "https"}://${host}`;
 }
 
 /** The real file type from its first bytes (never trust the site's label). */

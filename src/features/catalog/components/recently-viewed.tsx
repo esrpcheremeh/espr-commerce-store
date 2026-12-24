@@ -31,7 +31,7 @@ export function RecentlyViewed({ current }: { current: string }) {
   return (
     <section className="mt-10" aria-labelledby="recent-heading">
       <h2 id="recent-heading" className="mb-4 text-lg font-bold md:text-xl">Recently viewed</h2>
-      <ul className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+      <ul className="grid grid-cols-2 gap-1 md:grid-cols-4">
         {shown.map((p) => <li key={p.id} className="min-w-0"><ProductCard product={p} quickView /></li>)}
       </ul>
     </section>

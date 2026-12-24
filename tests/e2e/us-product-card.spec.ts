@@ -33,3 +33,8 @@ test("a discounted card shows the badge and the struck original price from the c
   await expect(card.getByText(/^-\d+%$/)).toBeVisible();
   await expect(card.locator("s")).toContainText(/^Was \$/);
 });
+
+test("the preview notice is shown above the storefront before launch", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("note", { name: "Store status" })).toContainText("Preview store: we're not open yet");
+});

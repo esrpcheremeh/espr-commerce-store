@@ -94,6 +94,7 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 | Claude Code | `claude/brand-logo-slogan` | Owner 2026-12-24: ESPR logo with the slogan "Choose Smart. Live better." re-traced to SVG (main + white), email PNG regenerated; one `BrandLogo` component and `src/config/brand.ts` for every surface; white plate removed from the sign-in panel; favicon unchanged; ALL_SYSTEMS §3 rule and a guard test | Merged | 2026-12-24 |
 | Claude Code | `claude/us-store-settings` | Owner 2026-12-24 ("change that now"): live `store_settings` rows updated from the Ghana setup to the US store: `country_code` GH→US, `currency` GHS→USD, `timezone` Africa/Accra→America/New_York (data only, no schema or migration change; shown on Admin Settings, not used by store logic). `store_name` left as is | Done | 2026-12-24 |
 | Claude Code | `claude/product-card-revamp` | Owner 2026-12-24: compact product card to the phone reference (4px gaps, 6px radius, thin border, faint shadow, photo on white, short description, red price with the original on a reserved line, live stock line, navy Add to Cart); same component on home, shop, categories, deals, search, related and recently viewed; test `tests/e2e/us-product-card.spec.ts` | Merged | 2026-12-24 |
+| Claude Code | `claude/white-logo-seam` | White logo: closed a faint hairline in the lower swoosh (fade layer now included in white) | Merged | 2026-12-24 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 

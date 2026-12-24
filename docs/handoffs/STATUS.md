@@ -96,6 +96,7 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 | Claude Code | `claude/product-card-revamp` | Owner 2026-12-24: compact product card to the phone reference (4px gaps, 6px radius, thin border, faint shadow, photo on white, short description, red price with the original on a reserved line, live stock line, navy Add to Cart); same component on home, shop, categories, deals, search, related and recently viewed; test `tests/e2e/us-product-card.spec.ts` | Merged | 2026-12-24 |
 | Claude Code | `claude/white-logo-seam` | White logo: closed a faint hairline in the lower swoosh (fade layer now included in white) | Merged | 2026-12-24 |
 | Claude Code | `claude/card-refine-colours` | Owner 2026-12-24: navy and red tokens re-derived from the new logo (#002785, #FC0100; accents keep AA contrast). Product card refined, not redesigned: two-line names and whole-sentence two-line descriptions (`cardBlurb`), one-line price, rating as average, stars, count, wide-screen type sizes matching the reference; a "Write a review" link per delivered order item | Merged | 2026-12-24 |
+| Claude Code | `claude/card-price-tweaks` | Owner 2026-12-24: no visible "from" on prices; a discounted card's original price is struck through in US dollars. Declined: adding reviews the store did not receive (owner asked for at least 127 per product) | Merged | 2026-12-24 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 

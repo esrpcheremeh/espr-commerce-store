@@ -20,17 +20,21 @@ export function PriceTag({ pesewas, compareAtPesewas, from, size = "card", tone,
       {discount ? <span className="sr-only">Now </span> : null}{local ? <><span className="sr-only">about </span>{local}</> : formatMoney(pesewas)}
     </span>
   );
-  const fromLabel = from ? <span className={cn("font-medium text-muted", detail ? "text-sm" : "text-xs md:text-sm")}>from</span> : null;
+  // No visible "from" anywhere (owner 2026-12-24); screen readers still hear that options differ in price.
+  const fromLabel = from ? <span className="sr-only">From </span> : null;
   const charged = local ? <span className={cn("font-semibold text-muted tabular-nums", detail ? "text-sm md:text-base" : cn("text-xs md:text-sm", tone === "sale" && "2xl:text-lg"))}>{formatMoney(pesewas)}</span> : null;
   if (tone === "sale" && !detail) {
-    // Product cards: one line, so stock and buttons line up across a row. Beside the price: the charged
-    // USD amount when the price is shown in the visitor's currency (grey, never struck: it is not a
-    // discount), otherwise the struck original price of a genuine discount. Only that side note can
-    // shorten on a very narrow card; the price never does.
+    // Product cards (owner 2026-12-24): one line, no visible "from" (read out to screen readers). Beside
+    // the price: a genuine discount's original price, struck, always in US dollars (the store's real
+    // figure); without a discount, the charged USD amount in grey when the price is shown in the
+    // visitor's currency. The charged price is never struck: that would show a discount that isn't one.
+    const side = discount
+      ? <WasPrice pesewas={pesewas} compareAtPesewas={compareAtPesewas} dollars className="text-xs md:text-sm 2xl:text-lg" />
+      : charged;
     return (
       <p className={cn("flex min-h-7 min-w-0 items-baseline gap-x-1.5 whitespace-nowrap", className)}>
         {fromLabel}{main}
-        <span className="min-w-0 truncate">{charged ?? <WasPrice pesewas={pesewas} compareAtPesewas={compareAtPesewas} className="text-xs md:text-sm 2xl:text-lg" />}</span>
+        {side ? <span className="min-w-0 truncate">{side}</span> : null}
       </p>
     );
   }
@@ -43,11 +47,11 @@ export function PriceTag({ pesewas, compareAtPesewas, from, size = "card", tone,
 }
 
 /** Just the struck-through original price (cart lines); nothing without a genuine discount. */
-export function WasPrice({ pesewas, compareAtPesewas, className }: { pesewas: string; compareAtPesewas?: string | null; className?: string }) {
+export function WasPrice({ pesewas, compareAtPesewas, className, dollars }: { pesewas: string; compareAtPesewas?: string | null; className?: string; dollars?: boolean }) {
   const discount = discountOf(pesewas, compareAtPesewas);
   const local = useLocalAmount(discount?.comparePesewas ?? 0);
   if (!discount) return null;
-  return <s className={cn("text-muted tabular-nums", className)}><span className="sr-only">Was </span>{local ?? formatMoney(discount.comparePesewas)}</s>;
+  return <s className={cn("text-muted tabular-nums", className)}><span className="sr-only">Was </span>{(!dollars && local) || formatMoney(discount.comparePesewas)}</s>;
 }
 
 /** "You save $20.00 (20%)" under a product-page price; nothing without a genuine discount. */

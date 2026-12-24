@@ -1,6 +1,5 @@
-import Image from "next/image";
+import { BrandLogo } from "@/components/layout/brand-logo";
 import Link from "next/link";
-import { BRAND } from "@/config/brand";
 import { SITE } from "@/config/site";
 import { US_RETURNS, US_WARRANTY } from "@/config/us-policies";
 import { MARKET } from "@/config/market";
@@ -24,7 +23,7 @@ export function OrderReceipt({ order, paymentState, address = "full", qr, action
   return (
     <article data-receipt aria-labelledby="receipt-title" className={cn("receipt rounded-xl border border-line bg-surface p-4 text-sm shadow-card md:p-6", className)}>
       <header className="flex items-start justify-between gap-3 border-b border-line pb-3">
-        <Image src={BRAND.logo.src} alt={SITE.name} width={BRAND.logo.width} height={BRAND.logo.height} unoptimized className="receipt-logo h-12 w-auto" />
+        <BrandLogo size="receipt" className="receipt-logo" />
         <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", paid ? "bg-success-50 text-success" : paymentState === "refunded" ? "bg-navy-50 text-navy" : "bg-warning-50 text-warning")} data-testid="receipt-status">{s.status}</span>
       </header>
 

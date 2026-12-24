@@ -1,9 +1,6 @@
-import Image from "next/image";
-import Link from "next/link";
 import { PackageSearch, ShieldCheck, Truck } from "lucide-react";
-import { BrandMark } from "@/components/layout/brand-mark";
+import { BrandLogo } from "@/components/layout/brand-logo";
 import { SITE } from "@/config/site";
-import { BRAND } from "@/config/brand";
 import { MARKET } from "@/config/market";
 
 const POINTS = [
@@ -17,9 +14,7 @@ export function AuthShell({ title, subtitle, children, footer }: { title: string
   return (
     <main id="main" className="grid min-h-dvh bg-canvas lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <aside className="relative hidden overflow-hidden bg-navy p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-14">
-        <Link href="/" aria-label={`${SITE.name} home`} className="w-fit rounded-lg bg-surface px-3 py-2">
-          <Image src={BRAND.logo.src} alt="" width={BRAND.logo.width} height={BRAND.logo.height} unoptimized className="h-14 w-auto" />
-        </Link>
+        <BrandLogo href="/" variant="white" size="panel" className="w-fit" />
         <div className="max-w-md">
           <p className="text-3xl leading-tight font-bold xl:text-4xl">Everyday shopping, delivered to your door.</p>
           <ul className="mt-8 space-y-4">
@@ -38,7 +33,7 @@ export function AuthShell({ title, subtitle, children, footer }: { title: string
       </aside>
 
       <div className="flex flex-col">
-        <div className="container-page flex h-16 items-center lg:hidden"><BrandMark priority /></div>
+        <div className="container-page flex h-16 items-center lg:hidden"><BrandLogo href="/" priority /></div>
         <div className="flex flex-1 items-start justify-center px-4 py-6 sm:items-center sm:py-10">
           <div className="w-full max-w-md">
             <div className="rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-8">

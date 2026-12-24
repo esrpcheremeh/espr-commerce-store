@@ -17,6 +17,7 @@ Respect the user's time. One screen, one primary purpose. Show information when 
 
 ## 3. Brand and design tokens
 - The approved original logo and brand guidelines are the source of truth for brand identity. Never redraw or recolour the logo without approval; use approved monochrome variants where appropriate.
+- **Centralised brand assets (owner, 2026-12-24).** Logo files live in one place only (in this project `public/brand/<brand>/`, named once in `src/config/brand.ts`) and never in a second location such as another folder or a storage bucket. Every page shows the logo through the one shared component (`src/components/layout/brand-logo.tsx`, `BrandLogo`) and emails through the one email header (`src/config/email-brand.ts`); no component names a logo file or sets its own logo size. Variants: `main` (full colour, light surfaces) and `white` (monochrome, navy surfaces such as the footer and sign-in panel), shown straight on the surface with no white plate. Sizes are set per place in `BrandLogo`. Favicons and app icons are separate files and change only with their own approval. Replacing the logo means replacing the files and updating `src/config/brand.ts`; a unit test fails if any other source file names a logo file.
 - Derive and validate primary, secondary and accent colours from the brand; use accessible neutral and semantic colours independently when necessary. Do not invent brand hex values.
 - Centralize semantic tokens for background, surface, elevated surface, text, muted text, border, focus, primary, on-primary, success, warning, error, information and disabled states. Support light/dark themes only where required; test both when supported.
 - Prefer subtle neutral or brand-tinted backgrounds and clean content surfaces. Pure white is not mandatory. Avoid arbitrary gradients, glass effects, excessive shadows and generic AI aesthetics.
@@ -142,7 +143,7 @@ Before implementation, provide gap report with evidence, severity, proposed fix,
 
 ## 17. Permanent acceptance checklist
 - [ ] Original branding and approved project requirements preserved.
-- [ ] Shared tokens, components and icon mappings reused.
+- [ ] Shared tokens, components and icon mappings reused; the logo shown only through `BrandLogo` and the central brand config.
 - [ ] One primary purpose per screen; no unnecessary clutter or repeated data.
 - [ ] Navigation, focus, validation and responsive behavior verified.
 - [ ] Automatic updates and authoritative state verified.

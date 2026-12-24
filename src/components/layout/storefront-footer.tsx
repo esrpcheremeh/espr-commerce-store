@@ -1,8 +1,8 @@
-import Image from "next/image";
+import { BrandLogo } from "@/components/layout/brand-logo";
+import { BRAND } from "@/config/brand";
 import Link from "next/link";
 import { BadgeCheck, ChevronRight, FileText, Headset, PackageSearch, RefreshCw, ShieldCheck, Truck, UserRound } from "lucide-react";
 import { SITE } from "@/config/site";
-import { BRAND } from "@/config/brand";
 import { MARKET } from "@/config/market";
 import { CopyrightYear } from "./copyright-year";
 import { CurrencyPicker } from "@/components/shared/local-price";
@@ -42,10 +42,8 @@ export function StorefrontFooter() {
       </svg>
 
       <div className="container-page relative py-8 md:py-10">
-        <Link href="/" aria-label={`${SITE.name} home`} className="mx-auto block w-fit">
-          {/* Official logo in white on the navy footer, no plate (owner 2026-12-22, constitution Annex E). */}
-          <Image src={BRAND.logo.white} alt="" width={BRAND.logo.width} height={BRAND.logo.height} unoptimized className="h-14 w-auto lg:h-20" />
-        </Link>
+        {/* Monochrome logo straight on the navy footer, no plate (ALL_SYSTEMS.md, brand assets). */}
+        <BrandLogo href="/" variant="white" size="footer" className="mx-auto flex w-fit" />
 
         <ul className="mx-auto mt-6 grid max-w-3xl grid-cols-3 gap-2 sm:gap-3">
           {SHORTCUTS.map(({ href, label, Icon }) => (

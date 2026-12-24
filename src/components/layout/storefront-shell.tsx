@@ -1,4 +1,5 @@
 import { StorefrontHeader } from "./storefront-header";
+import { PreLaunchNotice } from "./pre-launch-notice";
 import { HeaderSubbar } from "./header-subbar";
 import { StorefrontFooter } from "./storefront-footer";
 import { StorefrontBottomNav } from "./storefront-bottom-nav";
@@ -17,6 +18,7 @@ export async function StorefrontShell({ children }: { children: React.ReactNode 
   const categories = catalog.categories.map((c) => ({ name: c.name, slug: c.slug }));
   return (
     <div className="flex min-h-dvh flex-col pb-[calc(3.5rem+env(safe-area-inset-bottom))] lg:pb-0">
+      <PreLaunchNotice />
       <StorefrontHeader categories={categories} />
       <HeaderSubbar />
       <main id="main" className="flex-1">{children}</main>

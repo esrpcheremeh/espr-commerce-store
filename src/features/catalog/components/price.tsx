@@ -16,20 +16,22 @@ export function PriceTag({ pesewas, compareAtPesewas, from, size = "card", tone,
   // In the visitor's currency (approximate) when known; the real, charged price stays beside it.
   const local = useLocalAmount(pesewas);
   const main = (
-    <span className={cn("font-extrabold tabular-nums", tone === "sale" ? "text-accent-700" : "text-navy", detail ? "text-2xl md:text-3xl" : "text-lg leading-7 md:text-xl")} data-testid={local ? "local-price" : undefined}>
+    <span className={cn("font-extrabold tabular-nums", tone === "sale" ? "text-accent-700" : "text-navy", detail ? "text-2xl md:text-3xl" : cn("text-lg leading-7 md:text-xl", tone === "sale" && "2xl:text-[1.75rem] 2xl:leading-9"))} data-testid={local ? "local-price" : undefined}>
       {discount ? <span className="sr-only">Now </span> : null}{local ? <><span className="sr-only">about </span>{local}</> : formatMoney(pesewas)}
     </span>
   );
   const fromLabel = from ? <span className={cn("font-medium text-muted", detail ? "text-sm" : "text-xs md:text-sm")}>from</span> : null;
-  const charged = local ? <span className={cn("font-semibold text-muted tabular-nums", detail ? "text-sm md:text-base" : "text-xs md:text-sm")}>{formatMoney(pesewas)}</span> : null;
+  const charged = local ? <span className={cn("font-semibold text-muted tabular-nums", detail ? "text-sm md:text-base" : cn("text-xs md:text-sm", tone === "sale" && "2xl:text-lg"))}>{formatMoney(pesewas)}</span> : null;
   if (tone === "sale" && !detail) {
-    // Product cards: the price on one line and the charged/original price on a second, always reserved,
-    // so stock and buttons line up across a row whatever the amounts.
+    // Product cards: one line, so stock and buttons line up across a row. Beside the price: the charged
+    // USD amount when the price is shown in the visitor's currency (grey, never struck: it is not a
+    // discount), otherwise the struck original price of a genuine discount. Only that side note can
+    // shorten on a very narrow card; the price never does.
     return (
-      <div className={cn("flex flex-col", className)}>
-        <p className="flex items-baseline gap-x-1.5 whitespace-nowrap">{fromLabel}{main}</p>
-        <p className="flex min-h-4 items-baseline gap-x-1.5 text-xs leading-4 whitespace-nowrap">{charged}<WasPrice pesewas={pesewas} compareAtPesewas={compareAtPesewas} className="text-xs md:text-sm" /></p>
-      </div>
+      <p className={cn("flex min-h-7 min-w-0 items-baseline gap-x-1.5 whitespace-nowrap", className)}>
+        {fromLabel}{main}
+        <span className="min-w-0 truncate">{charged ?? <WasPrice pesewas={pesewas} compareAtPesewas={compareAtPesewas} className="text-xs md:text-sm 2xl:text-lg" />}</span>
+      </p>
     );
   }
   return (

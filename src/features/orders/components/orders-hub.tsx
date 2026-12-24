@@ -181,7 +181,7 @@ function OrderDetail({ number, isNew }: { number: string; isNew: boolean }) {
             <ul className="mt-1 divide-y divide-line">
               {order.lines.map((l) => (
                 <li key={l.variantId} className="flex justify-between gap-3 py-2">
-                  <span className="min-w-0"><span className="block truncate font-medium text-ink">{l.productName}</span><span className="text-xs text-muted">{l.variantName} · Qty {l.quantity}</span></span>
+                  <span className="min-w-0"><span className="block truncate font-medium text-ink">{l.productName}</span><span className="text-xs text-muted">{l.variantName} · Qty {l.quantity}</span>{delivered && l.productSlug ? <Link href={`/products/${l.productSlug}#reviews`} className="mt-0.5 block text-xs font-semibold text-navy underline-offset-2 hover:underline" aria-label={`Write a review of ${l.productName}`}>Write a review</Link> : null}</span>
                   <span className="shrink-0">{formatMoney(lineTotal(l.pricePesewas, l.quantity))}</span>
                 </li>
               ))}

@@ -3,32 +3,34 @@
 /*
  * Design tokens (HUG_CHOICE_DESIGN_CONSTITUTION.md, section 2 and Annex E; DESIGN_SYSTEM.md). The
  * official ESPR logo (owner 2026-12-20) is the source of truth: the brand-* values are measured
- * from the 2026-12-20 logo (docs/design/espr/espr-logo-2026-12-20.png) and never edited; the role tokens components use
+ * from the logo (navy and red: docs/design/espr/espr-logo-original.jpg, 2026-12-24; blue and purple:
+ * espr-logo-2026-12-20.png) and never edited; the role tokens components use
  * (navy, royal, accent, complementary) are those colours, or shades of them where text needs more
  * contrast. Canonical values live here only. src/config/design-tokens.ts mirrors them for places
  * CSS cannot reach (emails, Stripe's payment form, browser theme colour); a unit test keeps the two
  * identical. Components use the utilities (bg-navy, text-accent-700, border-line-strong, ...).
  *
- * Contrast on white (WCAG 2.2 AA): navy 13.3:1, royal 6.3:1, white text on accent 5.3:1, accent-700
+ * Contrast on white (WCAG 2.2 AA): navy 12.9:1, royal 6.3:1, white text on accent 5.4:1, accent-700
  * text 8.1:1, complementary-700 text 8.4:1, ink 15.0:1, muted 6.3:1, line-strong 3.7:1 (field borders).
  */
 @theme {
-  /* Logo colours, measured from the ESPR logo (2026-12-20). Never change without owner approval. */
-  --color-brand-navy: #012a74; /* lettering */
+  /* Logo colours. Navy and red measured from the logo with the slogan (owner-approved 2026-12-24); blue and purple
+     from the 2026-12-20 logo (artwork accents). Never change without owner approval. */
+  --color-brand-navy: #002785; /* lettering and slogan (logo 2026-12-24) */
   --color-brand-blue: #0355de; /* start of the lower swoosh */
-  --color-brand-red: #fc0303; /* upper arc, E bar and swoosh end (white text on it is 4.1:1, so not for small text) */
+  --color-brand-red: #fc0100; /* upper arc, E bar and swoosh end, logo 2026-12-24 (white text on it is 4.1:1, so not for small text) */
   --color-brand-purple: #4e0675; /* middle of the swoosh gradient: brand artwork only */
 
   /* Primary: structure, headings, navigation, dark surfaces. */
-  --color-navy: #012a74;
-  --color-navy-700: #023999; /* hover on dark fills: navy blended 35% toward the logo blue */
+  --color-navy: #002785;
+  --color-navy-700: #0137a4; /* hover on dark fills: navy blended 35% toward the logo blue */
   --color-navy-50: #ebf1fc; /* selected states and light panels: logo blue at 8% */
   /* Secondary: large brand areas (banner gradient, footer sweep). */
   --color-royal: #0355de;
   /* Accent: primary actions, badges, highlights. Logo red deepened so white text passes AA. */
-  --color-accent: #d90202;
-  --color-accent-600: #b80202; /* hover */
-  --color-accent-700: #a50202; /* red text on white */
+  --color-accent: #d80100;
+  --color-accent-600: #b70100; /* hover */
+  --color-accent-700: #a40100; /* red text on white */
   --color-accent-50: #ffebeb;
   /* Complementary: logo blue for large or decorative use; -700 (a measured swoosh step) for text and icons. */
   --color-complementary: #0355de;
@@ -41,7 +43,7 @@
   --color-line-soft: #e3e9f2; /* admin card edges on the blue-grey canvas */
   /* Category chart: fixed order, passes the dataviz validator (light mode); grey folds "Other". */
   --color-chart-1: #0355de;
-  --color-chart-2: #d90202;
+  --color-chart-2: #d80100;
   --color-chart-3: #7c3aed;
   --color-chart-4: #0e9f8e;
   --color-chart-other: #94a3b8;
@@ -77,12 +79,12 @@
   --radius-lg: 12px;
 
   /* Shadows tinted with the primary navy (rgb of --color-navy). */
-  --shadow-card: 0 1px 2px rgb(1 42 116 / 0.06), 0 1px 3px rgb(1 42 116 / 0.04);
-  --shadow-raised: 0 8px 24px rgb(1 42 116 / 0.12);
-  --shadow-bar: 0 -4px 16px rgb(1 42 116 / 0.06);
-  --shadow-cta: 0 6px 16px -4px rgb(1 42 116 / 0.35);
-  --drop-shadow-photo: 0 10px 12px rgb(1 42 116 / 0.28);
-  --inset-shadow-shelf: inset 0 -10px 14px -12px rgb(1 42 116 / 0.18);
+  --shadow-card: 0 1px 2px rgb(0 39 133 / 0.06), 0 1px 3px rgb(0 39 133 / 0.04);
+  --shadow-raised: 0 8px 24px rgb(0 39 133 / 0.12);
+  --shadow-bar: 0 -4px 16px rgb(0 39 133 / 0.06);
+  --shadow-cta: 0 6px 16px -4px rgb(0 39 133 / 0.35);
+  --drop-shadow-photo: 0 10px 12px rgb(0 39 133 / 0.28);
+  --inset-shadow-shelf: inset 0 -10px 14px -12px rgb(0 39 133 / 0.18);
 }
 
 @keyframes photo-in {

@@ -19,8 +19,8 @@ export function LiveCardStock({ product: initial, className }: { product: Catalo
   const product = useLiveProduct(initial);
   const inStock = product.variants.some((v) => v.inStock);
   return (
-    <p className={cn("inline-flex min-h-5 items-center gap-1 text-xs font-semibold md:text-sm", inStock ? "text-success" : "text-muted", className)} data-testid="card-stock">
-      {inStock ? <IconStock aria-hidden className="size-4 shrink-0" strokeWidth={2} /> : null}
+    <p className={cn("inline-flex min-h-5 items-center gap-1 text-xs font-semibold md:text-sm 2xl:text-base", inStock ? "text-success" : "text-muted", className)} data-testid="card-stock">
+      {inStock ? <IconStock aria-hidden className="size-4 shrink-0 2xl:size-5" strokeWidth={2} /> : null}
       {inStock ? "In stock" : "Out of stock"}
     </p>
   );

@@ -75,3 +75,25 @@ export function plainText(text: string): string {
   const flat = (nodes: Inline[]): string => nodes.map((n) => (n.kind === "text" ? n.text : flat(n.children))).join("");
   return parseRichText(text).map((b) => (b.kind === "paragraph" ? flat(b.children) : b.items.map(flat).join("; "))).join("\n");
 }
+
+/**
+ * Short card description from the product description (owner 2026-12-24): whole sentences that fit
+ * in `max` characters; when even the first sentence is longer, it is cut at a word boundary with an
+ * ellipsis, never mid-word. Formatting marks and list markers are removed. Empty when there is no text.
+ */
+export function cardBlurb(text: string | null | undefined, max: number): string {
+  const flat = text ? plainText(text).replace(/\s+/g, " ").trim() : "";
+  if (!flat) return "";
+  if (flat.length <= max) return flat;
+  const sentences = flat.split(/(?<=[.!?])\s+/).filter(Boolean);
+  let out = "";
+  for (const s of sentences) {
+    const next = out ? `${out} ${s}` : s;
+    if (next.length > max) break;
+    out = next;
+  }
+  if (out) return out;
+  const cut = flat.slice(0, max - 1);
+  const atWord = cut.lastIndexOf(" ") > max * 0.5 ? cut.slice(0, cut.lastIndexOf(" ")) : cut;
+  return `${atWord.replace(/[\s,;:–-]+$/, "")}…`;
+}

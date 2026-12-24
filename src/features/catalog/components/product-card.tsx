@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { plainText } from "../rich-text";
+import { cardBlurb, plainText } from "../rich-text";
 import type { CatalogProduct } from "../types";
 import { cardPrice } from "../types";
 import { CategoryIcon } from "./category-icon";
@@ -26,7 +26,9 @@ import { CardRating } from "@/features/reviews/components/card-rating";
 export function ProductCard({ product, priority, className, quickView }: { product: CatalogProduct; priority?: boolean; className?: string; quickView?: boolean }) {
   const { discountPercent } = cardPrice(product);
   const href = `/products/${product.slug}`;
-  const blurb = product.description ? plainText(product.description) : "";
+  // Whole sentences that fit two lines: shorter on phones, longer from 768px.
+  const short = cardBlurb(product.description, 64);
+  const long = cardBlurb(product.description, 110);
   return (
     <article className={cn("group relative flex h-full min-w-0 flex-col overflow-hidden rounded-md border border-line bg-surface shadow-card transition-shadow duration-200 hover:shadow-raised motion-reduce:transition-none", className)}>
       <div className="relative aspect-[4/3] overflow-hidden bg-surface">
@@ -50,15 +52,17 @@ export function ProductCard({ product, priority, className, quickView }: { produ
         <SaveButton slug={product.slug} name={product.name} className="absolute top-0.5 right-0.5" />
         {quickView ? <QuickViewButton product={product} className="absolute top-11 right-0.5 bg-surface/90" /> : null}
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-1 border-t border-line/60 px-2 pt-1.5 pb-2 md:px-3 md:pt-2 md:pb-3">
-        <h3 className="line-clamp-2 min-h-10 text-sm leading-5 font-semibold text-navy md:text-[0.9375rem]">
-          <Link href={href} className="hover:underline">{product.name}</Link>
+      <div className="flex min-w-0 flex-1 flex-col gap-1 border-t border-line/60 px-2 pt-1.5 pb-2 md:px-3 md:pt-2 md:pb-3 2xl:gap-2 2xl:px-4 2xl:pt-3 2xl:pb-4">
+        <h3 className="line-clamp-2 min-h-10 text-sm leading-5 font-bold text-navy md:min-h-12 md:text-base md:leading-6 2xl:min-h-14 2xl:text-[1.375rem] 2xl:leading-7">
+          <Link href={href} className="hover:underline">{product.name.replace(/\s+/g, " ").trim()}</Link>
         </h3>
-        <p className="line-clamp-1 min-h-4 text-xs leading-4 text-muted">{blurb}</p>
+        <p className="line-clamp-2 min-h-8 text-xs leading-4 text-ink/80 md:min-h-10 md:text-sm md:leading-5 2xl:min-h-12 2xl:text-base 2xl:leading-6">
+          <span className="md:hidden">{short}</span><span className="max-md:hidden">{long}</span>
+        </p>
         <CardRating rating={product.rating} href={`${href}#reviews`} />
         <LiveCardPrice product={product} tone="sale" />
         <LiveCardStock product={product} />
-        <div className="mt-auto pt-1"><AddToCartButton product={product} className="h-9 rounded-md bg-navy hover:bg-navy-700 md:h-10" /></div>
+        <div className="mt-auto pt-1"><AddToCartButton product={product} className="h-9 rounded-md bg-navy hover:bg-navy-700 md:h-10 2xl:h-12 2xl:text-lg 2xl:[&_svg]:size-5" /></div>
       </div>
     </article>
   );

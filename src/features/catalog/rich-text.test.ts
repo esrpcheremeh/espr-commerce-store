@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseInline, parseRichText, plainText } from "./rich-text";
+import { cardBlurb, parseInline, parseRichText, plainText } from "./rich-text";
 
 describe("rich text", () => {
   it("reads bold, italic, underline and links", () => {
@@ -22,3 +22,24 @@ describe("rich text", () => {
     expect(plainText("**Bold** intro\n- one\n- two")).toBe("Bold intro\none; two");
   });
 });
+
+describe("cardBlurb", () => {
+  it("keeps short text as it is and strips formatting", () => {
+    expect(cardBlurb("**Bold** sound.", 80)).toBe("Bold sound.");
+    expect(cardBlurb(null, 80)).toBe("");
+  });
+  it("keeps whole sentences that fit", () => {
+    expect(cardBlurb("Bigger, clearer TV sound with deep bass. Specs: 2.1 channel, 200W. Wall mount included.", 70))
+      .toBe("Bigger, clearer TV sound with deep bass. Specs: 2.1 channel, 200W.");
+  });
+  it("cuts a long first sentence at a word with an ellipsis", () => {
+    const out = cardBlurb("Slim, high-capacity power bank that charges your phone up to twice on a full charge and more", 40);
+    expect(out.endsWith("…")).toBe(true);
+    expect(out.length).toBeLessThanOrEqual(40);
+    expect(out).toBe("Slim, high-capacity power bank that…");
+  });
+  it("does not split decimals like 2.1 as sentences", () => {
+    expect(cardBlurb("Specs: 2.1 channel sound for movies. Easy setup.", 40)).toBe("Specs: 2.1 channel sound for movies.");
+  });
+});
+

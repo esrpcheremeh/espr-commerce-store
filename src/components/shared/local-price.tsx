@@ -11,6 +11,12 @@ import { cn } from "@/lib/cn";
  * shopper can pick another currency or turn it off. Pages render the real price first, then the
  * local figure appears; once loaded it is kept for the session.
  */
+/**
+ * Switched off (owner 2026-12-24: "let's go by dollars for now"): prices show in US dollars only and the
+ * footer picker is hidden. Set to true to bring back approximate local prices; nothing else changes.
+ */
+export const LOCAL_PRICES_ON = false;
+
 type Info = { country: string | null; currency: string | null; rates: Rates | null; source: { name: string; url: string } };
 type Local = { code: string; rate: number; info: Info; choice: string };
 
@@ -32,7 +38,7 @@ function compute() {
 }
 
 function start() {
-  if (started || typeof window === "undefined") return;
+  if (!LOCAL_PRICES_ON || started || typeof window === "undefined") return;
   started = true;
   try { choice = localStorage.getItem(CHOICE) ?? "auto"; } catch { /* storage unavailable */ }
   try {

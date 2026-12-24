@@ -24,6 +24,13 @@ export async function countStarterProducts(ctx: AdminContext): Promise<number> {
   return count ?? 0;
 }
 
+/** Product photos still loaded from another site or from the app's built-in pictures (not our storage). */
+export async function countOutsidePhotos(ctx: AdminContext): Promise<number> {
+  if (ctx.mode === "preview") return 0;
+  const { count } = await ctx.supabase.from("product_images").select("id", { count: "exact", head: true }).not("storage_path", "like", "%/object/public/product-photos/%");
+  return count ?? 0;
+}
+
 export async function listAdminProducts(ctx: AdminContext, opts: { q?: string; status?: string; page?: number }) {
   const page = Math.max(1, opts.page ?? 1);
   const status = ["draft", "active", "archived"].includes(opts.status ?? "") ? opts.status : undefined;

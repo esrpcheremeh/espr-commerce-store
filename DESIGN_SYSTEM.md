@@ -7,7 +7,7 @@ ESPR Commerce Store. Approved concept: navy and orange shopping bag/cart with mo
 
 ## Brands (2026-12-07; colour source of truth revised 2026-12-14)
 Colour tokens are named by role (`navy`, `royal`, `accent`, `complementary`, neutrals). **The official ESPR logo is the source of truth for every colour** (`HUG_CHOICE_DESIGN_CONSTITUTION.md` section 2 and Annex E, owner 2026-12-20). Values live in `src/styles/globals.css` (`@theme`, one palette for every brand) and are mirrored for emails, Stripe and metadata in `src/config/design-tokens.ts`; `design-tokens.test.ts` keeps them identical and checks contrast. Components never use a brand name or a raw colour value; ESLint rejects hex and `rgb()` literals in `src/`.
-- **Logo:** the ESPR logo (`public/brand/espr/espr-logo.svg`) on every surface and in every brand configuration; names are unchanged (production: Hug Choice, `NEXT_PUBLIC_BRAND=hugchoice`; company: Hug Choice LLC).
+- **Logo:** the ESPR logo with the slogan "Choose Smart. Live better." (`public/brand/espr/espr-logo.svg`, shown only through `BrandLogo`) on every surface and in every brand configuration; names are unchanged (production: Hug Choice, `NEXT_PUBLIC_BRAND=hugchoice`; company: Hug Choice LLC).
 - **Earlier identities:** the Hug Choice logo palette is recorded in `docs/design/hugchoice/README.md`; the ESPR Ghana design is archived in `design-archive/ESPR-Ghana/`.
 
 ## Brand tokens (from the ESPR logo)

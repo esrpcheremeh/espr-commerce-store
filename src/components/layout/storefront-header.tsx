@@ -1,4 +1,4 @@
-import { BrandMark } from "./brand-mark";
+import { BrandLogo } from "./brand-logo";
 import { MainNav } from "./main-nav";
 import { MobileMenu } from "./mobile-menu";
 import { MobileSearchButton } from "./mobile-search-button";
@@ -18,7 +18,7 @@ export function StorefrontHeader({ categories }: { categories: NavCategory[] }) 
         <div className="flex items-center lg:hidden">
           <MobileMenu categories={categories} />
         </div>
-        <BrandMark priority className="justify-self-center" />
+        <BrandLogo href="/" priority className="justify-self-center" />
         <MainNav categories={categories} />
         <div className="flex items-center justify-end gap-0.5 lg:ml-auto lg:gap-2 xl:gap-3 2xl:gap-5">
           <AccountLink />

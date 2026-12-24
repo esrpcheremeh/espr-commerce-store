@@ -11,7 +11,7 @@ import { ADDITIONAL_TOOLS, ALL_PRODUCTS, adminNavFor, isActive, isAllProducts, t
 import { AdminAccountMenu } from "./admin-account-menu";
 import { AdminAlertsMenu, type AdminAlertItem } from "./admin-alerts-menu";
 import { AdminCommand } from "./admin-command";
-import { BrandMark } from "./brand-mark";
+import { BrandLogo } from "./brand-logo";
 
 export type AdminShellUser = { name: string | null; email: string | null; roleLabel: string; signedIn: boolean; isOwner: boolean };
 
@@ -91,7 +91,7 @@ export function AdminShell({ children, user, banner, badges = {}, alerts }: { ch
         {/* Desktop sidebar */}
         <aside className={cn("sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-line-soft bg-surface lg:flex", collapsed ? "w-[4.75rem]" : "w-64")} aria-label="Admin">
           <div className={cn("flex h-16 shrink-0 items-center", collapsed ? "justify-center" : "justify-between pr-3 pl-5")}>
-            {collapsed ? null : <BrandMark href="/admin" />}
+            {collapsed ? null : <BrandLogo href="/admin" size="sidebar" />}
             <button type="button" onClick={() => setCollapsed((c) => !c)} className="inline-flex size-9 items-center justify-center rounded-md text-muted hover:bg-canvas-admin hover:text-navy" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!collapsed}>
               {collapsed ? <IconSidebarExpand className="size-4" /> : <IconSidebarCollapse className="size-4" />}
             </button>
@@ -113,7 +113,7 @@ export function AdminShell({ children, user, banner, badges = {}, alerts }: { ch
 
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-line-soft bg-surface/95 px-4 backdrop-blur md:px-6 lg:h-14 lg:border-0 lg:bg-canvas-admin/90 lg:px-6">
-            <span className="lg:hidden"><BrandMark href="/admin" className="[&_img]:h-9" /></span>
+            <span className="lg:hidden"><BrandLogo href="/admin" size="sidebar" /></span>
             <div className="flex min-w-0 flex-1 justify-end sm:justify-start lg:pl-0"><AdminCommand pages={nav.map((n) => ({ label: n.label, href: n.href }))} /></div>
             {alerts ? <AdminAlertsMenu items={alerts} /> : null}
             <AdminAccountMenu name={user.name} email={user.email} roleLabel={user.roleLabel} isOwner={user.isOwner} signedIn={user.signedIn} />

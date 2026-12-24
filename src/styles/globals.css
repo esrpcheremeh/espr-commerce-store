@@ -3,7 +3,7 @@
 /*
  * Design tokens (HUG_CHOICE_DESIGN_CONSTITUTION.md, section 2 and Annex E; DESIGN_SYSTEM.md). The
  * official ESPR logo (owner 2026-12-20) is the source of truth: the brand-* values are measured
- * from docs/design/espr/espr-logo-original.png and never edited; the role tokens components use
+ * from the 2026-12-20 logo (docs/design/espr/espr-logo-2026-12-20.png) and never edited; the role tokens components use
  * (navy, royal, accent, complementary) are those colours, or shades of them where text needs more
  * contrast. Canonical values live here only. src/config/design-tokens.ts mirrors them for places
  * CSS cannot reach (emails, Stripe's payment form, browser theme colour); a unit test keeps the two

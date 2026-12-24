@@ -91,6 +91,7 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 | Claude Code | `claude/add-product-parity` | Add Product 1:1 with the owner's mockup: images from pasted links (one or many) appear at once and are stored in our bucket; upload and media library tabs; main/reorder/replace/remove; no import button or rights checkbox (importing admin recorded); name, category, brand, description, specs suggested from the page; formatted description; auto SKU and web address with copy; price and stock on the main form | Merged | 2026-12-23 |
 | Claude Code | `claude/local-currency` | Prices shown in the visitor's currency (approximate, by location, free daily rates from ExchangeRate-API, picker in the footer); checkout still charges USD and says so. No DB change | Merged | 2026-12-23 |
 | Claude Code | `claude/copy-photos` | One-time "Copy photos into our storage" button on All Products (admin session, no secret key; source recorded for outside photos). Owner runs it; not run by Claude | Merged | 2026-12-24 |
+| Claude Code | `claude/brand-logo-slogan` | Owner 2026-12-24: ESPR logo with the slogan "Choose Smart. Live better." re-traced to SVG (main + white), email PNG regenerated; one `BrandLogo` component and `src/config/brand.ts` for every surface; white plate removed from the sign-in panel; favicon unchanged; ALL_SYSTEMS §3 rule and a guard test | Merged | 2026-12-24 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 

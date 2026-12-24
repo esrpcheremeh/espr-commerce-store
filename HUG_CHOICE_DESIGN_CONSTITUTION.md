@@ -289,13 +289,15 @@ The owner approved the recommended corrections ("do as you recommend"), includin
 
 **Applied.**
 - Every brand configuration uses the ESPR logo, favicon (`espr-favicon.svg`) and app icons (Apple 180 px, PWA 192/512 px, maskable 512 px), all showing the logo's "E" on white (owner-approved 2026-12-23); the Hug Choice logo files and the earlier ESPR logo files were removed from `public/brand/`.
-- Header, admin sidebar, receipt page and print use the full-colour logo; the footer shows the white version with no plate (owner 2026-12-22); the sign-in panel shows the full-colour logo on a white plate.
+- Header, admin sidebar, receipt page and print use the full-colour logo; the footer shows the white version with no plate (owner 2026-12-22); the sign-in panel shows the white version with no plate (2026-12-24).
 - Every store email (receipts, review requests, offers, team invites) starts with the logo PNG on white (`src/config/email-brand.ts`), with the store name as its text alternative.
 - One palette for all brands: the archived `[data-brand="espr"]` orange overrides were removed.
 
 **Open items for the owner.**
 1. Small icons: **approved 2026-12-23 and done.** The favicon and app icons use the logo's "E", cut from the official artwork (red top bar, navy body, unchanged colours).
 2. White version: approved by the owner on 2026-12-22 and used in the footer (`espr-logo-white.svg`, same paths in white).
+
+**Update 2026-12-24 (owner): logo with slogan.** The owner supplied an updated logo with the slogan "Choose Smart. Live better." under the mark. `espr-logo.svg` and `espr-logo-white.svg` were re-traced from it (`docs/design/espr/espr-logo-original.jpg`; `viewBox 75 143 934 443`, ratio 2.11:1, transparent background, layers: navy lettering and slogan, red arc and E bar, navy-to-red swoosh fade, white cart), and the email PNG regenerated. Every surface shows it through `BrandLogo` (`src/components/layout/brand-logo.tsx`); the sign-in panel now uses the white version with no plate, like the footer. The favicon and app icons are unchanged. Colour tokens are unchanged and still measured from the previous file (`docs/design/espr/espr-logo-2026-12-20.png`); the new artwork's lettering is #002785 and its red #FC0100, so re-deriving tokens is a separate owner decision.
 
 
 ## Annex F. Revision 6: admin command centre (owner, 2026-12-23)

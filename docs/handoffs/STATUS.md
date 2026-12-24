@@ -92,6 +92,7 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 | Claude Code | `claude/local-currency` | Prices shown in the visitor's currency (approximate, by location, free daily rates from ExchangeRate-API, picker in the footer); checkout still charges USD and says so. No DB change | Merged | 2026-12-23 |
 | Claude Code | `claude/copy-photos` | One-time "Copy photos into our storage" button on All Products (admin session, no secret key; source recorded for outside photos). Owner runs it; not run by Claude | Merged | 2026-12-24 |
 | Claude Code | `claude/brand-logo-slogan` | Owner 2026-12-24: ESPR logo with the slogan "Choose Smart. Live better." re-traced to SVG (main + white), email PNG regenerated; one `BrandLogo` component and `src/config/brand.ts` for every surface; white plate removed from the sign-in panel; favicon unchanged; ALL_SYSTEMS §3 rule and a guard test | Merged | 2026-12-24 |
+| Claude Code | `claude/us-store-settings` | Owner 2026-12-24 ("change that now"): live `store_settings` rows updated from the Ghana setup to the US store: `country_code` GH→US, `currency` GHS→USD, `timezone` Africa/Accra→America/New_York (data only, no schema or migration change; shown on Admin Settings, not used by store logic). `store_name` left as is | Done | 2026-12-24 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 

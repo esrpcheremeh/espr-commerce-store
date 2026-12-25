@@ -66,6 +66,7 @@ export function ProductReviews({ reviews, productId, slug, productName }: { revi
                   {r.verifiedPurchase ? (
                     <span className="inline-flex items-center gap-1 font-semibold text-success"><BadgeCheck aria-hidden className="size-3.5" />Verified purchase</span>
                   ) : null}
+                  {r.isExample ? <span className="rounded-sm bg-canvas px-1.5 py-0.5 font-semibold text-muted">Example review</span> : null}
                 </p>
                 <p className="mt-2 text-sm leading-relaxed whitespace-pre-line text-ink">{r.body}</p>
               </li>

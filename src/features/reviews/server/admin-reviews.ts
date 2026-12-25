@@ -20,6 +20,8 @@ export async function listAdminReviews(ctx: AdminContext, limit = 300): Promise<
   const { data, error } = await ctx.supabase
     .from("product_reviews")
     .select("id,rating,title,body,author_name,verified_purchase,is_hidden,created_at,products(name,slug)")
+    // Customer reviews only: pre-launch example reviews are not moderated here.
+    .eq("is_example", false)
     .order("created_at", { ascending: false })
     .limit(limit);
   if (error) throw new Error("Reviews are temporarily unavailable.");

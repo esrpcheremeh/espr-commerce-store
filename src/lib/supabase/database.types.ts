@@ -761,12 +761,13 @@ export type Database = {
           body: string
           created_at: string
           id: string
+          is_example: boolean
           is_hidden: boolean
           product_id: string
           rating: number
           title: string
           updated_at: string
-          user_id: string
+          user_id: string | null
           verified_purchase: boolean
         }
         ComputedFields: never
@@ -775,12 +776,13 @@ export type Database = {
           body: string
           created_at?: string
           id?: string
+          is_example?: boolean
           is_hidden?: boolean
           product_id: string
           rating: number
           title: string
           updated_at?: string
-          user_id: string
+          user_id?: string | null
           verified_purchase?: boolean
         }
         Update: {
@@ -788,12 +790,13 @@ export type Database = {
           body?: string
           created_at?: string
           id?: string
+          is_example?: boolean
           is_hidden?: boolean
           product_id?: string
           rating?: number
           title?: string
           updated_at?: string
-          user_id?: string
+          user_id?: string | null
           verified_purchase?: boolean
         }
         Relationships: [

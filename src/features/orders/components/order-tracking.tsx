@@ -3,7 +3,7 @@ import { LOCALE, TIME_ZONE } from "@/config/locale";
 import { formatLocation } from "@/features/delivery/location";
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/money/format";
-import { carrierFor } from "../carrier";
+import { carrierFor, type Carrier } from "../carrier";
 import type { LocalOrder, Progress } from "../local-orders";
 import { PAYMENT_STATE_LABEL } from "../receipt";
 import { CUSTOMER_STATUS_LABEL } from "../status";
@@ -86,7 +86,7 @@ export function OrderTracking({ order, progress: p }: { order: LocalOrder; progr
         <div className="min-w-0"><dt className="text-xs text-muted">Delivering to</dt><dd className="truncate font-semibold text-ink">{formatLocation(order.location)}</dd></div>
         <div className="min-w-0">
           <dt className="text-xs text-muted">Shipping company</dt>
-          <dd className="font-semibold text-ink" data-testid="carrier">{carrier ? carrier.name : shippedYet ? "Not confirmed yet" : "Assigned when it ships"}</dd>
+          <dd className="flex items-center gap-1.5 font-semibold text-ink" data-testid="carrier">{carrier ? <><CarrierLogo carrier={carrier} />{carrier.name}</> : shippedYet ? "Not confirmed yet" : "Assigned when it ships"}</dd>
         </div>
       </dl>
       {tracking ? (
@@ -111,7 +111,7 @@ export function OrderTracking({ order, progress: p }: { order: LocalOrder; progr
                   {st.at ? <span className="ml-2 text-xs font-normal text-muted">{day(st.at)}, {time(st.at)}</span> : null}
                   {!st.done && st.key === "delivered" && !cancelled && p.status !== "pending" ? <span className="ml-2 text-xs font-normal text-muted">Est. {day(p.eta[1])}</span> : null}
                 </p>
-                {st.key === "shipped" && st.done && carrier ? <p className="text-xs text-muted">Handed to {carrier.name}</p> : null}
+                {st.key === "shipped" && st.done && carrier ? <p className="flex items-center gap-1.5 text-xs text-muted"><CarrierLogo carrier={carrier} small />Handed to {carrier.name}</p> : null}
                 {st.updates.length ? (
                   <ul className="mt-0.5 space-y-0.5 text-xs text-muted">
                     {st.updates.map((u) => <li key={`${u.text}-${u.at.getTime()}`}><span className="text-ink">{u.text}</span> · {day(u.at)}, {time(u.at)}</li>)}
@@ -138,6 +138,17 @@ export function OrderTracking({ order, progress: p }: { order: LocalOrder; progr
     </section>
   );
 }
+
+/** The carrier's logo beside its name (the name carries the meaning, so the image is decorative). */
+export function CarrierLogo({ carrier, small }: { carrier: Carrier; small?: boolean }) {
+  const h = small ? 16 : 20;
+  const w = Math.min(Math.round(h * LOGO_RATIO[carrier.id]), small ? 48 : 64);
+  // eslint-disable-next-line @next/next/no-img-element -- tiny static SVG, no optimisation needed
+  return <img src={carrier.logo} alt="" aria-hidden width={w} height={h} className="shrink-0 object-contain" style={{ width: w, height: h }} data-testid="carrier-logo" />;
+}
+
+/** Width to height of each logo file (viewBox cropped to the mark). */
+const LOGO_RATIO: Record<Carrier["id"], number> = { ups: 0.85, usps: 1.6, fedex: 3.53, dhl: 6.43 };
 
 /** Which stage a stored event belongs to (descriptions written by private.espr_progress_orders). */
 function stageOfEvent(description: string): string | null {

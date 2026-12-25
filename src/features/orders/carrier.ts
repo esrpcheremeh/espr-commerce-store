@@ -12,7 +12,11 @@ export const CARRIERS = [
   { id: "dhl", name: "DHL" },
 ] as const;
 
-export type Carrier = { id: "ups" | "usps" | "fedex" | "dhl"; name: string; trackUrl: string };
+/**
+ * Logos: single-colour marks from Simple Icons (CC0), in each carrier's brand colour, in
+ * public/carriers/. Shown only beside the name of the carrier that ships the order, to identify it.
+ */
+export type Carrier = { id: "ups" | "usps" | "fedex" | "dhl"; name: string; trackUrl: string; logo: string };
 
 const RULES: { id: Carrier["id"]; name: string; test: RegExp; url: (n: string) => string }[] = [
   { id: "ups", name: "UPS", test: /^1Z[0-9A-Z]{16}$/, url: (n) => `https://www.ups.com/track?tracknum=${n}` },
@@ -28,5 +32,5 @@ const RULES: { id: Carrier["id"]; name: string; test: RegExp; url: (n: string) =
 export function carrierFor(trackingNumber: string | null | undefined, chosen?: string | null): Carrier | null {
   const n = (trackingNumber ?? "").toUpperCase().replace(/[\s-]/g, "");
   const r = (chosen ? RULES.find((x) => x.id === chosen) : undefined) ?? RULES.find((x) => x.test.test(n));
-  return r ? { id: r.id, name: r.name, trackUrl: r.url(encodeURIComponent(n)) } : null;
+  return r ? { id: r.id, name: r.name, trackUrl: r.url(encodeURIComponent(n)), logo: `/carriers/${r.id}.svg` } : null;
 }

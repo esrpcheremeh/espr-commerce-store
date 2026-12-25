@@ -22,7 +22,7 @@ import { dbProgress, orderKey, orderProgress, PAYMENT_LABEL, type LocalOrder } f
 import { PAYMENT_STATE_LABEL } from "../receipt";
 import { useOrderReceipt, type ReceiptEmailState } from "../receipt-delivery";
 import { ShareReceiptLink } from "./receipt-tools";
-import { OrderTracking } from "./order-tracking";
+import { CarrierLogo, OrderTracking } from "./order-tracking";
 import { SITE, whatsappUrl } from "@/config/site";
 import { formatPhone } from "@/lib/phone";
 import { LOCALE, TIME_ZONE } from "@/config/locale";
@@ -171,7 +171,7 @@ function OrderDetail({ number, isNew }: { number: string; isNew: boolean }) {
       <section aria-labelledby="help-h" className="rounded-xl border border-line bg-surface p-4 text-sm shadow-card" data-testid="order-actions">
         <h2 id="help-h" className="font-bold">{delivered ? "How was your order?" : "Need help with this order?"}</h2>
         <div className="mt-3 flex flex-wrap gap-2">
-          {carrier && !delivered && p.status !== "cancelled" ? <Button asChild><a href={carrier.trackUrl} target="_blank" rel="noopener noreferrer">Track or manage delivery with {carrier.name}</a></Button> : null}
+          {carrier && !delivered && p.status !== "cancelled" ? <Button asChild><a href={carrier.trackUrl} target="_blank" rel="noopener noreferrer"><span className="flex h-6 items-center rounded-sm bg-white px-1"><CarrierLogo carrier={carrier} small /></span>Track or manage delivery with {carrier.name}</a></Button> : null}
           {p.canCancel ? <Button variant="outline" disabled={cancelling} onClick={() => void onCancel(order)}>Cancel order</Button> : null}
           {delivered && order.lines[0]?.productSlug ? <Button asChild variant="outline"><Link href={`/products/${order.lines[0].productSlug}#reviews`}>Write a review</Link></Button> : null}
           {delivered && order.lines[0]?.productSlug ? <Button asChild variant="outline"><Link href={`/products/${order.lines[0].productSlug}`}>Buy again</Link></Button> : null}

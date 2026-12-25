@@ -108,6 +108,18 @@ test("guided checkout: contact → delivery → payment → review → confirmat
   await expect(confirmation).toContainText(/Arrives \w{3}, \w{3} \d{1,2} – \w{3}, \w{3} \d{1,2}/);
   await expect(page.getByTestId("tracking-headline")).toHaveText(/^Arriving /);
   await expect(page.getByTestId("order-statuses")).toContainText("Payment: Paid");
+  // Delivery summary, six-stage vertical timeline, no carrier named before it ships, details on demand.
+  const summary = page.getByTestId("delivery-summary");
+  await expect(summary).toContainText("Estimated delivery");
+  await expect(summary).toContainText("Delivering to");
+  await expect(page.getByTestId("carrier")).toHaveText("Assigned when it ships");
+  const timeline = page.getByRole("list", { name: "Order progress" });
+  for (const stage of ["Ordered", "Preparing", "Shipped", "In transit", "Out for delivery", "Delivered"]) await expect(timeline).toContainText(stage);
+  const details = page.getByTestId("order-details");
+  await expect(details.getByText("Delivery address")).toBeHidden();
+  await details.locator("summary").click();
+  await expect(details.getByText("Delivery address")).toBeVisible();
+  await expect(page.getByTestId("order-actions").getByRole("link", { name: "Contact support" })).toBeVisible();
   expect(await storedOrders(page)).toHaveLength(1);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem("espr.cart.v1") ?? "{}").lines ?? [])).toHaveLength(0);
   expect(await page.evaluate(() => sessionStorage.getItem("espr.checkout.v1"))).toBeNull();

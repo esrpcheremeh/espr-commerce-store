@@ -3,12 +3,14 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronLeft, ChevronRight, CircleCheck, MapPin, Package, Search } from "lucide-react";
-import { IconLoading, IconMail } from "@/components/ui/icons";
+import { IconExpand, IconLoading, IconMail } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
 import { Notice } from "@/components/ui/notice";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
+import { PageHeader } from "@/components/shared/page-header";
+import { carrierFor } from "../carrier";
 import { cn } from "@/lib/cn";
 import { formatMoney, lineTotal } from "@/lib/money/format";
 import { formatStoreDate } from "@/lib/time/format";
@@ -16,7 +18,7 @@ import { useCart, useHydrated } from "@/features/cart/use-cart";
 import { clearCheckoutStorage } from "@/features/checkout/checkout-storage";
 import { US_CANCELLATION, US_RETURNS } from "@/config/us-policies";
 import { formatLocation } from "@/features/delivery/location";
-import { dbProgress, orderKey, orderProgress, type LocalOrder } from "../local-orders";
+import { dbProgress, orderKey, orderProgress, PAYMENT_LABEL, type LocalOrder } from "../local-orders";
 import { PAYMENT_STATE_LABEL } from "../receipt";
 import { useOrderReceipt, type ReceiptEmailState } from "../receipt-delivery";
 import { ShareReceiptLink } from "./receipt-tools";
@@ -37,7 +39,7 @@ export function OrdersHub() {
   const params = useSearchParams();
   const number = params.get("order");
   if (!hydrated) return <div aria-busy className="mx-auto max-w-3xl space-y-3"><Skeleton className="h-28 w-full" /><Skeleton className="h-28 w-full" /></div>;
-  return number ? <OrderDetail number={number} isNew={params.get("new") === "1"} /> : <div className="mx-auto max-w-3xl"><OrderList /></div>;
+  return number ? <OrderDetail number={number} isNew={params.get("new") === "1"} /> : <div className="mx-auto max-w-3xl"><PageHeader title="My orders" /><OrderList /></div>;
 }
 
 export function OrderList({ empty }: { empty?: React.ReactNode }) {
@@ -131,9 +133,15 @@ function OrderDetail({ number, isNew }: { number: string; isNew: boolean }) {
   const delivered = p.status === "delivered";
   const itemCount = order.lines.reduce((n, l) => n + l.quantity, 0);
 
+  const carrier = carrierFor(order.db?.trackingNumber);
+  const paymentLine = `${PAYMENT_LABEL[order.payment.method]} · ${PAYMENT_STATE_LABEL[p.payment]}`;
+
   return (
-    <div className="space-y-4">
-      <Link href="/track" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-navy hover:underline"><ChevronLeft aria-hidden className="size-4" /> All orders</Link>
+    <div className="mx-auto max-w-3xl space-y-3">
+      <div className="flex items-center justify-between gap-3">
+        <Link href="/track" className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-navy hover:underline"><ChevronLeft aria-hidden className="size-4" /> All orders</Link>
+        <h1 className="text-sm font-semibold text-muted">Order tracking</h1>
+      </div>
       {p.status === "pending" && p.payment === "awaiting" ? (
         <Notice tone="info" role="status" title="Confirming your payment…">
           We&apos;re waiting for the card payment to be confirmed. This page updates by itself; if you closed the payment window, you can cancel this order below.
@@ -158,26 +166,30 @@ function OrderDetail({ number, isNew }: { number: string; isNew: boolean }) {
         </section>
       ) : null}
 
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
-        <div className="space-y-4">
-          <OrderTracking order={order} progress={p} />
-          <section aria-labelledby="help-h" className="rounded-xl border border-line bg-surface p-4 text-sm shadow-card">
-            <h2 id="help-h" className="font-bold">{delivered ? "How was your order?" : "Need help?"}</h2>
-            <div className="mt-3 flex flex-wrap gap-2">
-              {p.canCancel ? <Button variant="outline" disabled={cancelling} onClick={() => void onCancel(order)}>Cancel order</Button> : null}
-              {delivered && order.lines[0]?.productSlug ? <Button asChild variant="outline"><Link href={`/products/${order.lines[0].productSlug}#reviews`}>Write a review</Link></Button> : null}
-              {delivered && order.lines[0]?.productSlug ? <Button asChild variant="outline"><Link href={`/products/${order.lines[0].productSlug}`}>Buy again</Link></Button> : null}
-              {delivered ? <Button asChild variant="outline"><Link href="/returns">Return an item</Link></Button> : null}
-              <Button asChild variant="ghost"><a href={whatsappUrl(`Hello ${SITE.shortName}, I need help with order ${order.number}.`)} target="_blank" rel="noopener noreferrer">Get help</a></Button>
-            </div>
-            {cancelError ? <p role="alert" className="mt-2 text-sm text-danger">{cancelError}</p> : null}
-            <p className="mt-2 text-xs text-muted">{MARKET.id === "us" ? `${US_CANCELLATION.text} Returns within ${US_RETURNS.days} days.` : "You can cancel until the order is out for delivery."}</p>
-          </section>
-        </div>
+      <OrderTracking order={order} progress={p} />
 
-        <div className="space-y-4">
-          <section aria-labelledby="items-h" className="rounded-xl border border-line bg-surface p-4 text-sm shadow-card">
-            <h2 id="items-h" className="font-bold">In this order ({itemCount})</h2>
+      <section aria-labelledby="help-h" className="rounded-xl border border-line bg-surface p-4 text-sm shadow-card" data-testid="order-actions">
+        <h2 id="help-h" className="font-bold">{delivered ? "How was your order?" : "Need help with this order?"}</h2>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {carrier && !delivered && p.status !== "cancelled" ? <Button asChild><a href={carrier.trackUrl} target="_blank" rel="noopener noreferrer">Track or manage delivery with {carrier.name}</a></Button> : null}
+          {p.canCancel ? <Button variant="outline" disabled={cancelling} onClick={() => void onCancel(order)}>Cancel order</Button> : null}
+          {delivered && order.lines[0]?.productSlug ? <Button asChild variant="outline"><Link href={`/products/${order.lines[0].productSlug}#reviews`}>Write a review</Link></Button> : null}
+          {delivered && order.lines[0]?.productSlug ? <Button asChild variant="outline"><Link href={`/products/${order.lines[0].productSlug}`}>Buy again</Link></Button> : null}
+          {delivered ? <Button asChild variant="outline"><Link href="/returns">Return an item</Link></Button> : null}
+          <Button asChild variant="outline"><a href={whatsappUrl(`Hello ${SITE.shortName}, I need help with order ${order.number}.`)} target="_blank" rel="noopener noreferrer">Contact support</a></Button>
+        </div>
+        {cancelError ? <p role="alert" className="mt-2 text-sm text-danger">{cancelError}</p> : null}
+        <p className="mt-2 text-xs text-muted">{MARKET.id === "us" ? `${US_CANCELLATION.text} Returns within ${US_RETURNS.days} days.` : "You can cancel until the order is out for delivery."}</p>
+      </section>
+
+      <details className="group rounded-xl border border-line bg-surface text-sm shadow-card" data-testid="order-details">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 [&::-webkit-details-marker]:hidden">
+          <span><span className="font-bold">Order details</span> <span className="text-muted">· {itemCount} item{itemCount === 1 ? "" : "s"} · {formatMoney(order.totalPesewas)}</span></span>
+          <IconExpand aria-hidden className="size-4 shrink-0 text-navy transition-transform group-open:rotate-180" />
+        </summary>
+        <div className="grid gap-4 border-t border-line p-4 md:grid-cols-2">
+          <div>
+            <h3 className="font-semibold">Products</h3>
             <ul className="mt-1 divide-y divide-line">
               {order.lines.map((l) => (
                 <li key={l.variantId} className="flex justify-between gap-3 py-2">
@@ -190,19 +202,25 @@ function OrderDetail({ number, isNew }: { number: string; isNew: boolean }) {
               <span className="font-bold">{p.payment === "paid" ? "Total paid" : "Total"} {formatMoney(order.totalPesewas)}</span>
               <Link href={receiptHref} className="inline-flex min-h-11 items-center gap-1 font-semibold text-navy hover:underline" data-testid="view-receipt">View receipt <ChevronRight aria-hidden className="size-4" /></Link>
             </div>
-          </section>
-          <section aria-labelledby="delivery-h" className="rounded-xl border border-line bg-surface p-4 text-sm shadow-card">
-            <h2 id="delivery-h" className="mb-2 flex items-center gap-2 font-bold"><MapPin aria-hidden className="size-4 text-navy" /> Delivering to</h2>
-            <address className="not-italic">
-              <span className="block font-semibold text-navy">{order.name}</span>
-              <span className="block">{order.location.details}</span>
-              <span className="block">{formatLocation(order.location)}</span>
-              {order.location.digitalAddress ? <span className="block">GhanaPost GPS: {order.location.digitalAddress}</span> : null}
-              <span className="block">{formatPhone(order.phone)}</span>
-            </address>
-          </section>
+          </div>
+          <div className="space-y-4">
+            <div>
+              <h3 className="font-semibold">Payment</h3>
+              <p className="mt-1">{paymentLine}</p>
+            </div>
+            <div>
+              <h3 className="mb-1 flex items-center gap-1.5 font-semibold"><MapPin aria-hidden className="size-4 text-navy" /> Delivery address</h3>
+              <address className="not-italic">
+                <span className="block font-semibold text-navy">{order.name}</span>
+                <span className="block">{order.location.details}</span>
+                <span className="block">{formatLocation(order.location)}</span>
+                {order.location.digitalAddress ? <span className="block">GhanaPost GPS: {order.location.digitalAddress}</span> : null}
+                <span className="block">{formatPhone(order.phone)}</span>
+              </address>
+            </div>
+          </div>
         </div>
-      </div>
+      </details>
     </div>
   );
 }

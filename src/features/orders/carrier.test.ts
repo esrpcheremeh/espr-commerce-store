@@ -13,7 +13,7 @@ describe("carrierFor", () => {
     expect(carrierFor("1z999aa10123456784")?.trackUrl).toBe("https://www.ups.com/track?tracknum=1Z999AA10123456784");
   });
   it("prefers the carrier an admin chose", () => {
-    expect(carrierFor("HCE0DB8D1F83EC", "fedex")).toEqual({ id: "fedex", name: "FedEx", trackUrl: "https://www.fedex.com/fedextrack/?trknbr=HCE0DB8D1F83EC" });
+    expect(carrierFor("HCE0DB8D1F83EC", "fedex")).toEqual({ id: "fedex", name: "FedEx", trackUrl: "https://www.fedex.com/fedextrack/?trknbr=HCE0DB8D1F83EC", logo: "/carriers/fedex.svg" });
     expect(carrierFor("1Z999AA10123456784", "usps")?.name).toBe("USPS");
   });
   it("names no carrier for numbers it cannot place", () => {

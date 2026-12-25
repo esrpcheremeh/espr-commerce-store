@@ -18,5 +18,7 @@ export type Review = {
   body: string;
   authorName: string;
   verifiedPurchase: boolean;
+  /** Pre-launch example review (no reviewer account); labelled on the page. */
+  isExample: boolean;
   createdAt: string;
 };

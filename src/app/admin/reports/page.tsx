@@ -5,7 +5,7 @@ import {
 } from "@/components/ui/icons";
 import { AdminPageHeader, TableFrame } from "@/components/shared/admin-page";
 import { FilterTabs } from "@/components/shared/filter-tabs";
-import { TIME_ZONE } from "@/config/locale";
+import { LOCALE, TIME_ZONE } from "@/config/locale";
 import { US_STATES } from "@/config/us-states";
 import { formatMoney } from "@/lib/money/format";
 import { formatShortDay } from "@/lib/time/format";
@@ -20,6 +20,8 @@ import { getCategorySales, getProductSales, getSalesPeriod } from "@/features/re
 import { getFulfilment, getMarketingStats, getProductProfit, getProfit, getSalesByState, getSlowMovers, getTopCustomers } from "@/features/reporting/server/analytics";
 import { getDailySalesBetween, getMonthlySales } from "@/features/reporting/server/reporting";
 import { getAdminContext } from "@/server/auth/viewer";
+import { getDeliveryPromise } from "@/features/reporting/server/delivery-promise";
+import { RISK_LABEL, type PromiseSummary } from "@/features/reporting/delivery-promise";
 
 export const metadata = { title: "Analytics" };
 
@@ -213,7 +215,7 @@ async function CustomersTab({ ctx, p, now, before, vs }: { ctx: Ctx; p: P; now: 
 }
 
 async function FulfilmentTab({ ctx, p }: { ctx: Ctx; p: P }) {
-  const f = await getFulfilment(ctx, p.from, p.to);
+  const [f, promise] = await Promise.all([getFulfilment(ctx, p.from, p.to), getDeliveryPromise(ctx, p.from, p.to).catch(() => null)]);
   const waiting = f.confirmed + f.processing;
   const rows = [
     { key: "waiting", label: "Waiting to ship", value: waiting, href: "/admin/orders?status=confirmed" },
@@ -236,6 +238,7 @@ async function FulfilmentTab({ ctx, p }: { ctx: Ctx; p: P }) {
             rows={f.paid ? rows.map((r) => ({ key: r.key, label: r.label, value: r.value, display: `${r.value} · ${Math.round((r.value / f.paid) * 100)}%`, href: r.href })) : []} />
         </CardContent>
       </Card>
+      {promise ? <DeliveryPromise s={promise} days={p.days} /> : null}
     </div>
   );
 }
@@ -253,5 +256,45 @@ async function MarketingTab({ ctx, p }: { ctx: Ctx; p: P }) {
       </section>
       <p className="text-xs text-muted">Email opens, clicks and ad results are not tracked yet, so they are not shown.</p>
     </div>
+  );
+}
+
+const promiseDay = (d: Date) => d.toLocaleDateString(LOCALE, { weekday: "short", month: "short", day: "numeric", timeZone: TIME_ZONE });
+
+/** Delivery promise check (owner 2026-12-25): on-time rate and open orders at risk of missing the window promised at checkout. */
+function DeliveryPromise({ s, days }: { s: PromiseSummary; days: number }) {
+  return (
+    <section aria-labelledby="promise-h" className="space-y-3" data-testid="delivery-promise">
+      <div>
+        <h2 id="promise-h" className="text-base font-bold text-navy">Delivery promise</h2>
+        <p className="text-xs text-muted">Against the delivery window each customer saw at checkout (shipping policy, from payment).{s.testOrders ? ` ${s.testOrders} store-made test order${s.testOrders === 1 ? " is" : "s are"} not counted.` : ""}</p>
+      </div>
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <StatTile tone="feature" label="On-time delivery" value={s.onTimeRate === null ? "No data yet" : `${s.onTimeRate}%`} icon={IconSuccess} hint={`Delivered in the last ${days} days`} />
+        <StatTile label="Delivered on time" value={`${s.onTime} of ${s.delivered}`} icon={IconShipping} hint="By the last promised day" href="/admin/orders?status=delivered" />
+        <StatTile tone={s.late ? "alert" : "good"} label="Delivered late" value={String(s.late)} icon={s.late ? IconWarning : IconSuccess} hint={s.late ? "After the promised day" : "None late"} />
+        <StatTile tone={s.atRisk.length ? "alert" : "good"} label="At risk now" value={String(s.atRisk.length)} icon={s.atRisk.length ? IconWarning : IconSuccess} hint={s.atRisk.length ? "Open orders, listed below" : "All open orders on track"} />
+      </div>
+      <Card>
+        <CardHeader><div><CardTitle>Orders at risk</CardTitle><p className="text-xs text-muted">Late, due within a day, or not shipped by the end of processing</p></div></CardHeader>
+        <CardContent>
+          {s.atRisk.length ? (
+            <ul className="divide-y divide-line-soft" data-testid="promise-at-risk">
+              {s.atRisk.map((o) => (
+                <li key={o.id}>
+                  <Link href={`/admin/orders/${o.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 hover:bg-canvas-admin">
+                    <span className="w-24 shrink-0 font-semibold text-navy">#{o.number}</span>
+                    <span className="min-w-0 flex-1 truncate text-sm text-ink">{o.place || "No address"} · {o.status === "shipped" ? "On the way" : "Not shipped"}</span>
+                    <span className="text-xs text-muted">Promised by {promiseDay(o.promised)}</span>
+                    <span className={o.reason === "late" ? "rounded-full bg-danger/10 px-2 py-0.5 text-[0.6875rem] font-bold text-danger" : "rounded-full bg-accent-50 px-2 py-0.5 text-[0.6875rem] font-bold text-accent-700"}>{RISK_LABEL[o.reason]}</span>
+                    <IconNext aria-hidden className="size-4 text-muted" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="py-4 text-center text-sm text-muted">No open orders are at risk of missing their promised date.</p>}
+        </CardContent>
+      </Card>
+    </section>
   );
 }

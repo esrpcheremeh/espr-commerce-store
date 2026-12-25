@@ -99,6 +99,7 @@ One row per agent task. Claim scope here and push **before** starting. Do not wo
 | Claude Code | `claude/card-price-tweaks` | Owner 2026-12-24: no visible "from" on prices; a discounted card's original price is struck through in US dollars. Declined: adding reviews the store did not receive (owner asked for at least 127 per product) | Merged | 2026-12-24 |
 | Claude Code | `claude/preview-notice-example-reviews` | Owner 2026-12-24: preview notice on every storefront page and no search-engine listing until launch (`src/config/launch.ts`, `PRE_LAUNCH`). Example reviews need a reviews-table change; exact change put to the owner for approval, not applied | Merged | 2026-12-24 |
 | Claude Code | `claude/dollars-only` | Owner 2026-12-24: "≈ local currency" prices and the footer currency picker switched off (`LOCAL_PRICES_ON = false`); US dollars only, discounted cards show the previous price struck through. Adding 30 products per category waits on product photos | Merged | 2026-12-24 |
+| Claude Code | `claude/example-catalog-30` | Owner 2026-12-24: 30 products in each ESPR category. 105 example products added to the live catalogue as starter products (`is_starter = true`, removable with "Remove starter products"), USD prices with some previous prices struck through, credited Unsplash photos (credits in `photo-credits.ts`, no third-party logos). Preview notice now says products and prices are examples | Merged | 2026-12-25 |
 
 States: `in progress`, `blocked`, `awaiting owner review`, `approved`, `merged`, `abandoned`.
 

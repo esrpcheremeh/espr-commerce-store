@@ -6,4 +6,4 @@
  */
 export const PRE_LAUNCH = true;
 
-export const PRE_LAUNCH_NOTICE = "Preview store: we're not open yet, so orders aren't fulfilled.";
+export const PRE_LAUNCH_NOTICE = "Preview store: we're not open yet. Products and prices are examples, and orders aren't fulfilled.";

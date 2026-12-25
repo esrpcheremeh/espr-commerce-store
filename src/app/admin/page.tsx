@@ -11,6 +11,9 @@ import { foldSlices } from "@/features/reporting/chart-data";
 import { DonutChart } from "@/features/reporting/components/donut-chart";
 import { StatTile } from "@/features/reporting/components/stat-tile";
 import { InsightsCard } from "@/features/reporting/components/insights-card";
+import { TodayCard } from "@/features/reporting/components/today-card";
+import { buildToday } from "@/features/reporting/today";
+import { getTodayInput } from "@/features/reporting/server/today";
 import { TrendCard } from "@/features/reporting/components/trend-card";
 import { WelcomeBanner } from "@/features/reporting/components/welcome-banner";
 import { firstName, greeting, growth, parseRange, periodFor, todayIn } from "@/features/reporting/periods";
@@ -38,13 +41,15 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
   const days = parseRange(sp.range);
   const p = periodFor(days, todayIn(TIME_ZONE));
   const ctx = await getAdminContext();
-  const [name, overview, attention, now, before, daily, best, categories, recent, states, fulfilment, slow] = await Promise.all([
+  const [name, overview, attention, now, before, daily, best, categories, recent, states, fulfilment, slow, todayInput] = await Promise.all([
     getViewerName(ctx), getOverview(ctx), getAttention(ctx),
     getSalesPeriod(ctx, p.from, p.to), getSalesPeriod(ctx, p.prevFrom, p.prevTo),
     getDailySalesBetween(ctx, p.from, p.to), getProductSales(ctx, p.from, p.to, 5), getCategorySales(ctx, p.from, p.to),
     listAdminOrders(ctx, { page: 1 }),
     getSalesByState(ctx, p.from, p.to).catch(() => []), getFulfilment(ctx, p.from, p.to).catch(() => null), getSlowMovers(ctx, p.from, p.to, 100).catch(() => []),
+    getTodayInput(ctx).catch(() => null),
   ]);
+  const today = todayInput ? buildToday(todayInput) : null;
   const top = best[0];
   const insights = buildInsights({
     days, net: now.netPesewas, netBefore: before.netPesewas, orders: now.paidOrders, ordersBefore: before.paidOrders,
@@ -79,6 +84,8 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
           </nav>
         ) : null}
       </WelcomeBanner>
+
+      {today ? <TodayCard items={today} /> : null}
 
       <section aria-label="Key figures" className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <StatTile tone="feature" label="Net collections" value={money(now.netPesewas)} icon={IconRevenue} growth={growth(now.netPesewas, before.netPesewas)} comparison={vs} href={`/admin/reports${rangeQs}`} />

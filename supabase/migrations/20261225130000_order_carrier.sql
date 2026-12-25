@@ -49,12 +49,12 @@ BEGIN
     IF v_tracking IS NOT NULL AND v_tracking !~ '^[A-Za-z0-9][A-Za-z0-9 -]{3,39}$' THEN RAISE EXCEPTION 'Check the tracking number'; END IF;
     v_tracking := coalesce(v_tracking, v_order.tracking_number);
     v_carrier := coalesce(v_carrier, v_order.carrier);
-    IF v_from < 3 AND v_to >= 3 AND v_carrier IS NULL AND NOT v_order.is_simulated THEN RAISE EXCEPTION 'Choose the shipping company'; END IF;
     v_name := CASE v_carrier WHEN 'ups' THEN 'UPS' WHEN 'usps' THEN 'USPS' WHEN 'fedex' THEN 'FedEx' WHEN 'dhl' THEN 'DHL' END;
     IF v_to >= 3 AND v_tracking IS NULL THEN
         IF NOT v_order.is_simulated THEN RAISE EXCEPTION 'Add the tracking number'; END IF;
         v_tracking := 'HC' || upper(substr(replace(v_order.id::text, '-', ''), 1, 12));
     END IF;
+    IF v_from < 3 AND v_to >= 3 AND v_carrier IS NULL AND NOT v_order.is_simulated THEN RAISE EXCEPTION 'Choose the shipping company'; END IF;
     v_place := nullif(concat_ws(', ', nullif(v_order.delivery_address->>'city', ''), nullif(v_order.delivery_address->>'region', '')), '');
 
     IF v_from < 2 THEN

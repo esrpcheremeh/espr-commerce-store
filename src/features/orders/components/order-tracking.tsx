@@ -34,7 +34,7 @@ type Update = { text: string; at: Date };
 export function OrderTracking({ order, progress: p }: { order: LocalOrder; progress: Progress }) {
   const cancelled = p.status === "cancelled";
   const tracking = order.db?.trackingNumber ?? null;
-  const carrier = carrierFor(tracking);
+  const carrier = carrierFor(tracking, order.db?.carrier);
   const stepOf = (key: string) => p.steps.find((s) => s.key === key);
 
   // Recorded updates per stage: every matching event for orders stored online, else the step itself.

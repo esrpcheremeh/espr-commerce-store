@@ -2,19 +2,25 @@
 import { useState, useTransition } from "react";
 import { IconClose, IconSuccess, IconLoading, IconOrders, IconRefunds, IconShipping } from "@/components/ui/icons";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/cn";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { FieldHint, Input, Label, Textarea } from "@/components/ui/input";
 import type { OrderStatus } from "../status";
-import { cancelOrder, fulfilOrder, noteOrder, refundOrder, type AdminOrderActionResult } from "../admin-actions";
+import { cancelOrder, fulfilOrder, noteOrder, refundOrder, setOrderCarrier, type AdminOrderActionResult } from "../admin-actions";
+import { CARRIERS, carrierFor } from "../carrier";
 
 type Confirm = null | "cancel" | "refund";
 
 /** Admin: fulfilment, cancellation, refund and internal notes for one order. Money actions ask for confirmation. */
-export function AdminOrderActions({ id, status, tracking, refunded, totalLabel }: { id: string; status: OrderStatus; tracking: string | null; refunded: boolean; totalLabel: string }) {
+export function AdminOrderActions({ id, status, tracking, carrier, refunded, totalLabel }: { id: string; status: OrderStatus; tracking: string | null; carrier: string | null; refunded: boolean; totalLabel: string }) {
   const [pending, start] = useTransition();
   const [result, setResult] = useState<AdminOrderActionResult | null>(null);
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [trackingInput, setTrackingInput] = useState(tracking ?? "");
+  const [carrierInput, setCarrierInput] = useState(carrier ?? "");
+  // Suggest the company the number belongs to; the admin confirms or changes it.
+  const suggested = carrierFor(trackingInput)?.id ?? "";
+  const chosen = carrierInput || suggested;
   const [reason, setReason] = useState("");
   const [restock, setRestock] = useState(true);
   const [note, setNote] = useState("");
@@ -37,10 +43,11 @@ export function AdminOrderActions({ id, status, tracking, refunded, totalLabel }
       <CardHeader><CardTitle>Actions</CardTitle></CardHeader>
       <CardContent className="space-y-5 text-sm">
         {canShip ? (
-          <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); run(() => fulfilOrder(id, "shipped", trackingInput)); }}>
+          <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); run(() => fulfilOrder(id, "shipped", trackingInput, chosen)); }}>
             <Label htmlFor="tracking">Tracking number</Label>
             <Input id="tracking" name="tracking" value={trackingInput} onChange={(e) => setTrackingInput(e.target.value)} autoComplete="off" maxLength={40} placeholder="e.g. 1Z 999 AA1 0123456784" />
             <FieldHint>From the carrier label. The customer sees it on their order page.</FieldHint>
+            <CarrierPicker value={chosen} onChange={setCarrierInput} />
             <div className="flex flex-wrap gap-2">
               <Button type="submit" disabled={pending}>{busy ?? <IconShipping aria-hidden />}Mark as shipped</Button>
               {canPrepare ? <Button type="button" variant="outline" disabled={pending} onClick={() => run(() => fulfilOrder(id, "processing"))}><IconOrders aria-hidden />Being prepared</Button> : null}
@@ -50,6 +57,13 @@ export function AdminOrderActions({ id, status, tracking, refunded, totalLabel }
 
         {canDeliver ? (
           <Button disabled={pending} onClick={() => run(() => fulfilOrder(id, "delivered"))}>{busy ?? <IconSuccess aria-hidden />}Mark as delivered</Button>
+        ) : null}
+
+        {status === "shipped" || status === "delivered" ? (
+          <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); run(() => setOrderCarrier(id, carrierInput)); }}>
+            <CarrierPicker value={carrierInput} onChange={setCarrierInput} />
+            <Button type="submit" variant="outline" size="sm" disabled={pending || !carrierInput || carrierInput === carrier}>Save shipping company</Button>
+          </form>
         ) : null}
 
         {canCancel ? (
@@ -100,5 +114,22 @@ export function AdminOrderActions({ id, status, tracking, refunded, totalLabel }
         <p role="status" aria-live="polite" className={result ? (result.ok ? "font-medium text-success" : "font-medium text-danger") : "sr-only"}>{result?.message ?? ""}</p>
       </CardContent>
     </Card>
+  );
+}
+
+/** UPS, USPS, FedEx or DHL as large tap targets; required before a real order ships. */
+function CarrierPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  return (
+    <fieldset>
+      <legend className="mb-1 text-sm font-semibold text-ink">Shipping company</legend>
+      <div className="grid grid-cols-4 gap-2" role="radiogroup">
+        {CARRIERS.map((c) => (
+          <label key={c.id} className={cn("flex min-h-11 cursor-pointer items-center justify-center rounded-md border text-sm font-semibold", value === c.id ? "border-navy bg-navy text-white" : "border-line bg-surface text-navy hover:bg-canvas")}>
+            <input type="radio" name="carrier" value={c.id} checked={value === c.id} onChange={() => onChange(c.id)} className="sr-only" />
+            {c.name}
+          </label>
+        ))}
+      </div>
+    </fieldset>
   );
 }

@@ -8,7 +8,7 @@ export type AdminOrderActionResult = { ok: boolean; message: string };
 
 /** Database refusals the admin can act on; anything else gets a generic retry message. */
 const KNOWN = new Set([
-  "Orders only move forward", "Check the tracking number", "Add the tracking number", "This order is not paid or was cancelled",
+  "Orders only move forward", "Check the tracking number", "Add the tracking number", "Choose the shipping company", "This order is not paid or was cancelled",
   "Cancel this order instead", "Add a short reason", "No payment to refund", "Refund card payments in Stripe", "Already refunded",
   "Notes are 1 to 500 characters", "Order can no longer be cancelled", "Paid by card: cancel through the store", "Order not found",
 ]);
@@ -27,13 +27,23 @@ function done(id: string, message: string): AdminOrderActionResult {
 }
 
 /** Moves a paid order forward: being prepared, shipped (with tracking number) or delivered. */
-export async function fulfilOrder(id: string, status: "processing" | "shipped" | "delivered", tracking?: string): Promise<AdminOrderActionResult> {
+export async function fulfilOrder(id: string, status: "processing" | "shipped" | "delivered", tracking?: string, carrier?: string): Promise<AdminOrderActionResult> {
   const ctx = await live();
   if (!ctx) return { ok: false, message: "Sign in with an admin account to do this." };
   if (!Id.safeParse(id).success || !["processing", "shipped", "delivered"].includes(status)) return { ok: false, message: "Unknown order." };
-  const { error } = await ctx.supabase.rpc("admin_fulfil_order", { p_order_id: id, p_status: status, p_tracking: tracking?.trim() || undefined });
+  const { error } = await ctx.supabase.rpc("admin_fulfil_order", { p_order_id: id, p_status: status, p_tracking: tracking?.trim() || undefined, p_carrier: carrier || undefined });
   if (error) return { ok: false, message: explain(error.message) };
   return done(id, status === "processing" ? "Marked as being prepared." : status === "shipped" ? "Marked as shipped. The customer can track it now." : "Marked as delivered.");
+}
+
+/** Corrects the shipping company of a shipped order. */
+export async function setOrderCarrier(id: string, carrier: string): Promise<AdminOrderActionResult> {
+  const ctx = await live();
+  if (!ctx) return { ok: false, message: "Sign in with an admin account to do this." };
+  if (!Id.safeParse(id).success) return { ok: false, message: "Unknown order." };
+  const { error } = await ctx.supabase.rpc("admin_fulfil_order", { p_order_id: id, p_status: "shipped", p_carrier: carrier });
+  if (error) return { ok: false, message: explain(error.message) };
+  return done(id, "Shipping company updated.");
 }
 
 /** Cancels an order that has not shipped; stock goes back and any payment is refunded in full. */

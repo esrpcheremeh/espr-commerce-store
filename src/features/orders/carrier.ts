@@ -4,6 +4,14 @@
  * carrier are matched; anything else returns null and no carrier name is shown. Links go to each
  * carrier's public tracking page, which is where carrier scans and delivery changes live.
  */
+/** Shipping companies an admin can choose, in the order shown. */
+export const CARRIERS = [
+  { id: "ups", name: "UPS" },
+  { id: "usps", name: "USPS" },
+  { id: "fedex", name: "FedEx" },
+  { id: "dhl", name: "DHL" },
+] as const;
+
 export type Carrier = { id: "ups" | "usps" | "fedex" | "dhl"; name: string; trackUrl: string };
 
 const RULES: { id: Carrier["id"]; name: string; test: RegExp; url: (n: string) => string }[] = [
@@ -13,8 +21,12 @@ const RULES: { id: Carrier["id"]; name: string; test: RegExp; url: (n: string) =
   { id: "dhl", name: "DHL", test: /^\d{10}$/, url: (n) => `https://www.dhl.com/us-en/home/tracking/tracking-express.html?submit=1&tracking-id=${n}` },
 ];
 
-export function carrierFor(trackingNumber: string | null | undefined): Carrier | null {
+/**
+ * The order's carrier: the one an admin chose when it shipped (orders.carrier), else the one the
+ * tracking number's format identifies (orders shipped before the picker existed).
+ */
+export function carrierFor(trackingNumber: string | null | undefined, chosen?: string | null): Carrier | null {
   const n = (trackingNumber ?? "").toUpperCase().replace(/[\s-]/g, "");
-  const r = RULES.find((x) => x.test.test(n));
+  const r = (chosen ? RULES.find((x) => x.id === chosen) : undefined) ?? RULES.find((x) => x.test.test(n));
   return r ? { id: r.id, name: r.name, trackUrl: r.url(encodeURIComponent(n)) } : null;
 }

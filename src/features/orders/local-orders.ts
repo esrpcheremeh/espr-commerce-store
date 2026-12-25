@@ -44,6 +44,8 @@ export type LocalOrder = {
 export type DbOrderState = {
   status: OrderStatus;
   trackingNumber?: string;
+  /** Shipping company chosen when it shipped: ups, usps, fedex or dhl. */
+  carrier?: string;
   /** Customer-visible timeline, oldest first. */
   events: { status: string; description: string; at: string }[];
   provider: string;

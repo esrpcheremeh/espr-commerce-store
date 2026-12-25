@@ -8,13 +8,14 @@ import { asOrderStatus } from "./status";
  */
 export const displayNumber = (n: number) => `ES${String(n).padStart(6, "0")}`;
 
-export const ORDER_SELECT = "id, order_number, created_at, status, delivery_address, subtotal_pesewas, delivery_fee_pesewas, tax_pesewas, recycling_fee_pesewas, total_pesewas, tracking_number, order_items(variant_id, product_name, variant_name, unit_price_pesewas, quantity, product_variants(attributes, products(slug, categories(slug)))), order_events(status, description, created_at), payment_transactions(payment_method, provider, status, provider_reference, transaction_type)";
+export const ORDER_SELECT = "id, order_number, created_at, status, delivery_address, subtotal_pesewas, delivery_fee_pesewas, tax_pesewas, recycling_fee_pesewas, total_pesewas, tracking_number, carrier, order_items(variant_id, product_name, variant_name, unit_price_pesewas, quantity, product_variants(attributes, products(slug, categories(slug)))), order_events(status, description, created_at), payment_transactions(payment_method, provider, status, provider_reference, transaction_type)";
 
 export type OrderRow = {
   id: string; order_number: number; created_at: string; status: string; delivery_address: unknown;
   subtotal_pesewas: number; delivery_fee_pesewas: number; tax_pesewas: number; recycling_fee_pesewas: number; total_pesewas: number | null;
   order_items: { variant_id: string; product_name: string; variant_name: string; unit_price_pesewas: number; quantity: number; product_variants: { attributes: unknown; products: { slug: string; categories: { slug: string } | null } | null } | null }[];
   tracking_number: string | null;
+  carrier: string | null;
   order_events: { status: string; description: string | null; created_at: string }[];
   payment_transactions: { payment_method: string; provider: string; status: string; provider_reference: string | null; transaction_type: string }[];
 };
@@ -56,6 +57,7 @@ export function toOrder(r: OrderRow): LocalOrder {
     db: {
       status: asOrderStatus(r.status),
       ...(r.tracking_number ? { trackingNumber: r.tracking_number } : {}),
+      ...(r.carrier ? { carrier: r.carrier } : {}),
       events: [...r.order_events].sort((a, b) => a.created_at.localeCompare(b.created_at)).map((e) => ({ status: e.status, description: e.description ?? "", at: e.created_at })),
       provider: pay?.provider ?? "",
       paymentStatus: pay?.status ?? "",

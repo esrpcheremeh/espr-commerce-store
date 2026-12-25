@@ -133,7 +133,7 @@ function OrderDetail({ number, isNew }: { number: string; isNew: boolean }) {
   const delivered = p.status === "delivered";
   const itemCount = order.lines.reduce((n, l) => n + l.quantity, 0);
 
-  const carrier = carrierFor(order.db?.trackingNumber);
+  const carrier = carrierFor(order.db?.trackingNumber, order.db?.carrier);
   const paymentLine = `${PAYMENT_LABEL[order.payment.method]} · ${PAYMENT_STATE_LABEL[p.payment]}`;
 
   return (

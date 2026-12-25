@@ -9,6 +9,7 @@ import { formatStoreDate } from "@/lib/time/format";
 import { OrderStatusBadge } from "@/features/orders/components/order-status-badge";
 import { getAdminOrder } from "@/features/orders/server/admin-orders";
 import { AdminOrderActions } from "@/features/orders/components/admin-order-actions";
+import { carrierFor } from "@/features/orders/carrier";
 import { paymentLabel } from "@/features/orders/payment-label";
 import { ADMIN_STATUS_LABEL, asOrderStatus } from "@/features/orders/status";
 import { getAdminContext } from "@/server/auth/viewer";
@@ -46,12 +47,12 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
           </CardContent>
         </Card>
         <div className="space-y-6">
-          {ctx.mode === "live" ? <AdminOrderActions id={o.id} status={o.status} tracking={o.trackingNumber} refunded={o.payments.some((p) => p.type === "refund" && p.status === "succeeded")} totalLabel={formatMoney(o.totalPesewas)} /> : null}
+          {ctx.mode === "live" ? <AdminOrderActions id={o.id} status={o.status} tracking={o.trackingNumber} carrier={o.carrier} refunded={o.payments.some((p) => p.type === "refund" && p.status === "succeeded")} totalLabel={formatMoney(o.totalPesewas)} /> : null}
           <Card>
             <CardHeader><CardTitle>Delivery</CardTitle></CardHeader>
             <CardContent className="text-sm">
               <address className="not-italic">{[o.address.recipient_name, o.address.address_line, o.address.address_line2, o.address.country === "US" ? [o.address.city, [o.address.region, o.address.postal_code].filter(Boolean).join(" ")].join(", ") : null, o.address.country === "US" ? null : o.address.city, o.address.country === "US" ? null : o.address.region, o.address.digital_address, o.address.phone, o.address.email].filter(Boolean).map((v) => <span key={v} className="block">{v}</span>)}</address>
-              <p className="mt-2 text-muted">Tracking number: {o.trackingNumber ?? "not assigned yet"}</p>
+              <p className="mt-2 text-muted">Tracking number: {o.trackingNumber ?? "not assigned yet"}{o.trackingNumber ? ` · ${carrierFor(o.trackingNumber, o.carrier)?.name ?? "shipping company not set"}` : ""}</p>
             </CardContent>
           </Card>
           <Card>

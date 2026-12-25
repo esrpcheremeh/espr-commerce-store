@@ -58,8 +58,20 @@ BEGIN
   EXCEPTION WHEN raise_exception THEN IF SQLERRM <> 'Unknown status' THEN RAISE; END IF; END;
   BEGIN PERFORM public.admin_fulfil_order(c, 'shipped'); RAISE EXCEPTION 'FAIL T162: real order shipped without tracking';
   EXCEPTION WHEN raise_exception THEN IF SQLERRM <> 'Add the tracking number' THEN RAISE; END IF; END;
-  PERFORM public.admin_fulfil_order(c, 'shipped', '1Z 999 AA1 0123456784');
+  -- Migration 20261225130000: real orders also need the shipping company.
+  BEGIN PERFORM public.admin_fulfil_order(c, 'shipped', '1Z 999 AA1 0123456784'); RAISE EXCEPTION 'FAIL T280: real order shipped without a shipping company';
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM <> 'Choose the shipping company' THEN RAISE; END IF; END;
+  BEGIN PERFORM public.admin_fulfil_order(c, 'shipped', '1Z 999 AA1 0123456784', 'pigeon'); RAISE EXCEPTION 'FAIL T280: unknown shipping company accepted';
+  EXCEPTION WHEN raise_exception THEN IF SQLERRM <> 'Choose the shipping company' THEN RAISE; END IF; END;
+  RAISE NOTICE 'PASS T280 shipping a real order needs UPS, USPS, FedEx or DHL';
+  PERFORM public.admin_fulfil_order(c, 'shipped', '1Z 999 AA1 0123456784', 'UPS');
   IF (SELECT tracking_number FROM public.orders WHERE id = c) <> '1Z 999 AA1 0123456784' THEN RAISE EXCEPTION 'FAIL T162: tracking not saved'; END IF;
+  IF (SELECT carrier FROM public.orders WHERE id = c) IS DISTINCT FROM 'ups' THEN RAISE EXCEPTION 'FAIL T281: carrier not saved'; END IF;
+  IF (SELECT count(*) FROM public.order_events WHERE order_id = c AND description = 'Shipped with UPS. Tracking number 1Z 999 AA1 0123456784') <> 1 THEN RAISE EXCEPTION 'FAIL T281: shipped update does not name the company'; END IF;
+  RAISE NOTICE 'PASS T281 the shipping company is saved and named in the shipped update';
+  PERFORM public.admin_fulfil_order(c, 'shipped', NULL, 'fedex');
+  IF (SELECT carrier FROM public.orders WHERE id = c) IS DISTINCT FROM 'fedex' OR (SELECT tracking_number FROM public.orders WHERE id = c) <> '1Z 999 AA1 0123456784' THEN RAISE EXCEPTION 'FAIL T282: correction'; END IF;
+  RAISE NOTICE 'PASS T282 an admin can correct the shipping company of a shipped order';
   RAISE NOTICE 'PASS T162 forward only, tracking checked, real orders need the carrier number';
 
   BEGIN PERFORM public.admin_refund_order(b, 'Changed mind', true); RAISE EXCEPTION 'FAIL T163: refunded an unshipped order';

@@ -509,6 +509,7 @@ export type Database = {
       orders: {
         Row: {
           cart_id: string | null
+          carrier: string | null
           checkout_key: string
           created_at: string
           currency: string
@@ -532,6 +533,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           cart_id?: string | null
+          carrier?: string | null
           checkout_key: string
           created_at?: string
           currency?: string
@@ -554,6 +556,7 @@ export type Database = {
         }
         Update: {
           cart_id?: string | null
+          carrier?: string | null
           checkout_key?: string
           created_at?: string
           currency?: string
@@ -1454,7 +1457,7 @@ export type Database = {
         Returns: string
       }
       admin_fulfil_order: {
-        Args: { p_order_id: string; p_status: string; p_tracking?: string }
+        Args: { p_carrier?: string; p_order_id: string; p_status: string; p_tracking?: string }
         Returns: string
       }
       admin_note_order: {

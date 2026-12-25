@@ -1,5 +1,6 @@
 import "server-only";
-import { tvInches, usDeliveryWindow } from "@/config/us-policies";
+import { tvInches } from "@/config/us-policies";
+import { pastPromise, promisedBy } from "../delivery-promise";
 import type { AdminContext } from "@/server/auth/viewer";
 import { RUNNING_OUT_DAYS, THIN_MARGIN, daysLeft, type RunningOut, type TodayInput } from "../today";
 
@@ -42,9 +43,7 @@ export async function getTodayInput(ctx: AdminContext, now = new Date()): Promis
       if (now.getTime() - placed.getTime() >= 2 * HOUR) staleUnpaid += 1;
     } else if (o.status === "shipped") {
       const tv = Math.max(0, ...o.order_items.map((i) => tvInches(i.product_variants?.products?.categories?.slug, i.product_variants?.attributes, i.variant_name)));
-      const latest = usDeliveryWindow(paid, tv)[1];
-      // Late once the whole promised day has passed.
-      if (now.getTime() > latest.getTime() + DAY) lateDeliveries += 1;
+      if (pastPromise(promisedBy(paid, tv), now)) lateDeliveries += 1;
     } else {
       const waited = now.getTime() - paid.getTime();
       if (waited >= DAY) { overdueToShip += 1; oldestWait = Math.max(oldestWait, Math.floor(waited / HOUR)); }

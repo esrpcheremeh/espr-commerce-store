@@ -46,7 +46,7 @@ export function daysLeft(stock: number, perDay: number): number {
 export function buildToday(i: TodayInput, max = 6): TodayItem[] {
   const out: TodayItem[] = [];
   if (i.lateDeliveries > 0) {
-    out.push({ id: "late", level: "urgent", text: `${plural(i.lateDeliveries, "shipped order")} ${i.lateDeliveries === 1 ? "is" : "are"} past the delivery date promised to the customer`, action: "Check with the carrier", href: "/admin/orders?status=shipped" });
+    out.push({ id: "late", level: "urgent", text: `${plural(i.lateDeliveries, "shipped order")} ${i.lateDeliveries === 1 ? "is" : "are"} past the delivery date promised to the customer`, action: "See late orders", href: "/admin/reports?tab=fulfilment" });
   }
   if (i.overdueToShip > 0) {
     const wait = i.oldestWaitHours >= 48 ? `${Math.floor(i.oldestWaitHours / 24)} days` : `${i.oldestWaitHours} hours`;

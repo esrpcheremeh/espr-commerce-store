@@ -13,8 +13,10 @@ export const CARRIERS = [
 ] as const;
 
 /**
- * Logos: single-colour marks from Simple Icons (CC0), in each carrier's brand colour, in
- * public/carriers/. Shown only beside the name of the carrier that ships the order, to identify it.
+ * Logos in public/carriers/ (owner 2026-12-25: the real brand marks). UPS (2014 shield), FedEx
+ * (2016 corporate logo, framed to the FedEx wordmark) and DHL are the full-colour logo files from
+ * Wikimedia Commons; USPS is the eagle mark in USPS blue (Simple Icons) until the official file is
+ * added. Shown only beside the name of the carrier shipping the order, to identify it.
  */
 export type Carrier = { id: "ups" | "usps" | "fedex" | "dhl"; name: string; trackUrl: string; logo: string };
 

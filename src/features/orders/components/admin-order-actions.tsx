@@ -59,7 +59,7 @@ export function AdminOrderActions({ id, status, tracking, carrier, refunded, tot
           <Button disabled={pending} onClick={() => run(() => fulfilOrder(id, "delivered"))}>{busy ?? <IconSuccess aria-hidden />}Mark as delivered</Button>
         ) : null}
 
-        {status === "shipped" || status === "delivered" ? (
+        {status === "shipped" ? (
           <form className="space-y-2" onSubmit={(e) => { e.preventDefault(); run(() => setOrderCarrier(id, carrierInput)); }}>
             <CarrierPicker value={carrierInput} onChange={setCarrierInput} />
             <Button type="submit" variant="outline" size="sm" disabled={pending || !carrierInput || carrierInput === carrier}>Save shipping company</Button>

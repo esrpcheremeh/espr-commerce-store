@@ -10,7 +10,6 @@ DO $$ DECLARE v uuid; BEGIN
     INSERT INTO public.product_variants(product_id, name, sku, price_pesewas, stock_quantity, attributes) VALUES ('20000000-0000-0000-0000-000000000001', 'X', 'T291-X', 1, 5, '{}');
     RAISE EXCEPTION 'FAIL T291: stock set directly';
   EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS T291 stock is still never set directly on insert'; END;
-  DELETE FROM public.product_variants WHERE id = v;
 END $$;
 RESET ROLE;
 

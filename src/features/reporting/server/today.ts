@@ -25,7 +25,9 @@ export async function getTodayInput(ctx: AdminContext, now = new Date()): Promis
   const [open, variants, sold, costs, reviews] = await Promise.all([
     db.from("orders")
       .select("status, created_at, order_events(status, created_at), order_items(variant_name, product_variants(attributes, products(categories(slug))))")
-      .in("status", ["pending", "confirmed", "processing", "shipped"]),
+      .in("status", ["pending", "confirmed", "processing", "shipped"])
+      // Store-made test orders (some held at a status for demos) are not real work.
+      .eq("is_simulated", false),
     db.from("product_variants").select("id, name, stock_quantity, price_pesewas, products!inner(id, name, status)").eq("is_active", true).eq("products.status", "active"),
     db.from("order_items").select("variant_id, quantity, orders!inner(status, created_at)").gte("orders.created_at", since(PACE_DAYS * DAY)).in("orders.status", ["confirmed", "processing", "shipped", "delivered"]),
     db.from("variant_costs").select("variant_id, unit_cost_pesewas, set_at").order("set_at", { ascending: false }),

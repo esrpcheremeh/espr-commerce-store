@@ -1,4 +1,4 @@
--- 028: an admin can add a product option in the store's currency; customers still cannot add options.
+-- 028: an admin can add a product option in the store's currency; visitors still cannot add options.
 SET ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
 DO $$ DECLARE v uuid; BEGIN
@@ -13,13 +13,14 @@ DO $$ DECLARE v uuid; BEGIN
 END $$;
 RESET ROLE;
 
-SET ROLE authenticated;
-SELECT set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000c', false);
+-- Users b and c hold the owner role by now (019, 020), so the outsider is a signed-out visitor.
+SET ROLE anon;
+SELECT set_config('request.jwt.claim.sub', '', false);
 DO $$ BEGIN
   BEGIN
     INSERT INTO public.product_variants(product_id, name, sku, price_pesewas, currency, attributes) VALUES ('20000000-0000-0000-0000-000000000001', 'X', 'T292-X', 1, 'USD', '{}');
-    RAISE EXCEPTION 'FAIL T292: customer added an option';
-  EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS T292 a customer cannot add a product option'; END;
+    RAISE EXCEPTION 'FAIL T292: visitor added an option';
+  EXCEPTION WHEN insufficient_privilege THEN RAISE NOTICE 'PASS T292 a signed-out visitor cannot add a product option'; END;
 END $$;
 RESET ROLE;
 DELETE FROM public.product_variants WHERE sku = 'T290-OPTION';

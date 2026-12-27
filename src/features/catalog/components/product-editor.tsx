@@ -171,7 +171,7 @@ export function ProductEditor(props: {
       setRemoved((rm) => rm.filter((x) => !snap.removed.includes(x)));
     }
     setServerErrors({ fields: r.fieldErrors ?? {}, variants: r.variantErrors ?? {} });
-    setSave(r.id ? { kind: r.fieldErrors ? "error" : "saved", message: r.message, at: Date.now() } : { kind: "error", message: r.message });
+    setSave(r.id ? { kind: r.fieldErrors || !r.ok ? "error" : "saved", message: r.message, at: Date.now() } : { kind: "error", message: r.message });
     return r;
   }, [live]);
 
@@ -222,7 +222,15 @@ export function ProductEditor(props: {
     if (problems.length) { for (const s of problems) if (s !== "core") toggle(s, true); showSection(problems[0]!); return; }
     if (live) {
       const r = await runSave(true);
-      if (!r?.id || r.fieldErrors || !r.ok) { for (const s of problemSections()) if (s !== "core") toggle(s, true); return; }
+      if (!r?.id || r.fieldErrors || !r.ok) {
+        // The state holding these errors updates after this render, so read them from the result.
+        const out = new Set<EditorSection>(Object.keys(r?.fieldErrors ?? {}).map((k) => DETAIL_SECTION[k] ?? "core"));
+        for (const e of Object.values(r?.variantErrors ?? {})) for (const k of Object.keys(e)) out.add(hasOptions ? "options" : SINGLE_SECTION[k] ?? "more");
+        const list = [...out];
+        for (const s of list) if (s !== "core") toggle(s, true);
+        if (list.length) showSection(list[0]!);
+        return;
+      }
     }
     setStep(2);
     if (idRef.current) window.history.replaceState(null, "", `/admin/products/${idRef.current}/edit?step=review`);
@@ -353,7 +361,8 @@ export function ProductEditor(props: {
           {step === 1 ? (
             <>
               <Button type="button" variant="outline" onClick={() => router.push("/admin/products")}>Cancel</Button>
-              <Button type="button" className="ml-auto" onClick={review} disabled={saving} data-testid="editor-next">
+              {save.kind === "error" ? <p role="alert" className="ml-auto text-sm font-medium text-danger" data-testid="editor-save-error">{save.message}</p> : null}
+              <Button type="button" className={save.kind === "error" ? undefined : "ml-auto"} onClick={review} disabled={saving} data-testid="editor-next">
                 {saving ? <IconLoading aria-hidden className="animate-spin" /> : null}Next: Review & Publish<IconNext aria-hidden />
               </Button>
             </>

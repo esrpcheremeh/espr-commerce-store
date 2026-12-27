@@ -103,7 +103,7 @@ export async function saveProductDraft(input: unknown, id?: string): Promise<Pro
       saved.push({ key: raw.key, id: raw.id, count: v.stockCount, seen: v.stock ?? 0, stockKey: v.stockKey });
       if (v.cost?.trim()) costs.push({ key: raw.key, id: raw.id, cost: Number(parseMoneyToMinor(v.cost) ?? 0n) });
     } else {
-      const { data, error } = await ctx.supabase.from("product_variants").insert({ ...row, product_id: productId, currency: MARKET.currency, stock_quantity: 0, is_active: true }).select("id").single();
+      const { data, error } = await ctx.supabase.from("product_variants").insert({ ...row, product_id: productId, currency: MARKET.currency, is_active: true }).select("id").single();
       if (error || !data) { variantErrs[raw.key] = variantRefusal(error); continue; }
       variantIds[raw.key] = data.id;
       saved.push({ key: raw.key, id: data.id, count: v.stockCount, seen: 0, stockKey: v.stockKey });
@@ -147,7 +147,7 @@ export async function saveProductDraft(input: unknown, id?: string): Promise<Pro
   return {
     ok: problems === 0, id: productId, variantIds, stock,
     variantErrors: problems ? variantErrs : undefined,
-    message: problems ? "Saved. Some options need attention." : "Draft saved.",
+    message: problems ? (Object.values(variantErrs).some((e) => e.price === NOT_SAVED) ? "Price and stock were not saved. Please try again." : "Saved. Some options need attention.") : "Draft saved.",
   };
 }
 
@@ -221,9 +221,11 @@ function productRefusal(error: { code?: string; message?: string } | null): Prod
   return { ok: false, message: "Not saved. Please try again." };
 }
 
+const NOT_SAVED = "Not saved. Please try again.";
 function variantRefusal(error: { code?: string; message?: string } | null): FieldErrors {
   if (error?.code === "23505") return { sku: "Another product already uses this SKU" };
-  return { name: "Not saved. Please try again." };
+  // Shown on the price, which is on screen with or without options (the option name is not).
+  return { price: NOT_SAVED };
 }
 
 /** Removes a photo. A published product keeps at least one (database rule). */

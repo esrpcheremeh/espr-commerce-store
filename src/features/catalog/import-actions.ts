@@ -152,7 +152,7 @@ export async function listMediaLibrary(search: unknown): Promise<{ ok: boolean; 
   return { ok: true, photos };
 }
 
-/** Adds a picture from the media library to a product (the same stored file; nothing is copied). */
+/** Adds a picture from the media library to a product, as its own copy of the stored file. */
 export async function addLibraryPhoto(productId: unknown, imageId: unknown): Promise<ImportPhotosResult> {
   const ctx = await admin();
   if (ctx.mode !== "live") return { ok: false, message: "Sign in with an admin account to do this.", photos: [], failed: [] };
@@ -164,14 +164,25 @@ export async function addLibraryPhoto(productId: unknown, imageId: unknown): Pro
   if (!src || !product || !src.storage_path.includes(`/object/public/${PHOTO_BUCKET}/`)) return { ok: false, message: "Unknown picture.", photos: [], failed: [] };
   const existing = product.product_images ?? [];
   if (existing.some((p) => p.storage_path === src.storage_path)) return { ok: false, message: "This product already has that picture.", photos: [], failed: [] };
+  // Each stored file belongs to one product (unique path), so a picture from another product is copied.
+  const marker = `/object/public/${PHOTO_BUCKET}/`;
+  const fromPath = src.storage_path.slice(src.storage_path.indexOf(marker) + marker.length);
+  const ext = /\.(webp|jpe?g|png)$/i.exec(fromPath)?.[1]?.toLowerCase() ?? "webp";
+  const toPath = `library/${crypto.randomUUID()}.${ext}`;
+  const copied = await ctx.supabase.storage.from(PHOTO_BUCKET).copy(fromPath, toPath);
+  if (copied.error) return { ok: false, message: "Picture not added. Please try again.", photos: [], failed: [] };
+  const storagePath = ctx.supabase.storage.from(PHOTO_BUCKET).getPublicUrl(toPath).data.publicUrl;
   const { data: row, error } = await ctx.supabase.from("product_images").insert({
-    product_id: productId as string, storage_path: src.storage_path, alt_text: product.name,
+    product_id: productId as string, storage_path: storagePath, alt_text: product.name,
     sort_order: existing.reduce((m, p) => Math.max(m, p.sort_order + 1), 0), is_primary: !existing.some((p) => p.is_primary),
   }).select("id").single();
-  if (error || !row) return { ok: false, message: "Picture not added. Please try again.", photos: [], failed: [] };
+  if (error || !row) {
+    await ctx.supabase.storage.from(PHOTO_BUCKET).remove([toPath]);
+    return { ok: false, message: "Picture not added. Please try again.", photos: [], failed: [] };
+  }
   revalidatePath(`/admin/products/${productId as string}/edit`);
   revalidatePath(`/products/${product.slug}`);
-  return { ok: true, message: "Picture added.", photos: [{ id: row.id, src: src.storage_path, alt: product.name }], failed: [] };
+  return { ok: true, message: "Picture added.", photos: [{ id: row.id, src: storagePath, alt: product.name }], failed: [] };
 }
 
 export type CopyPhotosResult = { ok: boolean; copied: number; failed: string[]; remaining: number; message: string };
